@@ -1,0 +1,67 @@
+import { Banknote, CircleCheck, LoaderCircle, RotateCw } from 'lucide-react'
+import type { Sale, SaleLine } from '../shared/contracts'
+import type { Order } from './order'
+import { Modal, type Close } from './Modal'
+import { money, time, receiptNumber } from './format'
+
+function Breakdown({ lines, total }: { lines: SaleLine[]; total: number }) {
+  return <div className="breakdown">
+    {lines.map(line =>
+      <div key={line.productId}>
+        <span>{line.quantity} × {line.name}</span>
+        <b>{money(line.quantity * line.price)}</b>
+      </div>)}
+    <div className="receipt-total"><b>Total</b><strong>{money(total)}</strong></div>
+  </div>
+}
+
+type ReceiptProps = { sale: Sale; close: Close; paid?: boolean }
+
+export function Receipt({sale, close, paid}: ReceiptProps) {
+  const id = receiptNumber(sale.number)
+  return <Modal title={paid ? 'Payment complete' : 'Receipt ' + id} close={close}>
+    <div className="receipt">
+      <img src="/brand.svg" alt=""/><h3>Aurvenik</h3>
+      <p>Demo receipt {id} · {sale.service}</p>
+      <p>{sale.createdAt && new Date(sale.createdAt).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
+      })} · {time(sale.createdAt)} IST</p>
+      <Breakdown lines={sale.lines} total={sale.total}/>
+      <div className="payment-status"><CircleCheck size={17}/> Paid in cash</div>
+    </div>
+    <button className="primary" onClick={close}>{paid ? 'New order' : 'Done'}</button>
+  </Modal>
+}
+
+type DialogProps = { order: Order; close: Close }
+
+function Confirm({ order, close }: DialogProps) {
+  const saving = order.payment === 'sending'
+  return <Modal title="Cash payment" close={saving ? undefined : close}>
+    <p>Confirm the cash received for this {order.service.toLowerCase()} order.</p>
+    <Breakdown lines={order.lines} total={order.amount}/>
+    <div className="actions">
+      <button disabled={saving} className="secondary" onClick={close}>Cancel</button>
+      <button className="primary" disabled={saving} onClick={order.pay}>
+        {saving ? <><LoaderCircle className="animate-spin"/>Saving…</> : <><Banknote/>Confirm cash</>}
+      </button>
+    </div>
+  </Modal>
+}
+
+export function CheckoutDialogs({ order, close }: DialogProps) {
+  if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
+  switch (order.payment) {
+    case 'editing': return null
+    case 'retry': return <Modal title="Check payment status">
+      <p>We couldn't confirm that the sale was saved. Retry the same checkout to recover the receipt.
+        Do not collect cash again.</p>
+      <button className="primary" onClick={order.pay}><RotateCw size={18}/> Retry checkout</button>
+    </Modal>
+    case 'rejected': return <Modal title="Checkout rejected" close={close}>
+      <p>Review today's sales before starting a new order. This cart could not be accepted.</p>
+      <button className="primary" onClick={close}>Dismiss</button>
+    </Modal>
+    default: return <Confirm order={order} close={close}/>
+  }
+}

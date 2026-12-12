@@ -1,6 +1,6 @@
 # Aurvenik development plan
 
-**Planning only.** The [working agreement](00-index/working-agreement.md) sets the proposed delivery sequence, demonstration checks and rollout criteria.
+**Product vision · First iteration** — [v0.1 counter sale](10-modules/18-pos/v0.1-counter-sale.md). The [working agreement](00-index/working-agreement.md) defines demonstration checks and rollout criteria.
 
 Aurvenik will run one food business with two or three people. A cashier should be able to correct an order during a rush, a baker should be able to label a batch, and the owner should be able to reconcile sales. All three should see the same records over the local network.
 

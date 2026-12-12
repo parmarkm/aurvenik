@@ -1,10 +1,10 @@
 # How we document, build and roll out Aurvenik
 
-**Version 1.0 · Ready for owner review · 12 December 2026**
+**Version 1.0 · First checkout iteration authorized · 12 December 2026**
 
 **One working application, one visible improvement at a time.** Start with a counter sale shared by restaurants, bakeries and cafés. Keep that sale working as we add features for up to three users. The owner can try each version and decide what matters next.
 
-The current decision covers the way we work. Once the owner accepts it, record the date here and begin the first iteration. Going live is a separate decision.
+The owner asked for the [brief and runnable v0.1 checkout](../10-modules/18-pos/v0.1-counter-sale.md). Going live is a separate decision.
 
 ## 1. Write only what the next change needs
 

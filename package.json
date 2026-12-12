@@ -1,0 +1,45 @@
+{
+  "name": "aurvenik",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite build && tsx server/main.ts",
+    "start": "tsx server/main.ts",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "lint": "eslint shared server web tests"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@fastify/static": "^11.0.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.9",
+    "lucide-react": "^0.577.0",
+    "proper-lockfile": "^4.1.2",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.10.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "eslint": "^9.39.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

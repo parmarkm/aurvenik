@@ -1,0 +1,57 @@
+import { access, mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import fastifyStatic from '@fastify/static'
+import lockfile from 'proper-lockfile'
+import { buildApp } from './app'
+import { openStore } from './store'
+
+const webRoot = resolve(import.meta.dirname, '../dist')
+const dataDir = resolve(process.env.AURVENIK_DATA_DIR || '.aurvenik/data')
+
+function assistantConfig() {
+  const baseUrl = process.env.OLLAMA_URL?.trim()
+  const model = process.env.OLLAMA_MODEL?.trim()
+  return baseUrl && model ? { baseUrl, model } : undefined
+}
+
+async function serve(store: Awaited<ReturnType<typeof openStore>>) {
+  const app = buildApp(store, assistantConfig())
+  try {
+    await app.register(fastifyStatic, { root: webRoot })
+    const address = await app.listen({
+      host: process.env.HOST || '127.0.0.1',
+      port: Number(process.env.PORT || '3000'),
+    })
+    console.log(`Aurvenik demo running at ${address}`)
+    await new Promise<void>(stop => {
+      process.once('SIGINT', () => stop())
+      process.once('SIGTERM', () => stop())
+    })
+  } finally {
+    await app.close()
+  }
+}
+
+async function run() {
+  await access(resolve(webRoot, 'index.html'))
+  await mkdir(dataDir, { recursive: true, mode: 0o700 })
+  const release = await lockfile.lock(dataDir)
+  try {
+    const store = await openStore(dataDir)
+    try {
+      await serve(store)
+    } finally {
+      await store.close()
+    }
+  } finally {
+    await release()
+  }
+}
+
+run().catch((error: NodeJS.ErrnoException) => {
+  if (error.code === 'ELOCKED') console.error('Another counter is using the data directory.')
+  else if (error.code === 'EADDRINUSE') console.error('The counter port is in use. Set PORT to a free port.')
+  else if (error.code === 'ENOENT') console.error('Check the data directory and run pnpm build before starting.')
+  else console.error('Counter error. Check the build, host, port and data directory permissions.')
+  process.exitCode = 1
+})
