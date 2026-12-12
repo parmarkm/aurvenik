@@ -1,4 +1,4 @@
-# Aurvenik · v0.1 counter demo
+# Aurvenik · v0.1.1 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses a fixed sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -22,12 +22,27 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 
 If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary.
 
-## Data and local AI
+## Configure your counter
+
+Open **Settings** beside **Sales**. Each section has its own **Save changes** button. Saved settings stay in the local database after a restart.
+
+- **General** sets the business name, contact details and default order type. An order already in the basket keeps its current type.
+- **Receipts** lets you preview the footer and choose whether to show contact details. Previous receipts keep the details recorded at checkout.
+- **AI** lets you connect to Ollama or turn off prompt handling. **Ask AI → AI settings** opens the same page.
+
+### Connect a local model
+
+1. Run Ollama with a locally installed model that supports structured JSON. On the Ollama host, set `OLLAMA_NO_CLOUD=1` and restart the daemon. Use a trusted network.
+2. In **Settings → AI**, use `http://127.0.0.1:11434` if Ollama runs on the Aurvenik host. For another computer on the LAN, enter its private IP and port.
+3. Select **Test connection** to check the installed models. This sends no sales data and leaves the saved configuration unchanged. Choose a listed model, turn on **Enable AI** and **Save changes**.
+4. Open **Ask AI** and ask “What are today's sales?” Compare the total and order count with **Sales**. The model classifies your question. Aurvenik reads the figures from the same operation as the Sales screen. If Ollama is offline, use **View today’s sales directly**.
+
+Existing installations can use `OLLAMA_URL` and `OLLAMA_MODEL` as initial defaults. Your first save in **AI** takes precedence over both variables, including when you disable the assistant. Provider API keys and printer setup are outside this release.
+
+## Local data
 
 - Use sample data only. This version assumes one trusted operator. It has no staff login, tax invoicing or physical payment processing. Keep the server on loopback.
 - A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at midnight in India. Set `PORT` to change ports.
-- **Ask AI** offers a direct sales lookup without a model. To enable natural language, set both `OLLAMA_URL` and `OLLAMA_MODEL` in the server process environment before launch. Use a loopback or private IP endpoint and the name of a locally installed model supporting structured JSON. On the Ollama host, set `OLLAMA_NO_CLOUD=1` and restart the daemon. Use a trusted network.
-- Try “What are today's sales?” The model classifies the prompt. The app reads the figures from the same sales operation as the screen. An invalid or unavailable response never initiates a payment or forwards the request to a cloud provider.
 
 ## Verify
 
@@ -35,9 +50,9 @@ If the response is lost, use **Retry checkout** in the same tab. This reuses the
 | --- | --- |
 | `pnpm lint` | TypeScript lint and unit size warnings |
 | `pnpm build` | Type checking and production UI bundle |
-| `pnpm test` | Database, checkout API and simulated model responses |
-| `pnpm test:e2e` | Desktop and mobile browser flows with isolated sales |
+| `pnpm test` | Database, checkout and settings APIs, and simulated model responses |
+| `pnpm test:e2e` | Desktop and mobile flows with isolated settings and sales |
 
 For browser tests, use system Chromium on Linux, set `CHROMIUM_EXECUTABLE_PATH`, or run `pnpm exec playwright install chromium` once. The test database lives in a temporary directory.
 
-[Product vision](docs/PLAN.md) · [Architecture](docs/TECHNOLOGY-ARCHITECTURE.md) · [Checkout brief](docs/10-modules/18-pos/v0.1-counter-sale.md) · [Progress](docs/18-progress/current-status.md)
+[Product vision](docs/PLAN.md) · [Architecture](docs/TECHNOLOGY-ARCHITECTURE.md) · [Checkout brief](docs/10-modules/18-pos/v0.1-counter-sale.md) · [Settings brief](docs/09-core/configuration/counter-settings.md) · [Progress](docs/18-progress/current-status.md)

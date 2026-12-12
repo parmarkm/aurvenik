@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
 import { catalog } from '../shared/catalog'
 import { checkout, ApiError } from './api'
@@ -16,10 +16,10 @@ function newId() {
   return hex.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5')
 }
 
-function initialOrder(): Checkout {
+function initialOrder(service: Checkout['service']): Checkout {
   const stored = sessionStorage.getItem(key)
   if (stored) return checkoutSchema.parse(JSON.parse(stored))
-  return { items: [], service: 'Dine in', operationId: newId() }
+  return { items: [], service, operationId: newId() }
 }
 
 export function adjust(items: OrderItem[], productId: string, by: number): OrderItem[] {
@@ -79,9 +79,14 @@ function usePayment(order: Checkout, reset: () => void) {
   return { payment, receipt, pay, confirm: () => setPayment('confirm'), cancel }
 }
 
-export function useOrder() {
-  const [order, setOrder] = useState(initialOrder)
-  const payment = usePayment(order, () => setOrder(initialOrder()))
+export function useOrder(defaultService: Checkout['service']) {
+  const [order, setOrder] = useState(() => initialOrder(defaultService))
+  const clear = () => setOrder(initialOrder(defaultService))
+  const payment = usePayment(order, clear)
+  useEffect(() => {
+    setOrder(previous => previous.items.length || previous.service === defaultService
+      ? previous : { ...previous, service: defaultService })
+  }, [defaultService])
   const lines = order.items.map(orderedLine)
   const change = (productId: string, by: number) => setOrder(previous =>
     ({ ...previous, items: adjust(previous.items, productId, by) }))
@@ -90,7 +95,7 @@ export function useOrder() {
   return {
     ...order, ...payment, lines, amount: sum(lines), change, setService,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    clear: () => setOrder({ ...order, items: [] }),
+    clear,
   }
 }
 

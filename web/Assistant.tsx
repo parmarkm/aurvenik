@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp, Settings, Sparkles } from 'lucide-react'
 import type { DailyTotal } from '../shared/contracts'
 import { Modal, type Close } from './Modal'
 import { ApiError, ask, status, today } from './api'
@@ -21,7 +21,20 @@ function useLookup() {
   return {busy, error, result, lookup}
 }
 
-export function Assistant({ close }: {close: Close}) {
+type Props = {close: Close; openSettings: () => void}
+
+type ActionProps = Props & Pick<ReturnType<typeof useLookup>, 'busy' | 'lookup'>
+
+function AssistantActions({ close, openSettings, busy, lookup }: ActionProps) {
+  return <>
+    <button className="secondary" onClick={() => lookup(today)} disabled={busy}>View today’s sales directly</button>
+    <button className="assistant-settings" onClick={() => { close(); openSettings() }}>
+      <Settings size={17}/>AI settings
+    </button>
+  </>
+}
+
+export function Assistant({ close, openSettings }: Props) {
   const [configured, configure] = useState<boolean>()
   const [prompt, setPrompt] = useState('What are today’s sales?')
   const {busy, error, result, lookup} = useLookup()
@@ -29,7 +42,7 @@ export function Assistant({ close }: {close: Close}) {
 
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
-    {configured === false && <p>The local AI model isn’t configured. You can still look up sales directly.</p>}
+    {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}
     {configured && <form className="question" onSubmit={e => {
       e.preventDefault()
       if (!busy && prompt.trim()) lookup(() => ask(prompt))
@@ -43,6 +56,6 @@ export function Assistant({ close }: {close: Close}) {
     {busy && <p role="status">Checking…</p>}
     {result && <div className="answer" role="status">Today’s sales
       <strong>{money(result.total)}</strong>{result.count} {result.count === 1 ? 'order' : 'orders'} · {result.day}</div>}
-    <button className="secondary" onClick={() => lookup(today)} disabled={busy}>View today’s sales directly</button>
+    <AssistantActions close={close} openSettings={openSettings} busy={busy} lookup={lookup}/>
   </Modal>
 }

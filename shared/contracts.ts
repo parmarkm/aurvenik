@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { ReceiptInfo } from './settings'
 
 // All prices and totals are integer paise.
 export type Product = { id: string; name: string; category: string; price: number }
@@ -19,6 +20,7 @@ export type Checkout = z.infer<typeof checkoutSchema>
 export type OrderItem = Checkout['items'][number]
 export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
 export type Sale = {
+  receiptInfo?: ReceiptInfo
   operationId: string
   number: number
   createdAt: string

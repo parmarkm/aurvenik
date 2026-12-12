@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ChartNoAxesCombined, Sparkles, Store } from 'lucide-react'
+import { ChartNoAxesCombined, Settings, Sparkles, Store } from 'lucide-react'
+import type { Section } from '../shared/settings'
+import { useSettings, type Preferences } from './settings/useSettings'
+import { SettingsPage } from './settings/SettingsPage'
 import { Menu } from './Menu'
 import { Cart } from './Cart'
 import { useOrder } from './order'
@@ -7,8 +10,12 @@ import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
-type Page = 'Point of sale' | 'Sales'
+type Page = 'Point of sale' | 'Sales' | Section
 type HeaderProps = { page: Page; go: (page: Page) => void; ask: () => void }
+
+function isSettings(page: Page): page is Section {
+  return page !== 'Point of sale' && page !== 'Sales'
+}
 
 function Header({ page, go, ask }: HeaderProps) {
   return <header className="app-header">
@@ -20,6 +27,9 @@ function Header({ page, go, ask }: HeaderProps) {
       <button aria-pressed={page === 'Sales'} onClick={() => go('Sales')}>
         <ChartNoAxesCombined/> Sales
       </button>
+      <button aria-pressed={isSettings(page)} onClick={() => go(isSettings(page) ? page : 'general')}>
+        <Settings/> Settings
+      </button>
     </nav>
     <div className="header-end">
       <span className="local-label"><span/>Local demo</span>
@@ -28,23 +38,36 @@ function Header({ page, go, ask }: HeaderProps) {
   </header>
 }
 
-export function App() {
+function useNavigation(prefs: Preferences) {
   const [page, setPage] = useState<Page>('Point of sale')
-  const [assistant, setAssistant] = useState(false)
   const [mobileCart, setMobileCart] = useState(false)
-  const order = useOrder()
-  const go = (p: Page) => { setPage(p); setMobileCart(false) }
+  useEffect(() => { document.title = 'Aurvenik · ' + (isSettings(page) ? 'Settings' : page) }, [page])
+  function go(next: Page) {
+    if (prefs.busy || (page === next && isSettings(page))) return
+    if (prefs.dirty && !window.confirm('Discard unsaved changes?')) return
+    prefs.discard()
+    setPage(next)
+    setMobileCart(false)
+  }
+  return { page, go, mobileCart, setMobileCart }
+}
+
+export function App() {
+  const prefs = useSettings()
+  const { page, go, mobileCart, setMobileCart } = useNavigation(prefs)
+  const [assistant, setAssistant] = useState(false)
+  const order = useOrder(prefs.current.general.defaultService)
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
-  useEffect(() => { document.title = 'Aurvenik · ' + page }, [page])
 
   return <>
     <Header page={page} go={go} ask={() => setAssistant(true)}/>
-    {page === 'Sales' ? <Sales/> :
+    {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
+      page === 'Sales' ? <Sales/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} showCart={() => setMobileCart(true)}/>
         <Cart order={order} back={() => setMobileCart(false)}/>
       </main>}
-    {assistant && <Assistant close={() => setAssistant(false)}/>}
+    {assistant && <Assistant close={() => setAssistant(false)} openSettings={() => go('ai')}/>}
     <CheckoutDialogs order={order} close={closePayment}/>
   </>
 }

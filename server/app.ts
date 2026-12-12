@@ -2,9 +2,10 @@ import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { checkoutSchema } from '../shared/contracts'
 import { askSales } from './assistant'
+import { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today'>
+type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings'>
 type Assistant = Parameters<typeof askSales>[2]
 
 const question = z.strictObject({ prompt: z.string().trim().min(1).max(500) })
@@ -42,7 +43,8 @@ function protectRequests(app: FastifyInstance) {
 export function buildApp(store: Store, assistant?: Assistant) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
-  app.get('/api/status', async () => ({ assistant: Boolean(assistant) }))
+  const currentAI = registerSettings(app, store.settings, assistant)
+  app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
     const input = checkoutSchema.safeParse(request.body)
@@ -52,8 +54,9 @@ export function buildApp(store: Store, assistant?: Assistant) {
   app.post('/api/assistant', async (request, reply) => {
     const input = question.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
-    if (!assistant) return fail(reply, 503)
-    return askSales(input.data.prompt, store.today, assistant)
+    const config = await currentAI()
+    if (!config.enabled) return fail(reply, 503)
+    return askSales(input.data.prompt, store.today, config)
   })
   return app
 }

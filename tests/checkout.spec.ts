@@ -69,3 +69,86 @@ test('mobile search, order correction and cancellation work without a model', as
   await button(page, 'View today’s sales directly').click()
   await expect(page.getByRole('status')).toContainText('₹')
 })
+
+async function snapshotSettings(page: Page, sections: string[]) {
+  const settings = await (await page.request.get('/api/settings')).json()
+  return async () => {
+    for (const key of sections) {
+      const result = await page.request.put('/api/settings/' + key, { data: settings[key] })
+      await expect(result).toBeOK()
+    }
+  }
+}
+
+async function saveSettings(page: Page) {
+  await button(page, 'Save changes').click()
+  await expect(page.getByText('Changes saved', { exact: true })).toBeVisible()
+}
+
+test('settings preserve the current basket and apply the new service to the next order', async ({ page }) => {
+  const restore = await snapshotSettings(page, ['general', 'receipt'])
+  try {
+    await page.goto('/')
+    await addOrder(page)
+    await button(page, 'Settings').click()
+    await page.getByLabel('Business name').fill('Cedar Café')
+    await button(page, 'Takeaway').click()
+    await saveSettings(page)
+    await button(page, 'Receipts').click()
+    await page.getByLabel('Receipt footer').fill('See you soon!')
+    await saveSettings(page)
+    await button(page, 'Point of sale').click()
+    await expect(button(page, 'Dine in')).toHaveAttribute('aria-pressed', 'true')
+    await payCash(page)
+    const receipt = page.getByRole('dialog')
+    await expect(receipt).toContainText('Cedar Café')
+    await expect(receipt).toContainText('₹180')
+    await expect(receipt).toContainText('See you soon!')
+    await button(page, 'New order').click()
+    await expect(button(page, 'Takeaway')).toHaveAttribute('aria-pressed', 'true')
+  } finally {
+    await restore()
+  }
+})
+
+async function chooseLocalModel(page: Page) {
+  const baseUrl = 'http://192.168.1.50:11434'
+  await page.route('**/api/settings/ai/test', route => {
+    expect(route.request().postDataJSON()).toEqual({ baseUrl })
+    return route.fulfill({ json: { models: ['qwen3:4b'] } })
+  })
+  const server = page.getByLabel('Ollama server URL')
+  await server.fill('https://example.com')
+  await button(page, 'Test connection').click()
+  await expect(page.getByRole('alert')).toContainText('private IP')
+  await server.fill(baseUrl)
+  await button(page, 'Test connection').click()
+  await button(page, 'qwen3:4b').click()
+  await expect(page.getByLabel('Model name')).toHaveValue('qwen3:4b')
+}
+
+test('mobile AI settings allow discarding drafts and enabling or disabling the assistant', async ({ page }) => {
+  const restore = await snapshotSettings(page, ['ai'])
+  try {
+    await page.setViewportSize({ width: 375, height: 740 })
+    await page.goto('/')
+    await button(page, 'Ask AI').click()
+    await button(page, 'AI settings').click()
+    const toggle = page.getByRole('switch', { name: 'Enable AI' })
+    await toggle.click()
+    await button(page, 'Discard').click()
+    await expect(toggle).not.toBeChecked()
+    await toggle.click()
+    await chooseLocalModel(page)
+    await saveSettings(page)
+    await button(page, 'Ask AI').click()
+    await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible()
+    await button(page, 'Close').click()
+    await toggle.click()
+    await saveSettings(page)
+    await button(page, 'Ask AI').click()
+    await expect(page.getByRole('dialog')).toContainText('isn’t configured')
+  } finally {
+    await restore()
+  }
+})

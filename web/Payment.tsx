@@ -3,6 +3,7 @@ import type { Sale, SaleLine } from '../shared/contracts'
 import type { Order } from './order'
 import { Modal, type Close } from './Modal'
 import { money, time, receiptNumber } from './format'
+import { ReceiptHeader, ReceiptFooter } from './ReceiptBrand'
 
 function Breakdown({ lines, total }: { lines: SaleLine[]; total: number }) {
   return <div className="breakdown">
@@ -21,13 +22,14 @@ export function Receipt({sale, close, paid}: ReceiptProps) {
   const id = receiptNumber(sale.number)
   return <Modal title={paid ? 'Payment complete' : 'Receipt ' + id} close={close}>
     <div className="receipt">
-      <img src="/brand.svg" alt=""/><h3>Aurvenik</h3>
+      <ReceiptHeader info={sale.receiptInfo}/>
       <p>Demo receipt {id} · {sale.service}</p>
       <p>{sale.createdAt && new Date(sale.createdAt).toLocaleDateString('en-IN', {
         day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
       })} · {time(sale.createdAt)} IST</p>
       <Breakdown lines={sale.lines} total={sale.total}/>
       <div className="payment-status"><CircleCheck size={17}/> Paid in cash</div>
+      <ReceiptFooter info={sale.receiptInfo}/>
     </div>
     <button className="primary" onClick={close}>{paid ? 'New order' : 'Done'}</button>
   </Modal>

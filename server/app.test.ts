@@ -36,7 +36,10 @@ test('with no model, cash checkout succeeds, retries return one receipt and chan
 })
 
 function mockCounter() {
-  const store = { checkout: vi.fn(), today: vi.fn(async () => ({ ...figures, sales: [] })) }
+  const store = {
+    checkout: vi.fn(), today: vi.fn(async () => ({ ...figures, sales: [] })),
+    settings: { read: async () => ({}), write: vi.fn() },
+  }
   const app = buildApp(store, { baseUrl: 'http://localhost:11434', model: 'demo' })
   onTestFinished(async () => { await app.close() })
   return { app, store }

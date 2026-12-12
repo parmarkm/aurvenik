@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, test } from 'vitest'
+import { PGlite } from '@electric-sql/pglite'
+import { expect, onTestFinished, test } from 'vitest'
 import type { Checkout } from '../../shared/contracts'
+import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { openStore } from './index'
 
 type Store = Awaited<ReturnType<typeof openStore>>
@@ -86,3 +88,72 @@ test('midnight in India starts a new day and retrying yesterday’s checkout doe
     expect(await store.today()).toEqual({ day: '2026-12-13', total: 18000, count: 1, sales: [saleToday] })
   }, undefined, () => now)
 }, 15000)
+
+async function scratchDirectory() {
+  const dir = await mkdtemp(join(tmpdir(), 'aurvenik-settings-'))
+  onTestFinished(() => rm(dir, { recursive: true, force: true }))
+  return dir
+}
+
+const general = { ...defaultSettings.general, businessName: 'Bean', address: '42 Main St', phone: '12345' }
+const receipt = { footer: 'Thank you!', showContact: false }
+const ai = { enabled: true, baseUrl: 'http://localhost:11434', model: 'local-model' }
+
+test('only explicitly saved sections persist, and resaving one preserves the others', async () => {
+  const dir = await scratchDirectory()
+  await withStore(async ({ settings }) => {
+    expect(await settings.read()).toEqual({})
+    await settings.write('receipt', receipt)
+    expect(await settings.read()).toEqual({ receipt })
+    await Promise.all([settings.write('ai', ai), settings.write('general', general)])
+    await settings.write('receipt', receipt)
+    expect(await settings.read()).toEqual({ general, receipt, ai })
+  }, dir)
+  const restored = await withStore(store => store.settings.read(), dir)
+  expect(restored).toEqual({ general, receipt, ai })
+}, 30000)
+
+test('receipts retain their original details after changing settings and restarting', async () => {
+  const dir = await scratchDirectory()
+  const input = order()
+  const clock = () => new Date('2026-12-12T12:00:00Z')
+  const first = await withStore(async ({ settings, checkout }) => {
+    await settings.write('general', general)
+    const sale = await checkout(input)
+    expect(sale.receiptInfo).toEqual(receiptInfo({ general, receipt: defaultSettings.receipt }))
+    await settings.write('general', { ...general, businessName: 'New name' })
+    await settings.write('receipt', receipt)
+    await settings.write('ai', ai)
+    return sale
+  }, dir, clock)
+  await withStore(async store => {
+    expect(await store.checkout(input)).toEqual(first)
+    expect((await store.today()).sales).toEqual([first])
+    const second = await store.checkout(order())
+    expect(second.receiptInfo).toEqual({
+      businessName: 'New name', address: '', phone: '', footer: 'Thank you!',
+    })
+    expect(JSON.stringify(second)).not.toContain(ai.baseUrl)
+    expect(JSON.stringify(second)).not.toContain(ai.model)
+  }, dir, clock)
+}, 30000)
+
+test('reopening a legacy sale never adds current receipt settings', async () => {
+  const dir = await scratchDirectory()
+  const input = order()
+  const clock = () => new Date('2026-12-12T12:00:00Z')
+  const sale = await withStore(store => store.checkout(input), dir, clock)
+  expect(sale.receiptInfo).toEqual(receiptInfo(defaultSettings))
+  const client = new PGlite(dir)
+  try {
+    await client.exec("UPDATE counter_sales SET receipt = receipt - 'receiptInfo'")
+  } finally {
+    await client.close()
+  }
+  delete sale.receiptInfo
+  await withStore(async store => {
+    await store.settings.write('general', general)
+    expect(await store.checkout(input)).toStrictEqual(sale)
+    expect((await store.today()).sales).toStrictEqual([sale])
+  }, dir, clock)
+}, 30000)

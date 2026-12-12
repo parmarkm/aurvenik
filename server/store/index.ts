@@ -5,6 +5,8 @@ import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { catalog } from '../../shared/catalog'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
+import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { createSettings, readSettings, settingsStore } from './settings'
 
 type Clock = () => Date
 type Receipt = Omit<Sale, 'number' | 'operationId'>
@@ -74,11 +76,13 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
     if (prior) return replay(prior, key)
 
     const now = clock()
+    const saved = await readSettings(tx)
+    const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
       operationId,
       fingerprint: key,
       businessDay: calendar.format(now),
-      receipt: makeReceipt(input, now),
+      receipt: { ...makeReceipt(input, now), receiptInfo: snapshot },
     }).returning()
     if (!row) throw new Error('Missing receipt after checkout.')
     return readSale(row)
@@ -99,12 +103,14 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   const db = drizzle(client)
   try {
     await db.execute(createSales)
+    await db.execute(createSettings)
   } catch (error) {
     await client.close()
     throw error
   }
 
   return {
+    settings: settingsStore(db),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),
     close: () => client.close(),
