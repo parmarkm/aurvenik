@@ -5,7 +5,7 @@ import { newId } from '../operation'
 export type Card = { product: MenuProduct; recipe?: Recipe }
 export type Proposal = Omit<RecipeEdit, 'operationId'>
 type Line = { name: string; grams: string }
-type Draft = { action: 'create'; lines: Line[] } | { action: 'set'; line: Ingredient; grams: string }
+type Draft = { action: 'create'; lines: Line[] } | { action: 'set'; line: Ingredient; grams: string } | { action: 'yield'; units: string }
 export type Editor = Card & { menuRevision: number; ai: boolean; draft: Draft }
 export type Fields = { draft: Draft; update: (draft: Draft) => void }
 
@@ -13,6 +13,10 @@ export function manual(card: Card, menuRevision: number, line?: Ingredient): Edi
   const draft: Draft = line ? { action: 'set', line, grams: '' } :
     { action: 'create', lines: [{ name: '', grams: '' }] }
   return { ...card, menuRevision, ai: false, draft }
+}
+
+export function manualYield(card: Card, menuRevision: number): Editor {
+  return { ...card, menuRevision, ai: false, draft: { action: 'yield', units: String(card.recipe?.yieldUnits ?? '') } }
 }
 
 export function suggested(cards: Card[], menuRevision: number, proposal: Proposal): Editor {
@@ -26,6 +30,7 @@ export function suggested(cards: Card[], menuRevision: number, proposal: Proposa
     const lines = change.ingredients.map(({ name, grams }) => ({ name, grams: String(grams) }))
     return { ...card, menuRevision, ai: true, draft: { action: 'create', lines } }
   }
+  if (change.action === 'yield') return { ...card, menuRevision, ai: true, draft: { action: 'yield', units: String(change.units) } }
   const line = card.recipe?.ingredients.find(item => item.id === change.ingredientId)
   if (!line) throw new Error('Refresh the recipe and choose an ingredient.')
   return { ...card, menuRevision, ai: true, draft: { action: 'set', line, grams: String(change.grams) } }
@@ -39,6 +44,7 @@ function grams(value: string) {
 }
 
 function readChange(draft: Draft) {
+  if (draft.action === 'yield') return { action: 'yield', units: /^\d+$/.test(draft.units) ? Number(draft.units) : 0 }
   if (draft.action === 'set') {
     return { action: 'set', ingredientId: draft.line.id, expectedGrams: draft.line.grams, grams: grams(draft.grams) }
   }

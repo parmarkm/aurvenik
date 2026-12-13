@@ -47,6 +47,7 @@ export type BatchPlan = BatchInput & {
   number: number
   name: string
   ingredients: Recipe['ingredients']
+  yieldUnits?: number
   expiry: string
   waste?: WasteRecord[]
   replenishments?: Replenishment[]

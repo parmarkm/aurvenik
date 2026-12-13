@@ -5,7 +5,7 @@ import { Photo } from '../Photo'
 import type { Card } from './draft'
 
 type Library = { cards: Card[]; current: Card; select: (productId: string) => void }
-type Details = { card: Card; open: (line?: Ingredient) => void }
+type Details = { card: Card; open: (line?: Ingredient) => void; editYield: () => void }
 
 function MenuChoice({ current, cards, select }: Library) {
   return <label className="recipe-choice">Menu item
@@ -56,7 +56,7 @@ function List({ lines, edit }: { lines: Ingredient[]; edit: (line: Ingredient) =
   </>
 }
 
-export function RecipeDetails({ card: { product, recipe }, open }: Details) {
+export function RecipeDetails({ card: { product, recipe }, open, editYield }: Details) {
   return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
     <div className="recipe-product">
       <Photo id={product.id} name={product.name}/>
@@ -65,6 +65,10 @@ export function RecipeDetails({ card: { product, recipe }, open }: Details) {
       </div>
     </div>
     {recipe && (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') && <p className="recipe-notice">Sample recipe for practice only.</p>}
+    {recipe && <div className="recipe-sum">
+      <span>Recipe yield <strong>{recipe.yieldUnits ? recipe.yieldUnits + ' units' : 'Not set'}</strong></span>
+      <button className="secondary" onClick={editYield}>Set recipe yield</button>
+    </div>}
     {recipe ? <List lines={recipe.ingredients} edit={open}/> :
       <div className="recipe-new">
         <BookOpen size={32}/>

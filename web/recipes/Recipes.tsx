@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import type { Recipe } from '../../shared/recipes'
 import type { MenuState } from '../products/useMenu'
-import { manual, suggested, type Editor, type Proposal } from './draft'
+import { manual, manualYield, suggested, type Editor, type Proposal } from './draft'
 import { Book, RecipeDetails } from './Book'
 import { RecipeEditor } from './RecipeEditor'
 import { RecipePrompt } from './RecipePrompt'
@@ -63,7 +63,8 @@ function Library({ menu, enabled, settings, book }: View) {
     </div>)}
     <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>
-      <RecipeDetails card={current} open={line => open(manual(current, menu.data.revision, line))}/>
+      <RecipeDetails card={current} open={line => open(manual(current, menu.data.revision, line))}
+        editYield={() => open(manualYield(current, menu.data.revision))}/>
     </div>
   </>
 }

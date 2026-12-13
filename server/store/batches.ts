@@ -57,12 +57,12 @@ function snapshot(input: BatchInput, name: string, recipe?: Recipe): Snapshot {
   if (recipe.revision !== recipeRevision) {
     throw new BatchError('The recipe changed. Review the latest ingredients.', 409)
   }
-  // Recipe yield is unknown. Preserve the ingredient list at the reviewed
-  // revision without inferring ingredient use from the number of packets.
+  // Keep the reviewed recipe revision and yield with the plan.
   return {
     productId, menuRevision, recipeRevision, quantity, manufactured, days, name,
     expiry: expiryDate(manufactured, days),
     ingredients: recipe.ingredients,
+    ...(recipe.yieldUnits ? { yieldUnits: recipe.yieldUnits } : {}),
   }
 }
 

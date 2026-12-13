@@ -11,12 +11,12 @@ export function button(page: Page, name: string) {
   return page.getByRole('button', { name, exact: true })
 }
 
-export async function setup(page: Page, loseReply = false) {
+export async function setup(page: Page, loseReply = false, yieldUnits?: number) {
   const writes: BatchInput[] = []
   const plans: BatchPlan[] = []
   const book = { plans, today: draft.manufactured }
   const menu = { revision: 4, products: catalog.map(item => ({ ...item, active: true })) }
-  const recipes = [{ productId: 'bread', revision: 2, ingredients }]
+  const recipes = [{ productId: 'bread', revision: 2, ingredients, yieldUnits }]
   const ai = { ...defaultSettings.ai, enabled: true, model: 'default', catalog: 'info' }
   await page.route('**/api/settings', route => route.fulfill({ json: { ...defaultSettings, ai } }))
   await page.route('**/api/menu', route => route.fulfill({ json: menu }))
@@ -26,7 +26,7 @@ export async function setup(page: Page, loseReply = false) {
     expect(route.request().method()).toBe('PUT')
     const edit = batchInputSchema.parse(route.request().postDataJSON())
     writes.push(edit)
-    if (!plans.length) plans.push({ ...edit, name: 'Sourdough Loaf', number: 1, expiry: '2027-01-05', ingredients })
+    if (!plans.length) plans.push({ ...edit, name: 'Sourdough Loaf', number: 1, expiry: '2027-01-05', ingredients, yieldUnits })
     if (loseReply && writes.length === 1) return route.abort()
     return route.fulfill({ json: plans[0] })
   })

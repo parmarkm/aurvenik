@@ -38,6 +38,7 @@ function Preview({ change, editor }: { change: RecipeEdit['change']; editor: Edi
       {change.ingredients.map(({ name, grams }) => <li key={name}><b>{name}</b><span>{grams} g</span></li>)}
     </ul>
   }
+  if (change.action === 'yield') return <p>Recipe yield · {editor.recipe?.yieldUnits ?? 'Not set'} → {change.units} finished units</p>
   const ingredient = editor.recipe?.ingredients.find(item => item.id === change.ingredientId)
   return <div className="recipe-before">
     <b>{ingredient?.name}</b>
@@ -48,7 +49,7 @@ function Preview({ change, editor }: { change: RecipeEdit['change']; editor: Edi
 type Actions = { busy: boolean; retry: boolean; edit?: RecipeEdit; back: () => void; send: () => void }
 
 function Buttons({ busy, retry, edit, back, send }: Actions) {
-  const label = edit?.change.action === 'set' ? 'Save change' : 'Save recipe'
+  const label = edit && edit.change.action !== 'create' ? 'Save change' : 'Save recipe'
   return <div className="actions">
     <button type="button" className="secondary" disabled={busy} onClick={back}>
       {edit && !retry ? 'Back' : 'Cancel'}
@@ -80,11 +81,11 @@ function useEditor({ editor, saved, close }: Props) {
 export function RecipeEditor(props: Props) {
   const { editor, close } = props
   const { edit, draft, update, busy, error, retry, back, submit } = useEditor(props)
-  const title = draft.action === 'set' ? 'Change weight' : 'New recipe'
+  const title = draft.action === 'yield' ? 'Set recipe yield' : draft.action === 'set' ? 'Change weight' : 'New recipe'
   return <Modal title={edit ? 'Review recipe' : title} close={busy ? undefined : close}>
     <div className="recipe-editor">
       <h3>{editor.product.name}</h3>
-      {editor.ai && <p className="recipe-notice">Unverified AI suggestion. Have your kitchen check every ingredient and weight.</p>}
+      {editor.ai && draft.action !== 'yield' && <p className="recipe-notice">Unverified AI suggestion. Have your kitchen check every ingredient and weight.</p>}
       {edit ? <Preview editor={editor} change={edit.change}/> : <Ingredients draft={draft} update={update}/>}
       {error && <p role="alert">{error}</p>}
       <Buttons busy={busy} retry={retry} edit={edit} back={back} send={submit}/>

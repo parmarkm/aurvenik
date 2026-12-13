@@ -1,3 +1,4 @@
+import { yieldUnitsSchema } from './recipeYield'
 import { z } from 'zod'
 import { menuKey as ingredientKey, menuProductSchema } from './products'
 
@@ -19,7 +20,7 @@ export const ingredientInputSchema = z.strictObject({
 })
 
 export type Ingredient = z.infer<typeof ingredientInputSchema> & { id: string }
-export type Recipe = { productId: string; revision: number; ingredients: Ingredient[] }
+export type Recipe = { productId: string; revision: number; ingredients: Ingredient[]; yieldUnits?: number }
 
 export const ingredientListSchema = z.array(ingredientInputSchema).min(1).max(40).refine(
   ingredients => new Set(ingredients.map(line => ingredientKey(line.name))).size === ingredients.length,
@@ -30,6 +31,7 @@ const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)
 
 export const recipeChangeSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('create'), ingredients: ingredientListSchema }),
+  z.strictObject({ action: z.literal('yield'), units: yieldUnitsSchema }),
   z.strictObject({
     action: z.literal('set'),
     ingredientId: id,
@@ -51,6 +53,11 @@ export type RecipeEdit = z.infer<typeof recipeEditSchema>
 export function validateRecipeChange(current: Recipe | undefined, change: RecipeEdit['change']) {
   if (change.action === 'create') {
     if (current) throw new RecipeError('This item already has a recipe. Edit its ingredients instead.', 409)
+    return
+  }
+  if (change.action === 'yield') {
+    if (!current) throw new RecipeError('Save the recipe before setting its yield.', 400)
+    if (current.yieldUnits === change.units) throw new RecipeError('The recipe already has that yield.', 400)
     return
   }
   const line = current?.ingredients.find(ingredient => ingredient.id === change.ingredientId)

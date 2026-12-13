@@ -7,7 +7,7 @@ import { newId } from '../operation'
 export type Suggestion = Omit<BatchInput, 'operationId'>
 export type Draft = { productId: string; quantity: string; days: string }
 export type Basis = { menu: MenuData; recipes: Recipe[]; today: string }
-export type Snapshot = Pick<BatchPlan, 'name' | 'ingredients' | 'expiry'> & Suggestion
+export type Snapshot = Pick<BatchPlan, 'name' | 'ingredients' | 'expiry' | 'yieldUnits'> & Suggestion
 export type Review = { input: BatchInput; details: Snapshot }
 const stale = 'The date, menu or recipe changed. Close this window and refresh batches.'
 
@@ -21,7 +21,7 @@ export function snapshot(data: Basis, input: Suggestion): Snapshot {
   const recipe = data.recipes.find(r => r.productId === input.productId)
   if (!product || !recipe || recipe.revision !== input.recipeRevision ||
     data.menu.revision !== input.menuRevision || data.today !== input.manufactured) throw new Error(stale)
-  return { ...input, name: product.name, ingredients: recipe.ingredients, expiry: expiryDate(data.today, input.days) }
+  return { ...input, name: product.name, ingredients: recipe.ingredients, yieldUnits: recipe.yieldUnits, expiry: expiryDate(data.today, input.days) }
 }
 
 function whole(value: string, last: number, unit: string) {

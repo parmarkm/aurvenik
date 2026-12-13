@@ -14,6 +14,7 @@ const versions = pgTable('counter_recipe_history', {
   fingerprint: text('fingerprint').notNull(),
   productId: text('product_id').notNull(),
   revision: integer('revision').notNull(),
+  yieldUnits: integer('yield_units'),
   ingredients: jsonb('ingredients').$type<Recipe['ingredients']>().notNull(),
 })
 
@@ -57,13 +58,14 @@ export async function createRecipes(db: PgliteDatabase) {
       UNIQUE (product_id, revision)
     )
   `)
+  await db.execute(sql`ALTER TABLE counter_recipe_history ADD COLUMN IF NOT EXISTS yield_units integer CHECK (yield_units BETWEEN 1 AND 999)`)
   const menu = await readMenu(db)
   await seed(db, menu, cake, 'Pineapple Cake')
   await seed(db, menu, bread, 'Sourdough Loaf')
 }
 
-function recipe({ productId, revision, ingredients }: typeof versions.$inferSelect): Recipe {
-  return { productId, revision, ingredients }
+function recipe({ productId, revision, ingredients, yieldUnits }: typeof versions.$inferSelect): Recipe {
+  return { productId, revision, ingredients, ...(yieldUnits === null ? {} : { yieldUnits }) }
 }
 
 export async function readRecipe(db: Pick<PgliteDatabase, 'select'>, productId: string) {
@@ -93,11 +95,14 @@ function nextVersion(edit: RecipeEdit, current?: Recipe): Recipe {
   }
   const { productId, change } = edit
   validateRecipeChange(current, change)
+  if (change.action === 'yield' && current) {
+    return { ...current, revision: edit.revision + 1, yieldUnits: change.units }
+  }
   const ingredients = change.action === 'create'
     ? change.ingredients.map(line => ({ ...line, id: randomUUID() }))
-    : (current?.ingredients ?? []).map(line => line.id === change.ingredientId
+    : (current?.ingredients ?? []).map(line => change.action === 'set' && line.id === change.ingredientId
       ? setIngredientMass(line, change.grams) : line)
-  return { productId, ingredients, revision: edit.revision + 1 }
+  return { productId, ingredients, revision: edit.revision + 1, ...(current?.yieldUnits ? { yieldUnits: current.yieldUnits } : {}) }
 }
 
 function replay(prior: typeof versions.$inferSelect, fingerprint: string) {

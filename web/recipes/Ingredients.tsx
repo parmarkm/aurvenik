@@ -23,6 +23,9 @@ function CreateLines({ lines, set }: { lines: Inputs; set: (lines: Inputs) => vo
 }
 
 export function Ingredients({ draft, update }: Fields) {
+  if (draft.action === 'yield') return <label>Finished units per recipe
+    <input autoFocus inputMode="numeric" value={draft.units} onChange={event => update({ ...draft, units: event.target.value })}/>
+  </label>
   if (draft.action === 'create') {
     return <CreateLines lines={draft.lines} set={lines => update({ ...draft, lines })}/>
   }

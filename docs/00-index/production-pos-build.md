@@ -74,3 +74,7 @@ The expected counts include reserved, expired and pending-waste stock still on h
 ### Production readiness
 
 In v0.1.30 the chef opens a saved batch, enters an expected ready date and time in IST, and selects **Start production**. Batches show **Planned**, **In progress** or **Completed**. The chef can revise the estimate while the batch is underway. A prompt such as “Start batch #12, ready 2026-12-13 16:30 IST” opens the same ticket with the estimate filled in for review. Finished stock is recorded when confirming actual output. Ingredient shortages, recipe yield and capacity estimates are separate dependencies.
+
+### Recipe yield
+
+In v0.1.31 choose a saved recipe and select **Set recipe yield**, or ask “Set recipe yield for Sourdough Loaf to 8 units”. Enter the number of sale units made by the saved ingredient list and review the change before saving. New batch previews scale the ingredients to the planned count and round each requirement up to a whole gram. Saved batches retain the reviewed recipe and yield. Recipes without a yield still show their base quantities. Ingredient availability, packaging requirements and stock deductions are later steps.

@@ -1,3 +1,4 @@
+import { requestedRecipeYield } from '../../shared/recipeYield'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { z } from 'zod'
 import { requestedBranding } from '../../shared/brandingPrompt'
@@ -138,6 +139,7 @@ export async function askAssistant(
   config: ModelConfig,
   key?: string,
 ): Promise<AssistantAnswer> {
+  if (requestedRecipeYield(prompt)) return { task: 'recipe' }
   if (productionSchedulePrompt(prompt)) return { task: 'batch' }
   if (/^(?:open night close|start (?:the )?night close|review (?:the )?night close|sign (?:the )?night close)[.!]?$/i.test(prompt.trim())) return { task: 'closing' }
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')

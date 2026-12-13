@@ -1,8 +1,9 @@
+import { scaledGrams } from '../../shared/recipeYield'
 import { Photo } from '../Photo'
 import { displayDate, type Snapshot } from './model'
 
 export function PlanDetails({ details }: { details: Snapshot }) {
-  const { name, quantity, productId, manufactured, expiry, recipeRevision, ingredients } = details
+  const { name, quantity, productId, manufactured, expiry, recipeRevision, ingredients, yieldUnits } = details
   return <div className="batch-details">
     <div className="batch-product">
       <Photo id={productId} name={name}/>
@@ -13,7 +14,8 @@ export function PlanDetails({ details }: { details: Snapshot }) {
       <div>Projected expiry<strong>{displayDate(expiry)}</strong></div>
     </div>
     <div className="batch-recipe"><b>Ingredients</b><span>Recipe v{recipeRevision}</span></div>
-    <p>Weights are for one recipe. Scaling to the packet count requires a verified recipe yield.</p>
-    <ul>{ingredients.map(line => <li key={line.id}><span>{line.name}</span><b>{line.grams} g</b></li>)}</ul>
+    <p>{yieldUnits ? 'Requirements for ' + quantity + ' planned units, using a recipe yield of ' + yieldUnits +
+      '. Each ingredient is rounded up to a whole gram.' : 'Weights are for one recipe. Scaling to the packet count requires a verified recipe yield.'}</p>
+    <ul>{ingredients.map(line => <li key={line.id}><span>{line.name}</span><b>{yieldUnits ? scaledGrams(line.grams, quantity, yieldUnits) : line.grams} g</b></li>)}</ul>
   </div>
 }

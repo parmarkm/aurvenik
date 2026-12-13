@@ -14,6 +14,7 @@ function button(page: Page, name: string) {
 }
 
 function result({ change, productId, revision }: RecipeEdit): Recipe {
+  if (change.action === 'yield') return { productId, revision: revision + 1, ingredients: [egg], yieldUnits: change.units }
   const ingredients = change.action === 'set' ? [{ ...egg, grams: change.grams }] :
     change.ingredients.map((item, i) => ({ ...item, id: String(i) }))
   return { productId, revision: revision + 1, ingredients }
@@ -144,3 +145,28 @@ test('an AI reply arriving after a mobile menu change cannot reopen the old reci
   await button(page, 'Cancel').click()
   expect(writes).toHaveLength(0)
 })
+
+for (const ai of [true, false]) {
+  test((ai ? 'prompt' : 'manual') + ' yield uses the same reviewed recipe edit', async ({ page }) => {
+    const writes = await setup(page)
+    if (ai) {
+      await page.route('**/api/assistant/recipe', route => route.fulfill({
+        json: { ...cake, menuRevision: 5, change: { action: 'yield', units: 8 } },
+      }))
+      await ask(page, 'Set recipe yield for Pineapple Cake to 8 units')
+    } else {
+      await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))
+      await page.reload()
+      await button(page, 'Recipes').click()
+      await button(page, 'Set recipe yield').click()
+      await page.getByLabel('Finished units per recipe').fill('8')
+    }
+    await expect(page.getByLabel('Finished units per recipe')).toHaveValue('8')
+    await button(page, 'Review recipe').click()
+    await expect(page.getByRole('dialog')).toContainText('8 finished units')
+    expect(writes).toHaveLength(0)
+    await button(page, 'Save change').click()
+    await expect(page.getByText('8 units', { exact: true })).toBeVisible()
+    expect(writes[0]).toMatchObject({ ...cake, menuRevision: 5, change: { action: 'yield', units: 8 } })
+  })
+}
