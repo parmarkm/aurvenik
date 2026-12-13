@@ -1,3 +1,4 @@
+import type { WasteRecord } from './waste'
 import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
 import { recipeEditSchema, type Recipe } from './recipes'
@@ -46,6 +47,7 @@ export type BatchPlan = BatchInput & {
   name: string
   ingredients: Recipe['ingredients']
   expiry: string
+  waste?: WasteRecord[]
   replenishments?: Replenishment[]
   dispatches?: BatchDispatch[]
   receipts?: OutletReceipt[]

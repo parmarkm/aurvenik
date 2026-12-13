@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { BatchError, batchLocations } from '../../shared/batches'
+import { blockedWaste } from '../../shared/waste'
 import { outstanding, type ReplenishmentInput } from '../../shared/replenishment'
 import { plans } from './batches'
 
@@ -19,7 +20,7 @@ async function request(
     }
     if (snapshot.output.expiry < calendar.format(now)) throw new BatchError('The batch has expired.', 409)
     const pending = requests.reduce((total, item) => total + outstanding(item), 0)
-    if (input.quantity > batchLocations(snapshot).bakery - pending) {
+    if (input.quantity > batchLocations(snapshot).bakery - blockedWaste(snapshot, 'bakery') - pending) {
       throw new BatchError('The bakery has fewer unrequested units. Refresh the batch.', 409)
     }
     const entry = { ...input, requestedAt: now.toISOString(), sent: 0 }

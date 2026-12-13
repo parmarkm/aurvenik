@@ -37,6 +37,7 @@ const instructions = [
   'Return {"operation":"recipe"} to generate recipe ingredients or adjust an ingredient in grams.',
   'Return {"operation":"batch"} for a production plan with count, manufacture today and expiry in days.',
   'Also return {"operation":"batch"} to view or print an existing batch plan with a number, e.g. "Print batch plan #0001".',
+  'Also return {"operation":"batch"} for a request to prepare a waste report for an identified batch.',
   'A batch can include a barcode and ingredient preview. Example "Plan 10 tart packets, mfg today, exp +7 days".',
   'Return {"operation":"unsupported"} for payments, refunds, changing completed sales, other dates, mixed, unclear or other tasks.',
   'Do not return arguments, names, amounts, commands or any user text.',

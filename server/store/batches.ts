@@ -5,6 +5,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
+import { blockedWaste } from '../../shared/waste'
 import { linkDispatch } from '../../shared/replenishment'
 import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
@@ -131,7 +132,7 @@ async function move(
     }
     if (row.snapshot.output.expiry < day()) throw new BatchError('This batch has expired.', 409)
     const { bakery, transit } = batchLocations(snapshot)
-    if (input.quantity > (kind === 'dispatch' ? bakery : transit)) {
+    if (input.quantity > (kind === 'dispatch' ? bakery - blockedWaste(snapshot, 'bakery') : transit)) {
       throw new BatchError(kind === 'dispatch' ? 'The bakery has fewer units left.' : 'Receive only units dispatched from the bakery.', 409)
     }
     const at = clock().toISOString()

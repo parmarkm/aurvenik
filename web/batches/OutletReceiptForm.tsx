@@ -1,3 +1,4 @@
+import { approvedWaste, blockedWaste } from '../../shared/waste'
 import { staffStorageKey } from '../staff-storage'
 import { useState } from 'react'
 import { outletReceiptSchema, batchLocations, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
@@ -44,12 +45,12 @@ export function OutletReceiptForm(props: Props) {
   const [quantity, change] = useState(initial === undefined ? '' : String(initial))
   const { pending, busy, error, submit } = useReceipt(props)
   const { bakery, transit, received } = batchLocations(plan)
-  const remaining = props.dispatch ? bakery : transit
+  const remaining = props.dispatch ? bakery - blockedWaste(plan, 'bakery') : transit
   const units = Number(quantity)
   const valid = Number.isInteger(units) && units >= 1 && units <= remaining
   return <section className="batch-details">
     <h3>{props.dispatch ? 'Bakery dispatch' : 'Outlet receiving'}</h3>
-    {!props.dispatch && <p>{bakery} in bakery · {transit} in transit · {received} received at outlet</p>}
+    {!props.dispatch && <p>{bakery - approvedWaste(plan, 'bakery')} in bakery · {transit} in transit · {received} received at outlet</p>}
     {!props.readOnly && (remaining > 0 || pending) && <form onSubmit={event => { event.preventDefault(); void submit(units) }}>
       <label>{props.dispatch ? 'Units sent to outlet' : 'Units received at outlet'}
         <input type="number" min="1" max={pending?.quantity ?? remaining} required

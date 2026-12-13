@@ -1,0 +1,82 @@
+import { eq, sql } from 'drizzle-orm'
+import { pgTable, text } from 'drizzle-orm/pg-core'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import { BatchError, batchLocations, type BatchPlan } from '../../shared/batches'
+import { blockedWaste, type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
+import { plans } from './batches'
+import { stockOrders } from './stockRows'
+
+const photos = pgTable('counter_waste_photos', {
+  id: text('id').primaryKey(),
+  png: text('png').notNull(),
+})
+
+export const createWaste = sql`
+  CREATE TABLE IF NOT EXISTS counter_waste_photos (
+    id text PRIMARY KEY,
+    png text NOT NULL
+  )
+`
+
+type DatabaseReader = Pick<PgliteDatabase, 'select'>
+async function usedAtOutlet(tx: DatabaseReader, number: number) {
+  const orders = await tx.select().from(stockOrders)
+  return orders.flatMap(order => order.state === 'cancelled' ? [] : order.allocation)
+    .reduce((total, line) => total + (line.batch === number ? line.quantity : 0), 0)
+}
+
+async function available(tx: DatabaseReader, number: number, snapshot: Omit<BatchPlan, 'number' | 'operationId'>, location: WasteLocation) {
+  const { bakery, received } = batchLocations(snapshot)
+  const physical = location === 'bakery' ? bakery : received - await usedAtOutlet(tx, number)
+  return physical - blockedWaste(snapshot, location)
+}
+
+async function report(db: PgliteDatabase, number: number, location: WasteLocation, input: WasteInput, actor: string, now: Date) {
+  return db.transaction(async tx => {
+    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    if (!row?.snapshot.output) throw new BatchError('Choose a completed batch.', 409)
+    const snapshot = row.snapshot
+    const records = snapshot.waste ?? []
+    const prior = records.find(record => record.operationId === input.operationId)
+    const [photo] = await tx.select().from(photos).where(eq(photos.id, input.operationId))
+    if (prior || photo) {
+      if (prior?.location === location && prior.quantity === input.quantity && prior.reason === input.reason &&
+        photo?.png === input.photo && prior.reportedBy === actor) return prior
+      throw new BatchError('This waste report ID was already used.', 409)
+    }
+    if (input.quantity > await available(tx, number, snapshot, location)) {
+      throw new BatchError('Only unreserved stock still at this location can be reported as waste.', 409)
+    }
+    const { photo: png, ...details } = input
+    const entry: WasteRecord = { ...details, location, status: 'pending', reportedAt: now.toISOString(), reportedBy: actor }
+    await tx.insert(photos).values({ id: input.operationId, png })
+    await tx.update(plans).set({ snapshot: { ...snapshot, waste: [...records, entry] } }).where(eq(plans.number, number))
+    return entry
+  })
+}
+
+async function decide(db: PgliteDatabase, number: number, id: string, decision: WasteDecision, actor: string, now: Date) {
+  return db.transaction(async tx => {
+    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const records = row?.snapshot.waste ?? []
+    const prior = records.find(record => record.operationId === id)
+    if (!prior) throw new BatchError('Waste report not found.', 400)
+    if (prior.status === decision) return prior
+    if (prior.status !== 'pending') throw new BatchError('This waste report has already been reviewed.', 409)
+    const entry = { ...prior, status: decision, decidedBy: actor, decidedAt: now.toISOString() }
+    await tx.update(plans).set({ snapshot: {
+      ...row.snapshot, waste: records.map(record => record.operationId === id ? entry : record),
+    } }).where(eq(plans.number, number))
+    return entry
+  })
+}
+
+export function wasteStore(db: PgliteDatabase, clock: () => Date) {
+  return {
+    report: (number: number, location: WasteLocation, input: WasteInput, actor: string) =>
+      report(db, number, location, input, actor, clock()),
+    decide: (number: number, id: string, decision: WasteDecision, actor: string) =>
+      decide(db, number, id, decision, actor, clock()),
+    photo: async (id: string) => (await db.select().from(photos).where(eq(photos.id, id)))[0]?.png,
+  }
+}

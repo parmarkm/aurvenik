@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import { blockedWaste } from '../../shared/waste'
 import { batchLocations } from '../../shared/batches'
 import type { Checkout, OrderItem } from '../../shared/contracts'
 import { StockError, type StockChange } from '../../shared/stock'
@@ -24,8 +25,8 @@ async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: 
     const { bakery, received } = batchLocations(snapshot)
     const expiry = snapshot.output?.expiry ?? snapshot.expiry
     const sellable = expiry >= day
-    return { number, productId: snapshot.productId, expiry, bakery: sellable ? bakery : 0,
-      outlet: sellable ? Math.max(0, received - (spent.get(number) ?? 0)) : 0 }
+    return { number, productId: snapshot.productId, expiry, bakery: sellable ? Math.max(0, bakery - blockedWaste(snapshot, 'bakery')) : 0,
+      outlet: sellable ? Math.max(0, received - blockedWaste(snapshot, 'outlet') - (spent.get(number) ?? 0)) : 0 }
   }).sort((a, b) => a.expiry.localeCompare(b.expiry) || a.number - b.number)
 }
 

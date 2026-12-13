@@ -8,6 +8,12 @@ import { mutationPermission } from './staff-policy'
 const derive = promisify(scrypt)
 const dummy = '0'.repeat(32) + ':' + '0'.repeat(128)
 const duration = 8 * 60 * 60 * 1000
+const authenticated = new WeakMap<FastifyRequest, StaffIdentity>()
+
+export function staffActor(request: FastifyRequest) {
+  return authenticated.get(request)?.username ?? 'local-demo'
+}
+
 const cookieName = 'aurvenik_staff'
 
 export type StaffOptions = { accounts: StaffAccount[]; secure: boolean }
@@ -86,6 +92,7 @@ export function registerStaff(app: FastifyInstance, options?: StaffOptions) {
     if (!request.url.startsWith('/api/')) return
     const user = sessions.current(request)
     if (!user) return reply.code(401).send({ message: 'Sign in to continue.' })
+    authenticated.set(request, user)
     const permission = mutationPermission(request.method, request.url.split('?')[0])
     if (permission !== 'read' && !hasStaffPermission(user.role, permission)) {
       return reply.code(403).send({ message: 'Your role does not allow this action.' })

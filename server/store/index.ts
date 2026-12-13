@@ -8,6 +8,7 @@ import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../sh
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { batchStore, createBatches } from './batches'
 import { settleStock, stockStore } from './stock'
+import { createWaste, wasteStore } from './waste'
 import { createStock } from './stockRows'
 import { createHolds } from './holdRows'
 import { completeHold, heldStore } from './holds'
@@ -127,6 +128,7 @@ async function initialize(db: PgliteDatabase) {
   await createRecipes(db)
   await db.execute(createBatches)
   await db.execute(createStock)
+  await db.execute(createWaste)
   await db.execute(createLogos)
 }
 
@@ -147,6 +149,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     recipes: recipeStore(db),
     batches: batchStore(db, () => calendar.format(clock()), clock),
     holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
+    waste: wasteStore(db, clock),
     replenishments: replenishmentStore(db, calendar, clock),
     stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),

@@ -1,3 +1,4 @@
+import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
 import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
 import type { BatchAllocation, StockChange } from '../shared/stock'
 import type { StaffSession } from '../shared/staff'
@@ -78,6 +79,10 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
 )
 
 export const getBatches = () => request<BatchBook>('/api/batches')
+export const reportWaste = (number: number, location: WasteLocation, input: WasteInput) =>
+  request<WasteRecord>('/api/batches/' + number + '/waste/' + location, input, 'PUT')
+export const decideWaste = (number: number, id: string, decision: WasteDecision) =>
+  request<WasteRecord>('/api/batches/' + number + '/waste/' + id + '/decision', { decision }, 'PUT')
 export const requestReplenishment = (number: number, input: ReplenishmentInput) =>
   request<Replenishment>('/api/batches/' + number + '/replenishments', input, 'PUT')
 export const cancelReplenishment = (number: number, operationId: string) =>

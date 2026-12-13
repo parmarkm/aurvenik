@@ -5,6 +5,8 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (method === 'POST' && ['/api/assistant', '/api/assistant/batch', '/api/assistant/order',
     '/api/assistant/hold', '/api/assistant/menu', '/api/assistant/recipe'].includes(url)) return 'read'
   if (method === 'PUT') {
+    if (/^\/api\/batches\/[^/]+\/waste\/outlet$/.test(url)) return 'receive'
+    if (/^\/api\/batches\/[^/]+\/waste\/bakery$/.test(url)) return 'dispatch'
     if (/^\/api\/batches\/[^/]+\/replenishments(?:\/cancel)?$/.test(url)) return 'receive'
     if (url === '/api/stock/reservation') return 'counter'
     if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/output$/.test(url)) return 'production'

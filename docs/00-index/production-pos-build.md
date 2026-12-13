@@ -58,3 +58,9 @@ Unconfirmed cart changes recover in the same browser tab under the same account.
 In v0.1.27, select **Request replenishment** in the POS and choose a batch with stock in the bakery. You can also open a batch in Batches or use **Batch AI** with “Request 2 units from bakery batch 12”. Review the quantity and send the request. The bakery sees outstanding requests in Batches after refresh. The outlet can cancel a request’s remaining quantity from the batch.
 
 The request does not move stock or reserve units for a customer. A dispatch from the same batch fulfils outstanding requests in creation order, up to the dispatched quantity. Only the outlet receipt increases stock available for sale. A dispatch retry does not fulfil a request twice.
+
+## Photo-backed waste review
+
+In v0.1.28, open the completed batch and choose **Report waste**. Select the location, enter the quantity and reason, and attach a photo. On a phone, the file picker can open the camera. A connected browser camera also works where the browser grants access. Use a saved photo if the camera is unavailable. In Batch AI, “Report 1 unit as waste from batch 12” pre-fills the form. Staff still provide the evidence and submit it.
+
+A report sets aside the affected quantity so it cannot be sold or dispatched while under review. It remains in physical stock until approved. The Executive Chef or Owner opens **Waste awaiting review** in Batches, checks the evidence and approves or rejects the report. Approval records who decided and deducts the waste once. Discard the item after approval. Rejection releases the blocked quantity. Expired pieces can be reported as waste even though they are already blocked from sale. This workflow covers finished batches in the bakery or outlet. Ingredient disposal and full closing reconciliation are separate increments.

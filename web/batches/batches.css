@@ -76,3 +76,8 @@
 .batch-details input[type=number] {
   padding: 9px 12px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: white;
 }
+
+.waste-photo { display: grid; gap: 8px; }
+.waste-photo img, .waste-photo video { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
+.waste-entry { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.waste-entry a { text-decoration: underline; }

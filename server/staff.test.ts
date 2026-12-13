@@ -10,7 +10,7 @@ const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toS
 const app = Fastify()
 const roles: StaffRole[] = ['admin', 'chef', 'cashier', 'dispatch-helper', 'receiving-helper']
 registerStaff(app, { secure: true, accounts: roles.map(role => ({ role, username: role, verifier })) })
-for (const path of ['/api/batches/1/output', '/api/batches/1/dispatches', '/api/batches/1/receipts', '/api/settings/ai', '/api/stock/reservation']) {
+for (const path of ['/api/batches/1/output', '/api/batches/1/dispatches', '/api/batches/1/receipts', '/api/settings/ai', '/api/stock/reservation', '/api/batches/1/waste/outlet', '/api/batches/1/waste/report-id/decision']) {
   app.put(path, async () => ({ ok: true }))
 }
 app.post('/api/checkout', async () => ({ ok: true }))
@@ -29,6 +29,7 @@ async function permissions(role: StaffRole, expected: number[]) {
   const requests = [
     ['PUT', '/api/batches/1/output'], ['PUT', '/api/batches/1/dispatches'], ['PUT', '/api/batches/1/receipts'],
     ['POST', '/api/checkout'], ['PUT', '/api/settings/ai'], ['PUT', '/api/stock/reservation'],
+    ['PUT', '/api/batches/1/waste/outlet'], ['PUT', '/api/batches/1/waste/report-id/decision'],
   ] as const
   const results = await Promise.all(requests.map(([method, url]) => app.inject({ method, url, headers: { cookie } })))
   expect(results.map(result => result.statusCode)).toEqual(expected)
@@ -41,9 +42,9 @@ test('staff sessions enforce permissions and logout revokes them', async () => {
   const invalid = await app.inject({ method: 'POST', url: '/staff/sign-in', payload: { username: 'chef', password: 'wrong-passphrase' } })
   expect(invalid.statusCode).toBe(401)
   expect(invalid.headers['set-cookie']).toBeUndefined()
-  await permissions('chef', [200, 200, 403, 403, 403, 403])
-  await permissions('cashier', [403, 403, 200, 200, 403, 200])
-  await permissions('admin', [200, 200, 200, 200, 200, 200])
-  await permissions('dispatch-helper', [403, 200, 403, 403, 403, 403])
-  await permissions('receiving-helper', [403, 403, 200, 403, 403, 403])
+  await permissions('chef', [200, 200, 403, 403, 403, 403, 403, 403])
+  await permissions('cashier', [403, 403, 200, 200, 403, 200, 200, 403])
+  await permissions('admin', [200, 200, 200, 200, 200, 200, 200, 200])
+  await permissions('dispatch-helper', [403, 200, 403, 403, 403, 403, 403, 403])
+  await permissions('receiving-helper', [403, 403, 200, 403, 403, 403, 200, 403])
 })
