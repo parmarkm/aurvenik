@@ -3,6 +3,8 @@ import { checkoutSchema } from '../shared/contracts'
 import { BasketError } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import { HoldError } from '../shared/holds'
+import { BatchError } from '../shared/batches'
+import { registerBatches } from './batches'
 import { RecipeError } from '../shared/recipes'
 import { registerRecipes } from './recipes'
 import { registerHolds } from './holds'
@@ -13,7 +15,7 @@ import { ApiFailure } from './assistant/transport'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu' | 'holds' | 'recipes'>
+type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu' | 'holds' | 'recipes' | 'batches'>
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -23,7 +25,7 @@ const messages = new Map([
   [409, 'This checkout ID belongs to a different order. Review today’s sales.'],
   [413, 'The request is too large.'],
   [415, 'Send a JSON request.'],
-  [422, 'Ask for today’s sales, a receipt, or one change to an order, menu item or recipe.'],
+  [422, 'Ask for today’s sales, a receipt, or one change to an order, menu item, recipe or batch plan.'],
   [503, 'The local assistant is unavailable. Open Sales to see today’s total.'],
 ])
 
@@ -43,7 +45,7 @@ function protectRequests(app: FastifyInstance) {
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
-    if (error instanceof RecipeError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof RecipeError || error instanceof BatchError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof ReceiptLookupError) return reply.code(422).send({ message: error.message })
     if (error instanceof BasketError) return reply.code(422).send({ message: error.message })
     if (error instanceof ApiFailure) return reply.code(503).send({ message: error.message })
@@ -71,6 +73,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   })
   registerHolds(app, store.holds)
   registerRecipes(app, store.recipes)
+  registerBatches(app, store.batches)
   registerPrompts(app, store, currentAI, keys)
   return app
 }

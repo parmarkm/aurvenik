@@ -1,4 +1,5 @@
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
+import type { BatchBook, BatchPlan, BatchInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
 import type { Held, HoldInput } from '../shared/holds'
 import type { AssistantAnswer } from '../shared/tasks'
@@ -58,6 +59,11 @@ type HoldAction = { action: 'hold' | 'resume' | 'discard'; label: string }
 export const reviewHold = (prompt: string) => request<HoldAction>(
   '/api/assistant/hold', { prompt }, 'POST', inferenceTimeout,
 )
+
+export const getBatches = () => request<BatchBook>('/api/batches')
+export const saveBatch = (input: BatchInput) => request<BatchPlan>('/api/batches', input, 'PUT')
+export const reviewBatch = (prompt: string) =>
+  request<Omit<BatchInput, 'operationId'>>('/api/assistant/batch', { prompt }, 'POST', inferenceTimeout)
 
 export const getRecipes = () => request<Recipe[]>('/api/recipes')
 export const saveRecipe = (edit: RecipeEdit) => request<Recipe>('/api/recipes', edit, 'PUT')

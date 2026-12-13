@@ -90,7 +90,7 @@ export function Assistant({ close, openSettings, launch }: Props) {
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
     {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}
-    {configured && <p>Ask about sales and receipts, take or hold an order, or edit a menu item or recipe. Review changes before saving.</p>}
+    {configured && <p>Ask about sales and receipts, take or hold an order, edit a menu item or recipe, or plan a batch. Review changes before saving.</p>}
     {configured && <Question busy={busy} lookup={lookup}/>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Checking…</p>}

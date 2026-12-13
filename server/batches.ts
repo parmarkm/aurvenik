@@ -1,0 +1,39 @@
+import type { FastifyInstance } from 'fastify'
+import { BatchError, batchInputSchema, type BatchInput } from '../shared/batches'
+import type { ModelConfig } from '../shared/settings'
+import { proposeBatch } from './assistant/batch'
+import type { openStore } from './store'
+
+type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu' | 'batches'>
+
+export function registerBatches(app: FastifyInstance, batches: Storage['batches']) {
+  app.get('/api/batches', async () => batches.read())
+  app.put('/api/batches', async request => {
+    const input = batchInputSchema.safeParse(request.body)
+    if (!input.success) throw new BatchError('Check the product, packet count and dates.', 400)
+    return batches.save(input.data)
+  })
+}
+
+async function planningContext(store: Storage) {
+  const today = store.batches.day()
+  const menu = await store.menu.read()
+  const recipes = await store.recipes.list()
+  return { today, menu, recipes }
+}
+
+export async function batchProposal(
+  store: Storage, prompt: string, config: ModelConfig, key?: string,
+): Promise<Omit<BatchInput, 'operationId'>> {
+  const { today, menu, recipes } = await planningContext(store)
+  const proposal = await proposeBatch(prompt, menu, config, key)
+  const target = (recipe: { productId: string }) => recipe.productId === proposal.productId
+  const recipe = recipes.find(target)
+  if (!recipe) throw new BatchError('Save a recipe for this item before planning a batch.', 400)
+  const current = await planningContext(store)
+  if (current.today !== today || current.menu.revision !== menu.revision ||
+    current.recipes.find(target)?.revision !== recipe.revision) {
+    throw new BatchError('The date, menu or recipe changed. Refresh batches and review again.', 409)
+  }
+  return { ...proposal, manufactured: today, menuRevision: menu.revision, recipeRevision: recipe.revision }
+}

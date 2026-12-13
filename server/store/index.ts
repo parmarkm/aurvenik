@@ -6,6 +6,7 @@ import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { batchStore, createBatches } from './batches'
 import { completeHold, createHolds, heldStore } from './holds'
 import { createRecipes, recipeStore } from './recipes'
 import { createMenu, menuStore, readMenu } from './products'
@@ -119,6 +120,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     await createMenu(db)
     await db.execute(createHolds)
     await createRecipes(db)
+    await db.execute(createBatches)
   } catch (error) {
     await client.close()
     throw error
@@ -128,6 +130,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     settings: settingsStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),
+    batches: batchStore(db, () => calendar.format(clock())),
     holds: heldStore(db, clock, saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),

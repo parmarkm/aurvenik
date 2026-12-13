@@ -1,12 +1,12 @@
-# v0.1.12 · Ask AI from any page
+# v0.1.13 · Plan a bread batch
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. In **Sales**, choose **Ask AI** and type “Add one sourdough loaf”. The counter opens a review using the unpaid basket. Confirm only after checking the proposed total. [Prompt examples](../07-ai/ask-aurvenik.md).
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Use **Batches** or **Ask AI** to [plan ten packets](../10-modules/12-batches/planning.md) and review ingredients and projected expiry.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 620 Vitest tests and 62 Chromium tests passed. Cancelling a request prevented late navigation. Declining to discard unsaved settings preserved the draft. |
-| Isolated counter | Four coffees at ₹480 remained in the unpaid basket. Asking from Sales proposed ₹540. Applying added the loaf. Four paid receipts still totalled ₹590. The simulated HTTP server received 23 chat requests using the default alias across the full exercise. |
-| Upgrade | A separate v0.1.3 database with settings and a ₹180 receipt was opened with the v0.1.10 store. After repricing and a second sale, two restarts and retries preserved exactly ₹370 across the two receipts. |
+| Automated | Lint, strict TypeScript, Vite, 699 Vitest and 70 Chromium tests passed. Covered concurrent retries, response loss, stale versions, midnight and navigation at 12 screen widths. |
+| Isolated counter | A simulated default model proposed ten Sourdough Loaf packets for 13 December. Saving preserved 20 December as the projected expiry and four recipe ingredients across a restart. Four sales still totalled ₹590. |
+| Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
 ## Working releases
@@ -21,5 +21,6 @@
 | 0.1.9 | `4e2f189` | Review ingredient suggestions and versioned weight changes. |
 | 0.1.10 | `acd0d35` | Test the default model using eight isolated sample requests. |
 | 0.1.11 | `ab44b0f` | Assign a barcode and scan it in the counter search. |
+| 0.1.12 | `b86a35e` | Ask for a change from any page and review it in the relevant module. |
 
-Next, plan a bread batch using today's date and an approved recipe. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, use an internal barcode to reopen and print an existing plan. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.

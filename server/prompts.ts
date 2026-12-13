@@ -6,6 +6,7 @@ import { basketSchema } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import type { ModelConfig } from '../shared/settings'
 import { askAssistant } from './assistant'
+import { batchProposal } from './batches'
 import { recipeProposal } from './recipes'
 import { proposeHold } from './assistant/hold'
 import { proposeOrder } from './assistant/order'
@@ -15,7 +16,7 @@ import { ApiFailure } from './assistant/transport'
 import type { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Operations = Pick<Awaited<ReturnType<typeof openStore>>, 'menu' | 'today' | 'recipes'>
+type Operations = Pick<Awaited<ReturnType<typeof openStore>>, 'menu' | 'today' | 'recipes' | 'batches'>
 type Connection = ReturnType<typeof registerSettings>
 type Handler<T> = (input: T, config: ModelConfig, key?: string) => Promise<unknown>
 
@@ -49,6 +50,7 @@ export function registerPrompts(app: FastifyInstance, store: Operations, current
   const prompt = assistant(app, currentAI, keys)
   prompt('/check', z.strictObject({ id: evaluationId }), ({ id }, config, key) => evaluate(id, config, key))
   prompt('', question, ({ prompt }, config, key) => askAssistant(prompt, store.today, config, key))
+  prompt('/batch', question, ({ prompt }, config, key) => batchProposal(store, prompt, config, key))
   prompt('/recipe', question, ({ prompt }, config, key) => recipeProposal(store, prompt, config, key))
   prompt('/hold', question, ({ prompt }, config, key) => proposeHold(prompt, config, key))
   prompt('/order', orderRequest, async ({ prompt, basket, revision }, config, key) => {

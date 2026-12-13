@@ -42,6 +42,8 @@ const tasks: [string, AssistantTask][] = [
   ['Change pineapple cake recipe, change egg qty from 250g to 300g', 'recipe'],
   ['Generate ingredients for a Butter Croissant recipe', 'recipe'],
   ['Set egg from 250g to 300g in Pineapple Cake', 'recipe'],
+  ['Plan 10 Sourdough Loaf packets, made today, expires in 7 days', 'batch'],
+  ['Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details', 'batch'],
 ]
 
 it.each(tasks)('returns only the destination for %s', async (prompt, task) => {
@@ -95,6 +97,10 @@ it.each([
   ['Resume Table 4', 'order'],
   ['Two teas, takeaway', 'hold'],
   ['Generate a recipe for buns', 'menu'],
+  ['Plan 10 bread packets, made today, expires in 7 days', 'recipe'],
+  ['Complete a batch and deduct stock', 'batch'],
+  ['Print a batch label', 'batch'],
+  ['Show today’s sales', 'batch'],
   ['Reconcile my invoices', 'unsupported'],
 ])('rejects out-of-scope or conflicting routing for %s', async (prompt, intent) => {
   const { ask, readToday } = model(intent)

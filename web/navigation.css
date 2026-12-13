@@ -1,21 +1,21 @@
 .nav-compact { display: none; }
-@media (max-width: 1250px) {
+@media (max-width: 1440px) {
   .app-header { gap: 22px; }
   .app-header nav { gap: 9px; }
   .app-header nav button { padding-inline: 7px; }
   .app-header .local-label { display: none; }
 }
-@media (max-width: 1024px) {
+@media (max-width: 1140px) {
   .app-header nav svg { display: none; }
   .app-header nav button { font-size: 14px; padding-inline: 5px; white-space: nowrap; }
 }
-@media (max-width: 830px) {
+@media (max-width: 920px) {
   .app-header { display: grid; grid-template-columns: 1fr auto; gap: 0; height: auto; padding: 10px var(--pad) 0; }
   .header-end { grid-area: 1/2; }
   .app-header nav { grid-column: 1/-1; justify-content: space-between; height: 48px; gap: 0; }
   .app-header nav button { padding: 0 4px; flex: auto; justify-content: center; }
 }
-@media (max-width: 550px) {
+@media (max-width: 660px) {
   .nav-full { display: none; }
   .nav-compact { display: inline; }
   .app-header nav { height: 58px; }

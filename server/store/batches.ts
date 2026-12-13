@@ -1,0 +1,99 @@
+import { createHash } from 'node:crypto'
+import { desc, eq, sql } from 'drizzle-orm'
+import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import {
+  BatchError, batchInputSchema, expiryDate, type BatchBook, type BatchInput, type BatchPlan,
+} from '../../shared/batches'
+import type { MenuData } from '../../shared/products'
+import type { Recipe } from '../../shared/recipes'
+import { readMenu } from './products'
+import { readRecipe } from './recipes'
+
+type BusinessDay = () => string
+type Snapshot = Omit<BatchPlan, 'operationId' | 'number'>
+
+const plans = pgTable('counter_batch_plans', {
+  number: serial('number').primaryKey(),
+  operationId: text('operation_id').notNull().unique(),
+  fingerprint: text('fingerprint').notNull(),
+  snapshot: jsonb('snapshot').$type<Snapshot>().notNull(),
+})
+
+export const createBatches = sql`
+  CREATE TABLE IF NOT EXISTS counter_batch_plans (
+    number serial PRIMARY KEY,
+    operation_id text NOT NULL UNIQUE,
+    fingerprint text NOT NULL,
+    snapshot jsonb NOT NULL
+  )
+`
+
+function plan({ operationId, number, snapshot }: typeof plans.$inferSelect): BatchPlan {
+  return { operationId, number, ...snapshot }
+}
+
+async function read(db: PgliteDatabase, day: BusinessDay): Promise<BatchBook> {
+  const rows = await db.select().from(plans).orderBy(desc(plans.number))
+  return { today: day(), plans: rows.map(plan) }
+}
+
+function productName(input: BatchInput, menu: MenuData) {
+  if (menu.revision !== input.menuRevision) {
+    throw new BatchError('The menu changed. Review the batch again.', 409)
+  }
+  const product = menu.products.find(item => item.id === input.productId)
+  if (!product) throw new BatchError('Choose a menu item.', 400)
+  if (!product.active) throw new BatchError('Restore the archived item before planning a batch.', 409)
+  return product.name
+}
+
+function snapshot(input: BatchInput, name: string, recipe?: Recipe): Snapshot {
+  const { productId, menuRevision, recipeRevision, quantity, manufactured, days } = input
+  if (!recipe) throw new BatchError('Save a recipe for this item first.', 400)
+  if (recipe.revision !== recipeRevision) {
+    throw new BatchError('The recipe changed. Review the latest ingredients.', 409)
+  }
+  // Recipe yield is unknown. Preserve the ingredient list at the reviewed
+  // revision without inferring ingredient use from the number of packets.
+  return {
+    productId, menuRevision, recipeRevision, quantity, manufactured, days, name,
+    expiry: expiryDate(manufactured, days),
+    ingredients: recipe.ingredients,
+  }
+}
+
+function replay(prior: typeof plans.$inferSelect, fingerprint: string) {
+  if (prior.fingerprint !== fingerprint) throw new BatchError('This batch ID was already used.', 409)
+  return plan(prior)
+}
+
+async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Promise<BatchPlan> {
+  const parsed = batchInputSchema.safeParse(input)
+  if (!parsed.success) throw new BatchError('Check the item, packet count, date and shelf life.', 400)
+  const data = parsed.data
+  const { operationId } = data
+  const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex')
+  // Serialized PGlite transactions resolve retries before checking the current
+  // business day or reviewing the latest menu and recipe.
+  return db.transaction(async tx => {
+    const [prior] = await tx.select().from(plans).where(eq(plans.operationId, operationId))
+    if (prior) return replay(prior, fingerprint)
+    if (data.manufactured !== day()) throw new BatchError('Use today’s date and review the batch again.', 409)
+    const name = productName(data, await readMenu(tx))
+    const recipe = await readRecipe(tx, data.productId)
+    const [row] = await tx.insert(plans).values({
+      operationId, fingerprint, snapshot: snapshot(data, name, recipe),
+    }).returning()
+    if (!row) throw new Error('Missing batch after save.')
+    return plan(row)
+  })
+}
+
+export function batchStore(db: PgliteDatabase, day: BusinessDay) {
+  return {
+    day,
+    read: () => read(db, day),
+    save: (input: BatchInput) => save(db, input, day),
+  }
+}

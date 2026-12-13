@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.12 counter demo
+# Aurvenik · v0.1.13 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -29,7 +29,7 @@ Once the AI API is enabled, select **Order with AI** next to the menu search. Tr
 - **Cancel** leaves the basket alone. Changing the order by hand invalidates an earlier preview.
 - Mention each item's name and quantity. Try “Remove the bread”, “Change to dine in” or “Clear the order”. If several cakes match, specify which one.
 - The model receives the typed request. Aurvenik checks menu names and quantities and calculates prices. A model can misunderstand a prompt, so review the proposed result. **Charge → Confirm cash** is always a separate manual step.
-- Use the menu if the model is unavailable. For a shortcut from any page, select **Ask AI**. Ask about sales or a receipt, or type a single order, hold, menu or recipe request. A change opens the matching review screen. See [examples and safeguards](docs/07-ai/ask-aurvenik.md).
+- Use the menu if the model is unavailable. For a shortcut from any page, select **Ask AI**. Ask about sales or a receipt, or type a single order, hold, menu, recipe or batch request. A change opens the matching review screen. See [examples and safeguards](docs/07-ai/ask-aurvenik.md).
 
 ## Set an unpaid order aside
 
@@ -48,6 +48,10 @@ Edit Cappuccino in **Menu items**, enter `00123456` in **Barcode** and choose **
 ## Try a recipe change
 
 Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **Recipe AI** and type “Change pineapple cake recipe, change egg qty from 250g to 300g”. Check the editable suggestion, choose **Review recipe** and confirm **Save change**. The previous mass must match. For a menu item without a recipe, try “Generate ingredients for a Butter Croissant recipe”. The sample recipe and AI suggestions are unverified practice data. See [recipe limits and checks](docs/10-modules/06-recipes/counter-recipes.md).
+
+## Plan a batch of bread
+
+Open **Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits. This demo records no production or inventory movements.
 
 ## Check sales by product
 

@@ -16,7 +16,7 @@ const flour = { name: 'Flour', grams: 500 }
 
 function create(): RecipeEdit {
   return {
-    operationId: randomUUID(), productId: 'bread', menuRevision: 0, revision: 0,
+    operationId: randomUUID(), productId: 'croissant', menuRevision: 0, revision: 0,
     change: { action: 'create', ingredients: [flour, { name: 'Water', grams: 350 }] },
   }
 }
@@ -67,20 +67,20 @@ test('concurrent creation assigns stable line IDs and blocks a second recipe for
   const input = create()
   const [saved, retry] = await Promise.all([recipes.save(input), recipes.save(input)])
   expect(retry).toEqual(saved)
-  expect(saved).toMatchObject({ productId: 'bread', revision: 1, ingredients: [flour, { name: 'Water' }] })
+  expect(saved).toMatchObject({ productId: 'croissant', revision: 1, ingredients: [flour, { name: 'Water' }] })
   const [first, second] = saved.ingredients
   expect(first.id).not.toEqual(second.id)
   await expect(recipes.save(create())).rejects.toMatchObject(conflict)
   await expect(recipes.save({ ...create(), revision: 1 })).rejects.toMatchObject(conflict)
-  const revised = await recipes.save({ ...change(450, 500, first.id), productId: 'bread' })
+  const revised = await recipes.save({ ...change(450, 500, first.id), productId: 'croissant' })
   expect(revised.ingredients).toEqual([{ ...first, grams: 450 }, second])
-  expect((await recipes.list()).map(row => row.productId)).toEqual(['bread', 'pineapple'])
+  expect((await recipes.list()).map(row => row.productId)).toEqual(['bread', 'croissant', 'pineapple'])
   expect(await recipes.save(input)).toEqual(saved)
 })
 
 test('competing changes cannot overwrite one another or reuse a prior approval', async () => {
   const { recipes } = await scratchStore()
-  const [before] = await recipes.list()
+  const [bread, before] = await recipes.list()
   expect(before.ingredients[0]).toEqual({ id: 'egg', name: 'Egg', grams: 250 })
   const requests = [change(), change(275)]
   const results = await Promise.allSettled(requests.map(recipes.save))
@@ -91,12 +91,12 @@ test('competing changes cannot overwrite one another or reuse a prior approval',
   expect(next.revision).toBe(2)
   expect(next.ingredients.slice(1)).toEqual(before.ingredients.slice(1))
   await expect(recipes.save({ ...change(450), operationId: approved.operationId })).rejects.toMatchObject(conflict)
-  expect(await recipes.list()).toEqual([next])
+  expect(await recipes.list()).toEqual([bread, next])
 })
 
 test('check the menu, line, current grams and target before committing any change', async () => {
   const { menu, recipes } = await scratchStore()
-  const [original] = await recipes.list()
+  const [bread, original] = await recipes.list()
   await expect(recipes.save(change(300, 275))).rejects.toMatchObject(conflict)
   await expect(recipes.save(change(300, 250, 'absent'))).rejects.toMatchObject(invalid)
   await expect(recipes.save(change(250))).rejects.toMatchObject(invalid)
@@ -105,14 +105,14 @@ test('check the menu, line, current grams and target before committing any chang
   const product = { ...catalog.find(item => item.id === 'pineapple')!, active: true, name: 'Pineapple Slice' }
   await menu.save({ operationId: randomUUID(), revision: 0, product })
   await expect(recipes.save(change())).rejects.toMatchObject(conflict)
-  expect(await recipes.list()).toEqual([original])
+  expect(await recipes.list()).toEqual([bread, original])
   const input = { ...change(), menuRevision: 1 }
   const saved = await recipes.save(input)
   expect(saved.ingredients[0]).toMatchObject({ id: 'egg', grams: 300 })
   await menu.save({ operationId: randomUUID(), revision: 1, product: { ...product, active: false } })
   await expect(recipes.save({ ...change(350, 300), revision: 2, menuRevision: 2 })).rejects.toMatchObject(conflict)
   expect(await recipes.save(input)).toEqual(saved)
-  expect(await recipes.list()).toEqual([saved])
+  expect(await recipes.list()).toEqual([bread, saved])
 })
 
 async function withRecipes<T>(dir: string, work: (recipes: ReturnType<typeof recipeStore>) => Promise<T>) {
@@ -132,10 +132,11 @@ test('a lost acknowledgement recovers the exact revision after another edit and 
     const [saved, retry] = await Promise.all([recipes.save(input), recipes.save(input)])
     expect(retry).toEqual(saved)
     const current = await recipes.save({ ...change(350, 300), revision: 2 })
-    return { saved, current }
+    const [bread] = await recipes.list()
+    return { saved, current, bread }
   })
   await withRecipes(dir, async recipes => {
     expect(await recipes.save(input)).toEqual(snapshots.saved)
-    expect(await recipes.list()).toEqual([snapshots.current])
+    expect(await recipes.list()).toEqual([snapshots.bread, snapshots.current])
   })
 }, 30000)

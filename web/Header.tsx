@@ -1,4 +1,4 @@
-import { BookOpen, ChartNoAxesCombined, ChefHat, Settings, Sparkles, Store } from 'lucide-react'
+import { BookOpen, ChartNoAxesCombined, ChefHat, Package, Settings, Sparkles, Store } from 'lucide-react'
 import type { Section } from '../shared/settings'
 import './navigation.css'
 
@@ -6,6 +6,7 @@ const destinations = [
   ['Point of sale', Store, 'Counter'],
   ['Menu items', BookOpen, 'Items'],
   ['Recipes', ChefHat, 'Recipes'],
+  ['Batches', Package, 'Batches'],
   ['Sales', ChartNoAxesCombined, 'Sales'],
 ] as const
 export type Page = typeof destinations[number][0] | Section

@@ -1,0 +1,35 @@
+import { z } from 'zod'
+import { recipeEditSchema, type Recipe } from './recipes'
+
+export class BatchError extends Error {
+  constructor(message: string, readonly statusCode: 400 | 409) {
+    super(message)
+  }
+}
+
+export const batchInputSchema = z.strictObject({
+  operationId: z.uuid(),
+  productId: recipeEditSchema.shape.productId,
+  menuRevision: z.int().min(0),
+  recipeRevision: z.int().min(1),
+  quantity: z.int().min(1).max(999),
+  manufactured: z.iso.date(),
+  days: z.int().min(1).max(365),
+})
+
+export type BatchInput = z.infer<typeof batchInputSchema>
+export type BatchPlan = BatchInput & {
+  number: number
+  name: string
+  ingredients: Recipe['ingredients']
+  expiry: string
+}
+export type BatchBook = { today: string; plans: BatchPlan[] }
+
+// The input is already the outlet's calendar date. UTC keeps arithmetic
+// independent of the device's time zone and daylight saving transitions.
+export function expiryDate(manufactured: string, days: number): string {
+  const date = new Date(manufactured + 'T00:00:00Z')
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().split('T')[0]
+}

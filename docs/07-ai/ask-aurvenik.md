@@ -8,6 +8,7 @@
 | One unpaid order | Held orders → enter a label | Hold this order as Table 4 | Confirm the named hold before the basket is put aside. |
 | Sample menu | Menu items → Cappuccino | Set Cappuccino to ₹130.25 | Review the editable price. Cancelling keeps ₹120. |
 | Sample cake recipe | Recipes → Pineapple Cake → Edit Egg | Change Egg in Pineapple Cake from 250g to 300g | Check both weights before confirming a new revision. |
+| Sample bread recipe | Batches → Plan batch | Plan 10 bread packets, mfg today, exp +7 days | Check dates and recipe, then save the plan. |
 | Sales today | Sales → Products or Receipts | Show today’s sales by product / Show the latest receipt | Read the local figures or receipt. Printing requires another click. |
 
 ## Boundaries

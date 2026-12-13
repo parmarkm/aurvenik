@@ -9,8 +9,8 @@ const proposal = { method: 'POST', url: '/api/assistant/menu' } as const
 const save = { method: 'PUT', url: '/api/menu' } as const
 
 function counter() {
-  const { menu, holds, recipes } = counterFixture()
-  const store = { menu, holds, recipes, settings: { read: async () => ({ ai: api }), write: vi.fn() }, checkout: vi.fn(), today: vi.fn() }
+  const { menu, ...other } = counterFixture()
+  const store = { menu, ...other, settings: { read: async () => ({ ai: api }), write: vi.fn() }, checkout: vi.fn(), today: vi.fn() }
   const app = buildApp(store)
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)

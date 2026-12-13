@@ -17,7 +17,7 @@ const versions = pgTable('counter_recipe_history', {
   ingredients: jsonb('ingredients').$type<Recipe['ingredients']>().notNull(),
 })
 
-const sample: Recipe = {
+const cake: Recipe = {
   productId: 'pineapple', revision: 1,
   ingredients: [
     { id: 'egg', name: 'Egg', grams: 250 },
@@ -26,6 +26,24 @@ const sample: Recipe = {
     { id: 'butter', name: 'Butter', grams: 180 },
     { id: 'pineapple', name: 'Pineapple', grams: 300 },
   ],
+}
+
+const bread: Recipe = {
+  productId: 'bread', revision: 1,
+  ingredients: [
+    { id: 'sample-bread-flour', name: 'Wheat flour', grams: 500 },
+    { id: 'sample-bread-water', name: 'Water', grams: 350 },
+    { id: 'sample-bread-starter', name: 'Sourdough starter', grams: 100 },
+    { id: 'sample-bread-salt', name: 'Salt', grams: 10 },
+  ],
+}
+
+async function seed(db: PgliteDatabase, menu: MenuData, sample: Recipe, name: string) {
+  if (!menu.products.some(item => item.active && item.id === sample.productId && item.name === name)) return
+  // A custom recipe already owns revision 1. Never replace its ingredients.
+  await db.insert(versions).values({
+    ...sample, operationId: 'seed:' + sample.productId, fingerprint: '',
+  }).onConflictDoNothing()
 }
 
 export async function createRecipes(db: PgliteDatabase) {
@@ -40,14 +58,18 @@ export async function createRecipes(db: PgliteDatabase) {
     )
   `)
   const menu = await readMenu(db)
-  if (!menu.products.some(item => item.id === sample.productId && item.name === 'Pineapple Cake')) return
-  await db.insert(versions).values({
-    ...sample, operationId: 'seed:pineapple', fingerprint: '',
-  }).onConflictDoNothing()
+  await seed(db, menu, cake, 'Pineapple Cake')
+  await seed(db, menu, bread, 'Sourdough Loaf')
 }
 
 function recipe({ productId, revision, ingredients }: typeof versions.$inferSelect): Recipe {
   return { productId, revision, ingredients }
+}
+
+export async function readRecipe(db: Pick<PgliteDatabase, 'select'>, productId: string) {
+  const [row] = await db.select().from(versions)
+    .where(eq(versions.productId, productId)).orderBy(desc(versions.revision)).limit(1)
+  return row ? recipe(row) : undefined
 }
 
 async function list(db: PgliteDatabase) {
@@ -95,9 +117,7 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
     const [prior] = await tx.select().from(versions).where(eq(versions.operationId, operationId))
     if (prior) return replay(prior, fingerprint)
     checkProduct(await readMenu(tx), edit)
-    const [previous] = await tx.select().from(versions)
-      .where(eq(versions.productId, edit.productId)).orderBy(desc(versions.revision)).limit(1)
-    const next = nextVersion(edit, previous)
+    const next = nextVersion(edit, await readRecipe(tx, edit.productId))
     await tx.insert(versions).values({ ...next, operationId, fingerprint })
     return next
   })

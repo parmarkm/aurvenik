@@ -1,0 +1,26 @@
+# BAT-001 · Plan a batch for today
+
+**v0.1.13 · Practice data, one operator.** Review and save the same dated packet plan from the screen or the default AI model. Keep the ingredient list available even if the recipe changes later.
+
+## First exercise
+
+Use the sample Sourdough Loaf. An upgrade leaves an existing bread recipe untouched. To use another item, add an active menu item and [save a recipe](../06-recipes/counter-recipes.md) first.
+
+| Method | Start |
+| --- | --- |
+| Screen | **Batches → Plan batch**. Select Sourdough Loaf, enter 10 packets and 7 days. |
+| Prompt | Choose **Ask AI** or **Batches → Batch AI**. Enter “Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details”. |
+
+Both methods open the same editable form. Choose **Review plan**. If today is 29 December 2026 in India, the projected expiry is 5 January 2027. Check the recipe version and weights. Use **Back** to correct a field, **Close** to abandon the review or **Save plan** to record it. Reopen the plan after restarting the counter.
+
+## What the plan records
+
+- Enter 1–999 whole packets and an interval of 1–365 calendar days. These are input limits. The business must independently validate shelf life. Manufacture is planned for the current counter day in Asia/Kolkata.
+- The assistant proposes one item, a quantity and a number of days. Aurvenik checks the prompt, resolves the item and supplies the date and versions. Ask for one active item by full name if the short name is ambiguous.
+- The local batch store checks the day and menu and recipe revisions again, then assigns a plan number and saves an immutable copy of the name and ingredients. Displayed weights are for **one recipe**. Calculating required stock for ten packets needs a verified yield.
+- Approval uses one operation ID. If the reply is lost, reopen **Batches** in the same tab and choose **Retry save**. Check the saved list before creating a new plan after closing that tab.
+- A plan cannot record production, consume stock, approve shelf life or issue a retail label. Ingredient names and suggested dates are for practice only. Never use the samples as food safety or allergen advice.
+
+## Evidence
+
+Run `pnpm test` and `pnpm test:e2e`. Check [store retries and midnight](../../../tests/batch-store.test.ts), [prompt mismatches](../../../tests/batch-intent.test.ts), [API boundaries](../../../tests/batches-api.test.ts) and [manual, AI and disconnected browser flows](../../../tests/batches.spec.ts). After saving, change a recipe and confirm that the old plan still shows the original ingredients.

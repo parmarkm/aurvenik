@@ -64,7 +64,7 @@ export function RecipeDetails({ card: { product, recipe }, open }: Details) {
         {recipe && <p>Version {recipe.revision} · {recipe.ingredients.length} {recipe.ingredients.length === 1 ? 'ingredient' : 'ingredients'}</p>}
       </div>
     </div>
-    {product.id === 'pineapple' && recipe && <p className="recipe-notice">Sample recipe for practice only.</p>}
+    {recipe && (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') && <p className="recipe-notice">Sample recipe for practice only.</p>}
     {recipe ? <List lines={recipe.ingredients} edit={open}/> :
       <div className="recipe-new">
         <BookOpen size={32}/>

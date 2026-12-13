@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { destination, PromptRoute, type Request } from './PromptRoute'
 import { Header, isSettings, type Page } from './Header'
+import { Batches } from './batches/Batches'
 import { Recipes } from './recipes/Recipes'
 import { useSettings, type Preferences } from './settings/useSettings'
 import { SettingsPage } from './settings/SettingsPage'
@@ -30,28 +31,31 @@ function useNavigation(prefs: Preferences) {
   return { page, go, mobileCart, setMobileCart, route: { pending, clear: () => queue(undefined) } }
 }
 
+const workspaces = { Batches, Recipes, 'Menu items': Products }
+
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
   const { page, go, mobileCart, setMobileCart, route } = useNavigation(prefs)
   const [assistant, setAssistant] = useState(false)
+  const Workspace = page === 'Batches' || page === 'Recipes' || page === 'Menu items' ? workspaces[page] : null
+  const enabled = prefs.current.ai.enabled
+  const settings = () => go('ai')
   const order = useOrder(prefs.current.general.defaultService, menu)
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
   function launch(request: Request) {
-    if (prefs.current.ai.enabled && go(destination[request.task], request)) setAssistant(false)
+    if (enabled && go(destination[request.task], request)) setAssistant(false)
   }
   return <PromptRoute.Provider value={route}>
     <Header page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Sales' ? <Sales/> :
-      page === 'Recipes' ? <Recipes menu={menu} enabled={prefs.current.ai.enabled} settings={() => go('ai')}/> :
-      page === 'Menu items' ? <Products menu={menu} enabled={prefs.current.ai.enabled} settings={() => go('ai')}/> :
+      Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
-        <Menu order={order} enabled={prefs.current.ai.enabled} settings={() => go('ai')}
-          showCart={() => setMobileCart(true)}/>
-        <Cart order={order} enabled={prefs.current.ai.enabled} back={() => setMobileCart(false)}/>
+        <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)}/>
+        <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>
       </main>}
-    {assistant && <Assistant launch={launch} close={() => setAssistant(false)} openSettings={() => go('ai')}/>}
+    {assistant && <Assistant launch={launch} close={() => setAssistant(false)} openSettings={settings}/>}
     <CheckoutDialogs order={order} close={closePayment}/>
   </PromptRoute.Provider>
 }
