@@ -40,6 +40,10 @@ Produce 10, receive 7 upstairs and sell 5. Before any other activity, closing sh
 
 Show the ingredients and packaging the plan requires, what is available and what is short. Let the chef revise the quantity, split the batch or leave the plan pending. Keep the rule for approving against expected supplies open. Record the decision and reason alongside the shortage. Actual production records the output separately.
 
+## Production ready time
+
+Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it.
+
 ## Open decisions
 
 - Who performs each closing count across staggered shifts, and the exact trading-day cutoff.
