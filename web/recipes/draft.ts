@@ -1,0 +1,54 @@
+import type { MenuProduct } from '../../shared/products'
+import { recipeChangeSchema, validateRecipeChange, type Ingredient, type Recipe, type RecipeEdit } from '../../shared/recipes'
+import { newId } from '../operation'
+
+export type Card = { product: MenuProduct; recipe?: Recipe }
+export type Proposal = Omit<RecipeEdit, 'operationId'>
+type Line = { name: string; grams: string }
+type Draft = { action: 'create'; lines: Line[] } | { action: 'set'; line: Ingredient; grams: string }
+export type Editor = Card & { menuRevision: number; ai: boolean; draft: Draft }
+export type Fields = { draft: Draft; update: (draft: Draft) => void }
+
+export function manual(card: Card, menuRevision: number, line?: Ingredient): Editor {
+  const draft: Draft = line ? { action: 'set', line, grams: '' } :
+    { action: 'create', lines: [{ name: '', grams: '' }] }
+  return { ...card, menuRevision, ai: false, draft }
+}
+
+export function suggested(cards: Card[], menuRevision: number, proposal: Proposal): Editor {
+  const card = cards.find(entry => entry.product.id === proposal.productId)
+  if (!card || menuRevision !== proposal.menuRevision || (card.recipe?.revision ?? 0) !== proposal.revision) {
+    throw new Error('The menu or recipe changed. Refresh recipes and ask again.')
+  }
+  const change = recipeChangeSchema.parse(proposal.change)
+  validateRecipeChange(card.recipe, change)
+  if (change.action === 'create') {
+    const lines = change.ingredients.map(({ name, grams }) => ({ name, grams: String(grams) }))
+    return { ...card, menuRevision, ai: true, draft: { action: 'create', lines } }
+  }
+  const line = card.recipe?.ingredients.find(item => item.id === change.ingredientId)
+  if (!line) throw new Error('Refresh the recipe and choose an ingredient.')
+  return { ...card, menuRevision, ai: true, draft: { action: 'set', line, grams: String(change.grams) } }
+}
+
+function grams(value: string) {
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 1_000_000) {
+    throw new Error('Use whole grams from 1 to 10,00,000.')
+  }
+  return Number(value)
+}
+
+function readChange(draft: Draft) {
+  if (draft.action === 'set') {
+    return { action: 'set', ingredientId: draft.line.id, expectedGrams: draft.line.grams, grams: grams(draft.grams) }
+  }
+  if (draft.lines.some(line => !line.name.trim())) throw new Error('Name every ingredient.')
+  return { action: 'create', ingredients: draft.lines.map(line => ({ name: line.name, grams: grams(line.grams) })) }
+}
+
+export function review({ product, recipe, menuRevision }: Editor, draft: Draft): RecipeEdit {
+  const parsed = recipeChangeSchema.safeParse(readChange(draft))
+  if (!parsed.success) throw new Error(parsed.error.issues[0].message)
+  validateRecipeChange(recipe, parsed.data)
+  return { operationId: newId(), productId: product.id, revision: recipe?.revision ?? 0, menuRevision, change: parsed.data }
+}

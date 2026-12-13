@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.8",
+  "version": "0.1.9",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:e2e": "pnpm build && playwright test",
-    "lint": "eslint shared server web tests"
+    "lint": "eslint modules shared server web tests"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

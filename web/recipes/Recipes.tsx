@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { RefreshCw, Sparkles } from 'lucide-react'
+import type { Recipe } from '../../shared/recipes'
+import type { MenuState } from '../products/useMenu'
+import { manual, suggested, type Editor, type Proposal } from './draft'
+import { Book, RecipeDetails } from './Book'
+import { RecipeEditor } from './RecipeEditor'
+import { RecipePrompt } from './RecipePrompt'
+import { useRecipes } from './useRecipes'
+import './recipes.css'
+
+type Props = { menu: MenuState; enabled: boolean; settings: () => void }
+type Header = { ai: boolean; busy: boolean; toggle: () => void; refresh: () => void }
+
+function Header({ ai, busy, toggle, refresh }: Header) {
+  return <div className="recipe-heading">
+    <h1>Recipes</h1>
+    <button className="secondary" onClick={refresh} aria-label="Refresh recipes" disabled={busy}>
+      <RefreshCw size={17} className={busy ? 'animate-spin' : ''}/>
+    </button>
+    <button className="order-toggle" onClick={toggle} aria-expanded={ai} disabled={busy}>
+      <Sparkles size={17}/>Recipe AI
+    </button>
+  </div>
+}
+
+function useBook(menu: MenuState) {
+  const { cards, save, ...load } = useRecipes(menu.data)
+  const [id, select] = useState('')
+  const [ai, show] = useState(false)
+  const [editor, edit] = useState<Editor>()
+  const [message, notify] = useState('')
+  function choose(productId: string) {
+    show(false)
+    notify('')
+    select(productId)
+  }
+  function open(next: Editor) {
+    choose(next.product.id)
+    edit(next)
+  }
+  function saved(recipe: Recipe, retry: boolean) {
+    save(recipe, retry)
+    notify('Recipe saved.')
+    edit(undefined)
+  }
+  const current = cards.find(card => card.product.id === id) ?? cards[0]
+  return { cards, current, choose, ai, show, message, editor, edit, open, saved, ...load }
+}
+
+type View = Props & { book: ReturnType<typeof useBook> }
+
+function Library({ menu, enabled, settings, book }: View) {
+  const { ai, cards, current, choose, open } = book
+  function proposal(value: Proposal) {
+    open(suggested(cards, menu.data.revision, value))
+  }
+  if (!current) return <p>Add an available menu item before creating a recipe.</p>
+  return <>
+    {ai && (enabled ? <RecipePrompt open={proposal}/> : <div className="order-ai setup-ai">
+      <p>Enable AI for recipe suggestions.</p><button className="secondary" onClick={settings}>AI settings</button>
+    </div>)}
+    <div className="recipe-layout">
+      <Book cards={cards} current={current} select={choose}/>
+      <RecipeDetails card={current} open={line => open(manual(current, menu.data.revision, line))}/>
+    </div>
+  </>
+}
+
+export function Recipes(props: Props) {
+  const { menu } = props
+  const book = useBook(menu)
+  const { pending, failed, reload, ai, show, editor, edit, saved, message } = book
+  const busy = menu.loading || pending
+  function refresh() {
+    show(false)
+    reload()
+    void menu.refresh()
+  }
+  return <main className="recipes-scroll"><div className="recipes-page">
+    <Header ai={ai} busy={busy} refresh={refresh} toggle={() => show(!ai)}/>
+    {message && !busy && !failed && !menu.failed && !ai && <p role="status">{message}</p>}
+    {busy ? <p role="status">Loading recipes…</p> : failed || menu.failed ?
+      <p role="alert">Could not load recipes. Check your connection and refresh.</p> :
+      <Library key={menu.data.revision} {...props} book={book}/>}
+    {editor && <RecipeEditor editor={editor} close={() => edit(undefined)} saved={saved}/>}
+  </div></main>
+}

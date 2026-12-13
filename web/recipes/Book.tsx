@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { BookOpen, ChevronRight, Pencil, Plus, Search } from 'lucide-react'
+import type { Ingredient } from '../../shared/recipes'
+import { Photo } from '../Photo'
+import type { Card } from './draft'
+
+type Library = { cards: Card[]; current: Card; select: (productId: string) => void }
+type Details = { card: Card; open: (line?: Ingredient) => void }
+
+function MenuChoice({ current, cards, select }: Library) {
+  return <label className="recipe-choice">Menu item
+    <select aria-label="Menu item" value={current.product.id} onChange={event => select(event.target.value)}>
+      {cards.map(({ product, recipe }) => <option key={product.id} value={product.id}>
+        {product.name}{recipe ? '' : ' · No recipe'}
+      </option>)}
+    </select>
+  </label>
+}
+
+export function Book(props: Library) {
+  const { current, cards, select } = props
+  const [query, search] = useState('')
+  const term = query.trim().toLowerCase()
+  const visible = cards.filter(({ product }) => product.name.toLowerCase().includes(term))
+  return <>
+    <MenuChoice {...props}/>
+    <aside className="recipe-book" aria-label="Recipe list">
+      <div className="search-box"><Search size={17}/>
+        <input placeholder="Search menu items" aria-label="Search recipe items" value={query}
+          onChange={event => search(event.target.value)}/>
+      </div>
+      <div className="recipe-items">
+        {visible.map(({ product, recipe }) => <button key={product.id} aria-pressed={current.product.id === product.id}
+          aria-label={product.name + ' recipe'} onClick={() => select(product.id)}>
+          <Photo id={product.id} name={product.name}/>
+          <span><b>{product.name}</b><small>{recipe ? 'Recipe saved' : 'No recipe'}</small></span>
+          <ChevronRight size={16}/>
+        </button>)}
+        {!visible.length && <p>No matching items.</p>}
+      </div>
+    </aside>
+  </>
+}
+
+function List({ lines, edit }: { lines: Ingredient[]; edit: (line: Ingredient) => void }) {
+  const grams = lines.reduce((sum, item) => sum + item.grams, 0)
+  return <>
+    <ul className="recipe-lines">
+      {lines.map(line => <li key={line.id}>
+        <span>{line.name}</span>
+        <b>{line.grams} g</b>
+        <button aria-label={'Edit ' + line.name} onClick={() => edit(line)}><Pencil size={16}/></button>
+      </li>)}
+    </ul>
+    <div className="recipe-sum">Total ingredient weight <strong>{grams.toLocaleString('en-IN')} g</strong></div>
+  </>
+}
+
+export function RecipeDetails({ card: { product, recipe }, open }: Details) {
+  return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
+    <div className="recipe-product">
+      <Photo id={product.id} name={product.name}/>
+      <div><p>{product.category}</p><h2>{product.name}</h2>
+        {recipe && <p>Version {recipe.revision} · {recipe.ingredients.length} {recipe.ingredients.length === 1 ? 'ingredient' : 'ingredients'}</p>}
+      </div>
+    </div>
+    {product.id === 'pineapple' && recipe && <p className="recipe-notice">Sample recipe for practice only.</p>}
+    {recipe ? <List lines={recipe.ingredients} edit={open}/> :
+      <div className="recipe-new">
+        <BookOpen size={32}/>
+        <h3>No recipe yet</h3>
+        <p>Enter ingredients in grams or ask AI for a draft.</p>
+        <button className="primary" onClick={() => open()}><Plus size={17}/>Create recipe</button>
+      </div>}
+  </section>
+}

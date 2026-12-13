@@ -7,6 +7,7 @@ import { MenuError, type MenuData, type MenuProduct } from '../../shared/product
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { completeHold, createHolds, heldStore } from './holds'
+import { createRecipes, recipeStore } from './recipes'
 import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
 
@@ -117,6 +118,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     await db.execute(createSettings)
     await createMenu(db)
     await db.execute(createHolds)
+    await createRecipes(db)
   } catch (error) {
     await client.close()
     throw error
@@ -125,6 +127,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   return {
     settings: settingsStore(db),
     menu: menuStore(db),
+    recipes: recipeStore(db),
     holds: heldStore(db, clock, saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),

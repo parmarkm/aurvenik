@@ -60,21 +60,7 @@
 .tile .custom-photo { font-size: clamp(24px, 3vw, 46px); }
 .tile-caption strong, .line-name, .breakdown span, .category-label { overflow-wrap: anywhere; }
 .archived-note { color: #943717; font-size: 13px; padding-bottom: 10px; }
-@media (max-width: 1140px) {
-  .app-header { gap: 20px; }
-  .app-header nav { gap: 8px; }
-  .app-header .local-label { display: none; }
-}
-@media (max-width: 895px) {
-  .app-header nav svg { display: none; }
-  .app-header nav { gap: 5px; }
-  .app-header button { font-size: 14px; }
-}
 @media (max-width: 730px) {
-  .app-header { display: grid; grid-template-columns: 1fr auto; gap: 0; height: auto; padding: 10px var(--pad) 0; }
-  .header-end { grid-area: 1/2; }
-  .app-header nav { grid-column: 1/-1; justify-content: space-between; height: 48px; }
-  .app-header nav button { padding: 0 4px; flex: auto; justify-content: center; }
   .product-heading { flex-wrap: wrap; }
   .product-heading > div { flex-basis: calc(100% - 56px); }
   .product-heading button:not(.secondary) { flex: auto; font-size: 14px; padding-inline: 8px; }
@@ -88,8 +74,4 @@
   .product-row svg { grid-column: 4; }
   .availability { grid-area: 2 / 3; justify-self: end; font-size: 11px; padding: 2px 6px; }
   .product-row strong { grid-area: 1 / 3; }
-}
-@media (max-width: 410px) {
-  .app-header nav { gap: 0; }
-  .app-header nav button { font-size: clamp(11px, 3.5vw, 14px); padding: 0 2px; }
 }

@@ -4,6 +4,7 @@ import { basketSchema } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import type { ModelConfig } from '../shared/settings'
 import { askSales } from './assistant'
+import { recipeProposal } from './recipes'
 import { proposeHold } from './assistant/hold'
 import { proposeOrder } from './assistant/order'
 import { proposeProduct } from './assistant/product'
@@ -12,7 +13,7 @@ import { ApiFailure } from './assistant/transport'
 import type { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Operations = Pick<Awaited<ReturnType<typeof openStore>>, 'menu' | 'today'>
+type Operations = Pick<Awaited<ReturnType<typeof openStore>>, 'menu' | 'today' | 'recipes'>
 type Connection = ReturnType<typeof registerSettings>
 type Handler<T> = (input: T, config: ModelConfig, key?: string) => Promise<unknown>
 
@@ -45,6 +46,7 @@ async function items(menu: Operations['menu'], revision: number) {
 export function registerPrompts(app: FastifyInstance, store: Operations, currentAI: Connection, keys: Credentials) {
   const prompt = assistant(app, currentAI, keys)
   prompt('', question, ({ prompt }, config, key) => askSales(prompt, store.today, config, key))
+  prompt('/recipe', question, ({ prompt }, config, key) => recipeProposal(store, prompt, config, key))
   prompt('/hold', question, ({ prompt }, config, key) => proposeHold(prompt, config, key))
   prompt('/order', orderRequest, async ({ prompt, basket, revision }, config, key) => {
     const products = await items(store.menu, revision)

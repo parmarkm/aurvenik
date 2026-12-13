@@ -11,6 +11,7 @@ export function sampleMenu() {
 export function counterFixture() {
   return {
     menu: sampleMenu(),
+    recipes: { list: vi.fn(), save: vi.fn() },
     holds: { list: vi.fn(), hold: vi.fn(), discard: vi.fn() },
   }
 }

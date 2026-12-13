@@ -17,11 +17,11 @@ Aurvenik will run one food business with two or three people. A cashier should b
 
 Begin with the counter sale and sales lookup in the [working agreement](00-index/working-agreement.md). Research and test subsequent workflows as they enter development. Add features one at a time to the running application. Use each demonstration to prioritize the next improvement.
 
-## Later example of task breakdown
+## Recipe task breakdown
 
 > Change the egg in the pineapple cake recipe from 250 g to 300 g.
 
-When recipe editing reaches the front of the queue, begin with [one quantity update](tasks/REC-001.md). Each row is a separate coding task with its own stopping point.
+The [recipe editor](10-modules/06-recipes/counter-recipes.md) starts with [one quantity update](tasks/REC-001.md). Each row is a separate coding task with its own stopping point.
 
 | Task | Single behavior | Proof |
 | --- | --- | --- |
