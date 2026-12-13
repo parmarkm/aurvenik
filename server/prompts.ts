@@ -46,10 +46,14 @@ export function registerPrompts(app: FastifyInstance, store: Operations, current
   prompt('', question, ({ prompt }, config, key) => askSales(prompt, store.today, config, key))
   prompt('/order', orderRequest, async ({ prompt, basket, revision }, config, key) => {
     const products = await items(store.menu, revision)
-    return proposeOrder(prompt, basket, products.filter(p => p.active), config, key)
+    const target = await proposeOrder(prompt, basket, products.filter(p => p.active), config, key)
+    await items(store.menu, revision)
+    return target
   })
   prompt('/menu', menuRequest, async ({ prompt, revision }, config, key) => {
     const products = await items(store.menu, revision)
-    return proposeProduct(prompt, products, config, key)
+    const target = await proposeProduct(prompt, products, config, key)
+    await items(store.menu, revision)
+    return target
   })
 }

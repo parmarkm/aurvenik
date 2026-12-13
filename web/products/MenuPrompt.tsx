@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, reviewItem } from '../api'
 import { Prompt } from '../Prompt'
 import type { Item } from './editor'
@@ -10,6 +10,7 @@ export function MenuPrompt({ revision, open }: Props) {
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const request = useRef(0)
+  useEffect(() => () => { request.current++ }, [])
   function change(value: string) {
     request.current++
     set(value)

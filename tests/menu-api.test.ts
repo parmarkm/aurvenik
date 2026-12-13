@@ -69,3 +69,18 @@ it('rejects cross-site, malformed and stale requests before writing or calling t
   expect(fetch).not.toHaveBeenCalled()
   expect(menu.save).not.toHaveBeenCalled()
 })
+
+it('rejects a draft when a menu change overtakes a slow assistant request', async () => {
+  const { app, menu, fetch } = counter()
+  const old = await menu.read()
+  let revision = 0
+  menu.read = async () => ({ ...old, revision: revision++ })
+  const changes = [{ action: 'add', name: 'Cappuccino', quantity: 1 }]
+  const message = { content: JSON.stringify({ operation: 'edit', changes }) }
+  fetch.mockResolvedValueOnce(Response.json({ data: [{ model_name: 'default' }] }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message }] }))
+  const payload = { prompt: 'One Cappuccino', basket: { service: 'Takeaway', items: [] }, revision: 0 }
+  expect((await app.inject({ ...order, payload })).statusCode).toBe(409)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(menu.save).not.toHaveBeenCalled()
+})

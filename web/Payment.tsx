@@ -52,8 +52,8 @@ function Confirm({ order, close }: DialogProps) {
 }
 
 function StaleOrder({ order, close }: DialogProps) {
-  return <Modal title="The menu changed">
-    <p>This sale was not recorded. Refresh the menu and check the order and amount before confirming again.
+  return <Modal title="Review menu prices">
+    <p>Prices could not be confirmed. This sale was not recorded. Refresh the menu and check the order and amount before confirming again.
       If you already took cash, reconcile it first.</p>
     {order.menu.failed && <p role="alert">Could not refresh the menu. Please try again.</p>}
     <button className="primary" disabled={order.menu.loading} onClick={async () => {
@@ -65,6 +65,7 @@ function StaleOrder({ order, close }: DialogProps) {
 export function CheckoutDialogs({ order, close }: DialogProps) {
   if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
   switch (order.payment) {
+    case 'checking': return <Modal title="Checking prices"><p role="status">Checking the latest menu…</p></Modal>
     case 'stale': return <StaleOrder order={order} close={close}/>
     case 'editing': return null
     case 'retry': return <Modal title="Check payment status">

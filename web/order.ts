@@ -4,15 +4,15 @@ import { setQuantity, type Basket } from '../shared/basket'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
 import { newId } from './operation'
-import { checkout, ApiError } from './api'
+import { checkout, ApiError, getMenu } from './api'
 import { sum } from './format'
 
 const key = 'aurvenik.pending.cash.v1'
 
-function initialOrder(service: Checkout['service']): Checkout {
+function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
   const stored = sessionStorage.getItem(key)
   if (stored) return checkoutSchema.parse(JSON.parse(stored))
-  return { items: [], service, operationId: newId() }
+  return { items: [], service, menuRevision, operationId: newId() }
 }
 
 function adjust(order: Checkout, productId: string, by: number): Checkout {
@@ -29,7 +29,7 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
   return { ...item, name, price, active }
 }
 
-type Payment = 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale'
+type Payment = 'checking' | 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale'
 
 function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {
   const sending = useRef(false)
@@ -54,6 +54,16 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
   }
 }
 
+function confirmPrice(order: Checkout, change: (state: Payment) => void) {
+  return async () => {
+    change('checking')
+    try {
+      const menu = await getMenu()
+      change(menu.revision === order.menuRevision ? 'confirm' : 'stale')
+    } catch { change('stale') }
+  }
+}
+
 function usePayment(order: Checkout, reset: () => void) {
   const [payment, setPayment] = useState<Payment>(order.items.length ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
@@ -69,13 +79,12 @@ function usePayment(order: Checkout, reset: () => void) {
     setReceipt(null)
   }
 
-  return { payment, receipt, pay, confirm: () => setPayment('confirm'), cancel }
+  return { payment, receipt, pay, confirm: confirmPrice(order, setPayment), cancel }
 }
 
 function useBasket(defaultService: Checkout['service'], menu: MenuState) {
-  const [order, setOrder] = useState(() => initialOrder(defaultService))
-  const priced = { ...order, menuRevision: order.menuRevision ?? menu.data.revision }
-  const payment = usePayment(priced, () => setOrder(initialOrder(defaultService)))
+  const [order, setOrder] = useState(() => initialOrder(defaultService, menu.data.revision))
+  const payment = usePayment(order, () => setOrder(initialOrder(defaultService, menu.data.revision)))
   useEffect(() => {
     setOrder(previous => previous.items.length || previous.service === defaultService
       ? previous : { ...previous, service: defaultService })
