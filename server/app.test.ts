@@ -1,3 +1,4 @@
+import { sampleMenu } from '../tests/menu-fixture'
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { buildApp } from './app'
@@ -37,6 +38,7 @@ test('with no model, cash checkout succeeds, retries return one receipt and chan
 
 function mockCounter() {
   const store = {
+    menu: sampleMenu(),
     checkout: vi.fn(), today: vi.fn(async () => ({ ...figures, sales: [] })),
     settings: { read: async () => ({}), write: vi.fn() },
   }

@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { ChevronRight, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
+import type { MenuProduct } from '../../shared/products'
+import { money } from '../format'
+import { Photo } from '../Photo'
+import { ItemEditor } from './ItemEditor'
+import type { Item } from './editor'
+import { MenuPrompt } from './MenuPrompt'
+import type { MenuState } from './useMenu'
+import './products.css'
+
+type Props = { menu: MenuState; enabled: boolean; settings: () => void }
+type Open = (item?: Item) => void
+
+function ProductRow({ item, open }: { item: MenuProduct; open: Open }) {
+  return <button className="product-row" aria-label={'Edit ' + item.name} onClick={() => open(item)}>
+    <Photo id={item.id} name={item.name}/>
+    <span className="product-title"><b>{item.name}</b><span>{item.category}</span></span>
+    <span className="availability" data-available={item.active}>{item.active ? 'Available' : 'Archived'}</span>
+    <strong>{money(item.price)}</strong>
+    <ChevronRight size={18}/>
+  </button>
+}
+
+function ProductList({ items, open }: { items: MenuProduct[]; open: Open }) {
+  const [query, search] = useState('')
+  const [filter, choose] = useState('All')
+  const matches = items.filter(item =>
+    (filter === 'All' || item.active === (filter === 'Available'))
+    && (item.name + ' ' + item.category).toLowerCase().includes(query.toLowerCase().trim()))
+  return <>
+    <div className="product-filters">
+      <div className="search-box"><Search size={18}/>
+        <input aria-label="Find menu items" placeholder="Search items or categories" value={query}
+          onChange={e => search(e.target.value)}/>
+      </div>
+      <div role="group" aria-label="Availability">
+        {['All', 'Available', 'Archived'].map(label => <button key={label}
+          aria-pressed={label === filter} onClick={() => choose(label)}>{label}</button>)}
+      </div>
+    </div>
+    <div className="product-list">
+      {matches.map(item => <ProductRow key={item.id} item={item} open={open}/>)}
+      {!matches.length && <p>No items match this search and availability.</p>}
+    </div>
+  </>
+}
+
+type Actions = { menu: MenuState; toggle: () => void; ai: boolean; open: Open }
+
+function ProductHeader({ menu, toggle, ai, open }: Actions) {
+  const { products } = menu.data
+  const count = products.filter(p => p.active).length
+  return <div className="product-heading">
+    <div>
+      <h1>Menu items</h1>
+      <p>{count} available · {products.length - count} archived</p>
+    </div>
+    <button className="secondary" onClick={menu.refresh} disabled={menu.loading} aria-label="Refresh menu">
+      <RefreshCw size={17} className={menu.loading ? 'animate-spin' : ''}/>
+    </button>
+    <button className="order-toggle" aria-expanded={ai} onClick={toggle}><Sparkles size={16}/>Edit with AI</button>
+    <button className="primary" onClick={() => open()}><Plus size={18}/>Add item</button>
+  </div>
+}
+
+export function Products({ menu, enabled, settings }: Props) {
+  const [editor, setEditor] = useState<{ item?: Item; data: MenuState['data'] }>()
+  const [ai, show] = useState(false)
+  const [message, notify] = useState('')
+  function open(item?: Item) {
+    notify('')
+    show(false)
+    setEditor({ item, data: menu.data })
+  }
+  function saved(item: Item) {
+    notify(item.name + (item.active ? ' saved. Check the current order before charging.' : ' archived.'))
+    setEditor(undefined)
+  }
+  return <main className="products-scroll"><div className="products-page">
+    <ProductHeader menu={menu} toggle={() => { show(!ai); notify('') }} ai={ai} open={open}/>
+    {ai && (enabled ? <MenuPrompt key={menu.data.revision} revision={menu.data.revision} open={open}/> :
+      <div className="order-ai setup-ai"><p>Enable AI to describe a menu change.</p>
+        <button className="secondary" onClick={settings}>AI settings</button></div>)}
+    {message && <p role="status">{message}</p>}
+    {menu.failed && <p role="alert">Could not refresh. Check the connection and try again.</p>}
+    <ProductList items={menu.data.products} open={open}/>
+    {editor && <ItemEditor menu={{ ...menu, data: editor.data }} initial={editor.item} close={() => setEditor(undefined)} saved={saved}/>}
+  </div></main>
+}

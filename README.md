@@ -1,6 +1,6 @@
-# Aurvenik · v0.1.4 counter demo
+# Aurvenik · v0.1.5 counter demo
 
-Practice a cash sale, reopen the receipt and check today's takings. The counter uses a fixed sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
+Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 ## Run locally
 
@@ -30,6 +30,12 @@ Once the AI API is enabled, select **Order with AI** next to the menu search. Tr
 - Mention each item's name and quantity. Try “Remove the bread”, “Change to dine in” or “Clear the order”. If several cakes match, specify which one.
 - The model receives the typed request. Aurvenik checks menu names and quantities and calculates prices. A model can misunderstand a prompt, so review the proposed result. **Charge → Confirm cash** is always a separate manual step.
 - Use the menu if the model is unavailable. **Ask AI** in the top bar handles sales questions.
+
+## Manage the menu
+
+Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
+
+If another window edits the menu, refresh the list before taking a payment. When a price change blocks checkout, review the new total and reconcile any cash already received. A retry of a completed sale still opens the original receipt.
 
 ## Configure your counter
 

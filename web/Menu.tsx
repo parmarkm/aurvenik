@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, Search, ShoppingBag, Sparkles, X } from 'lucide-react'
-import { catalog } from '../shared/catalog'
+import { Photo } from './Photo'
 import type { Product } from '../shared/contracts'
 import { OrderAssistant } from './OrderAssistant'
 import type { Order } from './order'
 import { money } from './format'
 
-const categories = [
-  ['All items', LayoutGrid], ['Drinks', Coffee], ['Bakery', Croissant],
-  ['Meals', Sandwich], ['Desserts', CakeSlice],
-] as const
+const icons = new Map([
+  ['Drinks', Coffee], ['Bakery', Croissant], ['Meals', Sandwich], ['Desserts', CakeSlice],
+])
 
 function SearchBox({ value, change }: { value: string; change: (s: string) => void }) {
   const input = useRef<HTMLInputElement>(null)
@@ -32,20 +31,11 @@ function SearchBox({ value, change }: { value: string; change: (s: string) => vo
   </div>
 }
 
-export function Photo({ id }: { id: string }) {
-  const index = catalog.findIndex(p => p.id === id)
-  const x = (index % 3) * 50
-  const y = Math.floor(index / 3) * 100 / 3
-  return <span aria-hidden="true" className="photo">
-    <span style={{ backgroundPosition: x + '% ' + y + '%' }}/>
-  </span>
-}
-
 function Tile({ item, order }: { item: Product; order: Order }) {
   const count = order.lines.find(line => line.productId === item.id)?.quantity
   return <button className="tile" aria-label={'Add ' + item.name}
-    disabled={count === 99} data-selected={!!count} onClick={() => order.change(item.id, 1)}>
-    <Photo id={item.id}/>
+    disabled={count === 99 || (!count && order.items.length >= 100)} data-selected={!!count} onClick={() => order.change(item.id, 1)}>
+    <Photo id={item.id} name={item.name}/>
     {count && <span className="badge">{count}</span>}
     <span className="tile-caption">
       <span><strong>{item.name}</strong><span className="price">{money(item.price)}</span></span>
@@ -55,18 +45,23 @@ function Tile({ item, order }: { item: Product; order: Order }) {
 }
 
 function matches(item: Product, search: string) {
-  const keywords: Record<string, string> = { coffee: 'coffee latte art', bread: 'bread loaf', latte: 'coffee', chai: 'tea' }
-  const extra = keywords[item.id] ?? ''
+  const keywords: Record<string, string> = { Cappuccino: 'coffee', 'Sourdough Loaf': 'bread', 'Iced Latte': 'coffee', 'Masala Chai': 'tea' }
+  const extra = keywords[item.name] ?? ''
   return [item.name, item.category, extra].join(' ').toLowerCase().includes(search.toLowerCase().trim())
 }
 
-function Categories({selected, select}: {selected: string; select: (value:string) => void}) {
+type CategoryProps = { items: Product[]; selected: string; select: (value: string) => void }
+
+function Categories({ items, selected, select }: CategoryProps) {
+  const names = ['All items', ...new Set(items.map(item => item.category))]
   return <div className="categories" role="group" aria-label="Categories">
-      {categories.map(([name, Icon]) =>
-        <button key={name} aria-pressed={selected === name} onClick={() => select(name)}>
-          <Icon size={18}/>{name}
-        </button>)}
-    </div>
+    {names.map(name => {
+      const Icon = icons.get(name) ?? LayoutGrid
+      return <button key={name} aria-pressed={selected === name} onClick={() => select(name)}>
+        <Icon size={18}/>{name}
+      </button>
+    })}
+  </div>
 }
 
 type MenuProps = { order: Order; showCart: () => void; enabled: boolean; settings: () => void }
@@ -91,12 +86,14 @@ export function Menu({ order, showCart, ...props }: MenuProps) {
   const [selected, setSelected] = useState('All items')
   const [search, setSearch] = useState('')
   const matchesCategory = (p: Product) => selected === 'All items' || selected === p.category
-  const products = catalog.filter(p => matchesCategory(p) && matches(p, search))
+  const available = order.menu.data.products.filter(p => p.active)
+  const products = available.filter(p => matchesCategory(p) && matches(p, search))
   const reset = () => { setSelected('All items'); setSearch('') }
 
   return <section className="menu" aria-label="Menu">
     <OrderTools order={order} search={search} change={setSearch} {...props}/>
-    <Categories selected={selected} select={setSelected}/>
+    <Categories items={available} selected={selected} select={setSelected}/>
+    {order.items.length >= 100 && <p>Limit reached. Remove an item to add another product.</p>}
     <div className="tiles">
       {products.map(item => <Tile key={item.id} item={item} order={order}/>)}
     </div>

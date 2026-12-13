@@ -4,7 +4,7 @@ import type { Basket } from '../shared/basket'
 import type { Checkout, SaleLine } from '../shared/contracts'
 import { reviewOrder, ApiError } from './api'
 import { money, sum } from './format'
-import { orderedLine, type Order } from './order'
+import type { Order } from './order'
 import { Prompt } from './Prompt'
 
 type Review = { base: Checkout; target?: Basket; error?: string }
@@ -31,7 +31,7 @@ function useReview(order: Order) {
     const base = order.draft
     set({ base })
     try {
-      const target = await reviewOrder(text, { items: base.items, service: base.service })
+      const target = await reviewOrder(text, { items: base.items, service: base.service }, order.menu.data.revision)
       if (id === request.current) set({ base, target })
     } catch (e) {
       const error = e instanceof ApiError ? e.message : 'AI didn’t respond. Use the menu or try again.'
@@ -57,7 +57,7 @@ function ProposedItems({ lines, original }: { lines: SaleLine[]; original: SaleL
 }
 
 function Preview({ order, target, reset }: { order: Order; target: Basket; reset: () => void }) {
-  const lines = target.items.map(orderedLine)
+  const lines = target.items.map(order.priceLine)
   return <section className="order-review" aria-label="Proposed order">
     <div className="review-heading">
       <b>Proposed order</b>

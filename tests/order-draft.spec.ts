@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }) => {
 
 test('reviewing and cancelling a typed order leaves the basket untouched', async ({ page }) => {
   await page.route(endpoint, route => {
-    expect(route.request().postDataJSON()).toEqual({ prompt, basket: { service: 'Dine in', items: [] } })
+    expect(route.request().postDataJSON()).toEqual({ revision: 0, prompt, basket: { service: 'Dine in', items: [] } })
     return route.fulfill({ json: takeaway(2) })
   })
   await button(page, 'Order with AI').click()
@@ -73,7 +73,7 @@ test('on mobile a cashier can approve a draft once and correct it by tapping', a
 test('a typed correction uses the existing manually entered basket', async ({ page }) => {
   const correction = 'Make that one cappuccino.'
   await page.route(endpoint, route => {
-    expect(route.request().postDataJSON()).toEqual({ prompt: correction, basket: takeaway(2) })
+    expect(route.request().postDataJSON()).toEqual({ revision: 0, prompt: correction, basket: takeaway(2) })
     return route.fulfill({ json: takeaway(1) })
   })
   await button(page, 'Takeaway').click()

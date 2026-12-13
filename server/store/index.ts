@@ -3,9 +3,10 @@ import { PGlite } from '@electric-sql/pglite'
 import { desc, eq, sql } from 'drizzle-orm'
 import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
-import { catalog } from '../../shared/catalog'
+import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
 
 type Clock = () => Date
@@ -39,16 +40,18 @@ function fingerprint({ service, items }: Checkout): string {
   return createHash('sha256').update(JSON.stringify([service, cart])).digest('hex')
 }
 
-function priceLine({ productId, quantity }: OrderItem): SaleLine {
-  const product = catalog.find(({ id }) => id === productId)
-  if (!product) {
-    throw Object.assign(new Error('Unknown product in cart.'), { statusCode: 400 })
-  }
+function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
+  const product = products.find(({ id }) => id === productId)
+  if (!product) throw new MenuError('Unknown product in cart.', 400)
+  if (!product.active) throw new MenuError('Remove archived items before checkout.', 412)
   return { productId, quantity, name: product.name, price: product.price }
 }
 
-function makeReceipt(input: Checkout, now: Date): Receipt {
-  const lines = input.items.map(priceLine)
+function makeReceipt(input: Checkout, now: Date, menu: MenuData): Receipt {
+  if ((input.menuRevision ?? 0) !== menu.revision) {
+    throw new MenuError('The menu changed. Review the order and its new total before checkout.', 412)
+  }
+  const lines = input.items.map(item => priceLine(item, menu.products))
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
   return { createdAt: now.toISOString(), service: input.service, lines, total }
 }
@@ -76,13 +79,14 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
     if (prior) return replay(prior, key)
 
     const now = clock()
+    const receipt = makeReceipt(input, now, await readMenu(tx))
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
       operationId,
       fingerprint: key,
       businessDay: calendar.format(now),
-      receipt: { ...makeReceipt(input, now), receiptInfo: snapshot },
+      receipt: { ...receipt, receiptInfo: snapshot },
     }).returning()
     if (!row) throw new Error('Missing receipt after checkout.')
     return readSale(row)
@@ -104,6 +108,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   try {
     await db.execute(createSales)
     await db.execute(createSettings)
+    await createMenu(db)
   } catch (error) {
     await client.close()
     throw error
@@ -111,6 +116,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
 
   return {
     settings: settingsStore(db),
+    menu: menuStore(db),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),
     close: () => client.close(),

@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
-import type { SaleLine } from '../shared/contracts'
 import type { Order } from './order'
 import { money } from './format'
-import { Photo } from './Menu'
+import { Photo } from './Photo'
 import { Modal } from './Modal'
 
 function Service({order}: {order: Order}) {
@@ -17,15 +16,15 @@ function Service({order}: {order: Order}) {
   </div>
 }
 
-function Line({ line, change }: {line: SaleLine; change: Order['change']}) {
+function Line({ line, change }: {line: Order['lines'][number]; change: Order['change']}) {
   const { productId, name, quantity, price } = line
   return <li className="order-line">
-    <Photo id={productId}/>
-    <span className="line-name">{name}</span><b>{money(price * quantity)}</b>
+    <Photo id={productId} name={name}/>
+    <span className="line-name">{name}{!line.active && <small className="block archived-note">Archived</small>}</span><b>{money(price * quantity)}</b>
     <div className="quantity">
       <button aria-label={'Decrease ' + name} onClick={() => change(productId, -1)}><Minus/></button>
       <strong>{quantity}</strong>
-      <button aria-label={'Increase ' + name} disabled={quantity === 99}
+      <button aria-label={'Increase ' + name} disabled={!line.active || quantity === 99}
         onClick={() => change(productId, 1)}><Plus/></button>
     </div>
     <button className="remove" onClick={() => change(productId, -quantity)}
@@ -58,7 +57,8 @@ function Clear({ order }: { order: Order }) {
 function CartFooter({ order }: { order: Order }) {
   return <footer className="cart-footer">
     <div className="cart-total"><b>Total</b><strong>{money(order.amount)}</strong></div>
-    <button className="primary charge" onClick={order.confirm} disabled={!order.count}>
+    {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
+    <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable}>
       Charge<ArrowRight size={20}/>
     </button>
   </footer>

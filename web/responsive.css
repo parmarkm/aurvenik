@@ -85,3 +85,9 @@
   .categories svg { width: 19px; height: 19px; }
   .quantity button, .remove { width: 38px; height: 38px; }
 }
+@media (max-width: 540px) {
+  .categories { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(60px,1fr); }
+  .categories button { overflow: hidden; white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+  .categories:has(button:nth-child(6)) { display: flex; }
+  .categories:has(button:nth-child(6)) button { min-width: max-content; padding-inline: 10px; }
+}

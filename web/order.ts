@@ -1,21 +1,13 @@
 import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
 import { setQuantity, type Basket } from '../shared/basket'
-import { catalog } from '../shared/catalog'
+import type { MenuProduct } from '../shared/products'
+import type { MenuState } from './products/useMenu'
+import { newId } from './operation'
 import { checkout, ApiError } from './api'
 import { sum } from './format'
 
 const key = 'aurvenik.pending.cash.v1'
-
-function newId() {
-  // Plain HTTP on a private network may only expose getRandomValues.
-  if (crypto.randomUUID) return crypto.randomUUID()
-  const bytes = crypto.getRandomValues(new Uint8Array(16))
-  bytes[6] = (bytes[6] & 15) | 64
-  bytes[8] = (bytes[8] & 63) | 128
-  const hex = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('')
-  return hex.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5')
-}
 
 function initialOrder(service: Checkout['service']): Checkout {
   const stored = sessionStorage.getItem(key)
@@ -30,12 +22,14 @@ function adjust(order: Checkout, productId: string, by: number): Checkout {
   return { ...order, ...basket }
 }
 
-export function orderedLine(item: OrderItem) {
-  const { name, price } = catalog.find(p => p.id === item.productId)!
-  return { ...item, name, price }
+function orderedLine(item: OrderItem, products: MenuProduct[]) {
+  const product = products.find(p => p.id === item.productId)
+  if (!product) return { ...item, name: 'Unavailable item', price: 0, active: false }
+  const { name, price, active } = product
+  return { ...item, name, price, active }
 }
 
-type Payment = 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected'
+type Payment = 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale'
 
 function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {
   const sending = useRef(false)
@@ -50,9 +44,9 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
       sessionStorage.removeItem(key)
       saved(paid)
     } catch (err) {
-      if (err instanceof ApiError && [400, 409].includes(err.status)) {
+      if (err instanceof ApiError && [400, 409, 412].includes(err.status)) {
         sessionStorage.removeItem(key)
-        setPayment('rejected')
+        setPayment(err.status === 412 ? 'stale' : 'rejected')
       } else setPayment('retry')
     } finally {
       sending.current = false
@@ -78,14 +72,26 @@ function usePayment(order: Checkout, reset: () => void) {
   return { payment, receipt, pay, confirm: () => setPayment('confirm'), cancel }
 }
 
-export function useOrder(defaultService: Checkout['service']) {
+function useBasket(defaultService: Checkout['service'], menu: MenuState) {
   const [order, setOrder] = useState(() => initialOrder(defaultService))
-  const payment = usePayment(order, () => setOrder(initialOrder(defaultService)))
+  const priced = { ...order, menuRevision: order.menuRevision ?? menu.data.revision }
+  const payment = usePayment(priced, () => setOrder(initialOrder(defaultService)))
   useEffect(() => {
     setOrder(previous => previous.items.length || previous.service === defaultService
       ? previous : { ...previous, service: defaultService })
   }, [defaultService])
-  const lines = order.items.map(orderedLine)
+  useEffect(() => {
+    if (payment.payment !== 'editing') return
+    setOrder(previous => previous.menuRevision === menu.data.revision
+      ? previous : { ...previous, menuRevision: menu.data.revision })
+  }, [menu.data.revision, payment.payment])
+  return { order, setOrder, payment }
+}
+
+export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
+  const { order, setOrder, payment } = useBasket(defaultService, menu)
+  const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
+  const lines = order.items.map(priceLine)
   const change = (productId: string, by: number) => setOrder(previous => adjust(previous, productId, by))
   const apply = (base: Checkout, target: Basket) => {
     if (payment.payment !== 'editing') return
@@ -94,7 +100,8 @@ export function useOrder(defaultService: Checkout['service']) {
   const setService = (service: Checkout['service']) => setOrder({ ...order, service })
 
   return {
-    ...order, ...payment, lines, amount: sum(lines), change, setService,
+    ...order, ...payment, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
+    amount: sum(lines), change, setService,
     count: lines.reduce((count, line) => count + line.quantity, 0),
     draft: order, apply, clear: () => apply(order, { items: [], service: order.service }),
   }

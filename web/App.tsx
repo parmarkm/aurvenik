@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { ChartNoAxesCombined, Settings, Sparkles, Store } from 'lucide-react'
+import { ChartNoAxesCombined, BookOpen, Settings, Sparkles, Store } from 'lucide-react'
 import type { Section } from '../shared/settings'
 import { useSettings, type Preferences } from './settings/useSettings'
 import { SettingsPage } from './settings/SettingsPage'
+import { useMenu, type MenuState } from './products/useMenu'
+import { Products } from './products/Products'
 import { Menu } from './Menu'
 import { Cart } from './Cart'
 import { useOrder } from './order'
@@ -10,11 +12,11 @@ import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
-type Page = 'Point of sale' | 'Sales' | Section
+type Page = 'Point of sale' | 'Menu items' | 'Sales' | Section
 type HeaderProps = { page: Page; go: (page: Page) => void; ask: () => void }
 
 function isSettings(page: Page): page is Section {
-  return page !== 'Point of sale' && page !== 'Sales'
+  return page !== 'Point of sale' && page !== 'Sales' && page !== 'Menu items'
 }
 
 function Header({ page, go, ask }: HeaderProps) {
@@ -23,6 +25,9 @@ function Header({ page, go, ask }: HeaderProps) {
     <nav aria-label="Main">
       <button aria-pressed={page === 'Point of sale'} onClick={() => go('Point of sale')}>
         <Store/> Point of sale
+      </button>
+      <button aria-pressed={page === 'Menu items'} onClick={() => go('Menu items')}>
+        <BookOpen/> Menu items
       </button>
       <button aria-pressed={page === 'Sales'} onClick={() => go('Sales')}>
         <ChartNoAxesCombined/> Sales
@@ -52,17 +57,18 @@ function useNavigation(prefs: Preferences) {
   return { page, go, mobileCart, setMobileCart }
 }
 
-export function App() {
+function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
   const { page, go, mobileCart, setMobileCart } = useNavigation(prefs)
   const [assistant, setAssistant] = useState(false)
-  const order = useOrder(prefs.current.general.defaultService)
+  const order = useOrder(prefs.current.general.defaultService, menu)
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
   return <>
     <Header page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Sales' ? <Sales/> :
+      page === 'Menu items' ? <Products menu={menu} enabled={prefs.current.ai.enabled} settings={() => go('ai')}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} enabled={prefs.current.ai.enabled} settings={() => go('ai')}
           showCart={() => setMobileCart(true)}/>
@@ -71,4 +77,15 @@ export function App() {
     {assistant && <Assistant close={() => setAssistant(false)} openSettings={() => go('ai')}/>}
     <CheckoutDialogs order={order} close={closePayment}/>
   </>
+}
+
+export function App() {
+  const { data, ...controls } = useMenu()
+  if (data) return <Session menu={{ ...controls, data }}/>
+  return <main className="m-auto text-center">
+    {controls.failed ? <>
+      <p role="alert">Could not load the menu. Check the local server.</p>
+      <button className="primary mx-auto mt-4" disabled={controls.loading} onClick={controls.refresh}>Try again</button>
+    </> : <p role="status">Loading the menu…</p>}
+  </main>
 }

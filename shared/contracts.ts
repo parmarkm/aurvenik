@@ -6,6 +6,7 @@ export type Product = { id: string; name: string; category: string; price: numbe
 
 export const checkoutSchema = z.strictObject({
   operationId: z.uuid(),
+  menuRevision: z.int().min(0).optional(),
   service: z.enum(['Dine in', 'Takeaway']),
   items: z.array(z.strictObject({
     productId: z.string().min(1).max(64),
