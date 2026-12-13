@@ -42,7 +42,7 @@ Show the ingredients and packaging the plan requires, what is available and what
 
 ## Production ready time
 
-Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it.
+Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it and updates batch progress and the expected ready time during the shift. Which stage updates to capture remains open.
 
 ## Open decisions
 
