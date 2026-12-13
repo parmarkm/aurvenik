@@ -1,3 +1,4 @@
+import { batchAction } from '../../shared/batchAction'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { requestedRecipeYield } from '../../shared/recipeYield'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
@@ -142,7 +143,7 @@ export async function askAssistant(
 ): Promise<AssistantAnswer> {
   if (materialReceiptPrompt(prompt)) return { task: 'materials' }
   if (requestedRecipeYield(prompt)) return { task: 'recipe' }
-  if (productionSchedulePrompt(prompt)) return { task: 'batch' }
+  if (productionSchedulePrompt(prompt) || batchAction(prompt)) return { task: 'batch' }
   if (/^(?:open night close|start (?:the )?night close|review (?:the )?night close|sign (?:the )?night close)[.!]?$/i.test(prompt.trim())) return { task: 'closing' }
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
   const { reference, report, branding, ticket } = checkPrompt(prompt)

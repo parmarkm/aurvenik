@@ -71,16 +71,18 @@ type Controls = ReturnType<typeof usePlanner>
 function Heading({ state }: { state: Controls }) {
   const { data, loading, failed, save, ai, show, reload, open } = state
   const produce = usePermission('production')
-  const disabled = !data || !available(data).length || loading || failed || !!save.pending
+  const blocked = loading || failed || !!save.pending
+  const canPlan = produce && !!data && available(data).length > 0
   return <div className="batch-heading">
     <div><h1>Batches</h1><p>Production, outlet transfers and waste</p></div>
     <button className="secondary" onClick={reload} aria-label="Refresh batches" disabled={loading || save.busy}>
       <RefreshCw size={17} className={loading ? 'animate-spin' : ''}/>
     </button>
-    <button className="order-toggle" aria-expanded={ai} onClick={() => show(!ai)} disabled={disabled}>
+    <button className="order-toggle" aria-expanded={ai} onClick={() => show(!ai)}
+      disabled={blocked || (!canPlan && !state.book?.plans.length)}>
       <Sparkles size={17}/>Batch AI
     </button>
-    {produce && <button className="primary" onClick={() => open()} disabled={disabled}><Plus size={18}/>Plan batch</button>}
+    {produce && <button className="primary" onClick={() => open()} disabled={blocked || !canPlan}><Plus size={18}/>Plan batch</button>}
   </div>
 }
 
@@ -100,9 +102,13 @@ function useTicket({ book, refresh: reload }: Controls) {
   const [target, view] = useState<TicketTarget>()
   const ticket = book?.plans.find(plan => plan.number === target?.number)
   function lookup(next: TicketTarget) {
-    if (!book?.plans.some(plan => plan.number === next.number)) return false
+    const plan = book?.plans.find(item => item.number === next.number)
+    if (!plan) return 'No plan with this number. Check the saved plans and refresh.'
+    if (!plan.output && (next.dispatching || next.receiving || next.replenish || next.waste)) {
+      return 'The chef must confirm actual output before stock can move or be reported as waste.'
+    }
+    if (plan.output && (next.quantity || next.readyAt)) return 'The chef already confirmed output for this batch.'
     view(next)
-    return true
   }
   function refresh() {
     if (target) view({ number: target.number, section: target.section })
@@ -118,7 +124,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
-    {!available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
+    {produce && !available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
     {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
     </div>)}

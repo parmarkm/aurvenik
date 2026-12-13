@@ -1,3 +1,5 @@
+import { batchAction, type BatchAction } from '../../shared/batchAction'
+import { usePermission } from '../StaffGate'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { requestedPlan } from '../../shared/planCode'
@@ -6,7 +8,7 @@ import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 import type { TicketTarget } from './Ticket'
 
-type Props = { lookup: (target: TicketTarget) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
+type Props = { lookup: (target: TicketTarget) => string | undefined; data: Basis; open?: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -15,27 +17,33 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }
 
-function lookupPlan(text: string, props: Props, warn: (message: string) => void) {
-  const schedule = productionSchedulePrompt(text)
-  if (schedule) {
-    if (!props.open) warn('Only production staff can update the ready time.')
-    else if (!props.lookup({ number: schedule.number, readyAt: schedule.expectedReadyAt })) {
-      warn('No plan with this number. Check the saved plans and refresh.')
-    }
-    return true
+type Access = { dispatch: boolean; receive: boolean }
+
+function actionTarget({ action, quantity, number }: BatchAction): TicketTarget {
+  switch (action) {
+    case 'output': return { number, quantity }
+    case 'dispatch': return { number, dispatching: quantity }
+    case 'receive': return { number, receiving: quantity }
+    case 'request': return { number, section: 'Requests', replenish: quantity }
+    case 'waste': return { number, section: 'Waste', waste: quantity }
   }
-  const completion = /^record (\d{1,3}) (?:units|packets) (?:completed|produced) for batch #?(\d{1,10})$/i.exec(text.trim())
-  const quantity = completion ? Number(completion[1]) : undefined
-  const receipt = /^receive (\d{1,3}) units from batch #?(\d{1,10})$/i.exec(text.trim())
-  const request = /^request (\d{1,3}) units from bakery batch #?(\d{1,10})$/i.exec(text.trim())
-  const waste = /^report (\d{1,3}) unit[s]? as waste from batch #?(\d{1,10})$/i.exec(text.trim())
-  const number = waste ? Number(waste[2]) : request ? Number(request[2]) : receipt ? Number(receipt[2]) : completion ? Number(completion[2]) : requestedPlan(text)
+}
+
+function lookupPlan(text: string, props: Props, access: Access, warn: (message: string) => void) {
+  const schedule = productionSchedulePrompt(text)
+  const requested = batchAction(text)
+  const number = schedule?.number ?? requested?.number ?? requestedPlan(text)
   if (!number) return false
-  const target: TicketTarget = { number, quantity }
-  if (receipt) target.receiving = Number(receipt[1])
-  if (request) Object.assign(target, { section: 'Requests', replenish: Number(request[1]) })
-  if (waste) Object.assign(target, { section: 'Waste', waste: Number(waste[1]) })
-  if (!props.lookup(target)) warn('No plan with this number. Check the saved plans and refresh.')
+  if ((schedule || requested?.action === 'output') && !props.open) {
+    warn('Only production staff can record the ready time or output.')
+  } else if (requested?.action === 'dispatch' && !access.dispatch) {
+    warn('Only bakery dispatch staff can send stock to the outlet.')
+  } else if ((requested?.action === 'receive' || requested?.action === 'request') && !access.receive) {
+    warn('Only outlet receiving staff can receive or request stock.')
+  } else {
+    const error = props.lookup(requested ? actionTarget(requested) : { number, readyAt: schedule?.expectedReadyAt })
+    if (error) warn(error)
+  }
   return true
 }
 
@@ -46,6 +54,7 @@ function useRequestId() {
 }
 
 function useSuggestion(props: Props) {
+  const access = { dispatch: usePermission('dispatch'), receive: usePermission('receive') }
   const current = useRequestId()
   const [text, set] = useState('')
   const [busy, wait] = useState(false)
@@ -59,7 +68,7 @@ function useSuggestion(props: Props) {
   async function submit(instructions: string) {
     const id = ++current.current
     warn('')
-    if (lookupPlan(instructions, props, warn)) return
+    if (lookupPlan(instructions, props, access, warn)) return
     if (!props.open) return warn('Open an existing batch by number to review receiving.')
     wait(true)
     try {
@@ -69,15 +78,16 @@ function useSuggestion(props: Props) {
       if (current.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Plan manually or retry.')
     } finally { if (current.current === id) wait(false) }
   }
-  return { text, busy, error, change, submit }
+  return { text, busy, error, change, submit, access }
 }
 
 export function BatchPrompt(props: Props) {
-  const { text, busy, error, change, submit } = useSuggestion(props)
+  const { text, busy, error, change, submit, access } = useSuggestion(props)
+  const example = access.dispatch ? 'Dispatch 7 units from batch 1' : 'Receive 7 units from batch 1'
   return <div className="order-ai">
     <Prompt task="batch" label="Batch instructions" value={text} busy={busy} change={change}
-      submit={submit} placeholder="Plan 10 bread packets, mfg today, exp +7 days" action="Review suggestion"/>
-    <p>Review the packet count and dates, or try “Show batch plan #0001”.</p>
+      submit={submit} placeholder={props.open ? 'Plan 10 bread packets, mfg today, exp +7 days' : example} action="Review suggestion"/>
+    <p>Try “{example}” or “Show batch plan #0001”. Review before confirming.</p>
     {error && <p role="alert">{error}</p>}
   </div>
 }

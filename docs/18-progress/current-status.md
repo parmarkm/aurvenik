@@ -1,3 +1,12 @@
+# v0.1.35 · Batch prompts at the counter and in the bakery
+
+**13 December 2026 · Practice build.** [Run the counter](../../README.md#find-a-workflow), then open **Workspaces** to check the version and role. The [counter walkthrough](../../README.md#follow-one-practice-batch-through-the-shift) covers the complete practice shift.
+
+- **ASK-003** adds “Dispatch 7 units from batch 1” to the supported [batch requests](../07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number). An enabled assistant recognises these exact requests locally and opens the same editable forms as **Batches**. A prompt cannot approve a movement. The original permissions and retry IDs apply.
+- **Evidence** includes a [browser trial](../../tests/batch-action.spec.ts) with a chef correcting 7 to 6 before dispatch and a cashier accepting 6. The database retains 10 in the bakery before dispatch and zero available at the outlet before receipt. After receipt it has 4 in the bakery and 6 at the outlet. The cashier can request stock and cannot dispatch it.
+- **Checks** passed for the build, 189 assistant tests, 3 stock tests and the final 20 browser checks for navigation and batches. The full browser run initially had 117 passes and a test setup error that tried to plan production as a cashier. The corrected test prepares the batch first. The [expiry test](../../server/store/stock.test.ts) checks a fresh scan and a previously reserved checkout at midnight IST, including physical counts after expiry.
+- **Limits** remain as in v0.1.34. These are specific supported phrases. Testing the owner's LAN model with other wording and checking physical equipment are separate trials. The next operational check is a practice shift on the actual counter with separate accounts.
+
 # v0.1.34 · Counter and workspace navigation
 
 **13 December 2026 · Practice build.** [Run locally and follow the shift](../../README.md#find-a-workflow) with `pnpm dev`. The cashier starts on the [counter](../05-ux-design/counter/checkout.png). **Workspaces** lists pages for the current role. Return via **Point of sale** with the cart, order type, search and category intact.

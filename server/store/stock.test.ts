@@ -63,3 +63,22 @@ test('held tracked stock stays reserved until discard and cannot be drawn from a
       .rejects.toThrow('Reserve outlet stock')
   } finally { await store.close() }
 }, 30000)
+
+test('expiry blocks new scans and a previously reserved checkout without discarding physical stock', async () => {
+  let now = new Date(day + 'T09:00:00Z')
+  const store = await openStore(undefined, () => now)
+  try {
+    const batch = await stockBatch(store, 7)
+    now = new Date('2026-12-20T18:29:00Z') // 23:59 IST on the expiry date
+    const cart = { ...request(), scan: batch }
+    await store.stock.reserve(cart)
+    expect((await store.stock.read()).bread).toMatchObject({ bakery: 3, outlet: 6 })
+    now = new Date('2026-12-20T18:30:00Z') // midnight IST
+    expect((await store.stock.read()).bread).toMatchObject({ bakery: 0, outlet: 0 })
+    await expect(store.stock.reserve({ ...request(), scan: batch })).rejects.toThrow('no available outlet units')
+    await expect(store.checkout({ operationId: cart.orderId, service: 'Takeaway', items: cart.items }))
+      .rejects.toThrow('expired')
+    expect((await store.today()).count).toBe(0)
+    expect((await store.closing.view(false)).preview.stock).toMatchObject([{ batch, bakery: 3, outlet: 7, sold: 0 }])
+  } finally { await store.close() }
+}, 30000)

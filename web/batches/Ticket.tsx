@@ -19,7 +19,7 @@ const sections = ['Transfers', 'Requests', 'Waste'] as const
 type Section = typeof sections[number]
 export type TicketTarget = {
   number: number; section?: Section; readyAt?: string
-  quantity?: number; receiving?: number; replenish?: number; waste?: number
+  quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number
 }
 type Props = {
   plan: BatchPlan; target: TicketTarget; today: string; stock?: ProductStock
@@ -59,7 +59,7 @@ function StockActions(props: Props) {
         onClick={() => select(section)}>{section}</button>)}
     </div>
     {active === 'Transfers' && <>
-      {dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
+      {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching} dispatch/>}
       {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}/>}
     </>}
     {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} saved={saved}/>}

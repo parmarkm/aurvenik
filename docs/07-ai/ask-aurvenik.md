@@ -20,10 +20,26 @@
 
 The [browser checks](../../tests/assistant-examples.spec.ts) verify every example leaves the basket alone and a revised mobile request sends exactly the final text. The [workflow checks](02-providers/workflow-checks.md) offer an isolated way to exercise a newly configured model.
 
+## ASK-003 · Review an existing batch by number
+
+**v0.1.35.** With AI enabled, use **Ask AI** or **Workspaces → Batches → Batch AI**. The app recognises these exact requests locally. It needs the saved plan number, which can differ from the product barcode. Each request opens a form. Repeating it leaves stock unchanged until you explicitly confirm.
+
+| Who and when | Example | Same manual control |
+| --- | --- | --- |
+| Chef with a saved plan | Record 10 units produced for batch 1 | Actual units produced → Confirm output |
+| Chef or dispatch helper after output | Dispatch 7 units from batch 1 | Transfers → Units sent to outlet → Confirm dispatch |
+| Cashier or receiving helper after dispatch | Receive 7 units from batch 1 | Transfers → Units received at outlet → Confirm outlet receipt |
+| Cashier or receiving helper when bakery stock remains | Request 2 units from bakery batch 1 | Requests → Send replenishment request |
+| Staff with access to the affected location | Report 1 unit as waste from batch 1 | Waste → Report waste → supply reason and photo |
+
+Admins can perform these steps. A cashier cannot dispatch bakery stock. The server checks the batch, role and movement quantity at confirmation. A dispatch moves units into transit. Only outlet receipt makes eligible units available for sale. Waste decisions and both night-close signatures require human review.
+
+[Parser and routing tests](../../tests/batch-action.test.ts) cover invalid numbers, mixed instructions and local matching. [Browser checks](../../tests/batch-action.spec.ts) cover a corrected quantity, distinct accounts and confirmation with the model offline.
+
 ## Boundaries
 
 - The browser sends one prompt of up to 500 characters to the local assistant endpoint. The model can return a single permitted operation. The server rejects extra fields, unknown operations and obvious conflicting instructions. A model can still misunderstand. Try one action at a time.
-- A report uses one classification followed by a local read. An order, menu, hold, recipe or batch edit uses a second model call in the destination module to prepare the suggestion. A branding draft uses the literal preset, font, layout or colour from the original request after classification. Logo files stay local. Opening the module directly skips classification. Both routes use the same original text and normal business checks. The model supplies no executable queries or prices for checkout.
+- A report uses one classification followed by a local read. Model-assisted order, menu, hold, recipe and new batch proposals use a second model call in the destination module. Exact batch actions above use local matching at both entry points. A branding draft uses the literal preset, font, layout or colour from the original request after classification. Logo files stay local. Opening the module directly skips classification. Both routes use the same original text and normal business checks. The model supplies no executable queries or prices for checkout.
 - A destination receives the request once when its editor is available. Closing Ask AI while waiting prevents late navigation. Declining to discard unsaved settings keeps them intact. Changing the current order invalidates an outdated preview.
 - No route confirms a change, collects payment or starts printing. A retry before approval may generate another suggestion. After approval the owning workflow handles retry and operation IDs. Disabled or unreachable AI leaves manual controls available.
 

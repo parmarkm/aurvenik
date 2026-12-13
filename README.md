@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.34 counter demo
+# Aurvenik · v0.1.35 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -100,6 +100,8 @@ On a fresh practice database, use the sample bread above. Each confirmation chan
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
 5. **Cashier and owner** — In the completed batch, select **Waste → Report waste**, add a quantity of 1, reason and photo. An admin opens **Waste awaiting review** to check the evidence and approve or reject. After approval the expected outlet count is 1.
 6. **Night close** — In the local demo you can preview counts and cash differences. For sign-off, an admin chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
+
+With AI enabled, try “Dispatch 7 units from batch 1” as chef and “Receive 7 units from batch 1” as cashier, using the actual batch number. Each [prompt](docs/07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number) opens the corresponding form. Confirm once per movement, whether you started by typing or tapping.
 
 Stock checks apply to products with saved batch plans. Products without plans can still be sold directly. The local demo has no separation of duties. Use sample data only.
 
