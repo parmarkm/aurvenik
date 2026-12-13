@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { BatchError, batchInputSchema, type BatchInput } from '../shared/batches'
+import { BatchError, batchInputSchema, batchOutputSchema, type BatchInput } from '../shared/batches'
 import type { ModelConfig } from '../shared/settings'
 import { proposeBatch } from './assistant/batch'
 import type { openStore } from './store'
@@ -8,6 +8,14 @@ type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu' | 
 
 export function registerBatches(app: FastifyInstance, batches: Storage['batches']) {
   app.get('/api/batches', async () => batches.read())
+  app.put<{ Params: { number: string } }>('/api/batches/:number/output', async request => {
+    const number = Number(request.params.number)
+    const output = batchOutputSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !output.success) {
+      throw new BatchError('Check the batch number and actual output.', 400)
+    }
+    return batches.complete(number, output.data.quantity)
+  })
   app.put('/api/batches', async request => {
     const input = batchInputSchema.safeParse(request.body)
     if (!input.success) throw new BatchError('Check the product, packet count and dates.', 400)

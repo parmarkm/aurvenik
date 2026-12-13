@@ -22,3 +22,9 @@ Record product, batch, quantity, origin, destination, event time and operation I
 - Use the configured trading day and cutoff for sales and night close. Expiry follows its own recorded local date or time. Advance and balance due timing are settings for the pre-order workflow.
 - Reuse the saved-plan screen and barcode handling. Manual and AI paths call the same server operation. For example, “Record 10 croissants completed for batch 12” and the completion form both preview the actual quantity and require the same confirmation.
 - Capture live stock and sales history from the first increment. Longer-term forecasting, customer occasions and campaign execution build on those records.
+
+## Actual output increment
+
+Open a saved plan in Batches, enter the actual units and choose **Confirm output**. In Batch AI, “Record 10 units completed for batch 12” opens the same form with the quantity filled in. The actual production date comes from the server’s current local calendar date. The recorded shelf life determines the actual expiry.
+
+Each saved plan has one completion. Repeating the same confirmed quantity returns the existing result. A different quantity after completion is rejected. This record represents production in the bakery. Outlet receiving, checkout stock enforcement, ready-time tracking and ingredient deduction are separate increments.

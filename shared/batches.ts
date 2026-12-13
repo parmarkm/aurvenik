@@ -18,11 +18,17 @@ export const batchInputSchema = z.strictObject({
 })
 
 export type BatchInput = z.infer<typeof batchInputSchema>
+export const batchOutputSchema = z.strictObject({
+  quantity: z.int().min(1).max(999),
+})
+export type BatchOutput = { quantity: number; manufactured: string; expiry: string }
+
 export type BatchPlan = BatchInput & {
   number: number
   name: string
   ingredients: Recipe['ingredients']
   expiry: string
+  output?: BatchOutput
 }
 export type BatchBook = { today: string; plans: BatchPlan[] }
 

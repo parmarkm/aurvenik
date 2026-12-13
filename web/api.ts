@@ -67,6 +67,8 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
 )
 
 export const getBatches = () => request<BatchBook>('/api/batches')
+export const saveBatchOutput = (number: number, quantity: number) =>
+  request<BatchPlan>('/api/batches/' + number + '/output', { quantity }, 'PUT')
 export const saveBatch = (input: BatchInput) => request<BatchPlan>('/api/batches', input, 'PUT')
 export const reviewBatch = (prompt: string) =>
   request<Omit<BatchInput, 'operationId'>>('/api/assistant/batch', { prompt }, 'POST', inferenceTimeout)

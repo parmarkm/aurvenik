@@ -2,11 +2,12 @@ import { Printer } from 'lucide-react'
 import type { BatchPlan } from '../../shared/batches'
 import { Modal } from '../Modal'
 import { PlanBarcode } from './PlanBarcode'
+import { BatchOutputForm } from './BatchOutputForm'
 import { PlanDetails } from './PlanDetails'
 import { planNumber } from './model'
 import './ticket.css'
 
-export function Ticket({ plan, close }: { plan: BatchPlan; close: () => void }) {
+export function Ticket({ plan, close, saved, initial }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number }) {
   return <Modal title={planNumber(plan.number)} close={close}>
     <div className="plan-slip" data-print-ticket>
       <h3>Practice only · {planNumber(plan.number)}</h3>
@@ -16,6 +17,7 @@ export function Ticket({ plan, close }: { plan: BatchPlan; close: () => void }) 
         <p>Internal plan only · Scan in Batches</p>
       </div>
     </div>
+    <BatchOutputForm plan={plan} saved={saved} initial={initial}/>
     <div className="actions ticket-actions">
       <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print plan</button>
       <button className="primary" onClick={close}>Done</button>

@@ -90,9 +90,27 @@ async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Pr
   })
 }
 
+async function complete(db: PgliteDatabase, number: number, quantity: number, day: BusinessDay) {
+  return db.transaction(async tx => {
+    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    if (!row) throw new BatchError('Saved batch plan not found.', 400)
+    const prior = row.snapshot.output
+    if (prior) {
+      if (prior.quantity !== quantity) throw new BatchError('Output has already been recorded.', 409)
+      return plan(row)
+    }
+    const manufactured = day()
+    const output = { quantity, manufactured, expiry: expiryDate(manufactured, row.snapshot.days) }
+    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, output } })
+      .where(eq(plans.number, number)).returning()
+    return plan(saved)
+  })
+}
+
 export function batchStore(db: PgliteDatabase, day: BusinessDay) {
   return {
     day,
+    complete: (number: number, quantity: number) => complete(db, number, quantity, day),
     read: () => read(db, day),
     save: (input: BatchInput) => save(db, input, day),
   }
