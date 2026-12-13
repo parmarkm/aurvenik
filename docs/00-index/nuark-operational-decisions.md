@@ -36,20 +36,29 @@ Produce 10, receive 7 upstairs and sell 5. Before any other activity, closing sh
 - Design for AI to plan audiences, draft and schedule promotional content, run approved campaigns and measure results. Planned campaigns feed production forecasts. Available stock, shelf life and capacity inform the offer. Record campaign timing, products, channels, offers and attributable orders.
 - Future channels include WhatsApp Business and Instagram. Design for WhatsApp promotional messages with opt-ins and approved templates where required, and supported Instagram publishing. Paid ads, budgets, messaging capabilities and channel permissions need review when implementing. The owner reviews outbound campaigns before they run.
 
+## First practice shift decisions
+
+- The chef receives ingredients and packaging. Deduct production inputs when the batch or item goes into production. The owner or Executive Chef approves disposal of unused ingredients before discard.
+- Sell by piece or by box. Pick the earliest-expiring eligible batch by default and record the actual batch when it differs.
+- The barista handles closing reconciliation with the app across cash, UPI, card, advances and refunds. A second sign-off is required.
+- For full and partial refunds, record amount, reason, method and payment reference when available. The barista or owner updates channel availability.
+- Capture customer details during order placement, including online orders. Marketing should cover all channels in the design. Campaign priority is deferred.
+- The agreed first trial is one batch through production, receipt, sale, waste if needed and location reconciliation. See the [practice shift](nuark-practice-shift.md).
+
 ## Production shortages
 
 Show the ingredients and packaging the plan requires, what is available and what is short. Let the chef revise the quantity, split the batch or leave the plan pending. Keep the rule for approving against expected supplies open. Record the decision and reason alongside the shortage. Actual production records the output separately.
 
 ## Production ready time
 
-Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it and updates batch progress and the expected ready time during the shift. Which stage updates to capture remains open.
+Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it and updates batch progress and the expected ready time during the shift. Use in progress, expected ready time and actual output for the first workflow.
 
 When a revised batch ready time falls after a promised pickup, flag the affected orders for the barista and show both times. The barista contacts the customer to agree on a revised pickup time. If the customer declines or cannot be reached, the barista handles the order case by case. The Executive Chef or an admin can approve an advance refund when an order is cancelled. Once approved, the barista can issue the refund and record that the money was returned. Refund to the original payment method by default. Record an exception when a different method is used.
 
 ## Open decisions
 
-- Who performs each closing count across staggered shifts, and the exact trading-day cutoff.
-- How the outlet chooses a batch for loose items, including the proposed earliest-expiry-first default and how staff record a different physical pick.
+- Trading-day cutoff and who provides the required second sign-off.
+- How repacking pieces into boxes changes stock, and when advances and balances are collected.
 - Production planning inputs for ingredients, packaging, capacity and lead times.
 - Delivery-platform entry and integration scope, historical imports, and the order of campaign channel rollout.
 - Technical design, deployment and hardware details follow the operational review.

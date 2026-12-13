@@ -1,0 +1,18 @@
+# Nu’Ark first practice shift
+
+The first trial follows one bakery batch through production, outlet receiving, sales, waste if needed, and night close. Use practice stock and payments. See the [agreed operating rules](nuark-operational-decisions.md) and [questionnaire](nuark-questionnaire.md).
+
+| Step | Depends on | What staff should see |
+| --- | --- | --- |
+| Chef receives ingredients and starts production | Product, recipe and available ingredients and packaging | Inputs deducted once when production starts. The batch shows in progress and an expected ready time. |
+| Chef records 10 actual units | Production record, barcode choice and expiry | 10 in the bakery. Outlet sellable quantity is still zero. |
+| Barista or helper receives 7 upstairs | Barcode or manual batch receipt. Dispatch is optional. | 7 sellable upstairs and 3 downstairs. Repeating a receipt does not add stock twice. |
+| Barista sells 5 | Unexpired outlet stock and order reservations | 5 sold, 2 available upstairs and 3 downstairs. Competing orders cannot both reserve the same last unit. |
+| Record waste if needed | Photo, reason, quantity and approval | If an admin declares one outlet unit waste, 1 remains upstairs and 1 is documented waste. An unexplained missing unit instead appears as a flagged shortage. |
+| Barista reconciles and obtains second sign-off | Physical counts by location, sale and payment records, waste and pending movements | Compare counted and expected quantities and review cash, UPI, card, advances and refunds. Carry eligible leftovers forward in their current location. |
+
+The baseline reconciles as **10 produced = 5 sold + 2 at the outlet + 3 in the bakery**. If one outlet unit is documented waste, it reconciles as **10 = 5 sold + 1 at the outlet + 3 in the bakery + 1 waste**. Try an expired piece as a separate check. It stays countable and is blocked at sale.
+
+The build order follows the handoffs above. Production and inventory supply the outlet stock that checkout needs. Sales, movements and waste then feed closing and the live MIS. Customer orders and campaigns can add demand context as those workflows are introduced.
+
+Set the trial cutoff and name a second signer before running a practice close. The permanent cutoff and signer role are open business decisions.

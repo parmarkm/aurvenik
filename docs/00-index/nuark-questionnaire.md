@@ -49,9 +49,9 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | Who issues and records an approved refund? | The barista can return the money and record the refund after approval. |
 | How should a refund be returned? | Default to the original payment method and record exceptions. |
 
-## Remaining operational questions
+## Consolidated operational questions
 
-Answer these together. Suggested defaults are for review.
+The answers to this round are recorded below.
 
 1. **Stock and labels.** Can staff pick the batch expiring first by default and record the actual batch when they pick another? Do you sell both individual pieces and boxes made from those same pieces?
 2. **Ingredients and purchasing.** Who receives ingredients and packaging? When should ingredients be deducted in practice, such as when the chef takes them or when actual production is recorded? What do you do with unused ingredients?
@@ -62,3 +62,17 @@ Answer these together. Suggested defaults are for review.
 7. **Customer records and history.** What customer details do you already collect? What past sales, production or event records can we use for forecasting?
 8. **Marketing and forecasts.** Which events and promotions most affect demand? Which channel and campaign should we support first?
 9. **First practice shift.** Which parts of production, receiving, sales, wastage and closing must work together before staff can trial Aurvenik?
+
+| Question | Answer |
+| --- | --- |
+| 1 | Pick earliest expiry first by default. Record the actual batch when it differs. Support sales by piece and by box. |
+| 2 | Chef receives ingredients and packaging. Deduct inputs when the batch or item goes into production. Owner or Executive Chef approves disposal of unused ingredients before discard. |
+| 3 | Chef records in progress, expected ready time and actual output. |
+| 4 | Barista handles closing reconciliation with the app. Cover cash, UPI, card, advances and refunds. A second sign-off is required. Cutoff and second signer are open. |
+| 5 | Record amount, reason, method and payment reference when available for full and partial refunds. Exact timing of advance and balance collection is open. |
+| 6 | Barista or owner updates availability. Which channels start with manual entry or integration is open. |
+| 7 | Capture customer details when placing orders, including online orders. Available historical records for forecasting are open. |
+| 8 | Cover all channels in the design. First campaign and priority events are deferred. |
+| 9 | Agreed to trial one batch through production, outlet receipt, sale, waste if needed and night reconciliation. |
+
+See the [practice shift](nuark-practice-shift.md) for dependencies and expected results.
