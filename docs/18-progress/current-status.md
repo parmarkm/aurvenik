@@ -1,11 +1,11 @@
-# v0.1.20 · Business logos and A4 invoices
+# v0.1.21 · Receipt and invoice credit
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Use **Settings → Branding → Use Nu'Ark preset** to review the [supplied design](../09-core/configuration/branding.md). Save the design, make a practice sale and select **View invoice**. Try “Show the latest invoice” with Ask AI. This is a walk-in demo without tax calculation.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Open **Settings → Branding**, select **Use Nu'Ark preset** and choose **Receipt**. The [preview](../05-ux-design/counter/receipt-credit.png) places “Aurvenik by Auregrain” below the payment status and any merchant message. A custom business name remains at the top.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 896 Vitest tests and 96 Chromium tests passed. Browser checks covered desktop and mobile, two different uploads, pre-upload validation, failed upload recovery, AI drafts, print isolation and a missing logo. |
-| Isolated counter | A simulated default API previewed the preset and a colour change. The cashier adjusted the draft manually and saved. A ₹530 A4 PDF and 80 mm receipt agreed. After another ₹60 sale, resetting branding and restarting left both sales and their distinct logo references intact. The latest invoice opened by prompt. A 100-line PDF contained every item once and repeated the headings on all seven pages. |
+| Automated | Lint, strict TypeScript, Vite and 25 focused Chromium tests passed. The tests covered both previews, checkout, AI lookup, legacy reprints, contact details, custom footers and multi-page invoices. |
+| Isolated counter | A ₹300 sale produced a single 80 mm receipt PDF and a single A4 invoice PDF. Both ended with the same 7 pt credit, shown exactly once. The stored business name and order count were unchanged. |
 | Upgrade | An isolated v0.1.3 database was opened with the v0.1.20 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
@@ -29,5 +29,6 @@
 | 0.1.17 | `9af5030` | Open and print the original saved kitchen ticket for an unpaid hold. |
 | 0.1.18 | `8cc726b` | Test twelve default-model workflows using isolated examples. |
 | 0.1.19 | `fa6e8c2` | Edit an AI example on mobile or desktop and follow the illustrated counter walkthrough. |
+| 0.1.20 | `e6f8636` | Preview the Nu’Ark preset and print saved A4 invoices. |
 
 Next, check the approved logo sizes on the intended A4 and thermal printers and compare a prompt with Sales using the owner's LAN model. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.

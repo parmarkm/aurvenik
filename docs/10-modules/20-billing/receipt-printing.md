@@ -21,3 +21,9 @@ In v0.1.20, open a paid receipt and choose **View invoice** or ask “Show the l
 Only **Print invoice** requests the system dialog. Choose A4 or Save as PDF. Enable background graphics and disable browser headers and footers for the closest match. If the logo fails to load, reopen the sale to retry or explicitly choose **Print without logo**. Check the queue before printing again. Try two prints and verify that Sales stays unchanged.
 
 The [branding settings](../../09-core/configuration/branding.md) and contact details are recorded at checkout. A retry reads the same saved snapshot. Legacy sales with missing settings use the built-in default layout and only the contact details recorded at that time. This demo uses “Walk-in customer” for anonymous sales. It issues no GST tax invoice, creates no separate invoice sequence and makes no changes to paid orders. Verify the [browser tests](../../../tests/invoice.spec.ts) and try both formats on the intended printer.
+
+## BILL-004 · Keep the merchant at the top
+
+In v0.1.21, open a receipt in Sales or ask “Show the latest receipt”. Both the [receipt preview](../../05-ux-design/counter/receipt-credit.png) and A4 invoice show **Aurvenik by Auregrain** in small type below the optional merchant message. A custom business name and contact details stay with the logo. A missing business name or the starter value `Aurvenik` leaves the heading empty.
+
+Reopening a saved sale uses this same layout without changing the stored record. Run `pnpm test:e2e` to verify [receipt credits](../../../tests/receipt-credit.spec.ts) and [invoice printing](../../../tests/invoice.spec.ts). Confirm that the last line appears once and the total stays the same.

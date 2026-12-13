@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test'
 import { defaultSettings } from '../shared/settings'
 
 test('a failed save keeps the draft and lets the operator cancel navigation', async ({ page }) => {
-  await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))
+  const general = { ...defaultSettings.general, businessName: 'Old bakery' }
+  await page.route('**/api/settings', route => route.fulfill({ json: { ...defaultSettings, general } }))
   await page.route('**/api/settings/general', route => route.abort())
   await page.goto('/')
   await page.getByRole('button', { name: 'Settings' }).click()
@@ -18,7 +19,7 @@ test('a failed save keeps the draft and lets the operator cancel navigation', as
   await expect(name).toHaveValue('New bakery')
   page.once('dialog', dialog => dialog.accept())
   await receipts.click()
-  await expect(page.getByRole('heading', { name: defaultSettings.general.businessName })).toBeVisible()
+  await expect(page.getByRole('heading', { name: general.businessName })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled()
 })
 

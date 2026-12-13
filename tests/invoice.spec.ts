@@ -113,6 +113,8 @@ test('legacy sales without receipt branding never inherit current contact detail
   await expect(invoice(page)).toContainText('Midnight roast')
   await expect(invoice(page)).toContainText('₹504.57')
   await expect(invoice(page)).not.toContainText(/Current café|1234567890|undefined|null/)
+  await expect(invoice(page).locator('.invoice-details')).not.toContainText('Aurvenik')
+  await expect(invoice(page).locator('footer')).toHaveText('Aurvenik by Auregrain')
   await printInvoice(page, 1)
 })
 
@@ -130,6 +132,7 @@ test('print media isolates the complete invoice and lets all 100 lines flow acro
   await expect(dialog).toHaveCSS('overflow', 'visible')
   await expect(dialog).toHaveCSS('position', 'static')
   const text = await invoice(page).innerText()
+  expect(text).toMatch(/Thanks for visiting!\s*Aurvenik by Auregrain\s*$/)
   expect(text.match(/Frosted Danish \d+/g)).toHaveLength(100)
   for (const expected of ['Frosted Danish 100', '₹38,211', 'West Road', 'Thanks for visiting!']) {
     expect(text).toContain(expected)

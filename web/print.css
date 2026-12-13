@@ -1,5 +1,10 @@
 .brand img.business-logo { width: 119px; height: 49px; object-fit: contain; object-position: left; }
 .receipt img.business-logo { width: 134px; height: 58px; object-fit: contain; }
+.product-credit {
+  display: block; text-align: center; font-size: 10px; line-height: 1.4;
+  font-weight: 400; letter-spacing: .025em;
+}
+.receipt-footer span + .product-credit { margin-top: 10px; }
 .receipt-actions { flex-wrap: wrap; align-items: center; gap: 9px; }
 .receipt-actions button { padding-inline: 13px; }
 .receipt-actions .change-document { font-size: 14px; color: var(--green); font-weight: 620; padding: 10px 3px; }
@@ -20,6 +25,8 @@
 }
 
 @media print {
+  .product-credit { font-size: 7pt; }
+  .receipt-slip .receipt-footer { margin-top: 3mm; break-before: avoid; }
   .modal:has(.receipt-actions[data-omit-logo]) :is([data-print-ticket], [data-print-invoice]) img { display: none; }
   /* Pick the paper in the system dialog. Keep the same column on a full sheet. */
   @page ticket { margin: 4mm; }

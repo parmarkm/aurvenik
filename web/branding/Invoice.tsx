@@ -1,6 +1,7 @@
 import { defaultBranding } from '../../shared/branding'
 import type { Sale, SaleLine } from '../../shared/contracts'
 import { businessDate, money, receiptNumber, time } from '../format'
+import { merchantName, ReceiptFooter } from '../ReceiptBrand'
 import { appearance } from './appearance'
 import { logoUrl } from './logos'
 import './invoice.css'
@@ -20,6 +21,7 @@ function InvoiceHeading({ sale, sample }: Props) {
 
 function Parties({ sale }: Props) {
   const info = sale.receiptInfo
+  const name = merchantName(info)
   return <div className="invoice-details">
     <div>
       Bill to
@@ -28,7 +30,7 @@ function Parties({ sale }: Props) {
     </div>
     <div>
       {businessDate(sale.createdAt)} · {time(sale.createdAt)} IST
-      <b>{info?.businessName ?? 'Aurvenik'}</b>
+      {name && <b>{name}</b>}
       {info?.address && <span>{info.address}</span>}
       {info?.phone && <span>{info.phone}</span>}
     </div>
@@ -58,7 +60,7 @@ export function Invoice({ sale, sample }: Props) {
     <InvoiceItems lines={sale.lines}/>
     <div className="invoice-end">
       <div><span>Paid in cash</span><strong>Total {money(sale.total)}</strong></div>
-      {sale.receiptInfo?.footer && <footer>{sale.receiptInfo.footer}</footer>}
+      <ReceiptFooter info={sale.receiptInfo}/>
     </div>
   </article>
 }
