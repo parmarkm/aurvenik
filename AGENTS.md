@@ -44,3 +44,7 @@ Use the following fields for a task that can be handed to another session. See t
 | Stop | The observation that completes the task |
 
 Test the behavior and inspect the diff against the brief. Report what changed, which checks passed or failed and what remains unverified. Finish at the stated outcome.
+
+## Visual consistency
+
+Use the existing Aurvenik styles for new pages and tabs. Start with `web/styles.css` and `web/workspace.css` for theme tokens, typography, page spacing, cards, controls and feedback. Use the shared button, navigation and dialog patterns. Keep feature styles for layout or interactions specific to that workflow. Check desktop and mobile layouts, including keyboard access, pending actions, empty states and recovery from errors.

@@ -39,16 +39,16 @@ function CloseEntry({ data, done }: { data: ClosingView; done: (record: ClosingR
       setError(cause instanceof Error ? cause.message : 'Could not submit the close.')
     } finally { setBusy(false) }
   }
-  return <form onSubmit={submit}>
+  return <form className="workspace-card workspace-stack" onSubmit={submit}>
     <CloseSummary data={data} cash={cash === '' ? undefined : Math.round(Number(cash) * 100)}/>
     <p>Count all physical stock, including reserved or expired items still on hand. Stock is captured when you submit.</p>
     <CloseCounts stock={preview.stock} counts={counts}
       change={(batch, location, value) => setCounts(prior => ({ ...prior, [batch]: { ...prior[batch], [location]: value } }))}/>
-    <label>Counted cash (₹)<input required type="number" min="0" max="1000000" step="0.01" value={cash}
+    <label className="workspace-label">Counted cash (₹)<input className="workspace-control" required type="number" min="0" max="1000000" step="0.01" value={cash}
       onChange={event => setCash(event.target.value)}/></label>
     {!canSubmit && <p>Choose a second signer in Close settings and submit from a separate staff account.</p>}
     <button className="primary" disabled={busy || !canSubmit}>Submit for second sign-off</button>
-    {error && <p role="alert">{error}</p>}
+    {error && <p className="workspace-error" role="alert">{error}</p>}
   </form>
 }
 
@@ -64,16 +64,16 @@ function SubmittedClose({ data, done }: { data: ClosingView & { record: ClosingR
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not sign the close.') }
     finally { setBusy(false) }
   }
-  return <>
+  return <section className="workspace-card workspace-stack">
     <CloseSummary data={data} cash={record.input.cash}/>
     <CloseCounts stock={record.preview.stock} counts={record.input.counts}/>
     <p>Counted cash {money(record.input.cash)} · Submitted by {record.submittedBy} · {record.submittedAt}</p>
-    {record.signature ? <p role="status">Signed by {record.signature.by} · {record.signature.at}</p> : <>
-      <p role="status">Awaiting second sign-off from {record.preview.secondSigner}</p>
+    {record.signature ? <p className="workspace-status" role="status">Signed by {record.signature.by} · {record.signature.at}</p> : <>
+      <p className="workspace-status" role="status">Awaiting second sign-off from {record.preview.secondSigner}</p>
       {staff?.username === record.preview.secondSigner && <button className="primary" onClick={sign} disabled={busy}>Sign off close</button>}
     </>}
-    {error && <p role="alert">{error}</p>}
-  </>
+    {error && <p className="workspace-error" role="alert">{error}</p>}
+  </section>
 }
 
 export function NightClose() {
@@ -95,10 +95,10 @@ export function NightClose() {
     return () => { active = false }
   }, [period, revision, historyDay])
   const done = (record: ClosingRecord) => setData(current => current?.preview.day === record.input.day ? { ...current, record } : current)
-  return <main className="night-close">
+  return <main className="workspace-scroll"><div className="workspace-page workspace-stack night-close">
     <h1>Night close</h1>
-    <div className="close-controls">
-      <label>Trading period<select value={historyDay ? '' : period} onChange={event => {
+    <div className="workspace-card workspace-fields close-controls">
+      <label className="workspace-label">Trading period<select className="workspace-control" value={historyDay ? '' : period} onChange={event => {
         openHistory(undefined)
         setPeriod(event.target.value === 'previous' ? 'previous' : 'current')
       }}>
@@ -106,16 +106,16 @@ export function NightClose() {
         <option value="current">Current trading day</option><option value="previous">Previous trading day</option>
       </select></label>
       <button className="secondary" onClick={reload}>Refresh</button>
-      <form className="close-controls" onSubmit={event => { event.preventDefault(); openHistory(day) }}>
-        <label>Saved close date<input type="date" required value={day} onChange={event => setDay(event.target.value)}/></label>
+      <form className="workspace-fields" onSubmit={event => { event.preventDefault(); openHistory(day) }}>
+        <label className="workspace-label">Saved close date<input className="workspace-control" type="date" required value={day} onChange={event => setDay(event.target.value)}/></label>
         <button className="secondary">Open saved close</button>
       </form>
     </div>
     {period === 'previous' && !historyDay && !data?.record && <p>Cash is for the selected trading day. Physical stock reflects the time of the count.</p>}
-    {error && <p role="alert">{error}</p>}
+    {error && <p className="workspace-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading close…</p>}
     {data && admin && !historyDay && <CloseSettings key={JSON.stringify(data.settings)} data={data} reload={reload}/>}
     {data?.record ? <SubmittedClose key={data.record.input.id} data={{ ...data, record: data.record }} done={done}/>
       : data && <CloseEntry key={data.preview.version} data={data} done={done}/>}
-  </main>
+  </div></main>
 }

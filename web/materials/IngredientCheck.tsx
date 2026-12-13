@@ -4,8 +4,8 @@ import { materialQuantity, useMaterialTotals } from './Materials'
 
 export function IngredientCheck({ plan, yieldUnits }: { plan: BatchPlan; yieldUnits: number }) {
   const { rows, failed } = useMaterialTotals()
-  return <details className="ingredient-check">
-    <summary>Compare ingredient receipts</summary>
+  return <details className="workspace-card ingredient-check">
+    <summary className="workspace-disclosure">Compare ingredient receipts</summary>
     <p>Recorded receipts are cumulative. Check physical stock before starting production.</p>
     {failed ? <p role="status">Could not load material receipts.</p> : !rows ? <p role="status">Loading material receipts…</p> :
       <ul>{ingredientRequirements(plan.ingredients, yieldUnits, plan.quantity, rows).map(line => <li key={line.name}>

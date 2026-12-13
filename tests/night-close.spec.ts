@@ -19,6 +19,7 @@ async function signIn(page: Page, username: string) {
 
 test('cashier can close with AI off and owner signs the saved close', async ({ page }) => {
   test.setTimeout(60_000)
+  await page.setViewportSize({ width: 375, height: 740 })
   const store = await openStore(undefined, () => new Date('2026-12-13T14:00:00Z'))
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
   const app = buildApp(store, undefined, undefined, {
@@ -30,6 +31,7 @@ test('cashier can close with AI off and owner signs the saved close', async ({ p
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
     await signIn(page, 'counter')
     await page.getByLabel('Counted cash').fill('10')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
     await expect(page.getByText('Cash difference ₹10')).toBeVisible()
     await button(page, 'Submit for second sign-off').click()
     await expect(page.getByRole('status')).toContainText('Awaiting second sign-off from owner')

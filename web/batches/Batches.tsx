@@ -127,7 +127,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
 
 export function Batches(props: Props) {
   const state = usePlanner(props.menu)
-  return <main className="batches-scroll"><div className="batches-page">
+  return <main className="workspace-scroll"><div className="workspace-page batches-page">
     <Heading state={state}/>
     {state.message && !state.loading && <p role="status">{state.message}</p>}
     <Recovery save={state.save}/>

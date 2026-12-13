@@ -1,3 +1,4 @@
+import './workspace.css'
 import { Materials } from './materials/Materials'
 import { NightClose } from './closing/NightClose'
 import { useStaff } from './StaffGate'

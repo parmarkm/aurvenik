@@ -25,3 +25,8 @@
   }
   .app-header nav button svg { display: block; width: 17px; height: 17px; }
 }
+
+@media (max-width: 420px) {
+  .app-header nav { overflow-x: auto; justify-content: flex-start; }
+  .app-header nav button { min-width: 46px; }
+}

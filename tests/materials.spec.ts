@@ -8,6 +8,7 @@ import { button } from './batch-fixture'
 
 test('a prompt receipt recovers after reload and the batch shows the ingredient gap', async ({ page }) => {
   test.setTimeout(60_000)
+  await page.setViewportSize({ width: 375, height: 740 })
   const clock = () => new Date('2026-12-13T09:00:00Z')
   const store = await openStore(undefined, clock)
   const app = buildApp(store, { baseUrl: 'http://127.0.0.1:4000', model: 'default' })
@@ -25,6 +26,7 @@ test('a prompt receipt recovers after reload and the batch shows the ingredient 
     await page.getByLabel('AI request').fill('Receive 500 g of Wheat flour')
     await button(page, 'Ask').click()
     await expect(page.getByLabel('Material name')).toHaveValue('Wheat flour')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
     expect(await store.materials.totals()).toEqual([])
     await page.route('**/api/materials/receipts', async route => {
       expect((await route.fetch()).ok()).toBe(true)

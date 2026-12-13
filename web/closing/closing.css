@@ -1,18 +1,14 @@
-.night-close { width: min(100% - 2rem, 74rem); margin: 1.5rem auto; }
-.night-close h1 { font-size: 1.75rem; font-weight: 700; }
-.night-close p, .night-close form > button { margin-block: .8rem; }
-.night-close label { display: grid; gap: .35rem; width: fit-content; }
-.night-close input, .night-close select {
-  border: 1px solid currentColor; border-radius: .4rem; padding: .4rem .55rem; background: transparent;
-}
-.close-controls, .close-settings form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-block: .8rem; }
-.close-settings summary { cursor: pointer; width: fit-content; }
-.close-scroll { overflow-x: auto; margin-block: 1rem; }
-.close-scroll table { width: 100%; border-collapse: collapse; }
-.close-scroll th, .close-scroll td { text-align: start; padding: .6rem; border-bottom: 1px solid #cdd5cf; }
-.close-scroll td span { display: block; }
+.night-close { --workspace-width: 1184px; }
+.night-close .workspace-stack > button { justify-self: start; }
+.night-close .workspace-stack > .workspace-label { justify-self: start; }
+.close-controls { gap: 12px 20px; }
+.close-controls form { flex: 1 1 290px; }
+.close-settings form { margin-top: 12px; }
+.close-scroll td span, .close-variance { display: block; }
 .close-scroll input { width: 6rem; margin-block: .25rem; }
-.close-variance { display: block; color: #a83c25; }
-
-.close-controls form { margin-block: 0; }
-.close-controls form > button { margin-block: 0; }
+.close-variance { color: var(--warning-ink); }
+.close-scroll th:first-child {
+  position: sticky; inset-inline-start: 0; min-width: 8rem; max-width: 12rem;
+  background: white; border-inline-end: 1px solid var(--line);
+}
+.close-scroll thead th:first-child { background: var(--paper); }

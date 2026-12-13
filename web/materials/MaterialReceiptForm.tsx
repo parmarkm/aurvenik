@@ -36,17 +36,17 @@ export function MaterialReceiptForm({ saved }: { saved: (name: string) => void }
     } finally { setBusy(false) }
   }
 
-  return <form onSubmit={confirm}>
-    <fieldset className="material-fields" disabled={!!pending}>
-      <label>Material type<select value={draft.kind} onChange={event =>
+  return <form className="workspace-stack material-receipt" onSubmit={confirm}>
+    <fieldset className="workspace-fields" disabled={!!pending}>
+      <label className="workspace-label">Material type<select className="workspace-control" value={draft.kind} onChange={event =>
         setDraft({ ...draft, kind: event.target.value === 'packaging' ? 'packaging' : 'ingredient' })}>
         <option value="ingredient">Ingredient</option><option value="packaging">Packaging</option>
       </select></label>
-      <label>Material name<input required maxLength={64} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })}/></label>
-      <label>Quantity ({draft.kind === 'ingredient' ? 'g' : 'units'})<input required type="number" min="1" max="100000000" step="1"
+      <label className="workspace-label">Material name<input className="workspace-control" required maxLength={64} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })}/></label>
+      <label className="workspace-label">Quantity ({draft.kind === 'ingredient' ? 'g' : 'units'})<input className="workspace-control" required type="number" min="1" max="100000000" step="1"
         value={draft.quantity} onChange={event => setDraft({ ...draft, quantity: event.target.value })}/></label>
     </fieldset>
     <button className="primary" disabled={busy}>{busy ? 'Saving…' : pending ? 'Retry receipt' : 'Confirm receipt'}</button>
-    {error && <p role="alert">{error}</p>}
+    {error && <p className="workspace-error" role="alert">{error}</p>}
   </form>
 }

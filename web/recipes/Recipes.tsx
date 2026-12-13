@@ -79,7 +79,7 @@ export function Recipes(props: Props) {
     reload()
     void menu.refresh()
   }
-  return <main className="recipes-scroll"><div className="recipes-page">
+  return <main className="workspace-scroll"><div className="workspace-page recipes-page">
     <Header ai={ai} busy={busy} refresh={refresh} toggle={() => show(!ai)}/>
     {message && !busy && !failed && !menu.failed && !ai && <p role="status">{message}</p>}
     {busy ? <p role="status">Loading recipes…</p> : failed || menu.failed ?

@@ -1,5 +1,4 @@
-.batches-scroll { flex: 1; overflow: auto; }
-.batches-page { max-width: 990px; margin: auto; padding: 34px var(--pad); }
+.batches-page { --workspace-width: 990px; }
 .batch-heading, .batch-list-header, .batch-product, .batch-recipe, .batch-details li, .batch-recovery {
   display: flex; align-items: center; gap: 12px; justify-content: space-between;
 }
@@ -12,7 +11,7 @@
 .batches-page > [role=status], .batch-recovery, .batch-error {
   background: var(--mint); color: var(--green); padding: 12px 15px; border-radius: 12px;
 }
-.batch-error { background: #fff3e9; color: #943717; }
+.batch-error { background: var(--warning-paper); color: var(--warning-ink); }
 .batch-recovery button { flex-shrink: 0; }
 .batch-list-header { margin: 26px 0 15px; }
 .batch-row {
