@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  MenuError, menuKey, menuProductSchema, validateProduct, type MenuEdit, type MenuProduct,
+  barcodeSchema, MenuError, menuKey, menuProductSchema, validateProduct, type MenuEdit, type MenuProduct,
 } from '../../shared/products'
 import { parsePrice } from '../../shared/rupees'
 import type { ModelConfig } from '../../shared/settings'
@@ -16,6 +16,8 @@ const intentSchema = z.discriminatedUnion('operation', [
     newName: label.optional(), category: label.optional(), price: amount.optional(),
   }),
   z.strictObject({ operation: z.enum(['archive', 'restore']), name: label }),
+  z.strictObject({ operation: z.literal('assign-barcode'), name: label, barcode: barcodeSchema }),
+  z.strictObject({ operation: z.literal('remove-barcode'), name: label }),
   z.strictObject({ operation: z.literal('unsupported') }),
 ])
 type Change = Exclude<z.infer<typeof intentSchema>, { operation: 'unsupported' }>
@@ -28,6 +30,9 @@ const instructions = [
   'Rename Tea to Hot Tea becomes {"operation":"update","name":"Tea","newName":"Hot Tea"}.',
   'Move Tea to Drinks becomes {"operation":"update","name":"Tea","category":"Drinks"}.',
   'Archive Tea becomes {"operation":"archive","name":"Tea"}. Restore Tea becomes {"operation":"restore","name":"Tea"}.',
+  'Assign barcode 00123456 to Tea becomes {"operation":"assign-barcode","name":"Tea","barcode":"00123456"}.',
+  'Remove barcode from Tea becomes {"operation":"remove-barcode","name":"Tea"}.',
+  'Copy all barcode digits as a string, including leading zeros.',
   'Only include explicitly supplied fields. Never guess, calculate or supply IDs.',
   'For ambiguous requests, missing creation details, multiple items or other actions return {"operation":"unsupported"}.',
 ].join(' ')
@@ -62,7 +67,23 @@ function checkPrice(left: string, value: string | number) {
   return text.replace(tokens[0], ' ')
 }
 
+type BarcodeChange = Extract<Change, { operation: 'assign-barcode' | 'remove-barcode' }>
+
+function checkBarcodeWording(prompt: string, edit: BarcodeChange) {
+  const expected = edit.operation === 'assign-barcode'
+    ? 'assign barcode ' + edit.barcode + ' to ' + edit.name
+    : 'remove barcode from ' + edit.name
+  // Compare before compatibility folding, which could change non-ASCII digits.
+  const text = (value: string) => value.trim().replace(/\s+/g, ' ').normalize().toLowerCase()
+  if (text(prompt) !== text(expected)) {
+    throw new MenuError('Specify the full item name and the exact barcode change.', 400)
+  }
+}
+
 function checkWording(prompt: string, edit: Change) {
+  if (edit.operation === 'assign-barcode' || edit.operation === 'remove-barcode') {
+    return checkBarcodeWording(prompt, edit)
+  }
   const text = menuKey(prompt).replace(/^(?:(?:can|could|would) you )?(?:please )?/, '')
   const verb = verbs[edit.operation].exec(text)?.[0]
   if (!verb) unclear()
@@ -90,6 +111,12 @@ function applyEdit(edit: Change, products: MenuProduct[]) {
     return { name: edit.name, category: edit.category, price: parsePrice(String(edit.price)), active: true }
   }
   const current = existing(edit.name, products)
+  if (edit.operation === 'assign-barcode') return { ...current, barcode: edit.barcode }
+  if (edit.operation === 'remove-barcode') {
+    const target = { ...current }
+    delete target.barcode
+    return target
+  }
   if (edit.operation !== 'update') return { ...current, active: edit.operation === 'restore' }
   if (!edit.newName && !edit.category && edit.price === undefined) unclear()
   return {

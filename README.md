@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.10 counter demo
+# Aurvenik · v0.1.11 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -40,6 +40,10 @@ Open **Held orders**, enter a label or ask “Hold this order as Table 4”, the
 Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
 
 If another window edits the menu, refresh the list before taking a payment. When a price change blocks checkout, review the new total and reconcile any cash already received. A retry of a completed sale still opens the original receipt.
+
+## Scan an item
+
+Edit Cappuccino in **Menu items**, enter `00123456` in **Barcode** and choose **Save item**. Focus the POS search, or press `/` from outside a text box. Type the code and press Enter, or use a keyboard-mode scanner with an Enter suffix. Each scan adds one unit. Try “Add 2 of barcode 00123456” in **Order with AI**. See [barcode limits and device checks](docs/10-modules/14-barcodes/counter-scanning.md).
 
 ## Try a recipe change
 

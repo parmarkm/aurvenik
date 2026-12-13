@@ -14,14 +14,14 @@ export type EditorProps = {
 }
 
 function fields(item?: Item) {
-  if (!item) return { name: '', category: '', price: '', active: true }
-  return { ...item, price: String(item.price / 100) }
+  if (!item) return { name: '', category: '', price: '', barcode: '', active: true }
+  return { ...item, price: String(item.price / 100), barcode: item.barcode ?? '' }
 }
 
 function readDraft(form: ReturnType<typeof fields>, menu: MenuState): MenuEdit {
   const price = parsePrice(form.price)
   if (!price) throw new Error('Enter a price from ₹0.01 to ₹99,999.99 with up to two decimal places.')
-  const parsed = menuProductSchema.safeParse({ ...form, price })
+  const parsed = menuProductSchema.safeParse({ ...form, price, barcode: form.barcode || undefined })
   if (!parsed.success) throw new Error(parsed.error.issues[0].message)
   validateProduct(parsed.data, menu.data.products)
   return { operationId: newId(), product: parsed.data, revision: menu.data.revision }

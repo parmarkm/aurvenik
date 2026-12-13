@@ -6,6 +6,14 @@ import { useEditor, type EditorProps } from './editor'
 
 type Fields = Pick<ReturnType<typeof useEditor>, 'form' | 'change'> & { categories: string[] }
 
+function BarcodeField({ form, change }: Omit<Fields, 'categories'>) {
+  return <label>Barcode
+    <input inputMode="numeric" value={form.barcode} placeholder="Optional · 6–18 digits"
+      onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }}
+      onChange={event => change({ barcode: event.target.value })}/>
+  </label>
+}
+
 function Fields({ form, change, categories }: Fields) {
   const suggestions = useId()
   return <>
@@ -22,6 +30,7 @@ function Fields({ form, change, categories }: Fields) {
       <input required inputMode="decimal" value={form.price} placeholder="95.00"
         onChange={e => change({ price: e.target.value })}/>
     </label>
+    <BarcodeField form={form} change={change}/>
     <label className="item-available">
       <input type="checkbox" checked={form.active} onChange={e => change({ active: e.target.checked })}/>
       Available for sale
@@ -38,7 +47,7 @@ export function ItemEditor(props: EditorProps) {
   const label = busy ? 'Saving…' : retry ? 'Retry save' : 'Save item'
   return <Modal title={previous ? 'Edit item' : 'Add item'} close={busy ? undefined : close}>
     {previous && <p className="item-before">Current · {previous.name} · {previous.category} · {money(previous.price)}
-      {!previous.active && ' · Archived'}</p>}
+      {previous.barcode && ' · ' + previous.barcode}{!previous.active && ' · Archived'}</p>}
     <form className="item-editor" onSubmit={event => { event.preventDefault(); submit() }}>
       <fieldset disabled={busy || !!retry}>
         <Fields form={form} change={change} categories={categories}/>

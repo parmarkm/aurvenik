@@ -51,7 +51,8 @@ export async function readMenu(db: Reader, revision?: number): Promise<MenuData>
 }
 
 function changed(a: MenuProduct | undefined, b: MenuProduct) {
-  return !a || a.name !== b.name || a.price !== b.price || a.category !== b.category || a.active !== b.active
+  return !a || a.name !== b.name || a.price !== b.price || a.category !== b.category
+    || a.active !== b.active || a.barcode !== b.barcode
 }
 
 function nextVersion(menu: MenuData, edit: MenuEdit) {

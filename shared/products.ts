@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Product } from './contracts'
 
-export type MenuProduct = Product & { active: boolean }
+export type MenuProduct = Product & { active: boolean; barcode?: string }
 export type MenuData = { revision: number; products: MenuProduct[] }
 
 export class MenuError extends Error {
@@ -20,6 +20,9 @@ export function menuKey(value: string) {
   return value.trim().normalize('NFKC').replace(/\s+/g, ' ').toLowerCase()
 }
 
+// A barcode is a text identifier. Leading zeros distinguish different items.
+export const barcodeSchema = z.string().regex(/^[0-9]{6,18}$/, 'Use 6 to 18 digits for the barcode.')
+
 // An ID refers to an existing item. Only the store assigns IDs on creation.
 export const menuProductSchema = z.strictObject({
   id: z.string().min(1).max(64).optional(),
@@ -27,6 +30,7 @@ export const menuProductSchema = z.strictObject({
   price: z.int().min(1).max(9_999_999),
   category: label(32).refine(value => menuKey(value) !== 'all items', 'Choose a category other than All items.'),
   active: z.boolean(),
+  barcode: barcodeSchema.optional(),
 })
 
 export const menuEditSchema = z.strictObject({
@@ -45,6 +49,9 @@ export function validateProduct(product: MenuEdit['product'], products: MenuProd
   if (conflict) {
     const message = conflict.active ? 'An item has this name.' : 'An archived item has this name. Restore it instead.'
     throw new MenuError(message, 409)
+  }
+  if (product.barcode && products.some(item => item.id !== product.id && item.barcode === product.barcode)) {
+    throw new MenuError('Another menu item already uses this barcode. Check archived items too.', 409)
   }
   const existing = products.find(item => menuKey(item.category) === menuKey(product.category))
   if (existing && existing.category !== product.category) {

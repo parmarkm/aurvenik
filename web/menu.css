@@ -55,3 +55,10 @@ kbd { background: var(--paper); border: 1px solid var(--line); font-size: 12px; 
 }
 .no-results { text-align: center; padding: 15% 0; }
 .no-results button { margin-top: 12px; color: var(--green); text-decoration: underline; }
+.scan-box { width: clamp(240px, 26vw, 416px); min-width: 0; }
+.scan-box .search-box { width: 100%; }
+.scan-box p { font-size: 13px; margin-top: 6px; color: var(--green); overflow-wrap: anywhere; }
+.scan-box [role=alert] { color: #973e27; }
+@media (max-width: 870px) {
+  .scan-box { width: 100%; order: 3; }
+}

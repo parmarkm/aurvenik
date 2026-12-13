@@ -15,7 +15,7 @@ type Open = (item?: Item) => void
 function ProductRow({ item, open }: { item: MenuProduct; open: Open }) {
   return <button className="product-row" aria-label={'Edit ' + item.name} onClick={() => open(item)}>
     <Photo id={item.id} name={item.name}/>
-    <span className="product-title"><b>{item.name}</b><span>{item.category}</span></span>
+    <span className="product-title"><b>{item.name}</b><span>{item.category}{item.barcode && ' · ' + item.barcode}</span></span>
     <span className="availability" data-available={item.active}>{item.active ? 'Available' : 'Archived'}</span>
     <strong>{money(item.price)}</strong>
     <ChevronRight size={18}/>
@@ -27,11 +27,11 @@ function ProductList({ items, open }: { items: MenuProduct[]; open: Open }) {
   const [filter, choose] = useState('All')
   const matches = items.filter(item =>
     (filter === 'All' || item.active === (filter === 'Available'))
-    && (item.name + ' ' + item.category).toLowerCase().includes(query.toLowerCase().trim()))
+    && [item.name, item.category, item.barcode].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
   return <>
     <div className="product-filters">
       <div className="search-box"><Search size={18}/>
-        <input aria-label="Find menu items" placeholder="Search items or categories" value={query}
+        <input aria-label="Find menu items" placeholder="Name, category or barcode" value={query}
           onChange={e => search(e.target.value)}/>
       </div>
       <div role="group" aria-label="Availability">
