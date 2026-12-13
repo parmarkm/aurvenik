@@ -1,10 +1,11 @@
 import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
 import { setQuantity, type Basket } from '../shared/basket'
+import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
 import { newId } from './operation'
-import { checkout, ApiError, getMenu } from './api'
+import { checkout, ApiError, getHolds, getMenu } from './api'
 import { sum } from './format'
 
 const key = 'aurvenik.pending.cash.v1'
@@ -54,17 +55,20 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
   }
 }
 
-function confirmPrice(order: Checkout, change: (state: Payment) => void) {
+function confirmPrice(order: Checkout, change: (state: Payment) => void, resumed?: Held) {
   return async () => {
     change('checking')
     try {
+      if (resumed && !(await getHolds()).some(item => item.operationId === resumed.operationId)) {
+        return change('rejected')
+      }
       const menu = await getMenu()
       change(menu.revision === order.menuRevision ? 'confirm' : 'stale')
     } catch { change('stale') }
   }
 }
 
-function usePayment(order: Checkout, reset: () => void) {
+function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(order.items.length ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const pay = useSubmit(order, setPayment, paid => {
@@ -79,12 +83,21 @@ function usePayment(order: Checkout, reset: () => void) {
     setReceipt(null)
   }
 
-  return { payment, receipt, pay, confirm: confirmPrice(order, setPayment), cancel }
+  return { payment, receipt, pay, confirm: confirmPrice(order, setPayment, resumed), cancel }
 }
 
 function useBasket(defaultService: Checkout['service'], menu: MenuState) {
   const [order, setOrder] = useState(() => initialOrder(defaultService, menu.data.revision))
-  const payment = usePayment(order, () => setOrder(initialOrder(defaultService, menu.data.revision)))
+  const [held, setHeld] = useState<Held>()
+  const resumed = held?.operationId === order.operationId ? held : undefined
+  const release = () => setOrder(initialOrder(defaultService, menu.data.revision))
+  const payment = usePayment(order, release, resumed)
+  function resume(item: Held) {
+    if (order.items.length || resumed || payment.payment !== 'editing') return
+    const { operationId, items, service } = item
+    setHeld(item)
+    setOrder({ operationId, items, service, menuRevision: menu.data.revision })
+  }
   useEffect(() => {
     setOrder(previous => previous.items.length || previous.service === defaultService
       ? previous : { ...previous, service: defaultService })
@@ -94,11 +107,11 @@ function useBasket(defaultService: Checkout['service'], menu: MenuState) {
     setOrder(previous => previous.menuRevision === menu.data.revision
       ? previous : { ...previous, menuRevision: menu.data.revision })
   }, [menu.data.revision, payment.payment])
-  return { order, setOrder, payment }
+  return { order, setOrder, payment, resume, resumed, release }
 }
 
 export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
-  const { order, setOrder, payment } = useBasket(defaultService, menu)
+  const { order, setOrder, payment, ...holds } = useBasket(defaultService, menu)
   const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
   const lines = order.items.map(priceLine)
   const change = (productId: string, by: number) => setOrder(previous => adjust(previous, productId, by))
@@ -109,7 +122,7 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const setService = (service: Checkout['service']) => setOrder({ ...order, service })
 
   return {
-    ...order, ...payment, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
+    ...order, ...payment, ...holds, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
     amount: sum(lines), change, setService,
     count: lines.reduce((count, line) => count + line.quantity, 0),
     draft: order, apply, clear: () => apply(order, { items: [], service: order.service }),

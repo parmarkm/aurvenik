@@ -6,6 +6,7 @@ import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { completeHold, createHolds, heldStore } from './holds'
 import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
 
@@ -69,6 +70,11 @@ function replay(prior: typeof sales.$inferSelect, key: string): Sale {
   return readSale(prior)
 }
 
+async function saleExists(tx: Pick<PgliteDatabase, 'select'>, operationId: string) {
+  const [row] = await tx.select({ number: sales.number }).from(sales).where(eq(sales.operationId, operationId))
+  return Boolean(row)
+}
+
 function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input)
@@ -77,6 +83,7 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
   return db.transaction(async (tx) => {
     const [prior] = await tx.select().from(sales).where(eq(sales.operationId, operationId))
     if (prior) return replay(prior, key)
+    await completeHold(tx, operationId)
 
     const now = clock()
     const receipt = makeReceipt(input, now, await readMenu(tx))
@@ -109,6 +116,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     await db.execute(createSales)
     await db.execute(createSettings)
     await createMenu(db)
+    await db.execute(createHolds)
   } catch (error) {
     await client.close()
     throw error
@@ -117,6 +125,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   return {
     settings: settingsStore(db),
     menu: menuStore(db),
+    holds: heldStore(db, clock, saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),
     close: () => client.close(),

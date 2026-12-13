@@ -1,0 +1,25 @@
+import { z } from 'zod'
+import { checkoutSchema } from './contracts'
+
+export class HoldError extends Error {
+  constructor(message: string, readonly statusCode: 400 | 409) {
+    super(message)
+  }
+}
+
+export const holdLabelSchema = z.string()
+  .regex(/^[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}\u200b\u202a-\u202e\u2066-\u2069]+$/u, 'Use a single line of text.')
+  .trim().normalize().overwrite(value => value.replace(/\s+/g, ' ')).min(1).max(40)
+  .regex(/[\p{L}\p{N}\p{S}\p{P}]/u, 'Enter an order name.')
+
+export function holdKey(label: string) {
+  return label.trim().normalize('NFKC').replace(/\s+/g, ' ').toLowerCase()
+}
+
+export const holdInputSchema = checkoutSchema.extend({
+  label: holdLabelSchema,
+  menuRevision: checkoutSchema.shape.menuRevision.unwrap(),
+})
+
+export type HoldInput = z.infer<typeof holdInputSchema>
+export type Held = HoldInput & { createdAt: string }

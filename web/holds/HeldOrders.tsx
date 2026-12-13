@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { Bookmark, ChevronRight, Trash2 } from 'lucide-react'
+import type { Held } from '../../shared/holds'
+import { Modal } from '../Modal'
+import { Prompt } from '../Prompt'
+import { money, sum, time } from '../format'
+import type { Order } from '../order'
+import { useHolds, type Holds } from './useHolds'
+import './holds.css'
+
+type Props = { order: Order; enabled: boolean }
+type Control = { order: Order; holds: Holds }
+
+function Review({ order, holds }: Control) {
+  const { held, action } = holds.selected!
+  const lines = held.items.map(order.priceLine)
+  const resume = action === 'resume'
+  return <>
+    <div className="hold-review">
+      <h3>{held.label}</h3>
+      <p>{held.service} · {time(held.createdAt)} IST</p>
+      {lines.map(line => <div key={line.productId}>
+        <span>{line.quantity} × {line.name}</span>
+        <b>{line.active ? money(line.price * line.quantity) : 'Archived'}</b>
+      </div>)}
+      <div><b>Current total</b><b>{money(sum(lines))}</b></div>
+    </div>
+    <p>{resume ? 'Review current prices and remove any archived items before charging.' :
+      'Discard the saved order? This removes the held basket permanently. No sale will be recorded.'}</p>
+    <div className="actions">
+      <button className="secondary" disabled={holds.busy} onClick={() => holds.manual()}>Cancel</button>
+      <button className={resume ? 'primary' : 'primary discard-hold'} disabled={holds.busy} onClick={holds.confirm}>
+        {resume ? 'Resume order' : 'Discard order'}
+      </button>
+    </div>
+  </>
+}
+
+function Holding({ order, holds }: Control) {
+  return <div className="holding">
+    <b>{order.service} · {order.count} {order.count === 1 ? 'item' : 'items'} · {money(order.amount)}</b>
+    <div>
+      <input aria-label="Order label" value={holds.label} maxLength={40} placeholder="e.g. Table 4"
+        onChange={e => holds.change(e.target.value)}/>
+      <button className="primary" disabled={holds.busy || !holds.label.trim()} onClick={holds.confirm}>Hold order</button>
+    </div>
+  </div>
+}
+
+function Entry({ item, holds, order }: Control & { item: Held }) {
+  const lines = item.items.map(order.priceLine)
+  return <li className="hold-row">
+    <button className="hold-pick" aria-label={'Resume ' + item.label} disabled={!holds.canResume}
+      onClick={() => holds.manual({ action: 'resume', held: item })}>
+      <span><strong>{item.label}</strong><small>{item.service} · {time(item.createdAt)}</small></span>
+      <b>{money(sum(lines))}</b>
+      <ChevronRight size={17}/>
+    </button>
+    <button className="hold-delete" aria-label={'Discard ' + item.label}
+      onClick={() => holds.manual({ action: 'discard', held: item })}><Trash2 size={17}/></button>
+  </li>
+}
+
+function Inbox({ order, holds, enabled }: Control & Props) {
+  const { entries, prompt, canHold, canResume, busy } = holds
+  if (!entries) return holds.error ? null : <p role="status">Loading held orders…</p>
+  return <fieldset className="hold-inbox" disabled={busy}>
+    {enabled && <Prompt label="Held order instructions" value={prompt.value}
+      placeholder={canHold ? 'Hold this order as Table 4' : 'Resume Table 4'} change={prompt.change}
+      busy={prompt.busy} submit={prompt.submit} action="Review request"/>}
+    {prompt.error && <p role="alert">{prompt.error}</p>}
+    {canHold && <Holding order={order} holds={holds}/>}
+    {order.unavailable && <p>Remove archived items before holding this order.</p>}
+    <h3>Saved orders ({entries.length})</h3>
+    {!!entries.length && !canResume && <p>Finish or put aside the current order before resuming another.</p>}
+    {!entries.length && <p>Hold an unpaid order to serve another customer and return to it later.</p>}
+    <ul>{entries.map(item => <Entry key={item.operationId} item={item} holds={holds} order={order}/>)}</ul>
+  </fieldset>
+}
+
+function Manager({ order, enabled, close }: Props & { close: () => void }) {
+  const holds = useHolds(order, close)
+  return <Modal title="Held orders" close={holds.busy ? undefined : close}>
+    {holds.selected ? <Review holds={holds} order={order}/> :
+      <Inbox order={order} holds={holds} enabled={enabled}/>}
+    {holds.error && <p role="alert">{holds.error}</p>}
+  </Modal>
+}
+
+export function HeldOrders(props: Props) {
+  const [show, open] = useState(false)
+  return <>
+    <button aria-label="Held orders" className="secondary hold-button" onClick={() => open(true)}>
+      <Bookmark size={17}/><span>Held orders</span>
+    </button>
+    {show && <Manager {...props} close={() => open(false)}/>}
+  </>
+}

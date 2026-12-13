@@ -1,0 +1,36 @@
+.cart-actions, .hold-row, .hold-pick, .holding > div, .hold-review > div, .active-hold {
+  display: flex; gap: 10px; align-items: center;
+}
+.cart-actions .charge { flex: 1; padding-inline: 10px; }
+.hold-button.secondary { font-size: 14px; padding-inline: 12px; gap: 6px; min-height: 55px; color: var(--green); }
+.hold-inbox, .holding, .hold-review { display: grid; gap: 13px; min-width: 0; }
+.hold-inbox .prompt { flex-direction: column; align-items: stretch; }
+.holding, .hold-review { border-radius: 13px; padding: 15px; font-size: 14px; background: var(--mint); }
+.holding input { min-width: 0; flex: 1; border: 1px solid #bbd7c3; border-radius: 10px; padding: 11px; background: white; }
+.holding button { padding: 10px 12px; font-size: 14px; }
+.hold-review > div { justify-content: space-between; overflow-wrap: anywhere; }
+.hold-review > div:last-child { padding-top: 10px; border-top: 1px solid #bad6c2; font-size: 17px; }
+.hold-review h3, .hold-pick strong, .active-hold b { overflow-wrap: anywhere; }
+.hold-pick { text-align: left; flex: 1; font-size: 15px; min-height: 64px; }
+.hold-pick span { flex: 1; }
+.hold-pick small { display: block; color: var(--subtle); font-size: 13px; }
+.hold-pick:disabled { opacity: .68; }
+.hold-row { border-top: 1px solid var(--line); }
+.hold-pick:hover:not(:disabled) { color: var(--green); }
+.hold-delete { padding: 12px; color: #903e32; border-radius: 10px; }
+.hold-delete:hover { background: #fbefea; }
+.primary.discard-hold, .primary.discard-hold:hover:not(:disabled) { background: #983e2c; }
+.active-hold {
+  padding: 10px 12px; margin: 12px var(--inset) 0; border-radius: 11px;
+  background: var(--mint); color: var(--green); justify-content: space-between; font-size: 13px;
+}
+.active-hold button { text-decoration: underline; flex: none; padding-block: 4px; font-weight: 650; }
+@media (max-width: 790px) {
+  .mobile-total { display: flex; gap: 8px; }
+  .mobile-total .primary { flex: 1; padding: 8px 12px; font-size: 14px; gap: 6px; }
+  .mobile-total .hold-button { width: auto; min-height: 50px; padding-inline: 10px; }
+}
+@media (max-width: 395px) {
+  .mobile-total .hold-button { flex-direction: column; font-size: 11px; gap: 2px; padding-block: 4px; }
+  .cart-actions button { font-size: 14px; }
+}

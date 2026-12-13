@@ -1,3 +1,4 @@
+import type { Held, HoldInput } from '../shared/holds'
 import type { SalesAnswer } from '../shared/productSales'
 import type { MenuData, MenuEdit } from '../shared/products'
 import type { Basket } from '../shared/basket'
@@ -47,3 +48,11 @@ export const checkApi = (input: ApiProbe) =>
   request<ApiCheck>('/api/settings/ai/test', input, 'POST', 35_000)
 export const testModel = (input: ApiProbe) =>
   request<ModelCheck>('/api/settings/ai/test-model', input, 'POST', inferenceTimeout)
+
+export const getHolds = () => request<Held[]>('/api/holds')
+export const saveHold = (input: HoldInput) => request<Held>('/api/holds', input)
+export const discardHold = (operationId: string) => request('/api/holds/discard', { operationId })
+type HoldAction = { action: 'hold' | 'resume' | 'discard'; label: string }
+export const reviewHold = (prompt: string) => request<HoldAction>(
+  '/api/assistant/hold', { prompt }, 'POST', inferenceTimeout,
+)

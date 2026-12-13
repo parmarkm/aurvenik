@@ -1,4 +1,4 @@
-import { sampleMenu } from '../tests/menu-fixture'
+import { counterFixture } from '../tests/menu-fixture'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { buildApp } from '../server/app'
 
@@ -10,7 +10,7 @@ const payload = { prompt: 'Make that one cappuccino.', basket }
 
 function counter(enabled = true) {
   const store = {
-    menu: sampleMenu(),
+    ...counterFixture(),
     settings: { read: async () => ({ ai: { ...ai, enabled } }), write: vi.fn() },
     checkout: vi.fn(), today: vi.fn(),
   }

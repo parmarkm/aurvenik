@@ -72,7 +72,7 @@ function Session({ menu }: { menu: MenuState }) {
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} enabled={prefs.current.ai.enabled} settings={() => go('ai')}
           showCart={() => setMobileCart(true)}/>
-        <Cart order={order} back={() => setMobileCart(false)}/>
+        <Cart order={order} enabled={prefs.current.ai.enabled} back={() => setMobileCart(false)}/>
       </main>}
     {assistant && <Assistant close={() => setAssistant(false)} openSettings={() => go('ai')}/>}
     <CheckoutDialogs order={order} close={closePayment}/>

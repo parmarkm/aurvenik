@@ -1,11 +1,11 @@
-# v0.1.7 · Receipt lookup and printing
+# v0.1.8 · Held orders
 
-**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. Try **Ask AI → Last receipt** or **Sales → Receipts**. Select **Print receipt** to open the system dialog. See [printing checks](../10-modules/20-billing/receipt-printing.md).
+**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. Open [Held orders](../10-modules/19-orders/held-orders.md) beside Charge. The assistant proposes a label and an action. The cashier confirms hold, resume, payment or discard.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 337 Vitest checks and 34 Chromium tests passed. They include stricter checks for omitted items, unexpected actions and incorrect model quantities. |
-| Counter comparison | A simulated default model classified the request for #0001. The recovered PDF contained one ₹120 cappuccino, a ₹60 loaf, the ₹180 total, takeaway, date and cash marker. The manual lookup found the same receipt. Today's sales stayed at ₹360. |
-| Browser printing | Chromium's 80 mm and A4 PDF output preserved 100 lines in a long receipt. An explicit print action was required for both a new receipt and a reprint. No physical printer or driver has been tested. |
+| Automated | Lint, strict TypeScript and Vite passed. 387 Vitest checks plus three new held-order route checks passed. All 38 Chromium tests passed. |
+| Isolated exercise | A simulated model proposed holding a takeaway cappuccino as Table 4. Paying for a separate ₹50 chai raised sales from ₹360 to ₹410. After restart, a prompt resumed Table 4, a tap added a loaf, and a single ₹180 payment brought sales to ₹590. The receipt used the held order ID. No held orders remained. |
+| Delivery | Seven earlier model requests plus the hold and resume requests went through the simulated default. The browser created a receipt PDF. Physical printing and the [live LAN comparison](../00-index/working-agreement.md) remain unverified. |
 
-Next, hold and resume an unpaid order without affecting the sales total. [v0.2 verification](../00-index/working-agreement.md) on the owner's LAN is still open. Use isolated sample data.
+Next, test the pineapple cake recipe example with one versioned ingredient change. Continue using sample data and one trusted operator.

@@ -4,6 +4,7 @@ import { basketSchema } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import type { ModelConfig } from '../shared/settings'
 import { askSales } from './assistant'
+import { proposeHold } from './assistant/hold'
 import { proposeOrder } from './assistant/order'
 import { proposeProduct } from './assistant/product'
 import type { Credentials } from './assistant/credentials'
@@ -44,6 +45,7 @@ async function items(menu: Operations['menu'], revision: number) {
 export function registerPrompts(app: FastifyInstance, store: Operations, currentAI: Connection, keys: Credentials) {
   const prompt = assistant(app, currentAI, keys)
   prompt('', question, ({ prompt }, config, key) => askSales(prompt, store.today, config, key))
+  prompt('/hold', question, ({ prompt }, config, key) => proposeHold(prompt, config, key))
   prompt('/order', orderRequest, async ({ prompt, basket, revision }, config, key) => {
     const products = await items(store.menu, revision)
     const target = await proposeOrder(prompt, basket, products.filter(p => p.active), config, key)

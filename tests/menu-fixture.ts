@@ -7,3 +7,10 @@ export function sampleMenu() {
     save: vi.fn(),
   }
 }
+
+export function counterFixture() {
+  return {
+    menu: sampleMenu(),
+    holds: { list: vi.fn(), hold: vi.fn(), discard: vi.fn() },
+  }
+}

@@ -1,0 +1,67 @@
+import { randomUUID } from 'node:crypto'
+import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
+import { buildApp } from '../server/app'
+import { HoldError } from '../shared/holds'
+import { counterFixture } from './menu-fixture'
+
+const label = 'Table 4'
+const payload = {
+  label, operationId: randomUUID(), menuRevision: 0, service: 'Dine in',
+  items: [{ productId: 'bread', quantity: 2 }],
+}
+const save = { method: 'POST', url: '/api/holds', payload } as const
+const discard = { method: 'POST', url: '/api/holds/discard', payload: { operationId: payload.operationId } } as const
+
+function testCounter() {
+  const store = { ...counterFixture(), today: vi.fn(), checkout: vi.fn(), settings: { read: async () => ({}), write: vi.fn() } }
+  const app = buildApp(store, { baseUrl: 'http://localhost:4000', model: 'default', catalog: 'info' })
+  onTestFinished(async () => {
+    await app.close()
+    expect(store.today).not.toHaveBeenCalled()
+    expect(store.checkout).not.toHaveBeenCalled()
+  })
+  return { app, holds: store.holds }
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+it('holding or discarding a basket does not touch paid sales', async () => {
+  const { app, holds } = testCounter()
+  const stored = { ...payload, createdAt: '2026-12-13T01:00:00Z' }
+  holds.hold.mockResolvedValue(stored)
+  holds.list.mockResolvedValue([stored])
+  holds.discard.mockResolvedValue(discard.payload)
+  expect((await app.inject(save)).json()).toEqual(stored)
+  expect(holds.hold).toHaveBeenCalledExactlyOnceWith(payload)
+  expect((await app.inject('/api/holds')).json()).toEqual([stored])
+  expect((await app.inject(discard)).json()).toEqual(discard.payload)
+  expect(holds.discard).toHaveBeenCalledExactlyOnceWith(payload.operationId)
+})
+
+it('rejects extra fields, cross-site writes and already closed orders', async () => {
+  const { app, holds } = testCounter()
+  expect((await app.inject({ ...save, payload: { ...payload, total: 100 } })).statusCode).toBe(400)
+  expect((await app.inject({ ...discard, payload })).statusCode).toBe(400)
+  expect((await app.inject({ ...discard, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
+  expect(holds.hold).not.toHaveBeenCalled()
+  expect(holds.discard).not.toHaveBeenCalled()
+  holds.discard.mockRejectedValueOnce(new HoldError('Already paid.', 409))
+  const conflict = await app.inject(discard)
+  expect(conflict.statusCode).toBe(409)
+  expect(conflict.json().message).toBe('Already paid.')
+})
+
+it('an AI discard request only previews the action and label', async () => {
+  const { app, holds } = testCounter()
+  const action = { action: 'discard', label }
+  const message = { content: JSON.stringify(action) }
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce(Response.json({ data: [{ model_name: 'default' }] }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message }] })))
+  const result = await app.inject({
+    method: 'POST', url: '/api/assistant/hold', payload: { prompt: 'Discard Table 4' },
+  })
+  expect(result.json()).toEqual(action)
+  expect(holds.hold).not.toHaveBeenCalled()
+  expect(holds.discard).not.toHaveBeenCalled()
+})

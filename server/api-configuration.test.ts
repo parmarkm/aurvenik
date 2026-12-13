@@ -1,4 +1,4 @@
-import { sampleMenu } from '../tests/menu-fixture'
+import { counterFixture } from '../tests/menu-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { buildApp } from './app'
 import { defaultSettings, type Section, type Settings } from '../shared/settings'
@@ -43,7 +43,7 @@ function counter(auth: 'none' | 'all' | 'chat' = 'none') {
   }
   const readSales = vi.fn(async () => ({ ...figures, sales: [] }))
   const checkout = vi.fn()
-  const app = buildApp({ menu: sampleMenu(), settings, today: readSales, checkout }, undefined, keys)
+  const app = buildApp({ ...counterFixture(), settings, today: readSales, checkout }, undefined, keys)
   onTestFinished(async () => { await app.close() })
   const save = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url: '/api/settings/ai', payload })
   const check = (step: 'test' | 'test-model', options = {}) =>

@@ -1,3 +1,4 @@
+import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
 import type { Order } from './order'
@@ -54,17 +55,37 @@ function Clear({ order }: { order: Order }) {
   </>
 }
 
-function CartFooter({ order }: { order: Order }) {
+type BasketProps = { order: Order; enabled: boolean }
+
+function ReturnHold({ order }: { order: Order }) {
+  const [show, set] = useState(false)
+  return <div className="active-hold">
+    <b>{order.resumed?.label}</b>
+    <button onClick={() => set(true)}>Put back</button>
+    {show && <Modal title="Return to held orders?" close={() => set(false)}>
+      <p>The originally held order will stay saved. Any changes since resuming it will be lost.</p>
+      <div className="actions">
+        <button className="secondary" onClick={() => set(false)}>Cancel</button>
+        <button className="primary" onClick={order.release}>Return original</button>
+      </div>
+    </Modal>}
+  </div>
+}
+
+function CartFooter({ order, enabled }: BasketProps) {
   return <footer className="cart-footer">
     <div className="cart-total"><b>Total</b><strong>{money(order.amount)}</strong></div>
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
-    <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable}>
-      Charge<ArrowRight size={20}/>
-    </button>
+    <div className="cart-actions">
+      <HeldOrders order={order} enabled={enabled}/>
+      <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable}>
+        Charge<ArrowRight size={20}/>
+      </button>
+    </div>
   </footer>
 }
 
-export function Cart({ order, back }: { order: Order; back: () => void }) {
+export function Cart({ order, enabled, back }: BasketProps & { back: () => void }) {
   return <aside className="cart" aria-label="Current order">
     <div className="cart-head">
       <button aria-label="Back to menu" className="back" onClick={back}><ArrowLeft size={22}/></button>
@@ -73,9 +94,10 @@ export function Cart({ order, back }: { order: Order; back: () => void }) {
       <Clear order={order}/>
     </div>
     <Service order={order}/>
+    {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
       {order.lines.map(line => <Line line={line} change={order.change} key={line.productId}/>)}
     </ul> : <EmptyCart/>}
-    <CartFooter order={order}/>
+    <CartFooter order={order} enabled={enabled}/>
   </aside>
 }

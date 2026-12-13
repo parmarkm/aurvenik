@@ -1,6 +1,6 @@
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
 import { buildApp } from '../server/app'
-import { sampleMenu } from './menu-fixture'
+import { counterFixture } from './menu-fixture'
 
 const api = { enabled: true, model: 'default', catalog: 'info', baseUrl: 'http://127.0.0.1:4000' } as const
 const tart = { name: 'Mango Tart', category: 'Desserts', price: 9550, active: true }
@@ -9,8 +9,8 @@ const proposal = { method: 'POST', url: '/api/assistant/menu' } as const
 const save = { method: 'PUT', url: '/api/menu' } as const
 
 function counter() {
-  const menu = sampleMenu()
-  const store = { menu, settings: { read: async () => ({ ai: api }), write: vi.fn() }, checkout: vi.fn(), today: vi.fn() }
+  const { menu, holds } = counterFixture()
+  const store = { menu, holds, settings: { read: async () => ({ ai: api }), write: vi.fn() }, checkout: vi.fn(), today: vi.fn() }
   const app = buildApp(store)
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)

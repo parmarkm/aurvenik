@@ -1,3 +1,4 @@
+import { HeldOrders } from './holds/HeldOrders'
 import { useEffect, useRef, useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, Search, ShoppingBag, Sparkles, X } from 'lucide-react'
 import { Photo } from './Photo'
@@ -100,12 +101,13 @@ export function Menu({ order, showCart, ...props }: MenuProps) {
     {!products.length && <div className="no-results">
       <h2>No matching items</h2><button onClick={reset}>Show full menu</button>
     </div>}
-    <MobileTotal order={order} open={showCart}/>
+    <MobileTotal order={order} enabled={props.enabled} open={showCart}/>
   </section>
 }
 
-function MobileTotal({ order, open }: {order: Order; open: () => void}) {
+function MobileTotal({ order, open, enabled }: {order: Order; open: () => void; enabled: boolean}) {
   return <div className="mobile-total">
+    <HeldOrders order={order} enabled={enabled}/>
     <button className="primary" onClick={open}>
       <ShoppingBag size={19}/>View order ({order.count})<span className="ml-auto">{money(order.amount)}</span>
     </button>

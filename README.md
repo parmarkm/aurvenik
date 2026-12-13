@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.7 counter demo
+# Aurvenik · v0.1.8 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -20,7 +20,7 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 3. Open **Sales**. Select the receipt to reopen it. Restart the app and check the sale is still there.
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 
-If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary.
+If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary unless explicitly held.
 
 ## Take an order by prompt
 
@@ -30,6 +30,10 @@ Once the AI API is enabled, select **Order with AI** next to the menu search. Tr
 - Mention each item's name and quantity. Try “Remove the bread”, “Change to dine in” or “Clear the order”. If several cakes match, specify which one.
 - The model receives the typed request. Aurvenik checks menu names and quantities and calculates prices. A model can misunderstand a prompt, so review the proposed result. **Charge → Confirm cash** is always a separate manual step.
 - Use the menu if the model is unavailable. **Ask AI** in the top bar handles sales questions.
+
+## Set an unpaid order aside
+
+Open **Held orders**, enter a label or ask “Hold this order as Table 4”, then choose **Hold order**. Serve the next customer. Back at an empty basket, select the saved entry or ask “Resume Table 4” and confirm. Review current prices before charging. **Put back** retains the original hold and drops local edits after confirmation. See [held order checks](docs/10-modules/19-orders/held-orders.md) for retries and discard.
 
 ## Manage the menu
 

@@ -2,6 +2,8 @@ import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { checkoutSchema } from '../shared/contracts'
 import { BasketError } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
+import { HoldError } from '../shared/holds'
+import { registerHolds } from './holds'
 import { registerPrompts } from './prompts'
 import { askSales, ReceiptLookupError } from './assistant'
 import { createCredentials } from './assistant/credentials'
@@ -9,7 +11,7 @@ import { ApiFailure } from './assistant/transport'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu'>
+type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu' | 'holds'>
 type Assistant = Parameters<typeof askSales>[2]
 
 const messages = new Map([
@@ -38,7 +40,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
-    if (error instanceof MenuError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof ReceiptLookupError) return reply.code(422).send({ message: error.message })
     if (error instanceof BasketError) return reply.code(422).send({ message: error.message })
     if (error instanceof ApiFailure) return reply.code(503).send({ message: error.message })
@@ -64,6 +66,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
     if (!input.success) return fail(reply, 400)
     return store.checkout(input.data)
   })
+  registerHolds(app, store.holds)
   registerPrompts(app, store, currentAI, keys)
   return app
 }
