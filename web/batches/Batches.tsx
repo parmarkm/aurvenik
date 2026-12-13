@@ -103,9 +103,10 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const [receiving, prefillReceipt] = useState<number>()
   const [replenish, prefillRequest] = useState<number>()
   const [waste, prefillWaste] = useState<number>()
-  function lookup(number: number, quantity?: number, receipt?: number, request?: number, waste?: number) {
+  const [readyAt, prefillReadyAt] = useState<string>()
+  function lookup(number: number, quantity?: number, receipt?: number, request?: number, waste?: number, readyAt?: string) {
     const plan = book?.plans.find(item => item.number === number)
-    if (plan) { prefill(quantity); prefillReceipt(receipt); prefillRequest(request); prefillWaste(waste); view(plan) }
+    if (plan) { prefill(quantity); prefillReceipt(receipt); prefillRequest(request); prefillWaste(waste); prefillReadyAt(readyAt); view(plan) }
     return !!plan
   }
   if (loading) return <p role="status">Loading plans…</p>
@@ -118,7 +119,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => lookup(plan.number)}/>
     <WasteQueue plans={book.plans} open={plan => lookup(plan.number)}/>
     <Plans plans={book.plans} open={plan => lookup(plan.number)}/>
-    {ticket && <Ticket key={ticket.number} plan={book.plans.find(plan => plan.number === ticket.number) ?? ticket} refresh={state.refresh} initial={initial} receiving={receiving} replenish={replenish} waste={waste}
+    {ticket && <Ticket key={ticket.number} plan={book.plans.find(plan => plan.number === ticket.number) ?? ticket} refresh={state.refresh} initial={initial} receiving={receiving} replenish={replenish} waste={waste} readyAt={readyAt}
       saved={plan => { view(plan); state.refresh() }} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>

@@ -1,3 +1,4 @@
+import type { ProductionScheduleInput } from '../shared/productionSchedule'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
 import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
 import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
@@ -112,3 +113,6 @@ export const submitClosing = (input: ClosingInput) => request<ClosingRecord>('/a
 export const signClosing = (day: string) => request<ClosingRecord>('/api/closing/sign', { day }, 'PUT')
 export const putClosingSettings = (settings: ClosingSettings) =>
   request<ClosingSettings>('/api/closing/settings', settings, 'PUT')
+
+export const saveProductionSchedule = (number: number, input: ProductionScheduleInput) =>
+  request<BatchPlan>('/api/batches/' + number + '/production', input, 'PUT')

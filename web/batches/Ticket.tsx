@@ -1,3 +1,4 @@
+import { ProductionStatus } from './ProductionStatus'
 import { Printer } from 'lucide-react'
 import type { BatchPlan } from '../../shared/batches'
 import { usePermission } from '../StaffGate'
@@ -11,7 +12,7 @@ import { PlanDetails } from './PlanDetails'
 import { planNumber } from './model'
 import './ticket.css'
 
-export function Ticket({ plan, close, saved, initial, receiving, replenish, waste, refresh }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number; receiving?: number; replenish?: number; waste?: number; refresh: () => void }) {
+export function Ticket({ plan, close, saved, initial, receiving, replenish, waste, readyAt, refresh }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number; receiving?: number; replenish?: number; waste?: number; readyAt?: string; refresh: () => void }) {
   const produce = usePermission('production')
   const dispatch = usePermission('dispatch')
   const receive = usePermission('receive')
@@ -24,6 +25,7 @@ export function Ticket({ plan, close, saved, initial, receiving, replenish, wast
         <p>Internal plan only · Scan in Batches</p>
       </div>
     </div>
+    <ProductionStatus key={readyAt ?? plan.production?.revision} plan={plan} suggested={readyAt} saved={saved} editable={produce}/>
     {(produce || plan.output) && <BatchOutputForm plan={plan} saved={saved} initial={initial}/>}
     {plan.output && dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
     {plan.output && <OutletReceiptForm plan={plan} saved={saved} initial={receiving} readOnly={!receive}/>}

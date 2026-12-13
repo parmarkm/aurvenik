@@ -10,7 +10,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
     if (/^\/api\/batches\/[^/]+\/waste\/bakery$/.test(url)) return 'dispatch'
     if (/^\/api\/batches\/[^/]+\/replenishments(?:\/cancel)?$/.test(url)) return 'receive'
     if (url === '/api/stock/reservation') return 'counter'
-    if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/output$/.test(url)) return 'production'
+    if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/(?:output|production)$/.test(url)) return 'production'
     if (/^\/api\/batches\/[^/]+\/dispatches$/.test(url)) return 'dispatch'
     if (/^\/api\/batches\/[^/]+\/receipts$/.test(url)) return 'receive'
   }

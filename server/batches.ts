@@ -1,3 +1,4 @@
+import { productionScheduleSchema } from '../shared/productionSchedule'
 import type { FastifyInstance } from 'fastify'
 import { BatchError, batchInputSchema, batchOutputSchema, outletReceiptSchema, type BatchInput } from '../shared/batches'
 import type { ModelConfig } from '../shared/settings'
@@ -15,6 +16,14 @@ export function registerBatches(app: FastifyInstance, batches: Storage['batches'
       throw new BatchError('Check the batch number and actual output.', 400)
     }
     return batches.complete(number, output.data.quantity)
+  })
+  app.put<{ Params: { number: string } }>('/api/batches/:number/production', async request => {
+    const number = Number(request.params.number)
+    const input = productionScheduleSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !input.success) {
+      throw new BatchError('Check the batch number and expected ready time.', 400)
+    }
+    return batches.schedule(number, input.data)
   })
   registerMovement(app, 'receipts', batches.receive)
   registerMovement(app, 'dispatches', batches.dispatch)

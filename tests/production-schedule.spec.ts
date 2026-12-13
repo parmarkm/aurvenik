@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+import { defaultSettings } from '../shared/settings'
+import { button, manual, preview, setup } from './batch-fixture'
+
+test('a prompt fills the ready time and manual entry can update it', async ({ page }) => {
+  const { book } = await setup(page)
+  await manual(page)
+  await preview(page)
+  await button(page, 'Save plan').click()
+  await expect(button(page, 'View Plan #0001')).toBeVisible()
+  const writes: unknown[] = []
+  await page.route('**/api/batches/1/production', route => {
+    const { expectedReadyAt, revision } = route.request().postDataJSON()
+    writes.push({ expectedReadyAt, revision })
+    book.plans[0].production = {
+      expectedReadyAt: new Date(expectedReadyAt).toISOString(), revision: revision + 1,
+      startedAt: '2026-12-29T10:00:00Z', updatedAt: '2026-12-29T10:00:00Z',
+    }
+    return route.fulfill({ json: book.plans[0] })
+  })
+  await button(page, 'Batch AI').click()
+  await page.getByLabel('Batch instructions').fill('Start batch #1, ready 2026-12-29 16:30 IST')
+  await button(page, 'Review suggestion').click()
+  const ready = page.getByLabel('Expected ready time (IST)')
+  await expect(ready).toHaveValue('2026-12-29T16:30')
+  expect(writes).toEqual([])
+  await button(page, 'Start production').click()
+  await expect(page.getByRole('region', { name: 'Production status' })).toContainText('In progress')
+  await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))
+  await page.reload()
+  await button(page, 'Batches').click()
+  await button(page, 'View Plan #0001').click()
+  await ready.fill('2026-12-29T17:00')
+  await button(page, 'Update ready time').click()
+  await expect(page.getByRole('region', { name: 'Production status' })).toContainText(/5:00 pm/i)
+  expect(writes).toEqual([
+    { expectedReadyAt: '2026-12-29T16:30+05:30', revision: 0 },
+    { expectedReadyAt: '2026-12-29T17:00+05:30', revision: 1 },
+  ])
+})

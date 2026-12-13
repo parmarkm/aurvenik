@@ -1,3 +1,4 @@
+import type { ProductionSchedule } from './productionSchedule'
 import type { WasteRecord } from './waste'
 import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
@@ -51,6 +52,7 @@ export type BatchPlan = BatchInput & {
   replenishments?: Replenishment[]
   dispatches?: BatchDispatch[]
   receipts?: OutletReceipt[]
+  production?: ProductionSchedule
   output?: BatchOutput
 }
 export type BatchBook = { today: string; plans: BatchPlan[] }

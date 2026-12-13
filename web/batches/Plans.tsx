@@ -10,7 +10,7 @@ type Props = { plans: BatchPlan[]; open: (plan: BatchPlan) => void }
 function PlanRow({ plan, open }: { plan: BatchPlan; open: () => void }) {
   return <button className="batch-row" onClick={open} aria-label={'View ' + planNumber(plan.number)}>
     <Photo id={plan.productId} name={plan.name}/>
-    <span className="batch-title"><b>{plan.name}</b><small>{planNumber(plan.number)}</small></span>
+    <span className="batch-title"><b>{plan.name}</b><small>{planNumber(plan.number)} · {plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}</small></span>
     <strong>{plan.quantity} {plan.quantity === 1 ? 'packet' : 'packets'}</strong>
     <span className="batch-day"><small>Manufacture</small>{displayDate(plan.manufactured)}</span>
     <span className="batch-day"><small>Projected expiry</small>{displayDate(plan.expiry)}</span>

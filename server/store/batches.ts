@@ -1,3 +1,4 @@
+import type { ProductionScheduleInput } from '../../shared/productionSchedule'
 import { createHash } from 'node:crypto'
 import { desc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
@@ -145,9 +146,28 @@ async function move(
   })
 }
 
+async function schedule(db: PgliteDatabase, number: number, input: ProductionScheduleInput, clock: () => Date) {
+  return db.transaction(async tx => {
+    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    if (!row) throw new BatchError('Saved batch plan not found.', 400)
+    const prior = row.snapshot.production
+    const expectedReadyAt = new Date(input.expectedReadyAt).toISOString()
+    if (prior?.expectedReadyAt === expectedReadyAt) return plan(row)
+    if (row.snapshot.output) throw new BatchError('Output has already been recorded.', 409)
+    if ((prior?.revision ?? 0) !== input.revision) throw new BatchError('The ready time changed. Reopen the batch and review it.', 409)
+    const now = clock()
+    if (Date.parse(expectedReadyAt) <= now.getTime()) throw new BatchError('Choose an expected ready time in the future.', 400)
+    const updatedAt = now.toISOString()
+    const production = { expectedReadyAt, revision: input.revision + 1, startedAt: prior?.startedAt ?? updatedAt, updatedAt }
+    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, production } }).where(eq(plans.number, number)).returning()
+    return plan(saved)
+  })
+}
+
 export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Date) {
   return {
     day,
+    schedule: (number: number, input: ProductionScheduleInput) => schedule(db, number, input, clock),
     receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
     dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
     complete: (number: number, quantity: number) => complete(db, number, quantity, day),

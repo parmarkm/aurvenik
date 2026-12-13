@@ -73,7 +73,7 @@
 
 .batch-details form { display: grid; gap: 10px; }
 .batch-details label { display: grid; gap: 5px; }
-.batch-details input[type=number] {
+.batch-details input[type=number], .batch-details input[type=datetime-local] {
   padding: 9px 12px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: white;
 }
 

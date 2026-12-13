@@ -1,10 +1,11 @@
+import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { requestedPlan } from '../../shared/planCode'
 import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 
-type Props = { lookup: (number: number, quantity?: number, receipt?: number, request?: number, waste?: number) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
+type Props = { lookup: (number: number, quantity?: number, receipt?: number, request?: number, waste?: number, readyAt?: string) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -14,6 +15,14 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
 }
 
 function lookupPlan(text: string, props: Props, warn: (message: string) => void) {
+  const schedule = productionSchedulePrompt(text)
+  if (schedule) {
+    if (!props.open) warn('Only production staff can update the ready time.')
+    else if (!props.lookup(schedule.number, undefined, undefined, undefined, undefined, schedule.expectedReadyAt)) {
+      warn('No plan with this number. Check the saved plans and refresh.')
+    }
+    return true
+  }
   const completion = /^record (\d{1,3}) (?:units|packets) (?:completed|produced) for batch #?(\d{1,10})$/i.exec(text.trim())
   const quantity = completion ? Number(completion[1]) : undefined
   const receipt = /^receive (\d{1,3}) units from batch #?(\d{1,10})$/i.exec(text.trim())

@@ -72,3 +72,17 @@ it('rejects external writes, expired input shapes and client-supplied snapshots'
   expect((await app.inject({ ...save, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
   expect(store.batches.save).not.toHaveBeenCalled()
 })
+
+it('validates the ready time and writes only through the production endpoint', async () => {
+  const { app, store } = counter()
+  const schedule = { method: 'PUT', url: '/api/batches/1/production' } as const
+  store.batches.schedule.mockResolvedValue(plan)
+  const expectedReadyAt = '2026-12-29T16:30+05:30'
+  const payload = { expectedReadyAt, revision: 0 }
+  const result = await app.inject({ method: 'POST', url: '/api/assistant', payload: { prompt: 'Start batch #1, ready 2026-12-29 16:30 IST' } })
+  expect(result.json()).toEqual({ task: 'batch' })
+  expect((await app.inject({ ...schedule, payload: { ...payload, revision: -1 } })).statusCode).toBe(400)
+  expect(store.batches.schedule).not.toHaveBeenCalled()
+  expect((await app.inject({ ...schedule, payload })).json()).toEqual(plan)
+  expect(store.batches.schedule).toHaveBeenCalledExactlyOnceWith(1, payload)
+})
