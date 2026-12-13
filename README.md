@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.18 counter demo
+# Aurvenik · v0.1.19 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -21,6 +21,12 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 
 If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary unless explicitly held.
+
+## Try the AI actions
+
+Open **Ask AI** from any page. **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The three quick lookups for total sales, product sales and the latest receipt run immediately.
+
+For a test without writing business records, use **Settings → AI → Test AI workflows → Run all checks**. All 12 prompts use sample data. The [counter walkthrough](docs/00-index/counter-walkthrough.md) covers the screen and prompt paths on your own installation.
 
 ## Take an order by prompt
 

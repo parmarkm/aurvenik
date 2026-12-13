@@ -1,0 +1,73 @@
+import { useRef, useState, type RefObject } from 'react'
+import { ArrowUp, Barcode, BookOpen, Bookmark, ChefHat, Coffee, CookingPot, Package, Pencil, Sparkles } from 'lucide-react'
+import { evaluations, type EvaluationId } from '../shared/evaluations'
+import './question.css'
+
+type Props = { busy: boolean; ask: (text: string) => void; answered: boolean }
+type Editor = { input: RefObject<HTMLTextAreaElement | null>; text: string; change: (text: string) => void; busy: boolean }
+
+const examples = [
+  ['order', Coffee], ['correct', Pencil], ['hold', Bookmark], ['kitchen', ChefHat],
+  ['menu', BookOpen], ['barcode', Barcode], ['recipe', CookingPot], ['batch', Package],
+] as const
+
+const lookups = [
+  ['Total sales', 'What are today’s sales?'],
+  ['Sales by product', 'Show today’s sales by product'],
+  ['Last receipt', 'Show the latest receipt'],
+]
+
+function Message({ input, text, change, busy }: Editor) {
+  return <div className="question">
+    <Sparkles size={19}/>
+    <textarea ref={input} rows={3} aria-label="AI request" maxLength={500} value={text} disabled={busy}
+      placeholder="Ask a question or describe a task…" onChange={event => change(event.target.value)}
+      onKeyDown={event => {
+        if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        if (!event.repeat) event.currentTarget.form?.requestSubmit()
+      }}/>
+    <button aria-label="Ask" disabled={busy || !text.trim()}><ArrowUp size={20}/></button>
+  </div>
+}
+
+function example(id: EvaluationId) {
+  const sample = evaluations.find(sample => sample.id === id)!
+  if (id === 'hold') return { ...sample, prompt: 'Hold this order as Table 4' }
+  return sample
+}
+
+function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
+  function choose(prompt: string) {
+    change(prompt)
+    input.current?.focus()
+    input.current?.scrollIntoView({ block: 'nearest' })
+  }
+  return <fieldset disabled={busy} className="ai-examples">
+    <legend>Start with an example</legend>
+    <div>{examples.map(([id, Icon]) => {
+      const { title, prompt } = example(id)
+      return <button key={id} type="button" onClick={() => choose(prompt)}>
+        <Icon size={16}/>{title}
+      </button>
+    })}</div>
+  </fieldset>
+}
+
+export function Question({ busy, ask, answered }: Props) {
+  const [text, change] = useState('')
+  const input = useRef<HTMLTextAreaElement>(null)
+  function send(prompt: string) {
+    if (busy || !prompt.trim()) return
+    change(prompt)
+    ask(prompt)
+  }
+  return <form className="ai-question" onSubmit={event => { event.preventDefault(); send(text) }}>
+    <Message input={input} text={text} change={change} busy={busy}/>
+    <div className="sales-prompts">
+      {lookups.map(([label, prompt]) =>
+        <button type="button" key={label} disabled={busy} onClick={() => send(prompt)}>{label}</button>)}
+    </div>
+    {!answered && <Examples input={input} change={change} busy={busy}/>}
+  </form>
+}

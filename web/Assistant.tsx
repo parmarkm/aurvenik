@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUp, Settings, Sparkles } from 'lucide-react'
+import { Question } from './Question'
+import { Settings } from 'lucide-react'
 import { productSales, requestedRanking, type SalesAnswer } from '../shared/productSales'
 import type { AssistantAnswer } from '../shared/tasks'
 import type { Request } from './PromptRoute'
@@ -48,30 +49,6 @@ function AssistantActions({ close, openSettings, busy, lookup }: Omit<Props, 'la
   </>
 }
 
-function Question({ busy, lookup }: QueryProps) {
-  const total = 'What are today’s sales?'
-  const products = 'Show today’s sales by product'
-  const [prompt, setPrompt] = useState(total)
-  function submit(text: string) {
-    if (busy || !text.trim()) return
-    setPrompt(text)
-    lookup(() => ask(text), text)
-  }
-  return <form onSubmit={e => { e.preventDefault(); submit(prompt) }}>
-    <div className="question">
-      <Sparkles size={20}/>
-      <input aria-label="AI request" maxLength={500} value={prompt} disabled={busy} onFocus={e => e.currentTarget.select()}
-        onChange={e => setPrompt(e.target.value)}/>
-      <button aria-label="Ask" disabled={busy || !prompt.trim()}><ArrowUp size={20}/></button>
-    </div>
-    <div className="sales-prompts">
-      <button type="button" disabled={busy} onClick={() => submit(total)}>Total sales</button>
-      <button type="button" disabled={busy} onClick={() => submit(products)}>Sales by product</button>
-      <button type="button" disabled={busy} onClick={() => submit('Show the latest receipt')}>Last receipt</button>
-    </div>
-  </form>
-}
-
 function Answer({ result }: { result: SalesAnswer }) {
   return <>
     <div className="answer" role="status">Today’s sales
@@ -90,8 +67,8 @@ export function Assistant({ close, openSettings, launch }: Props) {
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
     {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}
-    {configured && <p>Ask about sales and receipts, take or hold an order, edit a menu item or recipe, or plan a batch. Review changes before saving.</p>}
-    {configured && <Question busy={busy} lookup={lookup}/>}
+    {configured && <p>Ask one thing at a time. Review changes before saving.</p>}
+    {configured && <Question busy={busy} answered={!!result} ask={text => lookup(() => ask(text), text)}/>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Checking…</p>}
     {result && <Answer result={result}/>}

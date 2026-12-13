@@ -8,8 +8,15 @@
 | One unpaid order | Held orders → enter a label | Hold this order as Table 4 | Confirm the named hold before the basket is put aside. |
 | Sample menu | Menu items → Cappuccino | Set Cappuccino to ₹130.25 | Review the editable price. Cancelling keeps ₹120. |
 | Sample cake recipe | Recipes → Pineapple Cake → Edit Egg | Change Egg in Pineapple Cake from 250g to 300g | Check both weights before confirming a new revision. |
+| Saved Table 4 | Held orders → chef hat | Print kitchen ticket for Table 4 | Inspect the saved items, then choose Print ticket. |
 | Sample bread recipe | Batches → Plan batch | Plan 10 bread packets, mfg today, exp +7 days | Check dates and recipe, then save the plan. |
 | Sales today | Sales → Products or Receipts | Show today’s sales by product / Show the latest receipt | Read the local figures or receipt. Printing requires another click. |
+
+## ASK-002 · Start with an example
+
+**v0.1.19.** When AI is enabled, the action examples in **Ask AI** put text into an editable field. Try **Plan a batch**, replace ten packets with six and change the expiry interval. Nothing goes to the model until you press Enter or select the arrow. Shift+Enter adds a line. The three quick lookup buttons send their read requests immediately.
+
+The [browser checks](../../tests/assistant-examples.spec.ts) verify every example leaves the basket alone and a revised mobile request sends exactly the final text. The [workflow checks](02-providers/workflow-checks.md) offer an isolated way to exercise a newly configured model.
 
 ## Boundaries
 

@@ -1,12 +1,12 @@
-# v0.1.18 · Twelve default-model checks
+# v0.1.19 · Editable AI examples
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Open **Settings → AI → Test AI workflows → Run all checks** to [test the saved default model](../07-ai/02-providers/workflow-checks.md) with isolated data.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Follow the [illustrated counter walkthrough](../00-index/counter-walkthrough.md) and try **Ask AI → Take an order**. Change the text before sending. Test the actual saved API under **Settings → AI → Test AI workflows**.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 63 focused Vitest and 3 browser checks passed. The UI reported a simulated mismatch and stopped after a connection failure. |
-| Isolated counter | The simulator passed all 12 samples. Menu, sales, holds, recipes and plans were identical before and after. The full exercise sent 32 requests using the default alias. |
-| Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
+| Automated | Lint, strict TypeScript, Vite, 819 Vitest tests and 86 Chromium tests passed, including small screens, prompt editing, simulated outages, duplicate requests and simultaneous payments on one held order. |
+| Isolated counter | A simulated HTTP endpoint received 32 requests using the default alias. All twelve practice checks passed and left the stored records unchanged. A second payment window was blocked, a lost reply recovered the original receipt, and the four completed sales stayed at ₹590 after saving a batch plan and restarting. |
+| Upgrade | An isolated v0.1.3 database was opened with the v0.1.19 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
 ## Working releases
@@ -27,5 +27,6 @@
 | 0.1.15 | `83c5387` | Retry a hold with the original request after losing the reply or reloading the tab. |
 | 0.1.16 | `b0280cc` | Reserve a resumed order for one payment window at a time. |
 | 0.1.17 | `9af5030` | Open and print the original saved kitchen ticket for an unpaid hold. |
+| 0.1.18 | `8cc726b` | Test twelve default-model workflows using isolated examples. |
 
-Next, make supported prompts easier to discover and edit in Ask AI. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, compare the owner’s LAN model with the counter on an actual demo sale. Verify manual operation during an outage. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
