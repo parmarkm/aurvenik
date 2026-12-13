@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
+import { setQuantity, type Basket } from '../shared/basket'
 import { catalog } from '../shared/catalog'
 import { checkout, ApiError } from './api'
 import { sum } from './format'
@@ -22,16 +23,14 @@ function initialOrder(service: Checkout['service']): Checkout {
   return { items: [], service, operationId: newId() }
 }
 
-export function adjust(items: OrderItem[], productId: string, by: number): OrderItem[] {
-  if (!items.some(item => item.productId === productId)) {
-    return by === 1 ? [...items, { productId, quantity: 1 }] : items
-  }
-  return items.map(item => item.productId === productId
-    ? { productId, quantity: Math.min(99, item.quantity + by) } : item)
-    .filter(item => item.quantity > 0)
+function adjust(order: Checkout, productId: string, by: number): Checkout {
+  const quantity = order.items.find(item => item.productId === productId)?.quantity ?? 0
+  const target = Math.min(99, Math.max(0, quantity + by))
+  const basket = setQuantity({ items: order.items, service: order.service }, productId, target)
+  return { ...order, ...basket }
 }
 
-function orderedLine(item: OrderItem) {
+export function orderedLine(item: OrderItem) {
   const { name, price } = catalog.find(p => p.id === item.productId)!
   return { ...item, name, price }
 }
@@ -81,21 +80,23 @@ function usePayment(order: Checkout, reset: () => void) {
 
 export function useOrder(defaultService: Checkout['service']) {
   const [order, setOrder] = useState(() => initialOrder(defaultService))
-  const clear = () => setOrder(initialOrder(defaultService))
-  const payment = usePayment(order, clear)
+  const payment = usePayment(order, () => setOrder(initialOrder(defaultService)))
   useEffect(() => {
     setOrder(previous => previous.items.length || previous.service === defaultService
       ? previous : { ...previous, service: defaultService })
   }, [defaultService])
   const lines = order.items.map(orderedLine)
-  const change = (productId: string, by: number) => setOrder(previous =>
-    ({ ...previous, items: adjust(previous.items, productId, by) }))
+  const change = (productId: string, by: number) => setOrder(previous => adjust(previous, productId, by))
+  const apply = (base: Checkout, target: Basket) => {
+    if (payment.payment !== 'editing') return
+    setOrder(previous => previous === base ? { ...previous, ...target } : previous)
+  }
   const setService = (service: Checkout['service']) => setOrder({ ...order, service })
 
   return {
     ...order, ...payment, lines, amount: sum(lines), change, setService,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    clear,
+    draft: order, apply, clear: () => apply(order, { items: [], service: order.service }),
   }
 }
 

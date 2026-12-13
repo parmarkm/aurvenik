@@ -1,6 +1,6 @@
-# Proposed next feature · Take an order by tap or prompt
+# v0.1.4 · Take an order by tap or prompt
 
-**Outcome** — A cashier can build and correct one unpaid order on the point-of-sale screen, switching between typing and tapping without losing work. This is a proposal for the next build.
+**Outcome** — A cashier can build and correct one unpaid order on the point-of-sale screen, switching between typing and tapping without losing work.
 
 ## Demonstration
 
@@ -23,7 +23,9 @@ Run the first row by prompt and the second by touch. Clear the unpaid draft and 
 | POS-009 | Apply or cancel one reviewed proposal. | Apply updates the existing editable basket once. Cancel changes nothing. If the basket changed while AI was working, require a fresh review. |
 | POS-010 | Resolve a correction against the current basket. | The second example works even when the original order was entered manually. Service type and unrelated lines stay intact. |
 
-The first runnable checkpoint ends at POS-009. Use the existing minus button for the correction until POS-010 is implemented. Keep the feature open until both directions pass.
+**Counter demo** — Open **Order with AI**, type a request and choose **Review order**. Both paths use the shared [basket rules](../../../shared/basket.ts). Manual and prompt-based clearing retain the service type. A new sale starts with the configured default. Only the typed request goes to the configured model. Use explicit item names and English commands for clearing and service changes.
+
+[Browser checks](../../../tests/order-draft.spec.ts) cover both directions, cancellation and stale replies. [Model checks](../../../tests/order-model.test.ts) and [route checks](../../../tests/order-api.test.ts) cover simulated model responses, request validation and separation from checkout. A model can still omit an item or misread a quantity. The cashier must check the entire proposed order before approval.
 
 ## Boundaries and verification
 

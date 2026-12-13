@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, Search, ShoppingBag, X } from 'lucide-react'
+import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, Search, ShoppingBag, Sparkles, X } from 'lucide-react'
 import { catalog } from '../shared/catalog'
 import type { Product } from '../shared/contracts'
+import { OrderAssistant } from './OrderAssistant'
 import type { Order } from './order'
 import { money } from './format'
 
@@ -14,6 +15,7 @@ function SearchBox({ value, change }: { value: string; change: (s: string) => vo
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const focus = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return
       if (event.key !== '/' || document.querySelector('[role="dialog"]')) return
       event.preventDefault()
       input.current?.focus()
@@ -67,7 +69,25 @@ function Categories({selected, select}: {selected: string; select: (value:string
     </div>
 }
 
-export function Menu({ order, showCart }: { order: Order; showCart: () => void }) {
+type MenuProps = { order: Order; showCart: () => void; enabled: boolean; settings: () => void }
+
+function OrderTools({ order, enabled, settings, search, change }: Omit<MenuProps, 'showCart'> & {
+  search: string; change: (value: string) => void
+}) {
+  const [open, toggle] = useState(false)
+  return <>
+    <div className="menu-head">
+      <h1>Menu</h1>
+      <SearchBox value={search} change={change}/>
+      <button className="order-toggle" aria-expanded={open} onClick={() => toggle(!open)}>
+        <Sparkles size={16}/>Order with AI
+      </button>
+    </div>
+    {open && <OrderAssistant order={order} enabled={enabled} settings={settings}/>}
+  </>
+}
+
+export function Menu({ order, showCart, ...props }: MenuProps) {
   const [selected, setSelected] = useState('All items')
   const [search, setSearch] = useState('')
   const matchesCategory = (p: Product) => selected === 'All items' || selected === p.category
@@ -75,10 +95,7 @@ export function Menu({ order, showCart }: { order: Order; showCart: () => void }
   const reset = () => { setSelected('All items'); setSearch('') }
 
   return <section className="menu" aria-label="Menu">
-    <div className="menu-head">
-      <h1>Menu</h1>
-      <SearchBox value={search} change={setSearch}/>
-    </div>
+    <OrderTools order={order} search={search} change={setSearch} {...props}/>
     <Categories selected={selected} select={setSelected}/>
     <div className="tiles">
       {products.map(item => <Tile key={item.id} item={item} order={order}/>)}

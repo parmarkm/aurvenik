@@ -1,3 +1,4 @@
+import type { Basket } from '../shared/basket'
 import type { Checkout, DailyTotal, Sale, SalesSummary } from '../shared/contracts'
 import type { ApiCheck, ApiProbe, ModelCheck, Settings, Section } from '../shared/settings'
 
@@ -27,6 +28,8 @@ export const today = () => request<SalesSummary>('/api/sales/today')
 export const status = () => request<{assistant: boolean}>('/api/status')
 // Allow discovery and a sample request, including a possible authentication challenge.
 const inferenceTimeout = 125_000
+export const reviewOrder = (prompt: string, basket: Basket) =>
+  request<Basket>('/api/assistant/order', { prompt, basket }, 'POST', inferenceTimeout)
 export const ask = (prompt: string) => request<DailyTotal>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
 export const settings = () => request<Settings>('/api/settings')
 export function saveSettings<K extends Section>(section: K, value: Settings[K], apiKey?: string) {

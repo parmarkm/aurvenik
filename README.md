@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.3 counter demo
+# Aurvenik · v0.1.4 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses a fixed sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -21,6 +21,15 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 
 If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary.
+
+## Take an order by prompt
+
+Once the AI API is enabled, select **Order with AI** next to the menu search. Try “Two cappuccinos and one sourdough loaf, takeaway.” Choose **Review order** to see ₹300. Check every line and select **Apply to order**. Type “Make that one cappuccino.” and check the new total of ₹180. You can also tap minus in the basket.
+
+- **Cancel** leaves the basket alone. Changing the order by hand invalidates an earlier preview.
+- Mention each item's name and quantity. Try “Remove the bread”, “Change to dine in” or “Clear the order”. If several cakes match, specify which one.
+- The model receives the typed request. Aurvenik checks menu names and quantities and calculates prices. A model can misunderstand a prompt, so review the proposed result. **Charge → Confirm cash** is always a separate manual step.
+- Use the menu if the model is unavailable. **Ask AI** in the top bar handles sales questions.
 
 ## Configure your counter
 

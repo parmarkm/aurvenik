@@ -1,0 +1,43 @@
+.menu-head { gap: 12px; }
+.menu-head h1 { margin-right: auto; }
+.menu-head .search-box { min-width: 140px; flex-shrink: 1; }
+button.order-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; min-height: 44px; padding: 0 14px; color: var(--green);
+  background: white; border: 1px solid #bed6c7; border-radius: 12px; white-space: nowrap;
+  font-size: 14px; font-weight: 660;
+}
+.order-toggle:hover, .order-toggle[aria-expanded=true] { background: #e0f0e6; }
+.order-ai { margin-top: 16px; border-radius: 15px; background: #e9f3ec; padding: 12px; }
+.order-ai p[role=alert] { margin: 10px 4px 0; color: #883824; }
+.prompt, .prompt > div, .setup-ai { display: flex; align-items: center; gap: 10px; }
+.prompt > div {
+  border: 1px solid #c9dcd1; color: var(--green); background: white;
+  border-radius: 11px; padding: 0 13px; flex: 1;
+}
+.prompt > div:focus-within { box-shadow: 0 0 0 2px #a0cabb; }
+.prompt input { outline: none; flex: 1; width: 0; min-height: 44px; color: var(--ink); font-size: 15px; }
+.prompt button, .order-review button, .setup-ai button { font-size: 14px; padding-inline: 14px; white-space: nowrap; }
+.setup-ai { justify-content: space-between; }
+.order-review { padding: 16px 4px 4px; font-size: 15px; }
+.order-review li, .review-heading, .review-total { display: flex; align-items: center; gap: 8px; }
+.review-heading { color: var(--green); font-size: 14px; }
+.review-heading b { margin-right: auto; }
+.order-review ul { margin-top: 10px; padding-block: 7px; border-block: 1px solid #c3dbcc; }
+.order-review li { padding: 4px 0; justify-content: space-between; overflow-wrap: anywhere; }
+.order-review del { color: #6d6157; }
+.review-total { justify-content: space-between; margin-block: 10px; font-weight: 600; }
+.review-total strong { font-size: 20px; letter-spacing: -.03em; }
+@media (max-width: 870px) {
+  .menu-head { flex-wrap: wrap; }
+  .menu-head .search-box { width: 100%; order: 3; }
+  .menu-head button.order-toggle { min-height: 38px; }
+}
+@media (max-width: 520px) {
+  .prompt, .setup-ai { flex-direction: column; align-items: stretch; }
+  .order-review { padding-inline: 0; font-size: 14px; }
+  .order-review .actions { gap: 7px; }
+  .order-review .actions button { padding-inline: 10px; }
+  .order-review .actions svg { display: none; }
+  .prompt input { font-size: 16px; }
+}

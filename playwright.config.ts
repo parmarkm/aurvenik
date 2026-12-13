@@ -14,6 +14,7 @@ const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH
 
 export default defineConfig({
   testDir: './tests',
+  testMatch: '**/*.spec.ts',
   use: { baseURL, launchOptions: { executablePath } },
   webServer: {
     command: 'pnpm start',

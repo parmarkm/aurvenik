@@ -1,7 +1,23 @@
-# Counter sale coverage
+# Counter workflow comparison
 
-| Workflow | Benchmark evidence | Aurvenik target |
-| --- | --- | --- |
-| Correct a quantity and confirm a payment | [Odoo POS 18, Sell products](https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale.rst) describes adding products, editing quantities and validating a payment. | [POS-002 and POS-003](../10-modules/18-pos/v0.1-counter-sale.md) use inline quantity controls and cash confirmation. |
-| Sell at a counter without assigning a table | [Odoo restaurant features](https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale/restaurant.rst) describes a direct order without a table. | Start an order directly. Leave table management for a later iteration. |
-| Compare speed and mistakes against Petpooja | Unverified. Petpooja's product pages were inaccessible during the initial review. | Measure both workflows on comparable hardware before claiming a UX improvement. |
+**Reviewed 13 December 2026.** The [Petpooja website](https://www.petpooja.com/) and [official blog](https://blog.petpooja.com/) were inaccessible from this environment. Petpooja coverage remains **unverified** for every row. The references below describe Odoo POS 18. They establish comparable workflows only. No vendor software was operated.
+
+| Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
+| --- | --- | --- | --- |
+| Start a counter order | [Restaurant guide][restaurant] documents direct orders without tables. | Core | [Counter test][checkout] adds items immediately. Table assignment can come later. |
+| Correct quantities and take payment | [Selling guide][selling] documents editing a quantity and validating payment. | Core | In the [order comparison][draft], switch between prompt and touch to correct ₹300 to ₹180. Only the cashier confirms cash. The [retry test][checkout] checks one sale after a lost response. |
+| Manage a menu | [POS configuration][menu] documents product availability and category assignment. | Next | Create a bakery item, change its price, then hide it. Check the next order uses the new price and the original receipt keeps its old price. |
+| Read sales by product | The [order report model][report] includes product, quantity and sales amount. Verified in source. | Next | Sell one cappuccino and one loaf. Compare the screen and AI results against ₹120 and ₹60 on the receipt. Unpaid baskets contribute ₹0. |
+| Print a paid receipt again | The [receipt guide][receipt] describes finding a paid order and selecting Print Receipt. | Device trial | Select a paid order by receipt number. Cancel the print dialog, then retry. Confirm one sale, the original prices and a legible physical copy. |
+| Pause and resume an unpaid order | The [order list][orders] exposes Load Order for an active order. Verified in source. | Practice shift | Hold basket A, pay for B, then resume A. Check A's items and service type. Only B should appear in sales. |
+
+Use [current test results](../18-progress/current-status.md) to distinguish shipped behavior from proposed checks. For the [usability comparison](../PLAN.md), run the same order, correction and product lookup in both products on comparable hardware. Record time, taps or keystrokes, errors and recovery steps separately for manual and AI entry.
+
+[restaurant]: https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale/restaurant.rst
+[selling]: https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale.rst
+[menu]: https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale/configuration.rst
+[report]: https://github.com/odoo/odoo/blob/18.0/addons/point_of_sale/report/pos_order_report.py
+[receipt]: https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale/receipts_invoices.rst
+[orders]: https://github.com/odoo/odoo/blob/18.0/addons/point_of_sale/static/src/app/screens/ticket_screen/ticket_screen.xml
+[checkout]: ../../tests/checkout.spec.ts
+[draft]: ../10-modules/18-pos/ai-order-draft.md

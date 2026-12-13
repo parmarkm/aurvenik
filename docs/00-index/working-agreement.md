@@ -28,7 +28,7 @@ For each action, start with the same starting state and specify the outcome a us
 - Reads show the application's figures. For changes, preview the proposed result and ask for confirmation. A prompt cannot bypass a required human step such as confirming cash received.
 - Before marking a feature complete, compare both paths, demonstrate a switch between them and verify that manual work continues if AI fails. Record any remaining gap with the feature.
 
-See the [decision](../17-decisions/001-screen-and-ai.md) and [proposed order-taking example](../10-modules/18-pos/ai-order-draft.md).
+See the [decision](../17-decisions/001-screen-and-ai.md) and [order-taking example](../10-modules/18-pos/ai-order-draft.md).
 
 ## 2. Keep the application runnable
 

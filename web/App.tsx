@@ -64,7 +64,8 @@ export function App() {
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Sales' ? <Sales/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
-        <Menu order={order} showCart={() => setMobileCart(true)}/>
+        <Menu order={order} enabled={prefs.current.ai.enabled} settings={() => go('ai')}
+          showCart={() => setMobileCart(true)}/>
         <Cart order={order} back={() => setMobileCart(false)}/>
       </main>}
     {assistant && <Assistant close={() => setAssistant(false)} openSettings={() => go('ai')}/>}
