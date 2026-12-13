@@ -2,7 +2,8 @@ import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { checkoutSchema } from '../shared/contracts'
 import { askSales } from './assistant'
-import { GatewayError } from './assistant/litellm'
+import { createCredentials } from './assistant/credentials'
+import { ApiFailure } from './assistant/transport'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
@@ -36,16 +37,16 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
-    if (error instanceof GatewayError) return reply.code(503).send({ message: error.message })
+    if (error instanceof ApiFailure) return reply.code(503).send({ message: error.message })
     const status = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined
     return fail(reply, typeof status === 'number' ? status : 500)
   })
 }
 
-export function buildApp(store: Store, assistant?: Assistant) {
+export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials()) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
-  const currentAI = registerSettings(app, store.settings, assistant)
+  const currentAI = registerSettings(app, store.settings, keys, assistant)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
@@ -58,7 +59,8 @@ export function buildApp(store: Store, assistant?: Assistant) {
     if (!input.success) return fail(reply, 400)
     const config = await currentAI()
     if (!config.enabled) return fail(reply, 503)
-    return askSales(input.data.prompt, store.today, config)
+    const key = config.requiresKey ? await keys.read(config.baseUrl) : undefined
+    return askSales(input.data.prompt, store.today, config, key)
   })
   return app
 }

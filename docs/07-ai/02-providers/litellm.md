@@ -1,5 +1,7 @@
 # Local LiteLLM gateway · v0.1.2
 
+This historical brief is superseded by [AI API configuration](api-configuration.md).
+
 **Outcome** — The operator can select the LiteLLM gateway already running on the Aurvenik host, verify a model, and ask for today's sales without sharing a key with the browser.
 
 | Task | Contract | Repetition and evidence |

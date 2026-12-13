@@ -1,10 +1,5 @@
 import { z } from 'zod'
 
-// Only this operator-controlled loopback service may receive the file-backed key.
-export const liteLLMOrigin = 'http://127.0.0.1:4000'
-export const gatewayAlias = 'default'
-
-// Ollama is contacted by the server, so accept only a local origin, never an arbitrary URL.
 export function isLocalEndpoint(value: string) {
   if (!/^https?:\/\/[^/?#@\s\\]+\/?$/i.test(value) || !URL.canParse(value)) return false
   const { hostname } = new URL(value)
@@ -36,34 +31,36 @@ const receipt = z.strictObject({
   showContact: z.boolean(),
 })
 
-// Settings from v0.1.1 have no provider field and use direct Ollama.
-export const connectionSchema = z.strictObject({
-  provider: z.enum(['ollama', 'litellm']).optional(),
-  baseUrl: endpointSchema,
-}).refine(({ provider, baseUrl }) => provider !== 'litellm' || baseUrl === liteLLMOrigin,
-  { path: ['baseUrl'], message: 'Use the local LiteLLM gateway on port 4000.' })
+export const apiKeySchema = z.string().trim().regex(/^[!-~]{1,4096}$/, 'Enter a valid API key.')
+export const probeSchema = z.strictObject({ baseUrl: endpointSchema, apiKey: apiKeySchema.optional() })
 
-export const gatewayTestSchema = z.strictObject({
-  provider: z.literal('litellm'),
-  baseUrl: z.literal(liteLLMOrigin),
-  model: z.literal(gatewayAlias),
-})
-
-const ai = connectionSchema.safeExtend({
+const catalog = z.enum(['info', 'models', 'tags'])
+const ai = z.strictObject({
   enabled: z.boolean(),
-  model: z.string().trim().refine(value => !value || isLocalModel(value),
-    'Choose a local model without spaces or a cloud tag.'),
-}).refine(({ provider, model }) => provider !== 'litellm' || model === gatewayAlias,
-  { path: ['model'], message: 'LiteLLM uses the default route only.' })
-  .refine(({ enabled, model }) => !enabled || !!model,
-  { path: ['model'], message: 'Choose a model to enable AI.' })
+  baseUrl: endpointSchema,
+  catalog: catalog.optional(),
+  requiresKey: z.boolean().optional(),
+  model: z.string().trim().refine(value => !value || isLocalModel(value), 'Check the model name.'),
+}).refine(({ enabled, model }) => !enabled || !!model,
+  { path: ['model'], message: 'Check the API before enabling AI.' })
+  .refine(({ catalog, model }) => !catalog || model === 'default' || (catalog === 'tags' && model === 'default:latest'),
+    { path: ['model'], message: 'Use the default model advertised by the API.' })
 
-export type Connection = z.infer<typeof connectionSchema>
-export type ModelConfig = Connection & { model: string }
-export type GatewayTest = z.infer<typeof gatewayTestSchema>
+export type ApiProbe = z.infer<typeof probeSchema>
+export type ModelConfig = Omit<Settings['ai'], 'enabled'>
 export type ModelList = {
   models: string[]
   limits?: Array<{ name: string; maxInputTokens?: number; maxTokens?: number }>
+}
+export type Catalog = ModelList & { catalog: z.infer<typeof catalog> }
+export type KeyRequest = { state: 'key-required'; rejected: boolean }
+export type ApiCheck = KeyRequest | (Catalog & { state: 'ready'; requiresKey: boolean })
+export type ModelCheck = KeyRequest | { ok: true; requiresKey: boolean }
+
+export function defaultModel(list: Catalog) {
+  if (list.models.includes('default')) return 'default'
+  if (list.catalog === 'tags' && list.models.includes('default:latest')) return 'default:latest'
+  return undefined
 }
 
 export const settingsSchema = z.strictObject({ general, receipt, ai })
@@ -72,7 +69,7 @@ export type Section = keyof Settings
 export const defaultSettings: Settings = {
   general: { businessName: 'Aurvenik', address: '', phone: '', defaultService: 'Dine in' },
   receipt: { footer: '', showContact: true },
-  ai: { enabled: false, baseUrl: 'http://127.0.0.1:11434', model: '' },
+  ai: { enabled: false, baseUrl: 'http://127.0.0.1:4000', model: '' },
 }
 
 export type ReceiptInfo = ReturnType<typeof receiptInfo>

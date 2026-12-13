@@ -20,19 +20,19 @@ function Panel({section, prefs}: Omit<Props, 'select'>) {
     return <General value={values.general} change={value => change('general', value)}/>
   }
   if (section === 'ai') {
-    return <AI value={values.ai} saved={prefs.current.ai} change={value => change('ai', value)}/>
+    return <AI key={prefs.revision} value={values.ai} change={prefs.changeAI}/>
   }
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }
 
-function Actions({prefs}: {prefs: Preferences}) {
+function Actions({prefs, section}: Omit<Props, 'select'>) {
   const { dirty, message, discard, busy } = prefs
   return <footer className="settings-actions">
     {message && <span role={message.error ? 'alert' : 'status'}>
       {!message.error && <CheckCircle2 size={16}/>}{message.text}
     </span>}
     {dirty && <button type="button" className="secondary" disabled={busy} onClick={discard}>Discard</button>}
-    <button type="submit" className="primary" disabled={!dirty || busy}>
+    <button type="submit" className="primary" disabled={!dirty || busy || (section === 'ai' && !prefs.values.ai.model)}>
       {busy ? 'Saving…' : 'Save changes'}
     </button>
   </footer>
@@ -51,7 +51,7 @@ function SettingsForm({section, prefs}: Omit<Props, 'select'>) {
     <fieldset className="settings-body" disabled={prefs.busy}>
       <Panel section={section} prefs={prefs}/>
     </fieldset>
-    <Actions prefs={prefs}/>
+    <Actions prefs={prefs} section={section}/>
   </form>
 }
 

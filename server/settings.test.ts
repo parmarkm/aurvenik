@@ -3,11 +3,19 @@ import { defaultSettings, type Section, type Settings } from '../shared/settings
 import { buildApp } from './app'
 
 const env = { baseUrl: 'http://localhost:11434', model: 'initial' }
-const ai = { enabled: true, baseUrl: 'http://192.168.1.50:11434', model: 'local:3b' }
+const ai = { enabled: true, baseUrl: 'http://192.168.1.50:11434', model: 'default', catalog: 'tags', requiresKey: false }
 const ask = { method: 'POST', url: '/api/assistant', payload: { prompt: 'Sales today?' } } as const
 const figures = { day: '2026-12-12', count: 1, total: 18000 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+async function tagServer(url: URL | string | Request) {
+  if (String(url).endsWith('/api/chat')) {
+    return Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } })
+  }
+  if (String(url).endsWith('/api/tags')) return Response.json({ models: [{ name: ai.model }] })
+  return new Response(null, { status: 404 })
+}
 
 function counter(config?: typeof env) {
   const saved: Partial<Settings> = {}
@@ -31,7 +39,8 @@ function counter(config?: typeof env) {
 }
 
 test('saving and repeating a section preserves all other choices', async () => {
-  const { read, save } = counter()
+  const { read, save, request } = counter()
+  request.mockImplementation(tagServer)
   expect(await read()).toEqual(defaultSettings)
   const general = { ...defaultSettings.general, businessName: 'Lake Café', defaultService: 'Takeaway' }
   const receipt = { footer: 'Thank you!', showContact: false }
@@ -79,9 +88,11 @@ test('disabling AI overrides environment defaults immediately', async () => {
 
 test('probing an unsaved server lists models without changing settings or reading sales', async () => {
   const { probe, request, read, saved, today } = counter(env)
-  request.mockResolvedValueOnce(Response.json({ models: [{ name: ai.model }] }))
-  expect((await probe(ai.baseUrl)).json()).toEqual({ models: [ai.model] })
-  expect(request).toHaveBeenCalledExactlyOnceWith(new URL('/api/tags', ai.baseUrl), expect.anything())
+  request.mockImplementation(tagServer)
+  expect((await probe(ai.baseUrl)).json()).toEqual({
+    models: [ai.model], state: 'ready', catalog: 'tags', requiresKey: false,
+  })
+  expect(request).toHaveBeenLastCalledWith(new URL('/api/tags', ai.baseUrl), expect.anything())
   expect(saved).toEqual({})
   expect((await read()).ai).toEqual({ ...env, enabled: true })
   expect(today).not.toHaveBeenCalled()
@@ -89,13 +100,27 @@ test('probing an unsaved server lists models without changing settings or readin
 
 test('the next sales question uses the newly saved endpoint and model', async () => {
   const { app, save, request, today } = counter(env)
-  request.mockImplementation(async () => Response.json({
-    done: true, message: { content: '{"operation":"sales.today"}' },
-  }))
+  request.mockImplementation(tagServer)
   expect((await app.inject(ask)).json()).toEqual(figures)
   await save('ai', ai)
   expect((await app.inject(ask)).json()).toEqual(figures)
-  const calls = request.mock.calls.map(([url, init]) => [String(url), JSON.parse(String(init?.body)).model])
+  const calls = request.mock.calls.filter(([, init]) => init?.method === 'POST')
+    .map(([url, init]) => [String(url), JSON.parse(String(init?.body)).model])
   expect(calls).toEqual([[`${env.baseUrl}/api/chat`, env.model], [`${ai.baseUrl}/api/chat`, ai.model]])
   expect(today).toHaveBeenCalledTimes(2)
+})
+
+test('existing connection records load without provider labels or exposing a key', async () => {
+  const { saved, read } = counter()
+  const direct = { ...env, enabled: true }
+  saved.ai = { ...direct }
+  expect((await read()).ai).toEqual(direct)
+  Object.assign(saved.ai, { provider: 'ollama' })
+  expect((await read()).ai).toEqual(direct)
+  const gateway = { enabled: true, baseUrl: 'http://127.0.0.1:4000', model: 'default' }
+  saved.ai = { ...gateway }
+  Object.assign(saved.ai, { provider: 'litellm' })
+  expect((await read()).ai).toEqual({ ...gateway, catalog: 'info', requiresKey: true })
+  Object.assign(saved.ai, { apiKey: 'never-return' })
+  expect((await read()).ai).toEqual(defaultSettings.ai)
 })

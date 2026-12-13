@@ -32,33 +32,54 @@ function useLeaveWarning(dirty: boolean) {
   }, [dirty])
 }
 
+function changed(current: Settings, draft: Settings) {
+  return (Object.keys(current) as Section[]).some(section => {
+    const stored: Record<string, unknown> = current[section]
+    const edited: Record<string, unknown> = draft[section]
+    return Object.keys(stored).length !== Object.keys(edited).length
+      || Object.keys(edited).some(key => stored[key] !== edited[key])
+  })
+}
+
 function useDraft(current: Settings) {
   const [draft, edit] = useState<Settings>()
   const [message, notify] = useState<Message>()
+  const [apiKey, setKey] = useState('')
+  const [revision, reset] = useState(0)
   const values = draft ?? current
-  const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(current)
+  const dirty = !!apiKey || (!!draft && changed(current, draft))
   useLeaveWarning(dirty)
-  const discard = () => { edit(undefined); notify(undefined) }
+  const discard = () => {
+    edit(undefined)
+    notify(undefined)
+    setKey('')
+    reset(n => n + 1)
+  }
   const change = <K extends Section>(key: K, value: Settings[K]) => {
     edit({ ...values, [key]: value })
     notify(undefined)
   }
-  return { values, change, dirty, discard, message, notify }
+  const changeAI = (ai: Settings['ai'], key: string) => {
+    setKey(key)
+    change('ai', ai)
+  }
+  return { values, change, changeAI, dirty, discard, message, notify, apiKey, revision }
 }
 
 export type Preferences = ReturnType<typeof useSettings>
 
 export function useSettings() {
   const { current, setCurrent, ...loading } = useStoredSettings()
-  const { notify, ...draft } = useDraft(current)
+  const { notify, apiKey, ...draft } = useDraft(current)
   const [busy, setBusy] = useState(false)
 
   async function save(key: Section) {
+    if (key === 'ai' && !draft.values.ai.model) return
     const result = settingsSchema.shape[key].safeParse(draft.values[key])
     if (!result.success) return notify({ error: true, text: result.error.issues[0].message })
     setBusy(true)
     try {
-      setCurrent(await saveSettings(key, result.data))
+      setCurrent(await saveSettings(key, result.data, apiKey))
       draft.discard()
       notify({ error: false, text: 'Changes saved' })
     } catch (error) {

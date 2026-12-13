@@ -111,44 +111,46 @@ test('settings preserve the current basket and apply the new service to the next
   }
 })
 
-async function chooseLocalModel(page: Page) {
-  const baseUrl = 'http://192.168.1.50:11434'
+async function mockLegacyCounter(page: Page) {
+  const { defaultSettings } = await import('../shared/settings')
+  const baseUrl = 'http://127.0.0.1:11434'
+  let ai = { enabled: false, baseUrl, model: '' }
+  await page.route('**/api/settings', route => route.fulfill({ json: { ...defaultSettings, ai } }))
+  await page.route('**/api/status', route => route.fulfill({ json: { assistant: ai.enabled } }))
   await page.route('**/api/settings/ai/test', route => {
     expect(route.request().postDataJSON()).toEqual({ baseUrl })
-    return route.fulfill({ json: { models: ['qwen3:4b'] } })
+    return route.fulfill({ json: { state: 'ready', catalog: 'tags', models: ['default'], requiresKey: false } })
   })
-  const server = page.getByLabel('Ollama server URL')
-  await server.fill('https://example.com')
-  await button(page, 'Test connection').click()
-  await expect(page.getByRole('alert')).toContainText('private IP')
-  await server.fill(baseUrl)
-  await button(page, 'Test connection').click()
-  await button(page, 'qwen3:4b').click()
-  await expect(page.getByLabel('Model name')).toHaveValue('qwen3:4b')
+  await page.route('**/api/settings/ai', route => {
+    expect(route.request().method()).toBe('PUT')
+    ai = route.request().postDataJSON()
+    expect(ai).toMatchObject({ model: 'default', baseUrl, catalog: 'tags', requiresKey: false })
+    return route.fulfill({ json: { ...defaultSettings, ai } })
+  })
 }
 
 test('mobile AI settings allow discarding drafts and enabling or disabling the assistant', async ({ page }) => {
-  const restore = await snapshotSettings(page, ['ai'])
-  try {
-    await page.setViewportSize({ width: 375, height: 740 })
-    await page.goto('/')
-    await button(page, 'Ask AI').click()
-    await button(page, 'AI settings').click()
-    const toggle = page.getByRole('switch', { name: 'Enable AI' })
-    await toggle.click()
-    await button(page, 'Discard').click()
-    await expect(toggle).not.toBeChecked()
-    await toggle.click()
-    await chooseLocalModel(page)
-    await saveSettings(page)
-    await button(page, 'Ask AI').click()
-    await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible()
-    await button(page, 'Close').click()
-    await toggle.click()
-    await saveSettings(page)
-    await button(page, 'Ask AI').click()
-    await expect(page.getByRole('dialog')).toContainText('isn’t configured')
-  } finally {
-    await restore()
-  }
+  await mockLegacyCounter(page)
+  await page.setViewportSize({ width: 375, height: 740 })
+  await page.goto('/')
+  await button(page, 'Ask AI').click()
+  await button(page, 'AI settings').click()
+  const port = page.getByLabel('Port')
+  await expect(port).toHaveValue('11434')
+  await port.fill('5000')
+  await button(page, 'Discard').click()
+  await expect(port).toHaveValue('11434')
+  await button(page, 'Test connection').click()
+  await expect(button(page, 'Test model')).toBeEnabled()
+  await expect(page.getByLabel('API key')).not.toBeVisible()
+  const toggle = page.getByRole('switch', { name: 'Enable AI' })
+  await toggle.click()
+  await saveSettings(page)
+  await button(page, 'Ask AI').click()
+  await expect(page.getByRole('dialog').getByRole('textbox')).toBeVisible()
+  await button(page, 'Close').click()
+  await toggle.click()
+  await saveSettings(page)
+  await button(page, 'Ask AI').click()
+  await expect(page.getByRole('dialog')).toContainText('isn’t configured')
 })

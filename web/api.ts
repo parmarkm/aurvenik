@@ -1,5 +1,5 @@
 import type { Checkout, DailyTotal, Sale, SalesSummary } from '../shared/contracts'
-import type { Connection, GatewayTest, ModelList, Settings, Section } from '../shared/settings'
+import type { ApiCheck, ApiProbe, ModelCheck, Settings, Section } from '../shared/settings'
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -25,13 +25,16 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
 export const checkout = (input: Checkout) => request<Sale>('/api/checkout', input)
 export const today = () => request<SalesSummary>('/api/sales/today')
 export const status = () => request<{assistant: boolean}>('/api/status')
-// Allow time for gateway discovery (5s) and the default route's response (45s).
-const inferenceTimeout = 55_000
+// Allow discovery and a sample request, including a possible authentication challenge.
+const inferenceTimeout = 125_000
 export const ask = (prompt: string) => request<DailyTotal>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
 export const settings = () => request<Settings>('/api/settings')
-export const saveSettings = <K extends Section>(section: K, value: Settings[K]) =>
-  request<Settings>('/api/settings/' + section, value, 'PUT')
-export const discoverModels = (connection: Connection) =>
-  request<ModelList>('/api/settings/ai/test', connection)
-export const testModel = (model: GatewayTest) =>
-  request<{ok: true}>('/api/settings/ai/test-model', model, 'POST', inferenceTimeout)
+export function saveSettings<K extends Section>(section: K, value: Settings[K], apiKey?: string) {
+  const body = section === 'ai' && apiKey ? { ...value, apiKey } : value
+  return request<Settings>('/api/settings/' + section, body, 'PUT', section === 'ai' ? inferenceTimeout : 20_000)
+}
+
+export const checkApi = (input: ApiProbe) =>
+  request<ApiCheck>('/api/settings/ai/test', input, 'POST', 35_000)
+export const testModel = (input: ApiProbe) =>
+  request<ModelCheck>('/api/settings/ai/test-model', input, 'POST', inferenceTimeout)

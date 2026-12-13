@@ -1,38 +1,80 @@
-import { defaultSettings, gatewayAlias, liteLLMOrigin, type Settings } from '../../shared/settings'
-import { LiteLLM } from './LiteLLM'
-import { Ollama } from './Ollama'
+import { CheckCircle2, LoaderCircle, LockKeyhole, Server } from 'lucide-react'
+import { splitPastedPort } from './address'
+import { useApiSetup, type Props, type Setup } from './useApiSetup'
 import { Switch } from './Switch'
 import './ai.css'
 
-type AISettings = Settings['ai']
-type Props = { value: AISettings; saved: AISettings; change: (value: AISettings) => void }
+function AddressFields({ setup }: { setup: Setup }) {
+  const { fields, edit } = setup
+  return <div className="api-address">
+    <label>API URL
+      <input value={fields.url} inputMode="url" autoComplete="off" spellCheck={false}
+        placeholder="http://127.0.0.1" maxLength={256}
+        onChange={e => edit({ ...fields, url: e.target.value })}
+        onBlur={() => {
+          const next = splitPastedPort(fields)
+          if (next.url !== fields.url || next.port !== fields.port) edit(next)
+        }}/>
+    </label>
+    <label>Port
+      <input value={fields.port} inputMode="numeric" placeholder="4000" maxLength={6}
+        onChange={e => edit({ ...fields, port: e.target.value })}/>
+    </label>
+  </div>
+}
 
-function Provider({ value, saved, change }: Props) {
-  const gateway = value.provider === 'litellm'
-  function select(useGateway: boolean) {
-    if (gateway === useGateway) return
-    const target: AISettings = useGateway
-      ? { provider: 'litellm', baseUrl: liteLLMOrigin, model: gatewayAlias, enabled: false }
-      : defaultSettings.ai
-    const config = (saved.provider === 'litellm') === useGateway ? saved : target
-    change({ ...config, enabled: value.enabled })
-  }
-  return <div className="provider-selector">
-    <h3>AI provider</h3>
-    <div role="group" aria-label="AI provider">
-      <button type="button" aria-pressed={!gateway} onClick={() => select(false)}>Ollama</button>
-      <button type="button" aria-pressed={gateway} onClick={() => select(true)}>LiteLLM</button>
+function KeyField({ setup }: { setup: Setup }) {
+  return <div>
+    <label>API key
+      <input type="password" autoComplete="new-password" maxLength={4096} value={setup.key}
+        placeholder="Enter the key for this server"
+        onChange={e => setup.edit(setup.fields, e.target.value)}/>
+    </label>
+    <p>This server requires a key. Saving verifies it with a sample question and stores it on the counter.</p>
+  </div>
+}
+
+function Model({ setup, value }: { setup: Setup; value: Props['value'] }) {
+  const { state, test } = setup
+  const route = value.catalog === 'tags' ? '/api/chat' : '/v1/chat/completions'
+  return <div className="api-result">
+    <div className="api-summary">
+      <div><span>Selected model</span><strong>{value.model}</strong></div>
+      <button type="button" className="secondary" onClick={test} disabled={!!state.busy}>
+        {state.busy === 'model' && <LoaderCircle size={16} className="animate-spin"/>}Test model
+      </button>
     </div>
+    <div className="api-details">
+      <span><Server size={15}/>POST {route}</span>
+      {state.limit && <span>{state.limit.toLocaleString('en-IN')} input tokens</span>}
+      {value.requiresKey && <span><LockKeyhole size={15}/>{state.passed ? 'API key verified' : 'API key supplied'}</span>}
+    </div>
+    <p role="status"><CheckCircle2 size={16}/>
+      {state.passed ? 'Model passed the sample sales question.' : 'Connected. Test with a sample question.'}
+    </p>
   </div>
 }
 
 export function AI(props: Props) {
-  const { value, change } = props
+  const setup = useApiSetup(props)
+  const { value } = props
+  const { state, connect } = setup
   return <>
-    <div><h2>AI assistant</h2><p>Ask about today’s sales and order count. Aurvenik calculates the figures locally.</p></div>
-    <Switch label="Enable AI" hint="You can check sales directly even with AI off."
-      checked={value.enabled} toggle={() => change({ ...value, enabled: !value.enabled })}/>
-    <Provider {...props}/>
-    {value.provider === 'litellm' ? <LiteLLM/> : <Ollama value={value} change={change}/>}
+    <div><h2>API configuration</h2>
+      <p>Enter the API address on this computer or your local network. We’ll check for a default model.</p>
+    </div>
+    <AddressFields setup={setup}/>
+    {state.needsKey && <KeyField setup={setup}/>}
+    <div className="api-check">
+      <button type="button" className="secondary" disabled={!!state.busy} onClick={connect}>
+        {state.busy === 'connection' && <LoaderCircle size={16} className="animate-spin"/>}Test connection
+      </button>
+      {state.error && <p role="alert">{state.error}</p>}
+    </div>
+    {state.connected && <Model setup={setup} value={value}/>}
+    {!state.connected && value.model && !state.error && <p>Saved model · <b>{value.model}</b></p>}
+    <Switch label="Enable AI" checked={value.enabled} toggle={setup.toggle}
+      hint={value.model ? 'You can always check sales directly.' : 'Test the connection to select the default model.'}
+      disabled={!!state.busy || (!value.model && !value.enabled)}/>
   </>
 }
