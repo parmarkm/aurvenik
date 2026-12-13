@@ -1,0 +1,24 @@
+# Production to POS build brief
+
+The first release sequence implements the [agreed practice shift](nuark-practice-shift.md) on one shared Aurvenik instance. Staff set up the product and recipe in the app. The existing Batches screen saves a plan and recipe snapshot. A saved plan gains stock only when the chef records actual output through a new operation.
+
+| Order | Deliverable | Acceptance check |
+| --- | --- | --- |
+| 1 | Record actual output from a saved batch plan. Show expected ready time, expiry and actual quantity. | Completing a plan for 14 with 10 good units creates 10 downstairs and zero upstairs. Retrying returns the same result. Old plans open without creating stock. |
+| 2 | Record outlet receipts against a produced batch. Support typed or scanned batch codes and quantity entry. Add optional dispatch as a related operation. | Receive 7 of 10. Another device sees 7 upstairs and 3 downstairs. Retrying the same receipt does not add another 7. A second intentional receipt can move remaining stock. |
+| 3 | Connect tracked products to POS reservations, cancellation and checkout. | The first cashier to add the last eligible unit reserves it. Checkout consumes the reservation once. Cancellation releases eligible stock. Bakery and expired units are blocked. |
+| 4 | Record photo-backed waste, reconcile both locations and obtain second sign-off. | The baseline closes with 5 sold, 2 upstairs and 3 downstairs. A documented waste and an unexplained shortage appear as distinct outcomes. |
+
+## Shared state
+
+The server owns stock and reservations. Each business action validates and saves the movement and its outcome together. A retry carries the same operation ID and returns the original outcome. Separate sessions see the same availability. During an interrupted request, the UI must recover the outcome before implying it succeeded or encouraging a new write.
+
+Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track optional dispatch and a physical outlet receipt separately. Persist the actual batch picked. Start with batch quantities for the first demonstration and preserve the agreed option for individually tracked barcodes in the full workflow.
+
+## Dependencies and limits of the first increment
+
+- The existing recipe snapshot captures ingredients but has no recipe yield. Define yield and ingredient stock before deducting materials when production starts. The first output increment can verify finished quantity independently.
+- The existing counter has no staff sign-in. Staff identity and permissions are required before giving remote users access or enforcing chef, cashier and second-signer roles. A local two-session demonstration can verify shared state before rollout.
+- Use the configured trading day and cutoff for sales and night close. Expiry follows its own recorded local date or time. Advance and balance due timing are settings for the pre-order workflow.
+- Reuse the saved-plan screen and barcode handling. Manual and AI paths call the same server operation. For example, “Record 10 croissants completed for batch 12” and the completion form both preview the actual quantity and require the same confirmation.
+- Capture live stock and sales history from the first increment. Longer-term forecasting, customer occasions and campaign execution build on those records.

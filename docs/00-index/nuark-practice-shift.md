@@ -17,6 +17,8 @@ The build order follows the handoffs above. Production and inventory supply the 
 
 Use settings for the trial trading day, cutoff and second signer. If the trial includes a pre-order, use settings to specify when the advance and balance are due. Check that sales and reconciliation use the configured cutoff and closing requires the configured second signer.
 
+See the [Production to POS build brief](production-pos-build.md) for the implementation sequence and acceptance checks.
+
 ## Deployment and setup requirements
 
 - Production and POS are the initial build scope. Both use one shared Aurvenik instance and a common stock record. Authorized staff can connect from different physical locations, including remotely. Hosting, connectivity loss behavior and backup arrangements are still open.
