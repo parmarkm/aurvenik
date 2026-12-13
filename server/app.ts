@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { checkoutSchema } from '../shared/contracts'
 import { askSales } from './assistant'
+import { GatewayError } from './assistant/litellm'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
@@ -35,6 +36,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof GatewayError) return reply.code(503).send({ message: error.message })
     const status = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined
     return fail(reply, typeof status === 'number' ? status : 500)
   })

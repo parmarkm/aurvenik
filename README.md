@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.1 counter demo
+# Aurvenik · v0.1.2 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses a fixed sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -28,16 +28,27 @@ Open **Settings** beside **Sales**. Each section has its own **Save changes** bu
 
 - **General** sets the business name, contact details and default order type. An order already in the basket keeps its current type.
 - **Receipts** lets you preview the footer and choose whether to show contact details. Previous receipts keep the details recorded at checkout.
-- **AI** lets you connect to Ollama or turn off prompt handling. **Ask AI → AI settings** opens the same page.
+- **AI** lets you connect through LiteLLM, use Ollama directly or turn off prompt handling. **Ask AI → AI settings** opens the same page.
 
-### Connect a local model
+### Connect to the default model through LiteLLM
+
+Use this option when the LiteLLM container exposes port 4000 on the same computer as Aurvenik.
+
+1. Make sure the user running Aurvenik can read `~/.config/ai-stack/lan-litellm-key`. Keep this file private. The backend reads it on each request and sends it only to `http://127.0.0.1:4000`.
+2. In **Settings → AI**, choose **LiteLLM** and select **Test connection**. This checks for the `default` alias and displays its input limit when available.
+3. Choose **Test model**. The app sends a sample question and checks that the reply identifies the correct sales lookup. The test has no access to sales records.
+4. Turn on **Enable AI**, select **Save changes**, then try “What are today's sales?” in **Ask AI**. Compare the result with **Sales**. For an unsupported request, try “Change my cake recipe” and verify the order stays unchanged.
+
+Aurvenik always requests the `default` alias when using LiteLLM. The gateway decides which model serves it. A list of routes cannot tell you which model is in memory. If you need a local, already-loaded model, verify that routing on the gateway before testing. If `default` disappears, Aurvenik stops before sending the question. Use **View today’s sales directly** to continue.
+
+### Connect to Ollama directly
 
 1. Run Ollama with a locally installed model that supports structured JSON. On the Ollama host, set `OLLAMA_NO_CLOUD=1` and restart the daemon. Use a trusted network.
-2. In **Settings → AI**, use `http://127.0.0.1:11434` if Ollama runs on the Aurvenik host. For another computer on the LAN, enter its private IP and port.
+2. In **Settings → AI**, choose **Ollama**. Use `http://127.0.0.1:11434` if Ollama runs on the Aurvenik host. For another computer on the LAN, enter its private IP and port.
 3. Select **Test connection** to check the installed models. This sends no sales data and leaves the saved configuration unchanged. Choose a listed model, turn on **Enable AI** and **Save changes**.
 4. Open **Ask AI** and ask “What are today's sales?” Compare the total and order count with **Sales**. The model classifies your question. Aurvenik reads the figures from the same operation as the Sales screen. If Ollama is offline, use **View today’s sales directly**.
 
-Existing installations can use `OLLAMA_URL` and `OLLAMA_MODEL` as initial defaults. Your first save in **AI** takes precedence over both variables, including when you disable the assistant. Provider API keys and printer setup are outside this release.
+Existing settings without a provider keep using Ollama. New installations can use `OLLAMA_URL` and `OLLAMA_MODEL` as initial defaults. Your first save in **AI** takes precedence over both variables, including when you disable the assistant. Direct cloud connections and printer setup are outside this release.
 
 ## Local data
 
@@ -55,4 +66,4 @@ Existing installations can use `OLLAMA_URL` and `OLLAMA_MODEL` as initial defaul
 
 For browser tests, use system Chromium on Linux, set `CHROMIUM_EXECUTABLE_PATH`, or run `pnpm exec playwright install chromium` once. The test database lives in a temporary directory.
 
-[Product vision](docs/PLAN.md) · [Architecture](docs/TECHNOLOGY-ARCHITECTURE.md) · [Checkout brief](docs/10-modules/18-pos/v0.1-counter-sale.md) · [Settings brief](docs/09-core/configuration/counter-settings.md) · [Progress](docs/18-progress/current-status.md)
+[Product vision](docs/PLAN.md) · [Architecture](docs/TECHNOLOGY-ARCHITECTURE.md) · [Checkout brief](docs/10-modules/18-pos/v0.1-counter-sale.md) · [Settings brief](docs/09-core/configuration/counter-settings.md) · [LiteLLM brief](docs/07-ai/02-providers/litellm.md) · [Progress](docs/18-progress/current-status.md)

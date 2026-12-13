@@ -1,17 +1,17 @@
-# v0.1.1 · Counter settings
+# v0.1.2 · LiteLLM default route
 
-**12 December 2026 · Development demo** — [Launch instructions](../../README.md) · [Settings brief](../09-core/configuration/counter-settings.md) · [Checkout brief](../10-modules/18-pos/v0.1-counter-sale.md)
+**13 December 2026 · Development demo** — [Launch instructions](../../README.md) · [LiteLLM brief](../07-ai/02-providers/litellm.md) · [Settings brief](../09-core/configuration/counter-settings.md) · [Checkout brief](../10-modules/18-pos/v0.1-counter-sale.md)
 
-Open **Settings** to configure General, AI and Receipts on one local counter. The previous checkout revision was `451b1be`. Continue to use the same cash sale demonstration after each change.
+Open **Settings → AI → LiteLLM** to check the gateway, test a sample question and save the provider. The previous settings version was `1bd88f9`. The existing direct Ollama configuration continues to work.
 
 | Check | Evidence |
 | --- | --- |
+| Owner’s gateway | The owner’s authenticated discovery command returned five names, including `default` with a reported 32,768 input tokens. The underlying model and its load state remain unverified. |
 | Build and dependencies | Frozen install, lint, strict TypeScript and Vite build passed with Node 24 and pnpm 11.25.0. |
-| Business operations | 52 Vitest checks passed across store, API and assistant. They cover duplicate checkouts, independent settings, validation, model discovery and receipts saved by the earlier version. |
-| Browser | Six Chromium tests passed, including a lost checkout response, mobile model selection, current basket preservation and recovery from settings load and save failures. |
-| Process restart | All three sections survived a Fastify restart. Retrying returned the original ₹180 receipt with its original name and address. A new purchase with the model offline used the new details and brought the total to ₹360. |
-| Local model | A simulated Ollama HTTP server supplied the model list and classified a sales question. The screen and assistant agreed on one ₹180 order. No live LAN model was configured. |
+| Business operations | 83 Vitest checks passed, including missing credentials, key rotation, alias restrictions, read-only classification, receipt history and duplicate checkout handling. |
+| Browser | Nine Chromium checks passed, including mobile LiteLLM setup, a missing default alias, an unavailable key and recovery from a lost checkout response. |
+| Simulated gateway | A temporary key file and an HTTP fixture exercised the complete browser and server flow. All three inference requests used `default`. The sample passed, the assistant returned ₹180 after a restart and an unsupported request left sales alone. Removing the alias stopped further inference. Direct lookup and checkout continued, bringing the total to ₹360. |
 
-**Next task** — Verify the read-only query on the owner's LAN model against the displayed amount and count. Include an unsupported request and disconnect the model to confirm that manual checkout remains available. Record the model, prompts, outcomes and latency before calling v0.2 complete.
+**Next task** — Test the default route on the owner’s machine. Compare the live sales answer with the counter and try an unsupported request. Record response times and outcomes. Verify manual operation during an outage without disrupting other users of the gateway.
 
-The [practice and live rollout checks](../00-index/working-agreement.md) remain open. No live payments, physical hardware, multi-user trials or customer data were involved.
+The [v0.2 live-model check and rollout checks](../00-index/working-agreement.md) remain open. No live payments, physical hardware, multi-user trials or customer data were involved.

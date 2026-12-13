@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+// Only this operator-controlled loopback service may receive the file-backed key.
+export const liteLLMOrigin = 'http://127.0.0.1:4000'
+export const gatewayAlias = 'default'
+
 // Ollama is contacted by the server, so accept only a local origin, never an arbitrary URL.
 export function isLocalEndpoint(value: string) {
   if (!/^https?:\/\/[^/?#@\s\\]+\/?$/i.test(value) || !URL.canParse(value)) return false
@@ -32,13 +36,35 @@ const receipt = z.strictObject({
   showContact: z.boolean(),
 })
 
-const ai = z.strictObject({
-  enabled: z.boolean(),
+// Settings from v0.1.1 have no provider field and use direct Ollama.
+export const connectionSchema = z.strictObject({
+  provider: z.enum(['ollama', 'litellm']).optional(),
   baseUrl: endpointSchema,
+}).refine(({ provider, baseUrl }) => provider !== 'litellm' || baseUrl === liteLLMOrigin,
+  { path: ['baseUrl'], message: 'Use the local LiteLLM gateway on port 4000.' })
+
+export const gatewayTestSchema = z.strictObject({
+  provider: z.literal('litellm'),
+  baseUrl: z.literal(liteLLMOrigin),
+  model: z.literal(gatewayAlias),
+})
+
+const ai = connectionSchema.safeExtend({
+  enabled: z.boolean(),
   model: z.string().trim().refine(value => !value || isLocalModel(value),
     'Choose a local model without spaces or a cloud tag.'),
-}).refine(({ enabled, model }) => !enabled || !!model,
-  { path: ['model'], message: 'Enter or choose an installed model to enable AI.' })
+}).refine(({ provider, model }) => provider !== 'litellm' || model === gatewayAlias,
+  { path: ['model'], message: 'LiteLLM uses the default route only.' })
+  .refine(({ enabled, model }) => !enabled || !!model,
+  { path: ['model'], message: 'Choose a model to enable AI.' })
+
+export type Connection = z.infer<typeof connectionSchema>
+export type ModelConfig = Connection & { model: string }
+export type GatewayTest = z.infer<typeof gatewayTestSchema>
+export type ModelList = {
+  models: string[]
+  limits?: Array<{ name: string; maxInputTokens?: number; maxTokens?: number }>
+}
 
 export const settingsSchema = z.strictObject({ general, receipt, ai })
 export type Settings = z.infer<typeof settingsSchema>

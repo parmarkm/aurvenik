@@ -20,7 +20,7 @@ function Panel({section, prefs}: Omit<Props, 'select'>) {
     return <General value={values.general} change={value => change('general', value)}/>
   }
   if (section === 'ai') {
-    return <AI value={values.ai} change={value => change('ai', value)}/>
+    return <AI value={values.ai} saved={prefs.current.ai} change={value => change('ai', value)}/>
   }
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }
