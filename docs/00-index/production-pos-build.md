@@ -51,4 +51,10 @@ v0.1.26 tracks POS stock for products with saved batch plans. Unrelated menu pro
 
 Test two POS tabs against one outlet unit. The first successful add removes that unit from availability. Clear the winning cart to release it, then scan and sell from the other cart. A repeated checkout returns the original receipt. A held order retains reserved units until checkout or discard. To change a held order backed by reserved stock, discard it and create a new order.
 
-Unconfirmed cart changes recover in the same browser tab under the same account. Clear an order before abandoning the tab. The app does not automatically expire stock reservations or offer recovery for a lost tab in this increment. Replenishment requests and individual unit transfer tracking remain pending.
+Unconfirmed cart changes recover in the same browser tab under the same account. Clear an order before abandoning the tab. The app does not automatically expire stock reservations or offer recovery for a lost tab in this increment. Individual unit transfer tracking remains pending.
+
+## Outlet replenishment
+
+In v0.1.27, select **Request replenishment** in the POS and choose a batch with stock in the bakery. You can also open a batch in Batches or use **Batch AI** with “Request 2 units from bakery batch 12”. Review the quantity and send the request. The bakery sees outstanding requests in Batches after refresh. The outlet can cancel a request’s remaining quantity from the batch.
+
+The request does not move stock or reserve units for a customer. A dispatch from the same batch fulfils outstanding requests in creation order, up to the dispatched quantity. Only the outlet receipt increases stock available for sale. A dispatch retry does not fulfil a request twice.

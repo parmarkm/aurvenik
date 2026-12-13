@@ -10,6 +10,7 @@ import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
 import { Planner } from './Planner'
 import { Ticket } from './Ticket'
+import { ReplenishmentQueue } from './Replenishments'
 import { Plans } from './Plans'
 import { useSave } from './save'
 import './batches.css'
@@ -99,9 +100,10 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const [ticket, view] = useState<BatchPlan>()
   const [initial, prefill] = useState<number>()
   const [receiving, prefillReceipt] = useState<number>()
-  function lookup(number: number, quantity?: number, receipt?: number) {
+  const [replenish, prefillRequest] = useState<number>()
+  function lookup(number: number, quantity?: number, receipt?: number, request?: number) {
     const plan = book?.plans.find(item => item.number === number)
-    if (plan) { prefill(quantity); prefillReceipt(receipt); view(plan) }
+    if (plan) { prefill(quantity); prefillReceipt(receipt); prefillRequest(request); view(plan) }
     return !!plan
   }
   if (loading) return <p role="status">Loading plans…</p>
@@ -111,8 +113,9 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><button className="secondary" onClick={settings}>AI settings</button>
     </div>)}
-    <Plans plans={book.plans} open={plan => { prefill(undefined); prefillReceipt(undefined); view(plan) }}/>
-    {ticket && <Ticket key={ticket.number} plan={ticket} initial={initial} receiving={receiving}
+    <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => lookup(plan.number)}/>
+    <Plans plans={book.plans} open={plan => lookup(plan.number)}/>
+    {ticket && <Ticket key={ticket.number} plan={ticket} initial={initial} receiving={receiving} replenish={replenish}
       saved={plan => { view(plan); state.refresh() }} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>

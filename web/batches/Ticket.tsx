@@ -5,11 +5,12 @@ import { Modal } from '../Modal'
 import { PlanBarcode } from './PlanBarcode'
 import { BatchOutputForm } from './BatchOutputForm'
 import { OutletReceiptForm } from './OutletReceiptForm'
+import { ReplenishmentDetails } from './Replenishments'
 import { PlanDetails } from './PlanDetails'
 import { planNumber } from './model'
 import './ticket.css'
 
-export function Ticket({ plan, close, saved, initial, receiving }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number; receiving?: number }) {
+export function Ticket({ plan, close, saved, initial, receiving, replenish }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number; receiving?: number; replenish?: number }) {
   const produce = usePermission('production')
   const dispatch = usePermission('dispatch')
   const receive = usePermission('receive')
@@ -25,6 +26,7 @@ export function Ticket({ plan, close, saved, initial, receiving }: { plan: Batch
     {(produce || plan.output) && <BatchOutputForm plan={plan} saved={saved} initial={initial}/>}
     {plan.output && dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
     {plan.output && <OutletReceiptForm plan={plan} saved={saved} initial={receiving} readOnly={!receive}/>}
+    {plan.output && <ReplenishmentDetails plan={plan} initial={replenish} saved={saved}/>}
     <div className="actions ticket-actions">
       <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print plan</button>
       <button className="primary" onClick={close}>Done</button>

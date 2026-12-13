@@ -5,6 +5,7 @@ import { BasketError } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import { HoldError } from '../shared/holds'
 import { BatchError } from '../shared/batches'
+import { registerReplenishment } from './replenishment'
 import { registerBatches } from './batches'
 import { RecipeError } from '../shared/recipes'
 import { registerRecipes } from './recipes'
@@ -19,8 +20,8 @@ import { registerSettings } from './settings'
 import { registerStaff, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
-type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos' | 'stock'>
-  & { logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock'] }
+type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos' | 'stock' | 'replenishments'>
+  & { logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock']; replenishments?: Awaited<ReturnType<typeof openStore>>['replenishments'] }
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -96,6 +97,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   registerHolds(app, store.holds)
   registerRecipes(app, store.recipes)
   registerBatches(app, store.batches)
+  if (store.replenishments) registerReplenishment(app, store.replenishments)
   registerPrompts(app, store, currentAI, keys)
   return app
 }

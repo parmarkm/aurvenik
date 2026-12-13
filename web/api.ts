@@ -1,3 +1,4 @@
+import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
 import type { BatchAllocation, StockChange } from '../shared/stock'
 import type { StaffSession } from '../shared/staff'
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
@@ -77,6 +78,10 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
 )
 
 export const getBatches = () => request<BatchBook>('/api/batches')
+export const requestReplenishment = (number: number, input: ReplenishmentInput) =>
+  request<Replenishment>('/api/batches/' + number + '/replenishments', input, 'PUT')
+export const cancelReplenishment = (number: number, operationId: string) =>
+  request<Replenishment>('/api/batches/' + number + '/replenishments/cancel', { operationId }, 'PUT')
 export const dispatchBatch = (number: number, input: OutletReceiptInput) =>
   request<BatchPlan>('/api/batches/' + number + '/dispatches', input, 'PUT')
 export const receiveBatch = (number: number, receipt: OutletReceiptInput) =>

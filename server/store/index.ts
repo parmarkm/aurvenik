@@ -13,6 +13,7 @@ import { createHolds } from './holdRows'
 import { completeHold, heldStore } from './holds'
 import { createLogos, logoStore } from './logos'
 import { createRecipes, recipeStore } from './recipes'
+import { replenishmentStore } from './replenishment'
 import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
 
@@ -146,6 +147,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     recipes: recipeStore(db),
     batches: batchStore(db, () => calendar.format(clock()), clock),
     holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
+    replenishments: replenishmentStore(db, calendar, clock),
     stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),

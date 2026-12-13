@@ -9,7 +9,7 @@ export function summarizeStock(batches: Availability[]): CounterStock {
     const item = summary[batch.productId] ??= { bakery: 0, outlet: 0, batches: [] }
     item.bakery += batch.bakery
     item.outlet += batch.outlet
-    item.batches.push({ number: batch.number, outlet: batch.outlet })
+    item.batches.push({ number: batch.number, outlet: batch.outlet, bakery: batch.bakery })
   }
   return summary
 }

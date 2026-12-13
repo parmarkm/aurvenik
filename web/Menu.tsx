@@ -2,6 +2,7 @@ import { useComposer } from './PromptRoute'
 import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
+import { ReplenishmentPicker } from './ReplenishmentPicker'
 import { SearchBox } from './SearchBox'
 import { Photo } from './Photo'
 import type { ProductStock } from '../shared/stock'
@@ -83,6 +84,7 @@ export function Menu({ order, showCart, ...props }: MenuProps) {
     {order.stock.error && <p role="alert">{order.stock.error}</p>}
     {order.stock.pending && <button className="secondary" disabled={order.stock.busy} onClick={order.stock.retry}>Retry stock update</button>}
     {order.heldStock && <p>This held order has reserved stock. Check out or return it to Held orders.</p>}
+    <ReplenishmentPicker order={order}/>
     <Categories items={available} selected={selected} select={setSelected}/>
     {order.items.length >= 100 && <p>Limit reached. Remove an item to add another product.</p>}
     <div className="tiles">

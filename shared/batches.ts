@@ -1,3 +1,4 @@
+import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
 import { recipeEditSchema, type Recipe } from './recipes'
 
@@ -26,7 +27,7 @@ export type BatchOutput = { quantity: number; manufactured: string; expiry: stri
 export const outletReceiptSchema = batchOutputSchema.extend({ operationId: z.uuid() })
 export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
 export type OutletReceipt = OutletReceiptInput & { receivedAt: string; fromDispatch?: true }
-export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string }
+export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string; requests?: ReplenishmentLink[] }
 
 export function receivedUnits(plan: { receipts?: OutletReceipt[] }) {
   return plan.receipts?.reduce((total, receipt) => total + receipt.quantity, 0) ?? 0
@@ -45,6 +46,7 @@ export type BatchPlan = BatchInput & {
   name: string
   ingredients: Recipe['ingredients']
   expiry: string
+  replenishments?: Replenishment[]
   dispatches?: BatchDispatch[]
   receipts?: OutletReceipt[]
   output?: BatchOutput

@@ -5,6 +5,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
+import { linkDispatch } from '../../shared/replenishment'
 import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
 import { readMenu } from './products'
@@ -107,6 +108,14 @@ async function complete(db: PgliteDatabase, number: number, quantity: number, da
   })
 }
 
+function withDispatch(snapshot: Snapshot, input: OutletReceiptInput, dispatchedAt: string): Snapshot {
+  const { updated, links } = linkDispatch(snapshot.replenishments ?? [], input.quantity)
+  return {
+    ...snapshot, replenishments: updated,
+    dispatches: [...(snapshot.dispatches ?? []), { ...input, dispatchedAt, requests: links }],
+  }
+}
+
 async function move(
   db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date, kind: 'dispatch' | 'receive',
 ) {
@@ -127,7 +136,7 @@ async function move(
     }
     const at = clock().toISOString()
     const updated: Snapshot = kind === 'dispatch'
-      ? { ...snapshot, dispatches: [...(snapshot.dispatches ?? []), { ...input, dispatchedAt: at }] }
+      ? withDispatch(snapshot, input, at)
       : { ...snapshot, receipts: [...(snapshot.receipts ?? []), { ...input, receivedAt: at, fromDispatch: true }] }
     const [saved] = await tx.update(plans).set({ snapshot: updated })
       .where(eq(plans.number, number)).returning()
