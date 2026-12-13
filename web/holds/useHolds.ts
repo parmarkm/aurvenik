@@ -4,7 +4,7 @@ import { ApiError, getHolds, getMenu, discardHold, reviewHold } from '../api'
 import { commitHold, pendingHold } from './pending'
 import type { Order } from '../order'
 
-export type Selection = { action: 'resume' | 'discard'; held: Held }
+export type Selection = { action: 'resume' | 'discard' | 'ticket'; held: Held }
 
 function useInbox() {
   const [entries, list] = useState<Held[]>()
@@ -15,7 +15,7 @@ function useInbox() {
   return { entries, error, warn }
 }
 
-function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard', label: string) => void) {
+function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard' | 'ticket', label: string) => void) {
   const [value, write] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -44,7 +44,7 @@ function usePick(entries: Held[] | undefined, order: Order) {
   const [selected, select] = useState<Selection>()
   const canHold = order.count > 0 && !order.unavailable && !order.resumed
   const canResume = !order.count && !order.resumed
-  function suggest(action: 'hold' | 'resume' | 'discard', name: string) {
+  function suggest(action: 'hold' | 'resume' | 'discard' | 'ticket', name: string) {
     if (action === 'hold') {
       if (!canHold) throw new ApiError('First add available items to a new order.', 400)
       edit(name)
@@ -66,6 +66,7 @@ function usePick(entries: Held[] | undefined, order: Order) {
 
 async function act(order: Order, selection: Selection) {
   const { action, held } = selection
+  if (action === 'ticket') return
   if (action === 'discard') {
     await discardHold(held.operationId)
     if (order.operationId === held.operationId) order.release()

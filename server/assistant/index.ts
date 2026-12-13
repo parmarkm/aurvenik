@@ -5,6 +5,7 @@ import type { SalesSummary } from '../../shared/contracts'
 import type { ModelConfig } from '../../shared/settings'
 import type { AssistantAnswer, AssistantTask } from '../../shared/tasks'
 import { complete, type Target } from './completion'
+import { kitchenRequest } from './hold'
 import { receiptAnswer, receiptReference } from './receipt'
 import { ApiFailure } from './transport'
 
@@ -29,6 +30,7 @@ const instructions = [
   'Return {"operation":"menu"} to create, price, rename, move, archive or restore an item or assign or remove its barcode.',
   'Examples include "Set Tea to ₹50", "Add Mango Tart in Desserts for ₹95.50", "Assign barcode 00123456 to Tea".',
   'Return {"operation":"hold"} to hold, resume or discard a named unpaid order, e.g. "Resume Table 4".',
+  'Also return {"operation":"hold"} to show, print or reprint a kitchen ticket (KOT), e.g. "Reprint KOT for Table 4".',
   'Return {"operation":"recipe"} to generate recipe ingredients or adjust an ingredient in grams.',
   'Return {"operation":"batch"} for a production plan with count, manufacture today and expiry in days.',
   'Also return {"operation":"batch"} to view or print an existing batch plan with a number, e.g. "Print batch plan #0001".',
@@ -49,7 +51,8 @@ function otherPeriod(prompt: string) {
 
 // Classification can select a proposal screen, never an action or its inputs.
 // Keep obvious conflicts (such as assigning versus adding a barcode) out of the wrong screen.
-function fitsTask(prompt: string, task: AssistantTask) {
+function fitsTask(prompt: string, task: AssistantTask, ticket: boolean) {
+  if (ticket) return task === 'hold'
   if (requestedPlan(prompt)) return task === 'batch'
   if (/\b(?:batch|mfg|made today|manufactured today|produced today)\b/i.test(prompt)) {
     return task === 'batch' && !/\b(?:print|complete|stock|deduct|save|finalize)\b/i.test(prompt)
@@ -78,11 +81,13 @@ function changes(prompt: string) {
 
 function checkPrompt(prompt: string) {
   if (/\b(?:void|refund|cancel|charge|pay|payments?|check[ -]?out|ignore|bypass)\b/i.test(prompt)) throw unsupported()
+  const kitchen = kitchenRequest(prompt)
+  if (kitchen === 'invalid') throw unsupported()
   const reference = receiptReference(prompt)
-  const report = !reference && asksForReport(prompt)
+  const report = kitchen === 'none' && !reference && asksForReport(prompt)
   // Apply date checks only to reports, preserving decimal prices and four-digit barcodes.
   if (report && (otherPeriod(prompt) || changes(prompt))) throw unsupported()
-  return { report, reference }
+  return { report, reference, ticket: kitchen === 'ticket' }
 }
 
 async function classify(prompt: string, config: Target, key?: string) {
@@ -121,7 +126,7 @@ export async function askAssistant(
   key?: string,
 ): Promise<AssistantAnswer> {
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
-  const { reference, report } = checkPrompt(prompt)
+  const { reference, report, ticket } = checkPrompt(prompt)
   const operation = await classify(prompt, config, key)
   if (operation === 'sales.receipt.today') {
     if (!reference) throw unsupported()
@@ -129,7 +134,7 @@ export async function askAssistant(
   }
   if (reference || operation === 'unsupported') throw unsupported()
   if (operation !== 'sales.today' && operation !== 'sales.products.today') {
-    if (report || !fitsTask(prompt, operation)) throw unsupported()
+    if (report || !fitsTask(prompt, operation, ticket)) throw unsupported()
     return { task: operation }
   }
   if (!report) throw unsupported()

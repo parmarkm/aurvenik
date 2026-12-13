@@ -1,6 +1,7 @@
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { BatchBook, BatchPlan, BatchInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
+import type { KitchenTicket } from '../shared/kitchen'
 import type { Held, HoldClaim, HoldInput } from '../shared/holds'
 import type { AssistantAnswer } from '../shared/tasks'
 import type { MenuData, MenuEdit } from '../shared/products'
@@ -54,10 +55,12 @@ export const testModel = (input: ApiProbe) =>
 
 export const claimPayment = (input: HoldClaim) => request<{ seconds: number }>('/api/holds/claim', input)
 export const releasePayment = (input: HoldClaim) => request<{ released: true }>('/api/holds/release', input)
+export const getTicket = (operationId: string) =>
+  request<KitchenTicket>('/api/holds/' + encodeURIComponent(operationId) + '/ticket')
 export const getHolds = () => request<Held[]>('/api/holds')
 export const saveHold = (input: HoldInput) => request<Held>('/api/holds', input)
 export const discardHold = (operationId: string) => request('/api/holds/discard', { operationId })
-type HoldAction = { action: 'hold' | 'resume' | 'discard'; label: string }
+type HoldAction = { action: 'hold' | 'resume' | 'discard' | 'ticket'; label: string }
 export const reviewHold = (prompt: string) => request<HoldAction>(
   '/api/assistant/hold', { prompt }, 'POST', inferenceTimeout,
 )

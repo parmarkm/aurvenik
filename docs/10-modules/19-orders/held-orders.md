@@ -1,6 +1,6 @@
 # v0.1.8 · Hold and resume a counter order
 
-**ORD-001** — A cashier can set a named unpaid basket aside, serve another customer, and resume the original order, even after a restart. **Held orders** is beside **Charge**, or in the bottom bar on a phone. Names are labels only. “Table 4” does not create a table or a kitchen ticket.
+**ORD-001** — A cashier can set a named unpaid basket aside, serve another customer, and resume the original order, even after a restart. **Held orders** is beside **Charge**, or in the bottom bar on a phone. Names are labels only. “Table 4” names the order. A [kitchen ticket](../21-kitchen/held-ticket.md) can be printed separately.
 
 | Manual step | Prompt in Held orders | Confirmation and outcome |
 | --- | --- | --- |

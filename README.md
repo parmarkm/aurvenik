@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.16 counter demo
+# Aurvenik · v0.1.17 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -38,6 +38,10 @@ Open **Held orders**, enter a label or ask “Hold this order as Table 4”, the
 **Charge** reserves a resumed order while you confirm cash. If you see **Payment unavailable**, check the original window and any cash already received before trying again.
 
 If the reply to **Hold order** is lost, choose **Retry hold** before serving the next customer. A reload in the same tab keeps the approved request. If you close the tab, check **Held orders** and **Sales** before entering the order again.
+
+## Print a kitchen ticket
+
+Hold the order as **Table 4**. Open **Held orders** and choose the chef hat for that row, or ask “Print kitchen ticket for Table 4”. The [kitchen ticket](docs/10-modules/21-kitchen/held-ticket.md) shows the original saved items without prices. Check for later changes with the kitchen before choosing **Print ticket**.
 
 ## Manage the menu
 

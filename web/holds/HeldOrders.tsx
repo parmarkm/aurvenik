@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { pendingHold } from './pending'
 import { useComposer } from '../PromptRoute'
-import { Bookmark, ChevronRight, Trash2 } from 'lucide-react'
+import { KitchenPreview } from './KitchenTicket'
+import { Bookmark, ChefHat, ChevronRight, Trash2 } from 'lucide-react'
 import type { Held } from '../../shared/holds'
 import { Modal } from '../Modal'
 import { Prompt } from '../Prompt'
@@ -58,6 +59,8 @@ function Entry({ item, holds, order }: Control & { item: Held }) {
       <b>{money(sum(lines))}</b>
       <ChevronRight size={17}/>
     </button>
+    <button className="hold-ticket" title="Kitchen ticket" aria-label={'Kitchen ticket for ' + item.label}
+      onClick={() => holds.manual({ action: 'ticket', held: item })}><ChefHat size={18}/></button>
     <button className="hold-delete" aria-label={'Discard ' + item.label}
       onClick={() => holds.manual({ action: 'discard', held: item })}><Trash2 size={17}/></button>
   </li>
@@ -98,6 +101,9 @@ function RetryHold({ holds }: { holds: Holds }) {
 function Manager({ order, enabled, close }: Props & { close: () => void }) {
   const holds = useHolds(order, close)
   if (holds.pending) return <RetryHold holds={holds}/>
+  if (holds.selected?.action === 'ticket') {
+    return <KitchenPreview operationId={holds.selected.held.operationId} close={close}/>
+  }
   return <Modal title="Held orders" close={holds.busy ? undefined : close}>
     {holds.selected ? <Review holds={holds} order={order}/> :
       <Inbox order={order} holds={holds} enabled={enabled}/>}

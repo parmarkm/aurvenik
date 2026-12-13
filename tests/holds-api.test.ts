@@ -84,3 +84,22 @@ it('reserving or releasing a held payment requires two valid IDs and no basket f
   expect(holds.hold).not.toHaveBeenCalled()
   expect(holds.discard).not.toHaveBeenCalled()
 })
+
+it('returns the active kitchen ticket without changing or completing the saved hold', async () => {
+  const { app, holds } = testCounter()
+  const ticket = {
+    number: 1, label, service: payload.service, createdAt: '2026-12-13T07:40:00Z',
+    lines: [{ name: 'Sourdough Loaf', quantity: 2 }],
+  }
+  const url = '/api/holds/' + payload.operationId + '/ticket'
+  holds.ticket.mockResolvedValueOnce(ticket)
+  expect((await app.inject('/api/holds/not-an-id/ticket')).statusCode).toBe(400)
+  const result = await app.inject(url)
+  expect(result.json()).toEqual(ticket)
+  expect(result.headers['cache-control']).toBe('no-store')
+  expect(holds.ticket).toHaveBeenCalledExactlyOnceWith(payload.operationId)
+  holds.ticket.mockRejectedValueOnce(new HoldError('Already closed.', 409))
+  expect((await app.inject(url)).statusCode).toBe(409)
+  expect(holds.hold).not.toHaveBeenCalled()
+  expect(holds.discard).not.toHaveBeenCalled()
+})

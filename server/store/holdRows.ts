@@ -1,7 +1,10 @@
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import { bigint, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { Held } from '../../shared/holds'
+import type { KitchenTicket } from '../../shared/kitchen'
+import { ticketLines } from './holdTickets'
+import { readMenu } from './products'
 
 export type Terminal = 'discarded' | 'completed'
 
@@ -12,6 +15,7 @@ export const holds = pgTable('counter_holds', {
   state: text('state').$type<'active' | Terminal>().notNull(),
   activeLabel: text('active_label').unique(),
   held: jsonb('held').$type<Held>(),
+  ticketLines: jsonb('ticket_lines').$type<KitchenTicket['lines']>(),
   claimId: text('claim_id'),
   claimUntil: bigint('claim_until', { mode: 'number' }),
 })
@@ -29,14 +33,29 @@ const create = sql`
   )
 `
 
+async function captureLegacyTickets(db: PgliteDatabase) {
+  await db.transaction(async tx => {
+    const pending = await tx.select({ id: holds.operationId, held: holds.held }).from(holds)
+      .where(and(eq(holds.state, 'active'), isNull(holds.ticketLines)))
+    if (!pending.length) return
+    const menu = await readMenu(tx)
+    for (const { id, held } of pending) {
+      const lines = held && ticketLines(held, menu)
+      if (lines) await tx.update(holds).set({ ticketLines: lines }).where(eq(holds.operationId, id))
+    }
+  })
+}
+
 export async function createHolds(db: PgliteDatabase) {
   await db.execute(create)
   // Existing unpaid orders start without a reservation.
   await db.execute(sql`
     ALTER TABLE counter_holds
       ADD COLUMN IF NOT EXISTS claim_id text,
-      ADD COLUMN IF NOT EXISTS claim_until bigint
+      ADD COLUMN IF NOT EXISTS claim_until bigint,
+      ADD COLUMN IF NOT EXISTS ticket_lines jsonb
   `)
+  await captureLegacyTickets(db)
 }
 
 export async function find(tx: Pick<PgliteDatabase, 'select'>, operationId: string) {

@@ -1,11 +1,11 @@
-# v0.1.16 · Reserve a held payment
+# v0.1.17 · Kitchen order tickets
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. [Resume the same saved order](../10-modules/19-orders/held-orders.md) in two windows with sample data. Only one should reach cash confirmation.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. [Hold a takeaway order](../10-modules/21-kitchen/held-ticket.md) as Table 4, then ask “Print kitchen ticket for Table 4”. Check the original quantities before printing.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 752 Vitest and 80 Chromium tests passed. Covered simultaneous claims, expiry, restart, cancellation and an upgrade with a pending hold. |
-| Isolated counter | Two browser sessions resumed Table 4. The first reached confirmation, the second was blocked. Dropping the payment reply and reloading recovered the same receipt. Four paid orders still totalled ₹590. |
+| Automated | Lint, strict TypeScript, Vite, 236 focused Vitest and 22 Chromium checks passed. The print layout showed all 100 items without prices or controls. A closed hold blocked printing. |
+| Isolated counter | The simulated default API opened KOT #0001 with Table 4, takeaway and one cappuccino. The 80 mm PDF excluded prices. A second window was unable to collect cash while the first was confirming. Payment recovery preserved four sales totalling ₹590. |
 | Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
@@ -25,5 +25,6 @@
 | 0.1.13 | `d4f7b64` | Plan 10 packets with a dated snapshot of the approved recipe. |
 | 0.1.14 | `eba6ca1` | Open an internal plan by barcode and print it. Code 39 decoding passed on 80 mm and A4 PDFs at 203 and 300 dpi. |
 | 0.1.15 | `83c5387` | Retry a hold with the original request after losing the reply or reloading the tab. |
+| 0.1.16 | `b0280cc` | Reserve a resumed order for one payment window at a time. |
 
-Next, preview and print a kitchen ticket from a saved hold. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, extend the default-model checks to the new actions. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
