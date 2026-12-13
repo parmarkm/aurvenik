@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.28 counter demo
+# Aurvenik · v0.1.29 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -119,8 +119,8 @@ Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Tr
 
 ## Local data
 
-- Use sample data only. This version assumes one trusted operator. It has no staff login, tax invoicing or physical payment processing. Keep the server on loopback.
-- A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at midnight in India. Set `PORT` to change ports.
+- Use sample data for practice. The local demo runs without sign-in. Enable separate staff accounts for role enforcement and night close. Tax invoicing and physical payment processing are outside this demo.
+- A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at the configured IST trading-day cutoff, which defaults to midnight. Set `PORT` to change ports.
 
 ## Verify
 

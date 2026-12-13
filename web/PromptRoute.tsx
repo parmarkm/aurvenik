@@ -5,7 +5,7 @@ import type { Page } from './Header'
 export type Request = { task: AssistantTask; text: string }
 export const destination: Record<AssistantTask, Page> = {
   order: 'Point of sale', hold: 'Point of sale', menu: 'Menu items', recipe: 'Recipes', batch: 'Batches',
-  branding: 'branding',
+  branding: 'branding', closing: 'Night close',
 }
 
 type Delivery = { pending?: Request; clear: () => void }

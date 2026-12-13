@@ -1,3 +1,4 @@
+import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
 import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
 import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
 import type { BatchAllocation, StockChange } from '../shared/stock'
@@ -104,3 +105,10 @@ export const reviewRecipe = (prompt: string) =>
 
 export const runCheck = (id: EvaluationId) =>
   request<EvaluationResult>('/api/assistant/check', { id }, 'POST', inferenceTimeout)
+
+export const getClosing = (period: 'current' | 'previous', day?: string) =>
+  request<ClosingView>('/api/closing?' + new URLSearchParams(day ? { day } : { period }))
+export const submitClosing = (input: ClosingInput) => request<ClosingRecord>('/api/closing/submit', input, 'PUT')
+export const signClosing = (day: string) => request<ClosingRecord>('/api/closing/sign', { day }, 'PUT')
+export const putClosingSettings = (settings: ClosingSettings) =>
+  request<ClosingSettings>('/api/closing/settings', settings, 'PUT')

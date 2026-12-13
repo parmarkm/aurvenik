@@ -1,0 +1,38 @@
+import { z } from 'zod'
+
+export class ClosingError extends Error {
+  constructor(message: string, readonly statusCode: 400 | 403 | 404 | 409) {
+    super(message)
+  }
+}
+
+const units = z.number().int().min(0).max(1_000_000)
+export const closingSettingsSchema = z.strictObject({
+  cutoff: z.string().regex(/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/),
+  secondSigner: z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,47}$/).or(z.literal('')),
+})
+export type ClosingSettings = z.infer<typeof closingSettingsSchema>
+export const defaultClosingSettings: ClosingSettings = { cutoff: '00:00', secondSigner: '' }
+
+export const closingInputSchema = z.strictObject({
+  id: z.uuid(),
+  version: z.string().length(64),
+  day: z.iso.date(),
+  cash: z.number().int().min(0).max(100_000_000),
+  counts: z.record(z.string().regex(/^[1-9][0-9]*$/), z.strictObject({ bakery: units, outlet: units })),
+})
+export type ClosingInput = z.infer<typeof closingInputSchema>
+export type ClosingStock = {
+  batch: number; name: string; produced: number; sold: number; bakery: number
+  outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
+}
+export type ClosingPreview = {
+  day: string; cutoff: string; secondSigner: string; version: string; cash: number; orders: number; stock: ClosingStock[]
+}
+export type ClosingRecord = {
+  input: ClosingInput; preview: ClosingPreview; submittedBy: string; submittedAt: string
+  signature?: { by: string; at: string }
+}
+export type ClosingView = {
+  settings: ClosingSettings; preview: ClosingPreview; record?: ClosingRecord; accounts: string[]
+}

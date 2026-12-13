@@ -6,6 +6,8 @@ import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { closingStore, createClosing, createClosingRecords, readClosingSettings } from './closing'
+import { tradingWindow } from './tradingDay'
 import { batchStore, createBatches } from './batches'
 import { settleStock, stockStore } from './stock'
 import { createWaste, wasteStore } from './waste'
@@ -111,10 +113,9 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
   })
 }
 
-async function today(db: PgliteDatabase, clock: Clock): Promise<SalesSummary> {
-  const day = calendar.format(clock())
+async function readSales(db: Pick<PgliteDatabase, 'select'>, { day, start, end }: ReturnType<typeof tradingWindow>): Promise<SalesSummary> {
   const rows = await db.select().from(sales)
-    .where(eq(sales.businessDay, day))
+    .where(sql`(${sales.receipt}->>'createdAt') >= ${start} AND (${sales.receipt}->>'createdAt') < ${end}`)
     .orderBy(desc(sales.number))
   const total = rows.reduce((sum, { receipt }) => sum + receipt.total, 0)
   return { day, count: rows.length, total, sales: rows.map(readSale) }
@@ -122,6 +123,8 @@ async function today(db: PgliteDatabase, clock: Clock): Promise<SalesSummary> {
 
 async function initialize(db: PgliteDatabase) {
   await db.execute(createSales)
+  await db.execute(createClosing)
+  await db.execute(createClosingRecords)
   await db.execute(createSettings)
   await createMenu(db)
   await createHolds(db)
@@ -153,7 +156,8 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     replenishments: replenishmentStore(db, calendar, clock),
     stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
-    today: () => today(db, clock),
+    closing: closingStore(db, clock, readSales),
+    today: () => db.transaction(async tx => readSales(tx, tradingWindow(clock(), (await readClosingSettings(tx)).cutoff))),
     close: () => client.close(),
   }
 }

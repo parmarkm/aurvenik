@@ -137,6 +137,7 @@ export async function askAssistant(
   config: ModelConfig,
   key?: string,
 ): Promise<AssistantAnswer> {
+  if (/^(?:open night close|start (?:the )?night close|review (?:the )?night close|sign (?:the )?night close)[.!]?$/i.test(prompt.trim())) return { task: 'closing' }
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
   const { reference, report, branding, ticket } = checkPrompt(prompt)
   const operation = await classify(prompt, config, key)

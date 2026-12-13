@@ -1,3 +1,5 @@
+import { ClosingError } from '../shared/closing'
+import { registerClosing } from './closing'
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
 import { checkoutSchema } from '../shared/contracts'
@@ -21,8 +23,9 @@ import { registerSettings } from './settings'
 import { registerStaff, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
-type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos' | 'stock' | 'replenishments' | 'waste'>
-  & { logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock']; replenishments?: Awaited<ReturnType<typeof openStore>>['replenishments']; waste?: Awaited<ReturnType<typeof openStore>>['waste'] }
+type FullStore = Awaited<ReturnType<typeof openStore>>
+type Store = Omit<FullStore, 'closing' | 'close' | 'logos' | 'stock' | 'replenishments' | 'waste'>
+  & { closing?: FullStore['closing']; logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock']; replenishments?: Awaited<ReturnType<typeof openStore>>['replenishments']; waste?: Awaited<ReturnType<typeof openStore>>['waste'] }
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -53,7 +56,7 @@ function protectRequests(app: FastifyInstance) {
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
-    if (error instanceof RecipeError || error instanceof BatchError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof RecipeError || error instanceof BatchError || error instanceof ClosingError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof ReceiptLookupError) return reply.code(422).send({ message: error.message })
     if (error instanceof BasketError) return reply.code(422).send({ message: error.message })
     if (error instanceof ApiFailure) return reply.code(503).send({ message: error.message })
@@ -100,6 +103,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   registerBatches(app, store.batches)
   if (store.waste) registerWaste(app, store.waste)
   if (store.replenishments) registerReplenishment(app, store.replenishments)
+  if (store.closing) registerClosing(app, store.closing, staff)
   registerPrompts(app, store, currentAI, keys)
   return app
 }

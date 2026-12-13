@@ -1,4 +1,4 @@
-import { BookOpen, ChartNoAxesCombined, ChefHat, Package, Settings, Sparkles, Store } from 'lucide-react'
+import { BookOpen, ClipboardCheck, ChartNoAxesCombined, ChefHat, Package, Settings, Sparkles, Store } from 'lucide-react'
 import { useStaff } from './StaffGate'
 import type { StaffRole } from '../shared/staff'
 import { logoUrl } from './branding/logos'
@@ -10,6 +10,7 @@ const destinations = [
   ['Menu items', BookOpen, 'Items'],
   ['Recipes', ChefHat, 'Recipes'],
   ['Batches', Package, 'Batches'],
+  ['Night close', ClipboardCheck, 'Close'],
   ['Sales', ChartNoAxesCombined, 'Sales'],
 ] as const
 export type Page = typeof destinations[number][0] | Section
@@ -22,7 +23,7 @@ export function isSettings(page: Page): page is Section {
 export function staffPage(role: StaffRole | undefined, page: Page) {
   if (!role || role === 'admin' || page === 'Batches') return true
   if (role === 'chef') return page === 'Recipes'
-  return role === 'cashier' && (page === 'Point of sale' || page === 'Sales')
+  return role === 'cashier' && (page === 'Point of sale' || page === 'Sales' || page === 'Night close')
 }
 
 function MainNavigation({ page, go }: Omit<Props, 'ask'>) {
