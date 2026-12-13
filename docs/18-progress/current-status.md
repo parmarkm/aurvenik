@@ -1,11 +1,11 @@
-# v0.1.5 · Editable menu
+# v0.1.6 · Today's sales by product
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Use [Menu items](../10-modules/17-menu-management/counter-menu.md) to add a product, change a price, or archive and restore an item. Existing [order drafts](../10-modules/18-pos/ai-order-draft.md) share the same menu.
+**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. **Sales → Products** and **Ask AI → Sales by product** show the same report. Rank products by money, quantity or order count. See the [report definition](../10-modules/33-reports/todays-products.md).
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 246 Vitest checks and 23 Chromium tests passed. |
-| Isolated counter | A simulated API proposed Mango Tart for ₹95.50. It appeared only after approval. “One Mango Tart” then worked on the counter. A concurrent change to ₹97 blocked checkout. Refresh preserved the basket, showed the new price and left sales alone. The new price survived a restart. |
-| Regression | The ₹300 order was corrected to ₹180, cash recorded once and a second manual checkout brought the day to ₹360. All five model requests used the default alias. |
+| Automated | Lint, strict TypeScript, Vite, 259 Vitest checks and 30 Chromium tests passed. |
+| Counter comparison | After two ₹180 transactions, both paths returned two cappuccinos worth ₹240 and two loaves worth ₹120. The report total was ₹360. All six model calls across ordering, menu changes and reporting went to a simulated HTTP API using its default model. |
+| Price and retry checks | Charge checks prices before showing cash confirmation. Changed prices interrupt slow proposals. Legacy pending cash retries keep the original request. Closing a menu prompt or opening another item ignores a late reply. |
 
-Next, compare today's product sales by touch and prompt. [v0.2 verification](../00-index/working-agreement.md) on the owner's LAN is still open. Run on test data with one trusted operator. No payment processing or hardware has been tested.
+The [owner's LAN comparison](../00-index/working-agreement.md) is still open. Continue to use isolated demo data. Next, reopen a saved receipt by prompt and require a separate action to print it.

@@ -19,7 +19,7 @@ const messages = new Map([
   [409, 'This checkout ID belongs to a different order. Review today’s sales.'],
   [413, 'The request is too large.'],
   [415, 'Send a JSON request.'],
-  [422, 'Ask for today’s total sales or sale count.'],
+  [422, 'Ask for today’s total sales, order count or sales by product.'],
   [503, 'The local assistant is unavailable. Open Sales to see today’s total.'],
 ])
 

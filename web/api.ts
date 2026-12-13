@@ -1,6 +1,7 @@
+import type { SalesAnswer } from '../shared/productSales'
 import type { MenuData, MenuEdit } from '../shared/products'
 import type { Basket } from '../shared/basket'
-import type { Checkout, DailyTotal, Sale, SalesSummary } from '../shared/contracts'
+import type { Checkout, Sale, SalesSummary } from '../shared/contracts'
 import type { ApiCheck, ApiProbe, ModelCheck, Settings, Section } from '../shared/settings'
 
 export class ApiError extends Error {
@@ -35,7 +36,7 @@ export const reviewItem = (prompt: string, revision: number) =>
   request<MenuEdit['product']>('/api/assistant/menu', { prompt, revision }, 'POST', inferenceTimeout)
 export const reviewOrder = (prompt: string, basket: Basket, revision: number) =>
   request<Basket>('/api/assistant/order', { prompt, basket, revision }, 'POST', inferenceTimeout)
-export const ask = (prompt: string) => request<DailyTotal>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
+export const ask = (prompt: string) => request<SalesAnswer>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
 export const settings = () => request<Settings>('/api/settings')
 export function saveSettings<K extends Section>(section: K, value: Settings[K], apiKey?: string) {
   const body = section === 'ai' && apiKey ? { ...value, apiKey } : value
