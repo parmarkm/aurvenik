@@ -1,0 +1,46 @@
+# Nu’Ark operations questionnaire and follow-up
+
+This is a readable record of the completed questionnaire and follow-up discussion. Questionnaire answers below retain the meaning of the form responses with spelling cleaned up. The [operational decisions](nuark-operational-decisions.md) describe the current rules.
+
+## Initial questionnaire
+
+| Question | Answer |
+| --- | --- |
+| Which orders do you take? | Dine-in, takeaway, delivery, pre-orders and wholesale. Catering was unchecked. |
+| Where do you prepare and sell? | Basement bakery production. Ground-floor café and outlet. |
+| What do you sell? | Cakes made to order. Cookies, cakes and pastries made in batches. Cold drinks bought for resale. |
+| Who does what during a busy shift? | Barista takes orders and collects payment. Bakery chef prepares. The form cuts off after “Bakery Chef, He”. The follow-up clarified that the chef or helper packages, and the helper or barista can pack outlet items. |
+| How do customers pay? | Cash, UPI, card, split payments and advances. Pay later was unchecked. |
+| When does the business day end and what must match? | The form says “08 Hours till 23:00 hours”. Exact hours and trading-day cutoff remain open. Night reconciliation was confirmed in follow-up. |
+| What should Aurvenik fix first? | Connect production with sales and reduce waste. |
+
+## Order walkthrough from the questionnaire
+
+| Question | Answer |
+| --- | --- |
+| What did the customer ask for and when was it due? | The response listed sources: counter, Zomato, Swiggy, phone and pre-orders. No single order or due time was supplied. |
+| Who accepts the order and how is it received? | Barista or through an app. |
+| When should stock change? | “Daily - Night”. The follow-up clarified that movements update as recorded and physical reconciliation happens at night. |
+| When is money collected and how is an amount owed tracked? | Immediate payment for counter orders. Scan packaged items such as bread and cookies, or select items such as coffee, cakes, pastries and muffins. Handling advance balances remains to be reviewed. |
+| What if the customer cancels? | Coffee already made is wasted. Some other items may be resold. |
+| How do you know the order is done? | Served or handed over at the outlet, handed to the delivery partner, or delivered by staff. |
+| What would you ask AI to do? | The question was unclear on the form. Follow-up established background forecasting, live MIS and AI-assisted campaigns as requirements. |
+
+## Follow-up questions and outcomes
+
+| Question | Outcome |
+| --- | --- |
+| Who makes, packs and moves stock? | The chef records actual output. The chef or helper packages. The helper or barista can pack outlet items. The barista or helper records receipt upstairs. |
+| Can staff sell stock still downstairs? | Staff can see it and fetch it. Record what arrived at the outlet before selling it. |
+| Must both sides scan each piece? | Sales items need a barcode. Support an individual code or shared batch code with quantity. Scan, type a code or enter a quantity. Bakery dispatch is optional. Receipt at the outlet updates sellable stock. |
+| What happens when two orders need the last piece? | The first successful addition reserves it until removed, cancelled or sold. |
+| How are night counts, shortages and waste handled? | Count both locations. Flag unexplained shortages for the owner or Executive Chef. Record waste with photo evidence from a phone or POS camera. An admin declares waste before disposal. |
+| Where do leftovers go and what happens at expiry? | Carry forward at the same location. Expiry follows the batch or item and blocks sale at either location. Count expired items until admin records disposal. |
+| Should checkout choose the earliest expiry, and what should packaging labels identify? | Both batch and individual tracking are supported. Earliest-expiry-first and the procedure for recording a different physical pick remain proposed. Pack conversions were raised and remain open. |
+| Who confirms advance or custom orders? | Decide case by case based on the order. Staff can confirm or ask the bakery to check. |
+| What should drive the production plan? | What the café sells, orders received and what it wants to sell. Live MIS and continuous background forecasting combine sales history, seasons, movable festivals, wedding seasons, holidays, customer occasions, promotions, stockouts and waste. |
+| What should AI do with customer and marketing data? | Support customer records and future WhatsApp and Instagram campaigns. Connect campaign plans and results with demand, sellable stock and production. |
+
+## Where to resume
+
+Continue the operational review with production feasibility. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.

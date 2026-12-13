@@ -1,6 +1,7 @@
 # Nu’Ark operational decisions and product requirements
 
 Recorded 13 December 2026 from the completed operations questionnaire and subsequent discussion. This document records the operating rules for product design. Proposed behavior and open questions are marked below.
+See the [questionnaire and follow-up record](nuark-questionnaire.md) for the original questions, answers and where to resume.
 
 ## Business context
 
