@@ -34,3 +34,9 @@ Each saved plan has one completion. Repeating the same confirmed quantity return
 In Batches, open a completed plan by selecting it or scanning or typing its existing plan code. Enter the quantity that arrived and choose **Confirm outlet receipt**. “Receive 7 units from batch 12” in Batch AI opens the same form for review. The completed plan shows the remaining bakery count and total received at the outlet. Another device can reload Batches to see those counts.
 
 Receipts record a quantity and timestamp against a batch. They move quantities directly from the bakery. Reopening a batch with an unconfirmed receipt lets staff retry it with the same quantity and operation ID. The server prevents over-receiving, receiving an expired batch and double counting a retry. This describes v0.1.23. The revised workflow requires a dispatch before outlet acceptance, individual or bulk tracking during transfer, separate staff permissions, and stock enforcement at checkout.
+
+## Required dispatch increment
+
+In v0.1.24, open a completed batch and confirm the quantity sent under **Bakery dispatch**. Outlet staff open the same batch by selecting it or entering its batch code and confirm the quantity that arrived. The batch shows bakery, in-transit and received counts. Receipts can only use in-transit quantity for that batch. Historical direct receipts continue to count at the outlet.
+
+This is the batch-quantity workflow for the trusted local demo. Staff accounts and enforcement of role permissions, individually tracked transfers and POS stock enforcement remain separate increments.

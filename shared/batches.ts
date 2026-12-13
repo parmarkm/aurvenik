@@ -25,10 +25,19 @@ export type BatchOutput = { quantity: number; manufactured: string; expiry: stri
 
 export const outletReceiptSchema = batchOutputSchema.extend({ operationId: z.uuid() })
 export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
-export type OutletReceipt = OutletReceiptInput & { receivedAt: string }
+export type OutletReceipt = OutletReceiptInput & { receivedAt: string; fromDispatch?: true }
+export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string }
 
 export function receivedUnits(plan: { receipts?: OutletReceipt[] }) {
   return plan.receipts?.reduce((total, receipt) => total + receipt.quantity, 0) ?? 0
+}
+
+export function batchLocations(plan: Pick<BatchPlan, 'output' | 'dispatches' | 'receipts'>) {
+  const received = receivedUnits(plan)
+  const sent = plan.dispatches?.reduce((total, entry) => total + entry.quantity, 0) ?? 0
+  const accepted = plan.receipts?.reduce((total, entry) => total + (entry.fromDispatch ? entry.quantity : 0), 0) ?? 0
+  const transit = sent - accepted
+  return { bakery: (plan.output?.quantity ?? 0) - received - transit, transit, received }
 }
 
 export type BatchPlan = BatchInput & {
@@ -36,6 +45,7 @@ export type BatchPlan = BatchInput & {
   name: string
   ingredients: Recipe['ingredients']
   expiry: string
+  dispatches?: BatchDispatch[]
   receipts?: OutletReceipt[]
   output?: BatchOutput
 }

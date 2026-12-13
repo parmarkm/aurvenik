@@ -19,6 +19,7 @@ export function Ticket({ plan, close, saved, initial, receiving }: { plan: Batch
       </div>
     </div>
     <BatchOutputForm plan={plan} saved={saved} initial={initial}/>
+    {plan.output && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
     {plan.output && <OutletReceiptForm plan={plan} saved={saved} initial={receiving}/>}
     <div className="actions ticket-actions">
       <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print plan</button>

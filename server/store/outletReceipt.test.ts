@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
-import { receivedUnits } from '../../shared/batches'
+import { batchLocations, receivedUnits } from '../../shared/batches'
 import { openStore } from './index'
 
 test('outlet receipt supports partial arrivals and safe retries across sessions', async () => {
@@ -15,8 +15,13 @@ test('outlet receipt supports partial arrivals and safe retries across sessions'
     const receive = () => store.batches.receive(number, input)
     await expect(receive()).rejects.toMatchObject({ statusCode: 409 })
     await store.batches.complete(number, 10)
+    await expect(receive()).rejects.toMatchObject({ statusCode: 409 })
+    const send = { operationId: randomUUID(), quantity: 10 }
+    expect(batchLocations(await store.batches.dispatch(number, send))).toEqual({ bakery: 0, transit: 10, received: 0 })
+    expect(batchLocations(await store.batches.dispatch(number, send))).toEqual({ bakery: 0, transit: 10, received: 0 })
     const results = await Promise.all([receive(), receive()])
     expect(results.map(receivedUnits)).toEqual([7, 7])
+    expect(batchLocations(results[0])).toEqual({ bakery: 0, transit: 3, received: 7 })
     await expect(store.batches.receive(number, { ...input, quantity: 2 })).rejects.toMatchObject({ statusCode: 409 })
     const compete = () => store.batches.receive(number, { operationId: randomUUID(), quantity: 2 })
     const outcomes = await Promise.allSettled([compete(), compete()])

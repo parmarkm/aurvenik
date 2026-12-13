@@ -67,6 +67,8 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
 )
 
 export const getBatches = () => request<BatchBook>('/api/batches')
+export const dispatchBatch = (number: number, input: OutletReceiptInput) =>
+  request<BatchPlan>('/api/batches/' + number + '/dispatches', input, 'PUT')
 export const receiveBatch = (number: number, receipt: OutletReceiptInput) =>
   request<BatchPlan>('/api/batches/' + number + '/receipts', receipt, 'PUT')
 export const saveBatchOutput = (number: number, quantity: number) =>

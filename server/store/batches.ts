@@ -3,7 +3,7 @@ import { desc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
-  BatchError, batchInputSchema, expiryDate, receivedUnits, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
+  BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
 import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
@@ -107,25 +107,29 @@ async function complete(db: PgliteDatabase, number: number, quantity: number, da
   })
 }
 
-async function receive(
-  db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date,
+async function move(
+  db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date, kind: 'dispatch' | 'receive',
 ) {
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Record actual production before receiving stock.', 409)
     const snapshot = row.snapshot
-    const receipts = snapshot.receipts ?? []
-    const prior = receipts.find(item => item.operationId === input.operationId)
+    const history = kind === 'dispatch' ? snapshot.dispatches : snapshot.receipts
+    const prior = history?.find(item => item.operationId === input.operationId)
     if (prior) {
-      if (prior.quantity !== input.quantity) throw new BatchError('This receipt ID was already used.', 409)
+      if (prior.quantity !== input.quantity) throw new BatchError('This movement ID was already used.', 409)
       return plan(row)
     }
     if (row.snapshot.output.expiry < day()) throw new BatchError('This batch has expired.', 409)
-    if (input.quantity > row.snapshot.output.quantity - receivedUnits(snapshot)) {
-      throw new BatchError('The bakery has fewer units left. Refresh the batch and check the quantity.', 409)
+    const { bakery, transit } = batchLocations(snapshot)
+    if (input.quantity > (kind === 'dispatch' ? bakery : transit)) {
+      throw new BatchError(kind === 'dispatch' ? 'The bakery has fewer units left.' : 'Receive only units dispatched from the bakery.', 409)
     }
-    const receipt = { ...input, receivedAt: clock().toISOString() }
-    const [saved] = await tx.update(plans).set({ snapshot: { ...snapshot, receipts: [...receipts, receipt] } })
+    const at = clock().toISOString()
+    const updated: Snapshot = kind === 'dispatch'
+      ? { ...snapshot, dispatches: [...(snapshot.dispatches ?? []), { ...input, dispatchedAt: at }] }
+      : { ...snapshot, receipts: [...(snapshot.receipts ?? []), { ...input, receivedAt: at, fromDispatch: true }] }
+    const [saved] = await tx.update(plans).set({ snapshot: updated })
       .where(eq(plans.number, number)).returning()
     return plan(saved)
   })
@@ -134,7 +138,8 @@ async function receive(
 export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Date) {
   return {
     day,
-    receive: (number: number, input: OutletReceiptInput) => receive(db, number, input, day, clock),
+    receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
+    dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
     complete: (number: number, quantity: number) => complete(db, number, quantity, day),
     read: () => read(db, day),
     save: (input: BatchInput) => save(db, input, day),
