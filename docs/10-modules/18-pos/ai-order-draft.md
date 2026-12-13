@@ -25,7 +25,7 @@ Run the first row by prompt and the second by touch. Clear the unpaid draft and 
 
 **Counter demo** — Open **Order with AI**, type a request and choose **Review order**. Both paths use the shared [basket rules](../../../shared/basket.ts). Manual and prompt-based clearing retain the service type. A new sale starts with the configured default. Only the typed request goes to the configured model. Use explicit item names and English commands for clearing and service changes.
 
-[Browser checks](../../../tests/order-draft.spec.ts) cover both directions, cancellation and stale replies. [Model checks](../../../tests/order-model.test.ts) and [route checks](../../../tests/order-api.test.ts) cover simulated model responses, request validation and separation from checkout. A model can still omit an item or misread a quantity. The cashier must check the entire proposed order before approval.
+[Browser checks](../../../tests/order-draft.spec.ts) cover both directions, cancellation and stale replies. [Model checks](../../../tests/order-model.test.ts) and [route checks](../../../tests/order-api.test.ts) cover simulated model responses, request validation and separation from checkout. [Wording checks](../../../tests/order-wording.test.ts) compare the requested names, actions, quantities and service against the proposed edits in sequence. Use “Make that one cappuccino” to reduce a quantity. “Remove the cappuccino” removes the entire line. Partial removals and unfamiliar phrasing can require clarification. The cashier must check the entire proposed order before approval.
 
 ## Boundaries and verification
 
