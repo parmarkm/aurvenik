@@ -43,7 +43,8 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | What happens when ingredients or packaging are short? | Show the shortage and support a chef decision. Keep the approval rule open. |
 | What determines the earliest ready time once supplies are available? | Dough preparation, proofing, oven space and work already underway. |
 | Who updates batch progress during the shift? | The chef. The level of detail for stage updates remains open. |
+| Who contacts the customer when a batch delay affects a promised pickup? | The barista contacts the customer to agree on a revised pickup time. |
 
 ## Where to resume
 
-Continue the operational review with what the outlet should see when the chef updates a ready time, especially for confirmed orders. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.
+Continue the operational review with how the barista handles a delayed pickup when the customer declines the revised time or cannot be reached. Include orders with an advance. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.
