@@ -13,7 +13,7 @@ import { readRecipe } from './recipes'
 type BusinessDay = () => string
 type Snapshot = Omit<BatchPlan, 'operationId' | 'number'>
 
-const plans = pgTable('counter_batch_plans', {
+export const plans = pgTable('counter_batch_plans', {
   number: serial('number').primaryKey(),
   operationId: text('operation_id').notNull().unique(),
   fingerprint: text('fingerprint').notNull(),

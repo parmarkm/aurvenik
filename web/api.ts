@@ -1,3 +1,4 @@
+import type { BatchAllocation, StockChange } from '../shared/stock'
 import type { StaffSession } from '../shared/staff'
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { BatchBook, BatchPlan, BatchInput, OutletReceiptInput } from '../shared/batches'
@@ -37,6 +38,8 @@ export const staffSignIn = (username: string, password: string) =>
   request<StaffSession>('/staff/sign-in', { username, password })
 export const staffSignOut = () => request<StaffSession>('/staff/sign-out', {})
 
+export const reserveStock = (input: StockChange) =>
+  request<{ command: string; allocation: BatchAllocation[] }>('/api/stock/reservation', input, 'PUT')
 export const checkout = (input: Checkout) => request<Sale>('/api/checkout', input)
 export const today = () => request<SalesSummary>('/api/sales/today')
 export const status = () => request<{assistant: boolean}>('/api/status')

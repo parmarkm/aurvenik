@@ -63,6 +63,10 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
         Do not collect cash again.</p>
       <button className="primary" onClick={order.pay}><RotateCw size={18}/> Retry checkout</button>
     </Modal>
+    case 'stock-rejected': return <Modal title="Check outlet stock" close={close}>
+      <p>Stock is no longer available for this order. Review its quantities before trying again.</p>
+      <button className="primary" onClick={close}>Review order</button>
+    </Modal>
     case 'rejected': return <Modal title="Checkout rejected" close={close}>
       <p>Check today’s sales and reconcile any cash received before trying again.</p>
       <button className="primary" onClick={close}>Dismiss</button>

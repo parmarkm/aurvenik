@@ -115,13 +115,13 @@ export function HeldOrders(props: Props) {
   const [show, open] = useComposer(props.receive ? 'hold' : undefined)
   // Only the cart instance handles recovery, even on a narrow screen.
   const [restore, recover] = useState(() => props.receive && !!pendingHold())
-  const ready = props.order.payment === 'editing' && !props.order.receipt
+  const ready = props.order.payment === 'editing' && !props.order.receipt && !props.order.stockBusy
   function close() {
     recover(false)
     open(false)
   }
   return <>
-    <button aria-label="Held orders" className="secondary hold-button" onClick={() => open(true)}>
+    <button aria-label="Held orders" className="secondary hold-button" disabled={props.order.stockBusy} onClick={() => open(true)}>
       <Bookmark size={17}/><span>Held orders</span>
     </button>
     {ready && (show || restore) && <Manager {...props} close={close}/>}

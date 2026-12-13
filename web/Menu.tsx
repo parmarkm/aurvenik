@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
 import { SearchBox } from './SearchBox'
 import { Photo } from './Photo'
+import type { ProductStock } from '../shared/stock'
 import type { MenuProduct } from '../shared/products'
 import { OrderAssistant } from './OrderAssistant'
 import type { Order } from './order'
@@ -13,14 +14,19 @@ const icons = new Map([
   ['Drinks', Coffee], ['Bakery', Croissant], ['Meals', Sandwich], ['Desserts', CakeSlice],
 ])
 
+function StockLabel({ stock }: { stock: ProductStock }) {
+  return <small className="block">{stock.bakery + stock.outlet} available · {stock.outlet} outlet · {stock.bakery} bakery</small>
+}
+
 function Tile({ item, order }: { item: MenuProduct; order: Order }) {
   const count = order.lines.find(line => line.productId === item.id)?.quantity
+  const stock = order.menu.data.stock?.[item.id]
   return <button className="tile" aria-label={'Add ' + item.name}
-    disabled={count === 99 || (!count && order.items.length >= 100)} data-selected={!!count} onClick={() => order.change(item.id, 1)}>
+    disabled={order.stockBusy || order.heldStock || stock?.outlet === 0 || count === 99 || (!count && order.items.length >= 100)} data-selected={!!count} onClick={() => order.change(item.id, 1)}>
     <Photo id={item.id} name={item.name}/>
     {count && <span className="badge">{count}</span>}
     <span className="tile-caption">
-      <span><strong>{item.name}</strong><span className="price">{money(item.price)}</span></span>
+      <span><strong>{item.name}</strong><span className="price">{money(item.price)}</span>{stock && <StockLabel stock={stock}/>}</span>
       <span className="add"><Plus size={18} strokeWidth={2.2}/></span>
     </span>
   </button>
@@ -74,6 +80,9 @@ export function Menu({ order, showCart, ...props }: MenuProps) {
 
   return <section className="menu" aria-label="Menu">
     <OrderTools order={order} search={search} change={setSearch} {...props}/>
+    {order.stock.error && <p role="alert">{order.stock.error}</p>}
+    {order.stock.pending && <button className="secondary" disabled={order.stock.busy} onClick={order.stock.retry}>Retry stock update</button>}
+    {order.heldStock && <p>This held order has reserved stock. Check out or return it to Held orders.</p>}
     <Categories items={available} selected={selected} select={setSelected}/>
     {order.items.length >= 100 && <p>Limit reached. Remove an item to add another product.</p>}
     <div className="tiles">

@@ -1,3 +1,4 @@
+import { forgetStockCart, reservedCart, useStockReservation } from './useStockReservation'
 import { staffStorageKey } from './staff-storage'
 import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
@@ -16,7 +17,7 @@ const key = 'aurvenik.pending.cash.v1'
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
   const stored = sessionStorage.getItem(staffStorageKey(key))
   if (stored) return checkoutSchema.parse(JSON.parse(stored))
-  return heldDraft() ?? { items: [], service, menuRevision, operationId: newId() }
+  return heldDraft() ?? reservedCart() ?? { items: [], service, menuRevision, operationId: newId() }
 }
 
 function adjust(order: Checkout, productId: string, by: number): Checkout {
@@ -33,7 +34,7 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
   return { ...item, name, price, active }
 }
 
-type Payment = 'checking' | 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale' | 'unavailable'
+type Payment = 'checking' | 'editing' | 'stock-rejected' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale' | 'unavailable'
 
 function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {
   const storage = staffStorageKey(key)
@@ -49,9 +50,9 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
       sessionStorage.removeItem(storage)
       saved(paid)
     } catch (err) {
-      if (err instanceof ApiError && [400, 409, 412].includes(err.status)) {
+      if (err instanceof ApiError && [400, 409, 412, 422].includes(err.status)) {
         sessionStorage.removeItem(storage)
-        setPayment(err.status === 412 && !order.claimId ? 'stale' : 'rejected')
+        setPayment(err.status === 422 ? 'stock-rejected' : err.status === 412 && !order.claimId ? 'stale' : 'rejected')
       } else setPayment('retry')
     } finally {
       sending.current = false
@@ -105,7 +106,11 @@ function useBasket(defaultService: Checkout['service'], menu: MenuState) {
   const [order, setOrder] = useState(() => initialOrder(defaultService, menu.data.revision))
   const [held, setHeld] = useState<Held>()
   const resumed = held?.operationId === order.operationId ? held : undefined
-  const release = () => setOrder(initialOrder(defaultService, menu.data.revision))
+  const release = () => {
+    if (menu.data.stock) menu.refreshStock()
+    forgetStockCart()
+    setOrder(initialOrder(defaultService, menu.data.revision))
+  }
   const payment = usePayment(order, release, resumed)
   function resume(item: Held) {
     if (order.items.length || resumed || payment.payment !== 'editing') return
@@ -129,9 +134,22 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const { order, setOrder, payment, ...holds } = useBasket(defaultService, menu)
   const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
   const lines = order.items.map(priceLine)
-  const change = (productId: string, by: number) => setOrder(previous => adjust(previous, productId, by))
+  const stock = useStockReservation(target => { setOrder(target); menu.refreshStock() }, menu.refreshStock)
+  const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
+  const heldStock = !!holds.resumed && tracks(holds.resumed.items)
+  const stockBusy = stock.busy || !!stock.pending
+  const checkoutBlocked = stockBusy
+  function change(productId: string, by: number, scan?: number) {
+    if (stockBusy || heldStock) return
+    if (tracks(order.items) || menu.data.stock?.[productId]) {
+      stock.apply(adjust(order, productId, by), scan)
+      return
+    }
+    setOrder(previous => adjust(previous, productId, by))
+  }
   const apply = (base: Checkout, target: Basket) => {
-    if (payment.payment !== 'editing') return
+    if (payment.payment !== 'editing' || stockBusy || heldStock || base !== order) return
+    if (tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }); return }
     setOrder(previous => previous === base ? { ...previous, ...target } : previous)
   }
   const setService = (service: Checkout['service']) => setOrder({ ...order, service })
@@ -140,7 +158,7 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
     ...order, ...payment, ...holds, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
     amount: sum(lines), change, setService,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    draft: order, apply, clear: () => apply(order, { items: [], service: order.service }),
+    draft: order, apply, stock, stockBusy, heldStock, checkoutBlocked, clear: () => apply(order, { items: [], service: order.service }),
   }
 }
 

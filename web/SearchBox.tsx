@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ScanBarcode, X } from 'lucide-react'
 import { BasketError } from '../shared/basket'
+import { planNumber } from '../shared/planCode'
 import { findScanned } from '../shared/scan'
 import type { Order } from './order'
 
@@ -21,11 +22,17 @@ function useSearchShortcut() {
 }
 
 function scanItem(order: Order, barcode: string) {
-  const item = findScanned(order.menu.data.products, barcode)
+  const batch = planNumber(barcode.trim())
+  const tracked = batch && Object.entries(order.menu.data.stock ?? {})
+    .find(([, stock]) => stock.batches.some(row => row.number === batch))
+  const item = batch ? order.menu.data.products.find(product => tracked && product.id === tracked[0] && product.active)
+    : findScanned(order.menu.data.products, barcode)
+  if (!item) throw new BasketError('No produced batch matches this barcode.')
   const count = order.items.find(line => line.productId === item.id)?.quantity ?? 0
   if (count >= 99) throw new BasketError('This item is already at the limit of 99.')
   if (!count && order.items.length >= 100) throw new BasketError('Limit of 100 items reached.')
-  order.change(item.id, 1)
+  order.change(item.id, 1, batch)
+  if (order.menu.data.stock?.[item.id]) return 'Checking outlet stock for ' + item.name
   return 'Added ' + item.name + ' · ' + (count + 1) + ' in order'
 }
 
@@ -40,7 +47,7 @@ function useScan({ order, value, change }: Props) {
     change(text)
   }
   function scan() {
-    if (!value || order.payment !== 'editing') return
+    if (!value || order.payment !== 'editing' || order.stockBusy || order.heldStock) return
     try {
       set({ error: false, text: scanItem(order, value) })
       change('')

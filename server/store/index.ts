@@ -7,6 +7,8 @@ import { MenuError, type MenuData, type MenuProduct } from '../../shared/product
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { batchStore, createBatches } from './batches'
+import { settleStock, stockStore } from './stock'
+import { createStock } from './stockRows'
 import { createHolds } from './holdRows'
 import { completeHold, heldStore } from './holds'
 import { createLogos, logoStore } from './logos'
@@ -93,13 +95,14 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
     const now = clock()
     await completeHold(tx, operationId, now, input.claimId)
     const receipt = makeReceipt(input, now, await readMenu(tx))
+    const batches = await settleStock(tx, input, calendar.format(now))
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
       operationId,
       fingerprint: key,
       businessDay: calendar.format(now),
-      receipt: { ...receipt, receiptInfo: snapshot },
+      receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
     }).returning()
     if (!row) throw new Error('Missing receipt after checkout.')
     return readSale(row)
@@ -122,6 +125,7 @@ async function initialize(db: PgliteDatabase) {
   await createHolds(db)
   await createRecipes(db)
   await db.execute(createBatches)
+  await db.execute(createStock)
   await db.execute(createLogos)
 }
 
@@ -141,7 +145,8 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     menu: menuStore(db),
     recipes: recipeStore(db),
     batches: batchStore(db, () => calendar.format(clock()), clock),
-    holds: heldStore(db, clock, saleExists),
+    holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
+    stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),
     close: () => client.close(),

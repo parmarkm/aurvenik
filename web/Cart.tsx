@@ -1,3 +1,5 @@
+import { planCode } from '../shared/planCode'
+import type { BatchAllocation } from '../shared/stock'
 import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
@@ -17,18 +19,20 @@ function Service({order}: {order: Order}) {
   </div>
 }
 
-function Line({ line, change }: {line: Order['lines'][number]; change: Order['change']}) {
+function Line({ line, change, locked, batches }: {batches: BatchAllocation[]; line: Order['lines'][number]; change: Order['change']; locked: boolean}) {
   const { productId, name, quantity, price } = line
   return <li className="order-line">
     <Photo id={productId} name={name}/>
-    <span className="line-name">{name}{!line.active && <small className="block archived-note">Archived</small>}</span><b>{money(price * quantity)}</b>
+    <span className="line-name">{name}{!line.active && <small className="block archived-note">Archived</small>}{batches.length > 0 && <small className="block">
+      {batches.map(batch => planCode(batch.batch) + ' × ' + batch.quantity).join(', ')}
+    </small>}</span><b>{money(price * quantity)}</b>
     <div className="quantity">
-      <button aria-label={'Decrease ' + name} onClick={() => change(productId, -1)}><Minus/></button>
+      <button aria-label={'Decrease ' + name} disabled={locked} onClick={() => change(productId, -1)}><Minus/></button>
       <strong>{quantity}</strong>
-      <button aria-label={'Increase ' + name} disabled={!line.active || quantity === 99}
+      <button aria-label={'Increase ' + name} disabled={locked || !line.active || quantity === 99}
         onClick={() => change(productId, 1)}><Plus/></button>
     </div>
-    <button className="remove" onClick={() => change(productId, -quantity)}
+    <button className="remove" disabled={locked} onClick={() => change(productId, -quantity)}
       aria-label={'Remove ' + name}><Trash2 size={16}/></button>
   </li>
 }
@@ -44,7 +48,7 @@ function EmptyCart() {
 function Clear({ order }: { order: Order }) {
   const [show, setShow] = useState(false)
   return <>
-    <button className="clear" disabled={!order.count} onClick={() => setShow(true)}><Trash2 size={16}/>Clear</button>
+    <button className="clear" disabled={!order.count || order.stockBusy || order.heldStock} onClick={() => setShow(true)}><Trash2 size={16}/>Clear</button>
     {show && <Modal title="Clear this order?" close={() => setShow(false)}>
       <p>All items will be removed from the current order.</p>
       <div className="actions">
@@ -78,7 +82,7 @@ function CartFooter({ order, enabled }: BasketProps) {
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
     <div className="cart-actions">
       <HeldOrders receive order={order} enabled={enabled}/>
-      <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable}>
+      <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable || order.checkoutBlocked}>
         Charge<ArrowRight size={20}/>
       </button>
     </div>
@@ -96,7 +100,7 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
     <Service order={order}/>
     {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
-      {order.lines.map(line => <Line line={line} change={order.change} key={line.productId}/>)}
+      {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy || order.heldStock} key={line.productId}/>)}
     </ul> : <EmptyCart/>}
     <CartFooter order={order} enabled={enabled}/>
   </aside>

@@ -1,0 +1,19 @@
+import { sql } from 'drizzle-orm'
+import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
+import type { BatchAllocation, StockChange } from '../../shared/stock'
+
+export const stockOrders = pgTable('counter_stock_orders', {
+  orderId: text('order_id').primaryKey(),
+  state: text('state').$type<'open' | 'sold' | 'cancelled'>().notNull(),
+  change: jsonb('change').$type<StockChange>().notNull(),
+  allocation: jsonb('allocation').$type<BatchAllocation[]>().notNull(),
+})
+
+export const createStock = sql`
+  CREATE TABLE IF NOT EXISTS counter_stock_orders (
+    order_id text PRIMARY KEY,
+    state text NOT NULL,
+    change jsonb NOT NULL,
+    allocation jsonb NOT NULL
+  )
+`

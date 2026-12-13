@@ -68,7 +68,7 @@ function Preview({ order, target, reset }: { order: Order; target: Basket; reset
     <div className="review-total"><span>New total</span><strong>{money(sum(lines))}</strong></div>
     <div className="actions">
       <button className="secondary" onClick={reset}>Cancel</button>
-      <button className="primary" disabled={order.payment !== 'editing'} onClick={() => {
+      <button className="primary" disabled={order.payment !== 'editing' || order.stockBusy || order.heldStock} onClick={() => {
         order.apply(order.draft, target)
         reset()
       }}><CheckCircle2 size={18}/>Apply to order</button>

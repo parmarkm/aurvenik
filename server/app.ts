@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
+import { StockError, stockChangeSchema } from '../shared/stock'
 import { checkoutSchema } from '../shared/contracts'
 import { BasketError } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
@@ -18,7 +19,8 @@ import { registerSettings } from './settings'
 import { registerStaff, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
-type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos'> & { logos?: LogoStore }
+type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos' | 'stock'>
+  & { logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock'] }
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -47,6 +49,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof RecipeError || error instanceof BatchError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof ReceiptLookupError) return reply.code(422).send({ message: error.message })
@@ -57,6 +60,15 @@ function protectRequests(app: FastifyInstance) {
   })
 }
 
+function registerStock(app: FastifyInstance, { stock }: Store) {
+  if (!stock) return
+  app.put('/api/stock/reservation', async request => {
+    const input = stockChangeSchema.safeParse(request.body)
+    if (!input.success) throw new StockError('Check the reservation and quantities.')
+    return stock.reserve(input.data)
+  })
+}
+
 export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
@@ -64,7 +76,12 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
-  app.get('/api/menu', async () => store.menu.read())
+  registerStock(app, store)
+  app.get('/api/menu', async () => {
+    const menu = await store.menu.read()
+    const stock = await store.stock?.read()
+    return stock ? { ...menu, stock } : menu
+  })
   app.put('/api/menu', async (request, reply) => {
     const input = menuEditSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)

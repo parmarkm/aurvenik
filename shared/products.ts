@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import type { CounterStock } from './stock'
 import type { Product } from './contracts'
 
 export type MenuProduct = Product & { active: boolean; barcode?: string }
-export type MenuData = { revision: number; products: MenuProduct[] }
+export type MenuData = { revision: number; products: MenuProduct[]; stock?: CounterStock }
 
 export class MenuError extends Error {
   constructor(message: string, readonly statusCode: 400 | 409 | 412) {

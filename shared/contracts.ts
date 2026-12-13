@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { BatchAllocation } from './stock'
 import type { ReceiptInfo } from './settings'
 
 // All prices and totals are integer paise.
@@ -22,6 +23,7 @@ export type Checkout = z.infer<typeof checkoutSchema>
 export type OrderItem = Checkout['items'][number]
 export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
 export type Sale = {
+  batches?: BatchAllocation[]
   receiptInfo?: ReceiptInfo
   operationId: string
   number: number

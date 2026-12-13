@@ -44,3 +44,11 @@ This is the batch-quantity workflow for the trusted local demo. Staff accounts a
 ## Staff accounts increment
 
 v0.1.25 adds configurable staff accounts and server-enforced production, dispatch, outlet acceptance and checkout permissions. See [staff account setup and checks](staff-accounts.md). The configured staff mode is available for a local practice shift. Live network deployment and the later approval workflows still require their own verification.
+
+## POS reservations and deductions
+
+v0.1.26 tracks POS stock for products with saved batch plans. Unrelated menu products keep their existing checkout flow. The menu shows total available, outlet available and bakery available. A batch barcode scan reserves one unit of that batch. A menu add or an approved AI cart change uses earliest available expiry first. A sale records its batch allocations. Cash confirmation rechecks the reservation and expiry, then saves the sale and deduction in one transaction.
+
+Test two POS tabs against one outlet unit. The first successful add removes that unit from availability. Clear the winning cart to release it, then scan and sell from the other cart. A repeated checkout returns the original receipt. A held order retains reserved units until checkout or discard. To change a held order backed by reserved stock, discard it and create a new order.
+
+Unconfirmed cart changes recover in the same browser tab under the same account. Clear an order before abandoning the tab. The app does not automatically expire stock reservations or offer recovery for a lost tab in this increment. Replenishment requests and individual unit transfer tracking remain pending.

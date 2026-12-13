@@ -6,6 +6,7 @@ import type { MenuData } from '../../shared/products'
 import { checkClaim, claims, cleared } from './holdClaims'
 import { find, holds, type Terminal } from './holdRows'
 import { kitchenTicket, ticketLines } from './holdTickets'
+import { cancelStock, checkStock } from './stock'
 import { readMenu } from './products'
 
 type Transaction = Pick<PgliteDatabase, 'select' | 'update'>
@@ -48,7 +49,7 @@ function checkedLines(input: HoldInput, menu: MenuData) {
   return lines
 }
 
-async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: SaleExists) {
+async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   const parsed = holdInputSchema.safeParse(input)
   if (!parsed.success) throw new HoldError('Check the order name, items and quantities.', 400)
   const data = parsed.data
@@ -62,6 +63,7 @@ async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: Sa
     if (await sold(tx, operationId)) throw closed('completed')
     const [duplicate] = await tx.select().from(holds).where(eq(holds.activeLabel, activeLabel))
     if (duplicate) throw new HoldError('Another order is using that name. Choose a different name.', 409)
+    if (day) await checkStock(tx, operationId, data.items, day(clock()))
     const lines = checkedLines(data, await readMenu(tx))
     const held: Held = { ...data, createdAt: clock().toISOString() }
     await tx.insert(holds).values({
@@ -102,18 +104,21 @@ async function ticket(db: PgliteDatabase, operationId: string) {
   return kitchenTicket(await find(db, operationId))
 }
 
-async function discard(db: PgliteDatabase, operationId: string, clock: Clock) {
+async function discard(db: PgliteDatabase, operationId: string, clock: Clock, stock: boolean) {
   checkId(operationId)
-  await db.transaction(tx => closeHold(tx, operationId, 'discarded', clock()))
+  await db.transaction(async tx => {
+    await closeHold(tx, operationId, 'discarded', clock())
+    if (stock) await cancelStock(tx, operationId)
+  })
   return { operationId }
 }
 
-export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists) {
+export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   return {
     list: () => list(db),
     ticket: (operationId: string) => ticket(db, operationId),
-    hold: (input: HoldInput) => hold(db, input, clock, sold),
-    discard: (operationId: string) => discard(db, operationId, clock),
+    hold: (input: HoldInput) => hold(db, input, clock, sold, day),
+    discard: (operationId: string) => discard(db, operationId, clock, !!day),
     ...claims(db, clock),
   }
 }
