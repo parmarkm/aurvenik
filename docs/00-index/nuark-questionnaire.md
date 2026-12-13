@@ -11,7 +11,7 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | What do you sell? | Cakes made to order. Cookies, cakes and pastries made in batches. Cold drinks bought for resale. |
 | Who does what during a busy shift? | Barista takes orders and collects payment. Bakery chef prepares. The form cuts off after “Bakery Chef, He”. The follow-up clarified that the chef or helper packages, and the helper or barista can pack outlet items. |
 | How do customers pay? | Cash, UPI, card, split payments and advances. Pay later was unchecked. |
-| When does the business day end and what must match? | The form says “08 Hours till 23:00 hours”. Exact hours and trading-day cutoff remain open. Night reconciliation was confirmed in follow-up. |
+| When does the business day end and what must match? | The form says “08 Hours till 23:00 hours”. Trading-day rules and the cutoff are configurable. Night reconciliation was confirmed in follow-up. |
 | What should Aurvenik fix first? | Connect production with sales and reduce waste. |
 
 ## Order walkthrough from the questionnaire
@@ -21,7 +21,7 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | What did the customer ask for and when was it due? | The response listed sources: counter, Zomato, Swiggy, phone and pre-orders. No single order or due time was supplied. |
 | Who accepts the order and how is it received? | Barista or through an app. |
 | When should stock change? | “Daily - Night”. The follow-up clarified that movements update as recorded and physical reconciliation happens at night. |
-| When is money collected and how is an amount owed tracked? | Immediate payment for counter orders. Scan packaged items such as bread and cookies, or select items such as coffee, cakes, pastries and muffins. Handling advance balances remains to be reviewed. |
+| When is money collected and how is an amount owed tracked? | Immediate payment for counter orders. Scan packaged items such as bread and cookies, or select items such as coffee, cakes, pastries and muffins. Advance and balance due timing are configurable. |
 | What if the customer cancels? | Coffee already made is wasted. Some other items may be resold. |
 | How do you know the order is done? | Served or handed over at the outlet, handed to the delivery partner, or delivered by staff. |
 | What would you ask AI to do? | The question was unclear on the form. Follow-up established background forecasting, live MIS and AI-assisted campaigns as requirements. |
@@ -68,8 +68,8 @@ The answers to this round are recorded below.
 | 1 | Pick earliest expiry first by default. Record the actual batch when it differs. Support sales by piece and by box. |
 | 2 | Chef receives ingredients and packaging. Deduct inputs when the batch or item goes into production. Owner or Executive Chef approves disposal of unused ingredients before discard. |
 | 3 | Chef records in progress, expected ready time and actual output. |
-| 4 | Barista handles closing reconciliation with the app. Cover cash, UPI, card, advances and refunds. A second sign-off is required. Cutoff and second signer are open. |
-| 5 | Record amount, reason, method and payment reference when available for full and partial refunds. Exact timing of advance and balance collection is open. |
+| 4 | Barista handles closing reconciliation with the app. Cover cash, UPI, card, advances and refunds. A second sign-off is required. Trading day, cutoff and second signer are configurable. |
+| 5 | Record amount, reason, method and payment reference when available for full and partial refunds. Advance and balance collection timing are configurable. |
 | 6 | Barista or owner updates availability. Which channels start with manual entry or integration is open. |
 | 7 | Capture customer details when placing orders, including online orders. Available historical records for forecasting are open. |
 | 8 | Cover all channels in the design. First campaign and priority events are deferred. |

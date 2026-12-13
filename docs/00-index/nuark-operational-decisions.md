@@ -55,10 +55,15 @@ Check ingredient and packaging availability. For croissants, base the earliest r
 
 When a revised batch ready time falls after a promised pickup, flag the affected orders for the barista and show both times. The barista contacts the customer to agree on a revised pickup time. If the customer declines or cannot be reached, the barista handles the order case by case. The Executive Chef or an admin can approve an advance refund when an order is cancelled. Once approved, the barista can issue the refund and record that the money was returned. Refund to the original payment method by default. Record an exception when a different method is used.
 
+## Configurable operating settings
+
+- Configure how the trading day is defined and its cutoff. Use the configured trading day consistently for sales, reporting and reconciliation.
+- Configure who can provide the required second sign-off at closing. The barista submits the count and a second authorized person signs off.
+- Configure when the advance is due and when the remaining balance is due. Staff see the applicable terms when taking the order.
+
 ## Open decisions
 
-- Trading-day cutoff and who provides the required second sign-off.
-- How repacking pieces into boxes changes stock, and when advances and balances are collected.
+- How repacking pieces into boxes changes stock.
 - Production planning inputs for ingredients, packaging, capacity and lead times.
 - Delivery-platform entry and integration scope, historical imports, and the order of campaign channel rollout.
 - Technical design, deployment and hardware details follow the operational review.
