@@ -6,6 +6,8 @@ Aurvenik will run one food business with two or three people. A cashier should b
 
 **Build one feature at a time. Give the coding assistant one independently testable behavior at a time.** Each new business action needs equivalent [screen and AI workflows](00-index/working-agreement.md) that share the same operation and leave the same result.
 
+See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md) for the agreed workflows and longer-term AI requirements.
+
 ## What success looks like
 
 - **Service continues without internet.** The local server, network and printers stay available. If the server becomes unreachable, show which actions are unconfirmed. Recover their status before offering a retry.

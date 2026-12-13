@@ -1,0 +1,44 @@
+# Nu’Ark operational decisions and product requirements
+
+Recorded 13 December 2026 from the completed operations questionnaire and subsequent discussion. This document records the operating rules for product design. Proposed behavior and open questions are marked below.
+
+## Business context
+
+- Bakery production happens in the basement. The café and sales outlet are on the ground floor. Staff work staggered shifts.
+- The bakery chef produces batches. The chef or helper handles packaging, and the helper or barista can pack items for the outlet.
+- Orders include dine-in, takeaway, delivery, phone orders, pre-orders and wholesale. Zomato and Swiggy are part of the operation. Payments include cash, UPI, card, split payments and advances.
+- The first priority is connecting production with sales to reduce waste.
+
+## Agreed stock and order rules
+
+1. **Production and identification.** The chef records actual output and enters shelf life or expiry at production. Every sellable item carries a barcode. Support a unique code per unit and a shared batch code with a quantity. Preserve batch and expiry across locations.
+2. **Dispatch and receiving.** The chef or helper may record dispatch downstairs. Track dispatched quantities as in transit until received. At the outlet the barista or helper records what physically arrived. Receiving works directly from bakery stock when dispatch was skipped. Staff can scan, type a barcode or short code, or select the item or batch and enter a quantity. A repeated entry for the same operation must avoid a duplicate stock movement.
+3. **Sellable stock.** Bakery stock is visible to the outlet so staff can fetch it. Staff must record receipt at the outlet before that stock can be sold. Expired stock is blocked at both locations. A date-only expiry is valid through the end of the stated local date. An explicit expiry time takes effect at that time.
+4. **Reservations.** The first successful addition to an order reserves the available outlet quantity immediately. Another order cannot claim it. A completed sale deducts it once. Removing or cancelling it releases eligible untouched stock. Prepared or damaged items follow the waste process. Open reservations remain visible at shift close. Recheck expiry before fulfilment. For advance or custom orders, staff decide case by case whether they can confirm or need the chef to check. A future production commitment can be tracked until physical stock is available to assign.
+5. **Closing and carryover.** Count stock by location at night and reconcile expected stock, physical counts, sales, reservations, outstanding transfers and documented waste. Saleable leftovers stay where they are and carry forward. Flag and report every unexplained shortage. The owner or Executive Chef resolves it from an admin account, with the original count and outcome preserved.
+6. **Wastage and disposal.** Staff capture photo evidence on a phone or a camera connected to the POS, with item or batch, quantity and reason. The owner or Executive Chef declares wastage from an admin account before disposal. Expired stock remains visible in the physical count until disposed of, with zero sellable quantity. Documented waste and unexplained shortages appear separately.
+
+### First operational example
+
+Produce 10, receive 7 upstairs and sell 5. Before any other activity, closing should show 5 sold, 2 available upstairs and 3 downstairs. If the outlet counts one instead of two, show one documented waste only when supported by the waste record, or one flagged shortage if unexplained. If two orders compete for the last available unit, only the first successful addition reserves it.
+
+## Live MIS, forecasting and AI
+
+- Live MIS updates from operational changes throughout the shift. The background forecast revisits material changes in demand and supply and recommends quantities and production times by product. The chef reviews and decides what to produce. Actual output creates stock.
+- Base the forecast on what the café sells, confirmed orders and due times, and what the business wants to sell or promote. Account for unreserved stock, expiry, existing production, sales by channel, stockouts and waste. Compare weekday, month, season and year, with holidays, movable festivals, wedding seasons, local events, closures, promotions and customer occasions such as birthdays and anniversaries. Support additional useful signals as evidence accumulates.
+- Preserve timestamped history tied to stable product, order, batch and location records. Retain the reasoning, inputs and freshness of forecasts and compare them with the chef’s decisions and actual results. Keep confirmed orders separate from forecast demand and avoid counting them twice.
+- The operational database supplies exact counts and outcomes through validated business operations. Retrieval-augmented generation (RAG) supplies context such as chef notes, campaign plans and event reviews. AI explains recommendations using both. Manual and AI workflows share validation and approval rules.
+
+## Customers and campaigns
+
+- Include customer profiles, order history, optional customer-provided occasion dates, contact preferences and marketing permissions. Support anonymous walk-in sales.
+- Design for AI to plan audiences, draft and schedule promotional content, run approved campaigns and measure results. Planned campaigns feed production forecasts. Available stock, shelf life and capacity inform the offer. Record campaign timing, products, channels, offers and attributable orders.
+- Future channels include WhatsApp Business and Instagram. Design for WhatsApp promotional messages with opt-ins and approved templates where required, and supported Instagram publishing. Paid ads, budgets, messaging capabilities and channel permissions need review when implementing. The owner reviews outbound campaigns before they run.
+
+## Open decisions
+
+- Who performs each closing count across staggered shifts, and the exact trading-day cutoff.
+- How the outlet chooses a batch for loose items, including the proposed earliest-expiry-first default and how staff record a different physical pick.
+- Production planning inputs for ingredients, packaging, capacity and lead times.
+- Delivery-platform entry and integration scope, historical imports, and the order of campaign channel rollout.
+- Technical design, deployment and hardware details follow the operational review.
