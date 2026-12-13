@@ -6,7 +6,7 @@ The first trial follows one bakery batch through production, outlet receiving, s
 | --- | --- | --- |
 | Chef receives ingredients and starts production | Product, recipe and available ingredients and packaging | Inputs deducted once when production starts. The batch shows in progress and an expected ready time. |
 | Chef records 10 actual units | Production record, barcode choice and expiry | 10 in the bakery. Outlet sellable quantity is still zero. |
-| Barista or helper receives 7 upstairs | Barcode or manual batch receipt. Dispatch is optional. | 7 sellable upstairs and 3 downstairs. Repeating a receipt does not add stock twice. |
+| Chef or helper dispatches 7, then outlet staff accept 7 | Match the physical count to the dispatch using a barcode or manual entry. | 7 sellable upstairs and 3 downstairs. Repeating a receipt does not add stock twice. |
 | Barista sells 5 | Unexpired outlet stock and order reservations | 5 sold, 2 available upstairs and 3 downstairs. Competing orders cannot both reserve the same last unit. |
 | Record waste if needed | Photo, reason, quantity and approval | If an admin declares one outlet unit waste, 1 remains upstairs and 1 is documented waste. An unexplained missing unit instead appears as a flagged shortage. |
 | Barista reconciles and obtains second sign-off | Physical counts by location, sale and payment records, waste and pending movements | Compare counted and expected quantities and review cash, UPI, card, advances and refunds. Carry eligible leftovers forward in their current location. |
@@ -24,4 +24,4 @@ See the [Production to POS build brief](production-pos-build.md) for the impleme
 - Production and POS are the initial build scope. Both use one shared Aurvenik instance and a common stock record. Authorized staff can connect from different physical locations, including remotely. Hosting, connectivity loss behavior and backup arrangements are still open.
 - Use generic scanners, printers and cameras where supported by the device and browser. Preserve typed barcode and manual quantity entry. Test actual peripherals during the practice shift.
 - The owner will provide the trial product, recipe and other business data directly in Aurvenik. The practice workflow must include in-app setup before the first batch starts.
-- Verify that production and POS can sign in from separate devices, that receiving updates the shared outlet quantity, and that two POS sessions cannot reserve the same last piece.
+- Verify that Chef, Cashier and Executive Chef or Owner can sign in with separate accounts and that role permissions apply on separate devices, that receiving updates the shared outlet quantity, and that two POS sessions cannot reserve the same last piece.

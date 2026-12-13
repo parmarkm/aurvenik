@@ -32,11 +32,11 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | --- | --- |
 | Who makes, packs and moves stock? | The chef records actual output. The chef or helper packages. The helper or barista can pack outlet items. The barista or helper records receipt upstairs. |
 | Can staff sell stock still downstairs? | Staff can see it and fetch it. Record what arrived at the outlet before selling it. |
-| Must both sides scan each piece? | Sales items need a barcode. Support an individual code or shared batch code with quantity. Scan, type a code or enter a quantity. Bakery dispatch is optional. Receipt at the outlet updates sellable stock. |
+| Must both sides scan each piece? | Sales items need a barcode. Support an individual code or shared batch code with quantity. Scan, type a code or enter a quantity. Dispatch and outlet acceptance are both required. Individual and bulk tracking apply to transfers. At POS, one batch barcode scan reserves one unit. |
 | What happens when two orders need the last piece? | The first successful addition reserves it until removed, cancelled or sold. |
 | How are night counts, shortages and waste handled? | Count both locations. Flag unexplained shortages for the owner or Executive Chef. Record waste with photo evidence from a phone or POS camera. An admin declares waste before disposal. |
 | Where do leftovers go and what happens at expiry? | Carry forward at the same location. Expiry follows the batch or item and blocks sale at either location. Count expired items until admin records disposal. |
-| Should checkout choose the earliest expiry, and what should packaging labels identify? | Both batch and individual tracking are supported. Earliest-expiry-first and the procedure for recording a different physical pick remain proposed. Pack conversions were raised and remain open. |
+| Should checkout choose the earliest expiry, and what should packaging labels identify? | Use a batch barcode at POS and record the actual batch picked. Earliest expiry is the default. Pack conversions were raised and remain open. |
 | Who confirms advance or custom orders? | Decide case by case based on the order. Staff can confirm or ask the bakery to check. |
 | What should drive the production plan? | What the café sells, orders received and what it wants to sell. Live MIS and continuous background forecasting combine sales history, seasons, movable festivals, wedding seasons, holidays, customer occasions, promotions, stockouts and waste. |
 | What should AI do with customer and marketing data? | Support customer records and future WhatsApp and Instagram campaigns. Connect campaign plans and results with demand, sellable stock and production. |
@@ -74,5 +74,7 @@ The answers to this round are recorded below.
 | 7 | Capture customer details when placing orders, including online orders. Available historical records for forecasting are open. |
 | 8 | Cover all channels in the design. First campaign and priority events are deferred. |
 | 9 | Agreed to trial one batch through production, outlet receipt, sale, waste if needed and night reconciliation. |
+
+The follow-up confirmed separate Chef, Cashier and Executive Chef or Owner accounts and permissions. Cashiers can see bakery quantities and request replenishment.
 
 See the [practice shift](nuark-practice-shift.md) for dependencies and expected results.

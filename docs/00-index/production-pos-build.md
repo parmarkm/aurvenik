@@ -5,7 +5,7 @@ The first release sequence implements the [agreed practice shift](nuark-practice
 | Order | Deliverable | Acceptance check |
 | --- | --- | --- |
 | 1 | Record actual output from a saved batch plan. Show expected ready time, expiry and actual quantity. | Completing a plan for 14 with 10 good units creates 10 downstairs and zero upstairs. Retrying returns the same result. Old plans open without creating stock. |
-| 2 | Record outlet receipts against a produced batch. Support typed or scanned batch codes and quantity entry. Add optional dispatch as a related operation. | Receive 7 of 10. Another device sees 7 upstairs and 3 downstairs. Retrying the same receipt does not add another 7. A second intentional receipt can move remaining stock. |
+| 2 | Record outlet receipts against a produced batch. Support typed or scanned batch codes and quantity entry. Require bakery dispatch and outlet acceptance as separate operations. | Receive 7 of 10. Another device sees 7 upstairs and 3 downstairs. Retrying the same receipt does not add another 7. A second intentional receipt can move remaining stock. |
 | 3 | Connect tracked products to POS reservations, cancellation and checkout. | The first cashier to add the last eligible unit reserves it. Checkout consumes the reservation once. Cancellation releases eligible stock. Bakery and expired units are blocked. |
 | 4 | Record photo-backed waste, reconcile both locations and obtain second sign-off. | The baseline closes with 5 sold, 2 upstairs and 3 downstairs. A documented waste and an unexplained shortage appear as distinct outcomes. |
 
@@ -13,7 +13,7 @@ The first release sequence implements the [agreed practice shift](nuark-practice
 
 The server owns stock and reservations. Each business action validates and saves the movement and its outcome together. A retry carries the same operation ID and returns the original outcome. Separate sessions see the same availability. During an interrupted request, the UI must recover the outcome before implying it succeeded or encouraging a new write.
 
-Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track optional dispatch and a physical outlet receipt separately. Persist the actual batch picked. Start with batch quantities for the first demonstration and preserve the agreed option for individually tracked barcodes in the full workflow.
+Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
 ## Dependencies and limits of the first increment
 
@@ -33,4 +33,4 @@ Each saved plan has one completion. Repeating the same confirmed quantity return
 
 In Batches, open a completed plan by selecting it or scanning or typing its existing plan code. Enter the quantity that arrived and choose **Confirm outlet receipt**. “Receive 7 units from batch 12” in Batch AI opens the same form for review. The completed plan shows the remaining bakery count and total received at the outlet. Another device can reload Batches to see those counts.
 
-Receipts record a quantity and timestamp against a batch. They move quantities directly from the bakery. Reopening a batch with an unconfirmed receipt lets staff retry it with the same quantity and operation ID. The server prevents over-receiving, receiving an expired batch and double counting a retry. Optional dispatch, individual unit barcodes and stock enforcement at checkout are separate increments.
+Receipts record a quantity and timestamp against a batch. They move quantities directly from the bakery. Reopening a batch with an unconfirmed receipt lets staff retry it with the same quantity and operation ID. The server prevents over-receiving, receiving an expired batch and double counting a retry. This describes v0.1.23. The revised workflow requires a dispatch before outlet acceptance, individual or bulk tracking during transfer, separate staff permissions, and stock enforcement at checkout.
