@@ -44,7 +44,7 @@ Show the ingredients and packaging the plan requires, what is available and what
 
 Check ingredient and packaging availability. For croissants, base the earliest ready-time estimate on dough preparation remaining, proofing, oven space and work already underway. These factors can vary by batch. The chef reviews the estimated time before committing to it and updates batch progress and the expected ready time during the shift. Which stage updates to capture remains open.
 
-When a revised batch ready time falls after a promised pickup, flag the affected orders for the barista and show both times. The barista contacts the customer to agree on a revised pickup time. If the customer declines or cannot be reached, the barista handles the order case by case. The Executive Chef or an admin can approve an advance refund when an order is cancelled. Refund execution and payment handling remain open.
+When a revised batch ready time falls after a promised pickup, flag the affected orders for the barista and show both times. The barista contacts the customer to agree on a revised pickup time. If the customer declines or cannot be reached, the barista handles the order case by case. The Executive Chef or an admin can approve an advance refund when an order is cancelled. Once approved, the barista can issue the refund and record that the money was returned. Refund payment method remains open.
 
 ## Open decisions
 

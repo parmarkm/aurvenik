@@ -46,7 +46,8 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | Who contacts the customer when a batch delay affects a promised pickup? | The barista contacts the customer to agree on a revised pickup time. |
 | What if the customer declines the revised pickup time or cannot be reached? | The barista handles it case by case. |
 | Who can approve an advance refund on a cancelled order? | The Executive Chef or an admin. |
+| Who issues and records an approved refund? | The barista can return the money and record the refund after approval. |
 
 ## Where to resume
 
-Continue the operational review with who issues the approved refund and records that the money was returned. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.
+Continue the operational review with whether refunds should use the original payment method or allow another method. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.
