@@ -1,6 +1,7 @@
 import type { StaffPermission } from '../shared/staff'
 
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
+  if (url === '/api/materials' || url === '/api/materials/receipts') return 'production'
   if (url === '/api/closing' || url === '/api/closing/submit' || url === '/api/closing/sign') return 'counter'
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && ['/api/assistant', '/api/assistant/batch', '/api/assistant/order',

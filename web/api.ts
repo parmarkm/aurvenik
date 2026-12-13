@@ -1,3 +1,4 @@
+import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
 import type { ProductionScheduleInput } from '../shared/productionSchedule'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
 import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
@@ -116,3 +117,6 @@ export const putClosingSettings = (settings: ClosingSettings) =>
 
 export const saveProductionSchedule = (number: number, input: ProductionScheduleInput) =>
   request<BatchPlan>('/api/batches/' + number + '/production', input, 'PUT')
+
+export const getMaterials = () => request<MaterialTotal[]>('/api/materials')
+export const receiveMaterial = (input: MaterialReceiptInput) => request<MaterialReceipt>('/api/materials/receipts', input, 'PUT')

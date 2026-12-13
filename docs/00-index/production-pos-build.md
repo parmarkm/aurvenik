@@ -78,3 +78,9 @@ In v0.1.30 the chef opens a saved batch, enters an expected ready date and time 
 ### Recipe yield
 
 In v0.1.31 choose a saved recipe and select **Set recipe yield**, or ask “Set recipe yield for Sourdough Loaf to 8 units”. Enter the number of sale units made by the saved ingredient list and review the change before saving. New batch previews scale the ingredients to the planned count and round each requirement up to a whole gram. Saved batches retain the reviewed recipe and yield. Recipes without a yield still show their base quantities. Ingredient availability, packaging requirements and stock deductions are later steps.
+
+### Materials receipts
+
+In v0.1.32 the chef records whole grams of ingredients or individual packaging pieces under **Materials**. “Receive 2000 g of Wheat flour” and “Receive 100 units of Bread bags” open the same form for confirmation. The server records the receipt, staff account and time. An unconfirmed receipt can be retried from the same browser tab without doubling the delivery.
+
+A batch with a saved recipe yield has a **Compare ingredient receipts** section. The comparison uses matching material names and cumulative receipts. Physical counts, consumption deductions and packaging requirements per product are still needed to calculate on-hand shortages. The comparison leaves the production decision with the chef.

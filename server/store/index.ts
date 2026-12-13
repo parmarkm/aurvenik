@@ -1,3 +1,4 @@
+import { createMaterials, materialsStore } from './materials'
 import { createHash } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { desc, eq, sql } from 'drizzle-orm'
@@ -123,6 +124,7 @@ async function readSales(db: Pick<PgliteDatabase, 'select'>, { day, start, end }
 
 async function initialize(db: PgliteDatabase) {
   await db.execute(createSales)
+  await db.execute(createMaterials)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
   await db.execute(createSettings)
@@ -147,6 +149,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
 
   return {
     settings: settingsStore(db),
+    materials: materialsStore(db, clock),
     logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),

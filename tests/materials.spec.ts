@@ -1,0 +1,45 @@
+import { randomUUID } from 'node:crypto'
+import { resolve } from 'node:path'
+import fastifyStatic from '@fastify/static'
+import { expect, test } from '@playwright/test'
+import { buildApp } from '../server/app'
+import { openStore } from '../server/store'
+import { button } from './batch-fixture'
+
+test('a prompt receipt recovers after reload and the batch shows the ingredient gap', async ({ page }) => {
+  test.setTimeout(60_000)
+  const clock = () => new Date('2026-12-13T09:00:00Z')
+  const store = await openStore(undefined, clock)
+  const app = buildApp(store, { baseUrl: 'http://127.0.0.1:4000', model: 'default' })
+  try {
+    await store.recipes.save({
+      operationId: randomUUID(), menuRevision: 0, productId: 'bread', revision: 1, change: { action: 'yield', units: 8 },
+    })
+    await store.batches.save({
+      operationId: randomUUID(), menuRevision: 0, productId: 'bread', recipeRevision: 2,
+      quantity: 10, manufactured: '2026-12-13', days: 7,
+    })
+    await app.register(fastifyStatic, { root: resolve('dist') })
+    await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
+    await button(page, 'Ask AI').click()
+    await page.getByLabel('AI request').fill('Receive 500 g of Wheat flour')
+    await button(page, 'Ask').click()
+    await expect(page.getByLabel('Material name')).toHaveValue('Wheat flour')
+    expect(await store.materials.totals()).toEqual([])
+    await page.route('**/api/materials/receipts', async route => {
+      expect((await route.fetch()).ok()).toBe(true)
+      await route.abort()
+    }, { times: 1 })
+    await button(page, 'Confirm receipt').click()
+    await expect(button(page, 'Retry receipt')).toBeVisible()
+    await page.reload()
+    await button(page, 'Materials').click()
+    await button(page, 'Retry receipt').click()
+    await expect(page.getByText('Wheat flour receipt recorded.')).toBeVisible()
+    expect(await store.materials.totals()).toMatchObject([{ quantity: 500 }])
+    await button(page, 'Batches').click()
+    await button(page, 'View Plan #0001').click()
+    await page.getByText('Compare ingredient receipts').click()
+    await expect(page.getByText(/625 g required.*500 g received.*125 g below requirement/)).toBeVisible()
+  } finally { await app.close(); await store.close() }
+})

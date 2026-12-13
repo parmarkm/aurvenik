@@ -1,3 +1,4 @@
+import { Materials } from './materials/Materials'
 import { NightClose } from './closing/NightClose'
 import { useStaff } from './StaffGate'
 import { useEffect, useState } from 'react'
@@ -54,6 +55,7 @@ function Session({ menu }: { menu: MenuState }) {
   return <PromptRoute.Provider value={route}>
     <Header logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
+      page === 'Materials' ? <Materials/> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
       Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}/> :

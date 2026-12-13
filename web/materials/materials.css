@@ -1,0 +1,11 @@
+.materials-page { width: min(100% - 2rem, 68rem); margin: 1.5rem auto; }
+.materials-page h1 { font-size: 1.75rem; font-weight: 700; }
+.materials-page h2 { font-size: 1.2rem; font-weight: 700; margin-top: 1.25rem; }
+.materials-page p { margin-block: .7rem; }
+.material-fields { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.material-fields label { display: grid; gap: .25rem; }
+.material-fields input, .material-fields select { border: 1px solid var(--line); border-radius: .4rem; padding: .5rem; }
+.materials-table { width: 100%; border-collapse: collapse; }
+.materials-table th, .materials-table td { text-align: start; padding: .5rem; border-bottom: 1px solid var(--line); }
+.ingredient-check { margin-block: .8rem; }
+.ingredient-check summary { cursor: pointer; }

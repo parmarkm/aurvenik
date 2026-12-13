@@ -1,3 +1,4 @@
+import { IngredientCheck } from '../materials/IngredientCheck'
 import { ProductionStatus } from './ProductionStatus'
 import { Printer } from 'lucide-react'
 import type { BatchPlan } from '../../shared/batches'
@@ -25,6 +26,7 @@ export function Ticket({ plan, close, saved, initial, receiving, replenish, wast
         <p>Internal plan only · Scan in Batches</p>
       </div>
     </div>
+    {produce && !plan.output && plan.yieldUnits && <IngredientCheck plan={plan} yieldUnits={plan.yieldUnits}/>}
     <ProductionStatus key={readyAt ?? plan.production?.revision} plan={plan} suggested={readyAt} saved={saved} editable={produce}/>
     {(produce || plan.output) && <BatchOutputForm plan={plan} saved={saved} initial={initial}/>}
     {plan.output && dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
