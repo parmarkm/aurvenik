@@ -1,3 +1,4 @@
+import { staffStorageKey } from '../staff-storage'
 import { useRef, useState } from 'react'
 import { batchInputSchema, type BatchInput, type BatchPlan } from '../../shared/batches'
 import { ApiError, saveBatch } from '../api'
@@ -5,20 +6,21 @@ import { ApiError, saveBatch } from '../api'
 const key = 'aurvenik.batch.pending.v1'
 
 function pendingInput() {
-  const stored = sessionStorage.getItem(key)
+  const stored = sessionStorage.getItem(staffStorageKey(key))
   if (stored) return batchInputSchema.parse(JSON.parse(stored))
 }
 
 // Store the reviewed command before the request. If the response is lost,
 // retries must reuse the original product, date, versions and operation ID.
 async function commit(input: BatchInput) {
-  sessionStorage.setItem(key, JSON.stringify(input))
+  const storage = staffStorageKey(key)
+  sessionStorage.setItem(storage, JSON.stringify(input))
   try {
     const plan = await saveBatch(input)
-    sessionStorage.removeItem(key)
+    sessionStorage.removeItem(storage)
     return plan
   } catch (err) {
-    if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(key)
+    if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(storage)
     throw err
   }
 }

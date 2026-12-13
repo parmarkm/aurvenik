@@ -62,3 +62,15 @@ nav button[aria-pressed=true]::after {
 .counter { flex: 1; display: grid; min-height: 0; grid-template-columns: minmax(0,1fr) var(--cart-width); }
 .mobile-total, .back { display:none; }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+.staff-card {
+  width: min(400px, calc(100% - 32px)); margin: auto; padding: 24px;
+  display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 16px; background: white;
+}
+.staff-card label { display: grid; gap: 5px; }
+.staff-card input { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.staff-bar {
+  display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap;
+  gap: 6px 16px; padding: 6px var(--pad); background: white; color: var(--subtle); font-size: 13px;
+}
+.staff-bar button { color: var(--green); font-weight: 650; }

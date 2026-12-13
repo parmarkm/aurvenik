@@ -1,4 +1,6 @@
 import { BookOpen, ChartNoAxesCombined, ChefHat, Package, Settings, Sparkles, Store } from 'lucide-react'
+import { useStaff } from './StaffGate'
+import type { StaffRole } from '../shared/staff'
 import { logoUrl } from './branding/logos'
 import type { Section } from '../shared/settings'
 import './navigation.css'
@@ -17,15 +19,22 @@ export function isSettings(page: Page): page is Section {
   return page === 'general' || page === 'receipt' || page === 'branding' || page === 'ai'
 }
 
+export function staffPage(role: StaffRole | undefined, page: Page) {
+  if (!role || role === 'admin' || page === 'Batches') return true
+  if (role === 'chef') return page === 'Recipes'
+  return role === 'cashier' && (page === 'Point of sale' || page === 'Sales')
+}
+
 function MainNavigation({ page, go }: Omit<Props, 'ask'>) {
+  const role = useStaff().user?.role
   return <nav aria-label="Main">
-    {destinations.map(([name, Icon, compact]) =>
+    {destinations.filter(([name]) => staffPage(role, name)).map(([name, Icon, compact]) =>
       <button key={name} aria-label={name} aria-pressed={page === name} onClick={() => go(name)}>
         <Icon/><span className="nav-full">{name}</span><span className="nav-compact">{compact}</span>
       </button>)}
-    <button aria-pressed={isSettings(page)} onClick={() => go(isSettings(page) ? page : 'general')}>
+    {staffPage(role, 'general') && <button aria-pressed={isSettings(page)} onClick={() => go(isSettings(page) ? page : 'general')}>
       <Settings/> Settings
-    </button>
+    </button>}
   </nav>
 }
 

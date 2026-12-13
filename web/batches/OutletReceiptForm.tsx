@@ -1,9 +1,10 @@
+import { staffStorageKey } from '../staff-storage'
 import { useState } from 'react'
 import { outletReceiptSchema, batchLocations, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
 import { ApiError, dispatchBatch, receiveBatch } from '../api'
 import { newId } from '../operation'
 
-type Props = { plan: BatchPlan; saved: (plan: BatchPlan) => void; initial?: number; dispatch?: boolean }
+type Props = { plan: BatchPlan; saved: (plan: BatchPlan) => void; initial?: number; dispatch?: boolean; readOnly?: boolean }
 
 function readPending(key: string) {
   try { return outletReceiptSchema.parse(JSON.parse(sessionStorage.getItem(key) ?? 'null')) }
@@ -11,7 +12,7 @@ function readPending(key: string) {
 }
 
 function useReceipt({ plan, saved, dispatch }: Props) {
-  const key = 'aurvenik.' + (dispatch ? 'dispatch.v1.' : 'outlet-receipt.v1.') + plan.number
+  const key = staffStorageKey('aurvenik.' + (dispatch ? 'dispatch.v1.' : 'outlet-receipt.v1.') + plan.number)
   const [pending, keep] = useState(() => readPending(key))
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -49,7 +50,7 @@ export function OutletReceiptForm(props: Props) {
   return <section className="batch-details">
     <h3>{props.dispatch ? 'Bakery dispatch' : 'Outlet receiving'}</h3>
     {!props.dispatch && <p>{bakery} in bakery · {transit} in transit · {received} received at outlet</p>}
-    {(remaining > 0 || pending) && <form onSubmit={event => { event.preventDefault(); void submit(units) }}>
+    {!props.readOnly && (remaining > 0 || pending) && <form onSubmit={event => { event.preventDefault(); void submit(units) }}>
       <label>{props.dispatch ? 'Units sent to outlet' : 'Units received at outlet'}
         <input type="number" min="1" max={pending?.quantity ?? remaining} required
           disabled={busy || !!pending} value={pending?.quantity ?? quantity} onChange={event => change(event.target.value)}/>

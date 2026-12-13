@@ -1,3 +1,4 @@
+import { staffStorageKey } from './staff-storage'
 import { useEffect, useState, useRef } from 'react'
 import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
 import { setQuantity, type Basket } from '../shared/basket'
@@ -13,7 +14,7 @@ import { sum } from './format'
 const key = 'aurvenik.pending.cash.v1'
 
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
-  const stored = sessionStorage.getItem(key)
+  const stored = sessionStorage.getItem(staffStorageKey(key))
   if (stored) return checkoutSchema.parse(JSON.parse(stored))
   return heldDraft() ?? { items: [], service, menuRevision, operationId: newId() }
 }
@@ -35,6 +36,7 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
 type Payment = 'checking' | 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale' | 'unavailable'
 
 function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {
+  const storage = staffStorageKey(key)
   const sending = useRef(false)
   return async function pay() {
     if (sending.current || !order.items.length) return
@@ -42,13 +44,13 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
     setPayment('sending')
     try {
       // A lost acknowledgement must keep the original payload, even after a reload.
-      sessionStorage.setItem(key, JSON.stringify(order))
+      sessionStorage.setItem(storage, JSON.stringify(order))
       const paid = await checkout(order)
-      sessionStorage.removeItem(key)
+      sessionStorage.removeItem(storage)
       saved(paid)
     } catch (err) {
       if (err instanceof ApiError && [400, 409, 412].includes(err.status)) {
-        sessionStorage.removeItem(key)
+        sessionStorage.removeItem(storage)
         setPayment(err.status === 412 && !order.claimId ? 'stale' : 'rejected')
       } else setPayment('retry')
     } finally {
@@ -75,7 +77,7 @@ function confirmPrice(
 }
 
 function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
-  const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(key) ? 'retry' : 'editing')
+  const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(staffStorageKey(key)) ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
   const submit = useSubmit(claim.payload, setPayment, paid => {

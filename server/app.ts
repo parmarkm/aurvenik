@@ -15,6 +15,7 @@ import { ApiFailure } from './assistant/transport'
 import { registerLogos } from './logos'
 import type { LogoStore } from './store/logos'
 import { registerSettings } from './settings'
+import { registerStaff, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
 type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos'> & { logos?: LogoStore }
@@ -40,7 +41,7 @@ function fail(reply: FastifyReply, code: number) {
 function protectRequests(app: FastifyInstance) {
   app.addHook('onRequest', async (request, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff')
-    if (!request.url.startsWith('/api/')) return
+    if (!request.url.startsWith('/api/') && !request.url.startsWith('/staff/')) return
     reply.header('Cache-Control', 'no-store')
     if (request.headers['sec-fetch-site'] === 'cross-site') return fail(reply, 403)
   })
@@ -56,9 +57,10 @@ function protectRequests(app: FastifyInstance) {
   })
 }
 
-export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials()) {
+export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
+  registerStaff(app, staff)
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))

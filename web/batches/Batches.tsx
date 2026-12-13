@@ -1,3 +1,4 @@
+import { usePermission } from '../StaffGate'
 import { useEffect, useState } from 'react'
 import { Plus, RefreshCw, Sparkles } from 'lucide-react'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
@@ -66,6 +67,7 @@ type Controls = ReturnType<typeof usePlanner>
 
 function Heading({ state }: { state: Controls }) {
   const { data, loading, failed, save, ai, show, reload, open } = state
+  const produce = usePermission('production')
   const disabled = !data || !available(data).length || loading || failed || !!save.pending
   return <div className="batch-heading">
     <div><h1>Batches</h1><p>Packet plans and recipe details</p></div>
@@ -75,7 +77,7 @@ function Heading({ state }: { state: Controls }) {
     <button className="order-toggle" aria-expanded={ai} onClick={() => show(!ai)} disabled={disabled}>
       <Sparkles size={17}/>Batch AI
     </button>
-    <button className="primary" onClick={() => open()} disabled={disabled}><Plus size={18}/>Plan batch</button>
+    {produce && <button className="primary" onClick={() => open()} disabled={disabled}><Plus size={18}/>Plan batch</button>}
   </div>
 }
 
@@ -93,6 +95,7 @@ function Recovery({ save }: { save: Controls['save'] }) {
 
 function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
+  const produce = usePermission('production')
   const [ticket, view] = useState<BatchPlan>()
   const [initial, prefill] = useState<number>()
   const [receiving, prefillReceipt] = useState<number>()
@@ -105,7 +108,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
     {!available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
-    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={open}/> : <div className="order-ai setup-ai">
+    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><button className="secondary" onClick={settings}>AI settings</button>
     </div>)}
     <Plans plans={book.plans} open={plan => { prefill(undefined); prefillReceipt(undefined); view(plan) }}/>

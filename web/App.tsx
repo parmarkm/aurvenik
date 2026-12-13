@@ -1,6 +1,7 @@
+import { useStaff } from './StaffGate'
 import { useEffect, useState } from 'react'
 import { destination, PromptRoute, type Request } from './PromptRoute'
-import { Header, isSettings, type Page } from './Header'
+import { Header, isSettings, staffPage, type Page } from './Header'
 import { Batches } from './batches/Batches'
 import { Recipes } from './recipes/Recipes'
 import { useSettings, type Preferences } from './settings/useSettings'
@@ -16,10 +17,12 @@ import { CheckoutDialogs } from './Payment'
 
 function useNavigation(prefs: Preferences) {
   const [pending, queue] = useState<Request>()
-  const [page, setPage] = useState<Page>('Point of sale')
+  const role = useStaff().user?.role
+  const [page, setPage] = useState<Page>(staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
   const [mobileCart, setMobileCart] = useState(false)
   useEffect(() => { document.title = 'Aurvenik · ' + (isSettings(page) ? 'Settings' : page) }, [page])
   function go(next: Page, request?: Request) {
+    if (!staffPage(role, next)) return
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
     if (!sameEditor && prefs.dirty && !window.confirm('Discard unsaved changes?')) return

@@ -1,3 +1,4 @@
+import type { StaffSession } from '../shared/staff'
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { BatchBook, BatchPlan, BatchInput, OutletReceiptInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
@@ -26,9 +27,15 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
     } : {}),
   })
   const data = await response.json()
+  if (response.status === 401 && url.startsWith('/api/')) window.dispatchEvent(new Event('aurvenik:sign-in-required'))
   if (!response.ok) throw new ApiError(data.message || 'Please try again.', response.status)
   return data
 }
+
+export const staffSession = () => request<StaffSession>('/staff/session')
+export const staffSignIn = (username: string, password: string) =>
+  request<StaffSession>('/staff/sign-in', { username, password })
+export const staffSignOut = () => request<StaffSession>('/staff/sign-out', {})
 
 export const checkout = (input: Checkout) => request<Sale>('/api/checkout', input)
 export const today = () => request<SalesSummary>('/api/sales/today')

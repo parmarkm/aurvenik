@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import lockfile from 'proper-lockfile'
 import { buildApp } from './app'
+import { readStaffAccounts } from './staff-config'
 import { openStore } from './store'
 
 const webRoot = resolve(import.meta.dirname, '../dist')
@@ -15,11 +16,18 @@ function assistantConfig() {
 }
 
 async function serve(store: Awaited<ReturnType<typeof openStore>>) {
-  const app = buildApp(store, assistantConfig())
+  const host = process.env.HOST || '127.0.0.1'
+  const file = process.env.AURVENIK_STAFF_FILE
+  const secure = process.env.AURVENIK_SECURE_COOKIES === '1'
+  if (!['127.0.0.1', '::1'].includes(host) && (!file || !secure)) {
+    throw Object.assign(new Error('Staff accounts and secure cookies are required for network binding.'), { code: 'ESTAFFHOST' })
+  }
+  const staff = file ? { accounts: await readStaffAccounts(file), secure } : undefined
+  const app = buildApp(store, assistantConfig(), undefined, staff)
   try {
     await app.register(fastifyStatic, { root: webRoot })
     const address = await app.listen({
-      host: process.env.HOST || '127.0.0.1',
+      host,
       port: Number(process.env.PORT || '3000'),
     })
     console.log(`Aurvenik demo running at ${address}`)
@@ -52,6 +60,7 @@ run().catch((error: NodeJS.ErrnoException) => {
   if (error.code === 'ELOCKED') console.error('Another counter is using the data directory.')
   else if (error.code === 'EADDRINUSE') console.error('The counter port is in use. Set PORT to a free port.')
   else if (error.code === 'ENOENT') console.error('Check the data directory and run pnpm build before starting.')
+  else if (error.code === 'ESTAFFHOST') console.error(error.message)
   else console.error('Counter error. Check the build, host, port and data directory permissions.')
   process.exitCode = 1
 })

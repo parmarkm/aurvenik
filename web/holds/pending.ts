@@ -1,3 +1,4 @@
+import { staffStorageKey } from '../staff-storage'
 import { holdInputSchema, holdLabelSchema, type HoldInput } from '../../shared/holds'
 import { ApiError, saveHold } from '../api'
 import type { Order } from '../order'
@@ -5,7 +6,7 @@ import type { Order } from '../order'
 const key = 'aurvenik.pending.hold.v1'
 
 export function pendingHold() {
-  const stored = sessionStorage.getItem(key)
+  const stored = sessionStorage.getItem(staffStorageKey(key))
   if (stored) return holdInputSchema.parse(JSON.parse(stored))
 }
 
@@ -26,13 +27,14 @@ function prepare(order: Order, label: string): HoldInput {
 // editable basket while the outcome of the hold request is unknown.
 export async function commitHold(order: Order, label: string) {
   const input = pendingHold() ?? prepare(order, label)
-  sessionStorage.setItem(key, JSON.stringify(input))
+  const storage = staffStorageKey(key)
+  sessionStorage.setItem(storage, JSON.stringify(input))
   try {
     await saveHold(input)
   } catch (err) {
-    if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(key)
+    if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(storage)
     throw err
   }
-  sessionStorage.removeItem(key)
+  sessionStorage.removeItem(storage)
   order.release()
 }

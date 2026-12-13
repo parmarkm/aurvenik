@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.24 counter demo
+# Aurvenik · v0.1.25 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -12,6 +12,8 @@ pnpm dev
 ```
 
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
+
+For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
 
 ## Try the first sale
 

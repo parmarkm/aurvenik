@@ -40,3 +40,7 @@ Receipts record a quantity and timestamp against a batch. They move quantities d
 In v0.1.24, open a completed batch and confirm the quantity sent under **Bakery dispatch**. Outlet staff open the same batch by selecting it or entering its batch code and confirm the quantity that arrived. The batch shows bakery, in-transit and received counts. Receipts can only use in-transit quantity for that batch. Historical direct receipts continue to count at the outlet.
 
 This is the batch-quantity workflow for the trusted local demo. Staff accounts and enforcement of role permissions, individually tracked transfers and POS stock enforcement remain separate increments.
+
+## Staff accounts increment
+
+v0.1.25 adds configurable staff accounts and server-enforced production, dispatch, outlet acceptance and checkout permissions. See [staff account setup and checks](staff-accounts.md). The configured staff mode is available for a local practice shift. Live network deployment and the later approval workflows still require their own verification.

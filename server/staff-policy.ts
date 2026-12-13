@@ -1,0 +1,14 @@
+import type { StaffPermission } from '../shared/staff'
+
+export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
+  if (method === 'GET' || method === 'HEAD') return 'read'
+  if (method === 'POST' && ['/api/assistant', '/api/assistant/batch', '/api/assistant/order',
+    '/api/assistant/hold', '/api/assistant/menu', '/api/assistant/recipe'].includes(url)) return 'read'
+  if (method === 'PUT') {
+    if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/output$/.test(url)) return 'production'
+    if (/^\/api\/batches\/[^/]+\/dispatches$/.test(url)) return 'dispatch'
+    if (/^\/api\/batches\/[^/]+\/receipts$/.test(url)) return 'receive'
+  }
+  if (method === 'POST' && (url === '/api/checkout' || url === '/api/holds' || url.startsWith('/api/holds/'))) return 'counter'
+  return 'admin'
+}

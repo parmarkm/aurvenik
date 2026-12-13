@@ -4,12 +4,12 @@ import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 
-type Props = { lookup: (number: number, quantity?: number, receipt?: number) => boolean; data: Basis; open: (suggestion: Suggestion) => void }
+type Props = { lookup: (number: number, quantity?: number, receipt?: number) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
     snapshot(data, suggestion)
-    open(suggestion)
+    open?.(suggestion)
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }
 
@@ -44,6 +44,7 @@ function useSuggestion(props: Props) {
     const id = ++current.current
     warn('')
     if (lookupPlan(instructions, props, warn)) return
+    if (!props.open) return warn('Open an existing batch by number to review receiving.')
     wait(true)
     try {
       const result = await reviewBatch(instructions)
