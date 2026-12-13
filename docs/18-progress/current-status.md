@@ -1,3 +1,11 @@
+# v0.1.34 · Counter and workspace navigation
+
+**13 December 2026 · Practice build.** [Run locally and follow the shift](../../README.md#find-a-workflow) with `pnpm dev`. The cashier starts on the [counter](../05-ux-design/counter/checkout.png). **Workspaces** lists pages for the current role. Return via **Point of sale** with the cart, order type, search and category intact.
+
+- **UX-034** covers navigation and visibility. Opening or dismissing the menu leaves records unchanged. Production controls appear before the printable plan. Completed batches show actual quantities, availability, **Transfers**, **Requests** and **Waste**. Night close explains the [account requirements](../00-index/staff-accounts.md) when submission is unavailable.
+- **Verification** covers desktop and mobile navigation, keyboard dismissal, the sales and print regression suite, and a [three-account shift](../../tests/counter-shift.spec.ts) with the application server and an isolated database. A chef makes 10, the outlet accepts 7 and sells 5 for ₹300, the owner approves 1 damaged unit and the cashier counts 3 in the bakery and 1 at the outlet. A short count is flagged and a separate account signs. Repeat with `pnpm build` and `pnpm exec playwright test navigation.spec.ts counter-shift.spec.ts`.
+- **Limits** include untracked products without a batch plan, cumulative material receipts, local demo permissions and a preview-only close without staff accounts. Scans use keyboard input and the photo uses a test file. The physical scanner, printer, camera and owner's AI endpoint still need a device trial. Next, check the prompt path for dispatch against the same transfer form.
+
 # v0.1.21 · Receipt and invoice credit
 
 **13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Open **Settings → Branding**, select **Use Nu'Ark preset** and choose **Receipt**. The [preview](../05-ux-design/counter/receipt-credit.png) places “Aurvenik by Auregrain” below the payment status and any merchant message. A custom business name remains at the top.

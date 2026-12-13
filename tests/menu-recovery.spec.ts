@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
@@ -37,7 +38,7 @@ async function slowProposal(page: Page) {
     await route.fulfill({ json: { ...catalog[0], active: true, price: 13000 } })
   })
   await page.goto('/')
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Edit with AI').click()
   await page.getByLabel('Menu instructions').fill('Set Cappuccino to ₹130')
   const arrival = page.waitForRequest(endpoint)

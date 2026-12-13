@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, PackageOpen, Search } from 'lucide-react'
-import type { BatchPlan } from '../../shared/batches'
+import { usePermission } from '../StaffGate'
+import { batchLocations, type BatchPlan } from '../../shared/batches'
 import { planCode, planNumber as scanned } from '../../shared/planCode'
 import { Photo } from '../Photo'
 import { displayDate, planNumber } from './model'
@@ -8,12 +9,17 @@ import { displayDate, planNumber } from './model'
 type Props = { plans: BatchPlan[]; open: (plan: BatchPlan) => void }
 
 function PlanRow({ plan, open }: { plan: BatchPlan; open: () => void }) {
+  const { transit } = batchLocations(plan)
+  const units = plan.output?.quantity ?? plan.quantity
   return <button className="batch-row" onClick={open} aria-label={'View ' + planNumber(plan.number)}>
     <Photo id={plan.productId} name={plan.name}/>
-    <span className="batch-title"><b>{plan.name}</b><small>{planNumber(plan.number)} · {plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}</small></span>
-    <strong>{plan.quantity} {plan.quantity === 1 ? 'packet' : 'packets'}</strong>
-    <span className="batch-day"><small>Manufacture</small>{displayDate(plan.manufactured)}</span>
-    <span className="batch-day"><small>Projected expiry</small>{displayDate(plan.expiry)}</span>
+    <span className="batch-title"><b>{plan.name}</b>
+      <small>{planNumber(plan.number)} · {plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}</small>
+      {transit > 0 && <small>{transit} in transit</small>}
+    </span>
+    <strong>{units} {plan.output ? 'made' : units === 1 ? 'packet' : 'packets'}</strong>
+    <span className="batch-day"><small>Manufacture</small>{displayDate(plan.output?.manufactured ?? plan.manufactured)}</span>
+    <span className="batch-day"><small>{plan.output ? 'Expiry' : 'Projected expiry'}</small>{displayDate(plan.output?.expiry ?? plan.expiry)}</span>
     <ChevronRight size={18}/>
   </button>
 }
@@ -24,13 +30,19 @@ function matches(plan: BatchPlan, term: string) {
   return [plan.name, planNumber(plan.number), planCode(plan.number)].join(' ').toLowerCase().includes(term.trim().toLowerCase())
 }
 
-export function Plans({ plans, open }: Props) {
-  const [term, search] = useState('')
-  if (!plans.length) return <div className="batch-empty">
+function EmptyPlans() {
+  const produce = usePermission('production')
+  return <div className="batch-empty">
     <PackageOpen size={38}/>
     <h2>No batches planned</h2>
-    <p>Start with a menu item that has a recipe.</p>
+    <p>{produce ? 'Choose Plan batch, then open the saved plan to record output and send stock to the outlet.'
+      : 'The chef’s saved batches appear here. The outlet can receive units after dispatch.'}</p>
   </div>
+}
+
+export function Plans({ plans, open }: Props) {
+  const [term, search] = useState('')
+  if (!plans.length) return <EmptyPlans/>
   const visible = plans.filter(p => matches(p, term))
   return <>
     <div className="batch-list-header">

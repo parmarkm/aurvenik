@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
@@ -61,7 +62,7 @@ async function openCounter(page: Page, { enabled = false, loseReply = false } = 
 }
 
 async function addBun(page: Page) {
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Add item').click()
   const editor = page.getByRole('dialog')
   await editor.getByLabel('Item name').fill(bun.name)
@@ -93,7 +94,7 @@ test('mobile manual creation with AI off adds a category and a sellable item', a
 test('a cashier can correct a proposed AI price before applying it to the counter', async ({ page }) => {
   const requests = await openCounter(page, { enabled: true })
   await button(page, 'Add Cappuccino').click()
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Edit with AI').click()
   await page.getByLabel('Menu instructions').fill(prompt)
   await button(page, 'Review change').click()
@@ -116,7 +117,7 @@ test('archiving an item blocks payment until it is removed from the existing ord
   await openCounter(page)
   await button(page, 'Add Cappuccino').click()
   await button(page, 'Add Sourdough Loaf').click()
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Edit Cappuccino').click()
   await page.getByLabel('Available for sale').uncheck()
   await button(page, 'Save item').click()
@@ -142,7 +143,7 @@ test('an unavailable assistant leaves the menu untouched and manual editing avai
   const requests = await openCounter(page, { enabled: true })
   const message = 'The model timed out.'
   await page.route('**/api/assistant/menu', route => route.fulfill({ status: 503, json: { message } }))
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Edit with AI').click()
   await page.getByLabel('Menu instructions').fill(prompt)
   await button(page, 'Review change').click()

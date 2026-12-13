@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
 import { recipeEditSchema, type Recipe, type RecipeEdit } from '../shared/recipes'
@@ -38,7 +39,7 @@ async function setup(page: Page, loseReply = false) {
     return route.fulfill({ json: result(edit) })
   })
   await page.goto('/')
-  await button(page, 'Recipes').click()
+  await openWorkspace(page, 'Recipes')
   await expect(button(page, 'Edit Egg')).toBeVisible()
   return writes
 }
@@ -157,7 +158,7 @@ for (const ai of [true, false]) {
     } else {
       await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))
       await page.reload()
-      await button(page, 'Recipes').click()
+      await openWorkspace(page, 'Recipes')
       await button(page, 'Set recipe yield').click()
       await page.getByLabel('Finished units per recipe').fill('8')
     }

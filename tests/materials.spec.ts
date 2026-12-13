@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -35,11 +36,11 @@ test('a prompt receipt recovers after reload and the batch shows the ingredient 
     await button(page, 'Confirm receipt').click()
     await expect(button(page, 'Retry receipt')).toBeVisible()
     await page.reload()
-    await button(page, 'Materials').click()
+    await openWorkspace(page, 'Materials')
     await button(page, 'Retry receipt').click()
     await expect(page.getByText('Wheat flour receipt recorded.')).toBeVisible()
     expect(await store.materials.totals()).toMatchObject([{ quantity: 500 }])
-    await button(page, 'Batches').click()
+    await openWorkspace(page, 'Batches')
     await button(page, 'View Plan #0001').click()
     await page.getByText('Compare ingredient receipts').click()
     await expect(page.getByText(/625 g required.*500 g received.*125 g below requirement/)).toBeVisible()

@@ -4,8 +4,9 @@ import { requestedPlan } from '../../shared/planCode'
 import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
+import type { TicketTarget } from './Ticket'
 
-type Props = { lookup: (number: number, quantity?: number, receipt?: number, request?: number, waste?: number, readyAt?: string) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
+type Props = { lookup: (target: TicketTarget) => boolean; data: Basis; open?: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -18,7 +19,7 @@ function lookupPlan(text: string, props: Props, warn: (message: string) => void)
   const schedule = productionSchedulePrompt(text)
   if (schedule) {
     if (!props.open) warn('Only production staff can update the ready time.')
-    else if (!props.lookup(schedule.number, undefined, undefined, undefined, undefined, schedule.expectedReadyAt)) {
+    else if (!props.lookup({ number: schedule.number, readyAt: schedule.expectedReadyAt })) {
       warn('No plan with this number. Check the saved plans and refresh.')
     }
     return true
@@ -30,7 +31,11 @@ function lookupPlan(text: string, props: Props, warn: (message: string) => void)
   const waste = /^report (\d{1,3}) unit[s]? as waste from batch #?(\d{1,10})$/i.exec(text.trim())
   const number = waste ? Number(waste[2]) : request ? Number(request[2]) : receipt ? Number(receipt[2]) : completion ? Number(completion[2]) : requestedPlan(text)
   if (!number) return false
-  if (!props.lookup(number, quantity, receipt ? Number(receipt[1]) : undefined, request ? Number(request[1]) : undefined, waste ? Number(waste[1]) : undefined)) warn('No plan with this number. Check the saved plans and refresh.')
+  const target: TicketTarget = { number, quantity }
+  if (receipt) target.receiving = Number(receipt[1])
+  if (request) Object.assign(target, { section: 'Requests', replenish: Number(request[1]) })
+  if (waste) Object.assign(target, { section: 'Waste', waste: Number(waste[1]) })
+  if (!props.lookup(target)) warn('No plan with this number. Check the saved plans and refresh.')
   return true
 }
 

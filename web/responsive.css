@@ -9,8 +9,6 @@
   .cart-head h2 { font-size: 20px; }
   .tiles { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .categories button { padding: 0 12px; }
-  .app-header { gap: 25px; }
-  .local-label { display: none; }
 }
 @media (max-width: 790px) {
   .counter { display: flex; flex-direction: column; }
@@ -27,9 +25,6 @@
   .tiles { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .cart-head { padding-top: 20px; padding-bottom: 16px; }
   .categories { margin: 12px -4px; }
-  .app-header { padding: 0 16px; height: 66px; gap: 14px; }
-  nav { gap: 8px; }
-  nav button { padding: 0 5px; white-space: nowrap; }
   .menu-head h1, .sales-page h1 { font-size: 26px; }
   .menu { padding-top: 18px; }
   .sales-stats { gap: 7px; }
@@ -40,14 +35,9 @@
 }
 @media (max-width: 630px) {
   :root { --pad: 14px; }
-  .app-header { display: grid; grid-template-columns: 1fr auto; gap: 0; height: auto; padding: 10px var(--pad) 0; }
   .brand { font-size: 21px; gap: 6px; }
   .brand img { width: 29px; }
-  .header-end { grid-area: 1/2; }
-  .app-header button { font-size: 14px; gap: 6px; }
   .ask { padding: 8px 13px; }
-  nav { grid-column: span 2; justify-content: center; gap: 5px; padding-top: 6px; height: 50px; }
-  nav button { flex: 1 1 auto; justify-content: center; }
   .search-box { width: 65%; height: 40px; }
   kbd { display: none; }
   .categories { margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }
@@ -62,9 +52,6 @@
   .modal { padding: 20px; }
   .actions button { padding: 10px; }
   .sales-stats > div { padding: 10px; }
-}
-@media (max-width: 365px), (min-width: 631px) and (max-width: 685px) {
-  .app-header nav svg { display: none; }
 }
 @media (max-height: 560px) {
   .empty-cart img { display: none; }

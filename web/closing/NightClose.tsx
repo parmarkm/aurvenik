@@ -18,6 +18,13 @@ function CloseSummary({ data, cash }: { data: ClosingView; cash?: number }) {
   </>
 }
 
+function submissionBlock({ accounts, preview }: ClosingView, username?: string) {
+  if (!username) return 'Preview only. Enable staff sign-in with separate cashier and admin accounts to submit and sign a close.'
+  if (accounts.length < 2) return 'A second cashier or admin account is required to sign a close.'
+  if (!accounts.includes(preview.secondSigner)) return 'An admin must choose a second signer in Close settings.'
+  if (preview.secondSigner === username) return 'You are the designated signer. A different cashier or admin must submit the counts first.'
+}
+
 function CloseEntry({ data, done }: { data: ClosingView; done: (record: ClosingRecord) => void }) {
   const [counts, setCounts] = useState<Counts>({})
   const [cash, setCash] = useState('')
@@ -26,7 +33,7 @@ function CloseEntry({ data, done }: { data: ClosingView; done: (record: ClosingR
   const [error, setError] = useState('')
   const staff = useStaff().user
   const { preview } = data
-  const canSubmit = Boolean(staff && preview.secondSigner && preview.secondSigner !== staff.username && data.accounts.includes(preview.secondSigner))
+  const blocked = submissionBlock(data, staff?.username)
   async function submit(event: FormEvent) {
     event.preventDefault()
     const complete = completeCounts(preview.stock, counts)
@@ -40,14 +47,14 @@ function CloseEntry({ data, done }: { data: ClosingView; done: (record: ClosingR
     } finally { setBusy(false) }
   }
   return <form className="workspace-card workspace-stack" onSubmit={submit}>
+    {blocked && <p className="workspace-status">{blocked}</p>}
     <CloseSummary data={data} cash={cash === '' ? undefined : Math.round(Number(cash) * 100)}/>
     <p>Count all physical stock, including reserved or expired items still on hand. Stock is captured when you submit.</p>
     <CloseCounts stock={preview.stock} counts={counts}
       change={(batch, location, value) => setCounts(prior => ({ ...prior, [batch]: { ...prior[batch], [location]: value } }))}/>
     <label className="workspace-label">Counted cash (₹)<input className="workspace-control" required type="number" min="0" max="1000000" step="0.01" value={cash}
       onChange={event => setCash(event.target.value)}/></label>
-    {!canSubmit && <p>Choose a second signer in Close settings and submit from a separate staff account.</p>}
-    <button className="primary" disabled={busy || !canSubmit}>Submit for second sign-off</button>
+    <button className="primary" disabled={busy || !!blocked}>Submit for second sign-off</button>
     {error && <p className="workspace-error" role="alert">{error}</p>}
   </form>
 }

@@ -1,3 +1,4 @@
+import { AISettingsButton } from '../AISettingsButton'
 import { usePermission } from '../StaffGate'
 import { useEffect, useState } from 'react'
 import { Plus, RefreshCw, Sparkles } from 'lucide-react'
@@ -9,7 +10,7 @@ import { useComposer } from '../PromptRoute'
 import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
 import { Planner } from './Planner'
-import { Ticket } from './Ticket'
+import { Ticket, type TicketTarget } from './Ticket'
 import { WasteQueue } from './WasteDetails'
 import { ReplenishmentQueue } from './Replenishments'
 import { Plans } from './Plans'
@@ -46,7 +47,7 @@ function usePlanner(menu: MenuState) {
   const state = useBook(menu)
   function done(plan?: BatchPlan) {
     edit(undefined)
-    notify(plan ? planNumber(plan.number) + ' saved. Open it to scan the barcode or print the plan.' : '')
+    notify(plan ? planNumber(plan.number) + ' saved. Open the plan to set a ready time or confirm output.' : '')
     if (plan) state.refresh()
   }
   const save = useSave(done)
@@ -72,7 +73,7 @@ function Heading({ state }: { state: Controls }) {
   const produce = usePermission('production')
   const disabled = !data || !available(data).length || loading || failed || !!save.pending
   return <div className="batch-heading">
-    <div><h1>Batches</h1><p>Packet plans and recipe details</p></div>
+    <div><h1>Batches</h1><p>Production, outlet transfers and waste</p></div>
     <button className="secondary" onClick={reload} aria-label="Refresh batches" disabled={loading || save.busy}>
       <RefreshCw size={17} className={loading ? 'animate-spin' : ''}/>
     </button>
@@ -95,32 +96,38 @@ function Recovery({ save }: { save: Controls['save'] }) {
   </>
 }
 
+function useTicket({ book, refresh: reload }: Controls) {
+  const [target, view] = useState<TicketTarget>()
+  const ticket = book?.plans.find(plan => plan.number === target?.number)
+  function lookup(next: TicketTarget) {
+    if (!book?.plans.some(plan => plan.number === next.number)) return false
+    view(next)
+    return true
+  }
+  function refresh() {
+    if (target) view({ number: target.number, section: target.section })
+    reload()
+  }
+  return { ticket, target, view, lookup, refresh }
+}
+
 function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
   const produce = usePermission('production')
-  const [ticket, view] = useState<BatchPlan>()
-  const [initial, prefill] = useState<number>()
-  const [receiving, prefillReceipt] = useState<number>()
-  const [replenish, prefillRequest] = useState<number>()
-  const [waste, prefillWaste] = useState<number>()
-  const [readyAt, prefillReadyAt] = useState<string>()
-  function lookup(number: number, quantity?: number, receipt?: number, request?: number, waste?: number, readyAt?: string) {
-    const plan = book?.plans.find(item => item.number === number)
-    if (plan) { prefill(quantity); prefillReceipt(receipt); prefillRequest(request); prefillWaste(waste); prefillReadyAt(readyAt); view(plan) }
-    return !!plan
-  }
+  const { ticket, target, view, lookup, refresh } = useTicket(state)
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
     {!available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
     {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
-      <p>Enable AI to describe a batch.</p><button className="secondary" onClick={settings}>AI settings</button>
+      <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
     </div>)}
-    <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => lookup(plan.number)}/>
-    <WasteQueue plans={book.plans} open={plan => lookup(plan.number)}/>
-    <Plans plans={book.plans} open={plan => lookup(plan.number)}/>
-    {ticket && <Ticket key={ticket.number} plan={book.plans.find(plan => plan.number === ticket.number) ?? ticket} refresh={state.refresh} initial={initial} receiving={receiving} replenish={replenish} waste={waste} readyAt={readyAt}
-      saved={plan => { view(plan); state.refresh() }} close={() => view(undefined)}/>}
+    <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => view({ number: plan.number, section: 'Requests' })}/>
+    <WasteQueue plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste' })}/>
+    <Plans plans={book.plans} open={plan => view({ number: plan.number })}/>
+    {ticket && target && <Ticket key={ticket.number} plan={ticket} target={target}
+      stock={data.menu.stock?.[ticket.productId]} today={book.today}
+      select={section => view({ number: ticket.number, section })} saved={refresh} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>
 }

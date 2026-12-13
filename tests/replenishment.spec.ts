@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { button, draft, ingredients, setup } from './batch-fixture'
@@ -25,7 +26,7 @@ test('the cashier requests a batch from POS and the bakery sees it in Batches', 
   await button(page, 'Send replenishment request').click()
   await expect(page.getByRole('status')).toContainText('Request recorded for the bakery')
   await page.getByRole('button', { name: 'Close', exact: true }).click()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await button(page, 'Sourdough Loaf · Plan #0001 · 2 requested').click()
   await expect(page.getByRole('dialog')).toContainText('2 requested · 0 dispatched · 2 pending')
   await expect(page.getByRole('dialog')).toContainText('10 in bakery · 0 in transit · 0 received at outlet')

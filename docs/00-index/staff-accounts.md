@@ -4,13 +4,15 @@ When staff sign-in is enabled, every business API requires a staff session. An a
 
 | Role | Write access |
 | --- | --- |
-| Chef (`chef`) | Recipes, batch plans, actual production and bakery dispatch |
-| Cashier (`cashier`) | Outlet receipts, counter orders and checkout |
-| Dispatch helper (`dispatch-helper`) | Bakery dispatch |
-| Receiving helper (`receiving-helper`) | Outlet receipts |
-| Executive Chef or Owner (`admin`) | All of the above, plus menu and settings administration |
+| Chef (`chef`) | Recipes, materials, batch planning, production, dispatch and bakery waste reports |
+| Cashier (`cashier`) | Outlet receiving, stock requests, outlet waste reports, sales and night close |
+| Dispatch helper (`dispatch-helper`) | Bakery dispatch and bakery waste reports |
+| Receiving helper (`receiving-helper`) | Outlet receiving, stock requests and outlet waste reports |
+| Executive Chef or Owner (`admin`) | All of the above, plus waste approval, menu, settings and second signer selection |
 
-The Chef and helpers start in Batches. The cashier can open POS, Batches and Sales. Signed-in staff can still read shared operational data through the API. Draft AI requests can open a workflow, and the same server permission check applies to the confirmation. Waste and refund approvals and second sign-off are separate workflows.
+The chef and helpers start in **Batches**. Cashiers and admins start at **Point of sale**. **Workspaces** lists the other pages available to each account. A cashier sees Batches, Sales and Night close. The server checks permissions on writes from both manual and prompted forms. Some operational data remains readable through the shared API.
+
+Without staff sign-in the local demo can preview night close. To submit a close, configure two different counter-capable accounts (cashier or admin). An admin opens **Workspaces → Night close → Close settings** and designates one of them as second signer. The other submits the counts. The signer opens or refreshes the submitted close and chooses **Sign off close**.
 
 ## Configure accounts
 

@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import type { Sale } from '../shared/contracts'
 
@@ -16,7 +17,7 @@ async function openSavedReceipt(page: Page, saved: Sale) {
   const data = { day: '2026-12-13', count: 1, total: saved.total, sales: [saved] }
   await page.route('**/api/sales/today', route => route.fulfill({ json: data }))
   await page.goto('/')
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await page.getByRole('button', { name: /#0032/ }).click()
 }
 

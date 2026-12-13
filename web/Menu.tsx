@@ -1,6 +1,5 @@
 import { useComposer } from './PromptRoute'
 import { HeldOrders } from './holds/HeldOrders'
-import { useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
 import { ReplenishmentPicker } from './ReplenishmentPicker'
 import { SearchBox } from './SearchBox'
@@ -28,7 +27,9 @@ function Tile({ item, order }: { item: MenuProduct; order: Order }) {
     {count && <span className="badge">{count}</span>}
     <span className="tile-caption">
       <span><strong>{item.name}</strong><span className="price">{money(item.price)}</span>{stock && <StockLabel stock={stock}/>}</span>
-      <span className="add"><Plus size={18} strokeWidth={2.2}/></span>
+      {stock?.outlet === 0
+        ? <span className="stock-unavailable">No outlet stock</span>
+        : <span className="add"><Plus size={18} strokeWidth={2.2}/></span>}
     </span>
   </button>
 }
@@ -63,6 +64,7 @@ function OrderTools({ order, enabled, settings, search, change }: Omit<MenuProps
     <div className="menu-head">
       <h1>Menu</h1>
       <SearchBox order={order} value={search} change={change}/>
+      <ReplenishmentPicker order={order}/>
       <button className="order-toggle" aria-expanded={open} onClick={() => toggle(!open)}>
         <Sparkles size={16}/>Order with AI
       </button>
@@ -71,21 +73,25 @@ function OrderTools({ order, enabled, settings, search, change }: Omit<MenuProps
   </>
 }
 
-export function Menu({ order, showCart, ...props }: MenuProps) {
-  const [selected, setSelected] = useState('All items')
-  const [search, setSearch] = useState('')
-  const matchesCategory = (p: MenuProduct) => selected === 'All items' || selected === p.category
+type Filters = {
+  category: string; selectCategory: (name: string) => void
+  search: string; setSearch: (text: string) => void
+}
+
+export function Menu({ order, showCart, filters, ...props }: MenuProps & { filters: Filters }) {
+  const { category, selectCategory, search, setSearch } = filters
   const available = order.menu.data.products.filter(p => p.active)
+  const selected = available.some(product => product.category === category) ? category : 'All items'
+  const matchesCategory = (p: MenuProduct) => selected === 'All items' || selected === p.category
   const products = available.filter(p => matchesCategory(p) && matches(p, search))
-  const reset = () => { setSelected('All items'); setSearch('') }
+  const reset = () => { selectCategory('All items'); setSearch('') }
 
   return <section className="menu" aria-label="Menu">
     <OrderTools order={order} search={search} change={setSearch} {...props}/>
     {order.stock.error && <p role="alert">{order.stock.error}</p>}
     {order.stock.pending && <button className="secondary" disabled={order.stock.busy} onClick={order.stock.retry}>Retry stock update</button>}
     {order.heldStock && <p>This held order has reserved stock. Check out or return it to Held orders.</p>}
-    <ReplenishmentPicker order={order}/>
-    <Categories items={available} selected={selected} select={setSelected}/>
+    <Categories items={available} selected={selected} select={selectCategory}/>
     {order.items.length >= 100 && <p>Limit reached. Remove an item to add another product.</p>}
     <div className="tiles">
       {products.map(item => <Tile key={item.id} item={item} order={order}/>)}

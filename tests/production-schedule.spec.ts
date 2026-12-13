@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test } from '@playwright/test'
 import { defaultSettings } from '../shared/settings'
 import { button, manual, preview, setup } from './batch-fixture'
@@ -28,7 +29,7 @@ test('a prompt fills the ready time and manual entry can update it', async ({ pa
   await expect(page.getByRole('region', { name: 'Production status' })).toContainText('In progress')
   await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))
   await page.reload()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await button(page, 'View Plan #0001').click()
   await ready.fill('2026-12-29T17:00')
   await button(page, 'Update ready time').click()

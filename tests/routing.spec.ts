@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
 import { defaultSettings } from '../shared/settings'
@@ -56,7 +57,7 @@ async function routePrompt(page: Page, task: Task, prompt: string, proposal: unk
 test('Ask AI from Sales uses the current unpaid order and waits for approval', async ({ page }) => {
   await button(page, 'Takeaway').click()
   await button(page, 'Add Cappuccino').click()
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await expect(page.getByTestId('daily-total')).toHaveText('₹0')
   const prompt = 'Add one sourdough loaf'
   const basket = { service: 'Takeaway', items: [{ productId: 'coffee', quantity: 1 }] }
@@ -80,7 +81,7 @@ test('Ask AI opens an editable price proposal and cancelling keeps the original 
   await expect(editor.getByLabel('Item name')).toHaveValue('Cappuccino')
   await expect(editor.getByLabel('Price (₹)')).toHaveValue('130.25')
   await button(page, 'Cancel').click()
-  await expect(button(page, 'Menu items')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveTitle('Aurvenik · Menu items')
   await expect(button(page, 'Edit Cappuccino')).toContainText('₹120')
   check()
 })
@@ -111,7 +112,7 @@ test('recipe routing loads the current weights and opens the normal review flow'
   await expect(editor).toContainText('300 g')
   await expect(button(page, 'Save change')).toBeVisible()
   await button(page, 'Close').click()
-  await expect(button(page, 'Recipes')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveTitle('Aurvenik · Recipes')
   await expect(button(page, 'Edit Egg')).toBeVisible()
   check()
 })
@@ -137,7 +138,7 @@ test('closing Ask AI before classification finishes prevents a late navigation',
 })
 
 test('declining navigation from settings preserves an unsaved business name', async ({ page }) => {
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await page.getByLabel('Business name').fill('Unpublished Bakery')
   await page.route('**/api/assistant', route => route.fulfill({ json: { task: 'menu' } }))
   const warning = page.waitForEvent('dialog')
@@ -148,5 +149,5 @@ test('declining navigation from settings preserves an unsaved business name', as
   await request
   await button(page, 'Close').click()
   await expect(page.getByLabel('Business name')).toHaveValue('Unpublished Bakery')
-  await expect(button(page, 'Settings')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveTitle('Aurvenik · Settings')
 })

@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { button, draft, ingredients, setup } from './batch-fixture'
@@ -22,7 +23,7 @@ test('an outlet waste report needs a photo and can be approved from the review q
     return route.fulfill({ json: plan.waste![0] })
   })
   await page.reload()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await button(page, 'Batch AI').click()
   await page.getByLabel('Batch instructions').fill('Report 2 units as waste from batch 1')
   await button(page, 'Review suggestion').click()

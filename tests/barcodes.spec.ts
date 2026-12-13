@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
 import { menuEditSchema, type MenuEdit, type MenuProduct } from '../shared/products'
@@ -63,13 +64,13 @@ async function editCode(page: Page, before: string, after: string) {
 
 test('a menu edit retains leading zeros and clearing removes the barcode', async ({ page }) => {
   const edits = await counter(page, { assigned: false })
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await editCode(page, '', barcode)
   expect(edits[0].product).toEqual({ ...coffee, barcode })
   await button(page, 'Point of sale').click()
   await scan(page)
   await expect(cart(page)).toContainText('₹120')
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await editCode(page, barcode, '')
   expect(edits[1].product).not.toHaveProperty('barcode')
   await button(page, 'Point of sale').click()
@@ -143,7 +144,7 @@ test('a proposed barcode can be corrected before saving and scanning', async ({ 
     expect(route.request().postDataJSON()).toEqual({ prompt, revision: 0 })
     return route.fulfill({ json: { ...coffee, barcode } })
   })
-  await button(page, 'Menu items').click()
+  await openWorkspace(page, 'Menu items')
   await button(page, 'Edit with AI').click()
   await page.getByLabel('Menu instructions').fill(prompt)
   await button(page, 'Review change').click()

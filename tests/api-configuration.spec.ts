@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { defaultSettings } from '../shared/settings'
 
@@ -40,7 +41,7 @@ async function mockSettings(page: Page) {
 
 async function openAI(page: Page) {
   await page.goto('/')
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await button(page, 'AI').click()
 }
 

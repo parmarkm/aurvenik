@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import { defaultSettings } from '../shared/settings'
 import { evaluations, type EvaluationId } from '../shared/evaluations'
@@ -10,7 +11,7 @@ async function setup(page: Page) {
   await page.route('**/api/settings', route => route.fulfill({ json: { ...defaultSettings, ai } }))
   await page.goto('/')
   await button(page, 'Add Cappuccino').click()
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await button(page, 'AI').click()
   await page.getByText('Test AI workflows').click()
 }

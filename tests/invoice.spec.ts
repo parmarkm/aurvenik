@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
 import type { Sale } from '../shared/contracts'
@@ -46,7 +47,7 @@ async function fromSales(page: Page, saved = sale) {
     return route.fulfill({ json: { day, sales: [saved], count: 1, total: saved.total } })
   })
   await page.goto('/')
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await page.getByRole('button', { name: /#0032/ }).click()
   await expect(page.getByRole('dialog')).toContainText('Demo receipt #0032')
   await button(page, 'View invoice').click()

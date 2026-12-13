@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.33 counter demo
+# Aurvenik · v0.1.34 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -15,11 +15,28 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 
 For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
 
+## Find a workflow
+
+The local demo, cashier and admin open on **Point of sale**. On a phone the shortcut reads **POS**. Choose **Workspaces** at the top right to see the signed-in role, installed version and available pages. Press Escape to close it. The POS shortcut shows the number of items in your open order when you switch pages.
+
+| Task | Where to go |
+| --- | --- |
+| Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
+| See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
+| Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
+| Record ingredient or packaging deliveries | **Workspaces → Materials** |
+| Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
+| Check counts, cash or sign a close | **Workspaces → Night close** |
+| Edit products, prices and retail barcodes | **Workspaces → Menu items** |
+| Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
+
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png)
+
 ## Try the first sale
 
 1. Add two **Cappuccinos** and one **Sourdough Loaf**. Tap minus once beside Cappuccino. On a phone, tap **View order** first.
 2. Check **₹180**, then choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
-3. Open **Sales**. Select the receipt to reopen it. Restart the app and check the sale is still there.
+3. Open **Workspaces → Sales**. Select the receipt to reopen it. Restart the app and check the sale is still there.
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 
 If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary unless explicitly held.
@@ -67,9 +84,24 @@ Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **R
 
 ## Plan a batch of bread
 
-Open **Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits. This demo records no production or inventory movements.
+For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield, the plan shows one recipe. **Materials** records cumulative deliveries. Check physical supplies separately.
+
+Open **Workspaces → Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits.
 
 Select a saved plan or ask “Print batch plan #0001”. Check the internal barcode and choose **Print plan** to open the system dialog. You can scan the ticket in **Search plans**. The ticket is for practice only.
+
+### Follow one practice batch through the shift
+
+On a fresh practice database, use the sample bread above. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
+
+1. **Chef** — Open the saved plan. Set the expected ready time, choose **Start production**, then **Confirm output** with 10 actual units. The barcode identifies the batch.
+2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
+3. **Cashier or receiving helper** — Open the batch in **Batches**, refreshing if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
+4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
+5. **Cashier and owner** — In the completed batch, select **Waste → Report waste**, add a quantity of 1, reason and photo. An admin opens **Waste awaiting review** to check the evidence and approve or reject. After approval the expected outlet count is 1.
+6. **Night close** — In the local demo you can preview counts and cash differences. For sign-off, an admin chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
+
+Stock checks apply to products with saved batch plans. Products without plans can still be sold directly. The local demo has no separation of duties. Use sample data only.
 
 ## Check sales by product
 
@@ -89,7 +121,7 @@ The [branding guide](docs/09-core/configuration/branding.md) covers individual u
 
 ## Configure your counter
 
-Open **Settings** beside **Sales**. Each section has its own **Save changes** button. Saved settings stay in the local database after a restart.
+Open **Workspaces → Settings**. Each section has its own **Save changes** button. Saved settings stay in the local database after a restart.
 
 - **General** sets the business name, contact details and default order type. An order already in the basket keeps its current type.
 - **Receipts** lets you preview the footer and choose whether to show contact details. Previous receipts keep the details recorded at checkout.

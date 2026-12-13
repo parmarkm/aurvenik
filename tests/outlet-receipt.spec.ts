@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test } from '@playwright/test'
 import { button, manual, preview, setup } from './batch-fixture'
 
@@ -15,7 +16,7 @@ test('receive a partial batch by scan and recover a lost response after reload',
     return route.fulfill({ json: book.plans[0] })
   })
   await page.reload()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await button(page, 'View Plan #0001').click()
   await expect(button(page, 'Confirm outlet receipt')).toHaveCount(0)
   await page.getByLabel('Units sent to outlet').fill('8')
@@ -38,7 +39,7 @@ test('receive a partial batch by scan and recover a lost response after reload',
   await button(page, 'Confirm outlet receipt').click()
   await expect(button(page, 'Retry receipt')).toBeVisible()
   await page.reload()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await button(page, 'View Plan #0001').click()
   await expect(page.getByRole('dialog')).toContainText('2 in bakery · 1 in transit · 7 received at outlet')
   await button(page, 'Retry receipt').click()

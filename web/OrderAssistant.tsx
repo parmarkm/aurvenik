@@ -1,3 +1,4 @@
+import { AISettingsButton } from './AISettingsButton'
 import { useRef, useState } from 'react'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import type { Basket } from '../shared/basket'
@@ -80,7 +81,7 @@ export function OrderAssistant({ order, enabled, settings }: Props) {
   const { text, edit, error, target, busy, submit } = useReview(order)
   if (!enabled) return <div className="order-ai setup-ai">
     <p>Enable AI to type orders. You can always use the menu.</p>
-    <button className="secondary" onClick={settings}>AI settings</button>
+    <AISettingsButton open={settings}/>
   </div>
   return <div className="order-ai">
     <Prompt task="order" label="Order instructions" placeholder={order.count ? 'Make that one cappuccino' :

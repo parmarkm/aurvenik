@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Truck } from 'lucide-react'
 import { planCode } from '../shared/planCode'
 import { Modal } from './Modal'
 import { usePermission } from './StaffGate'
@@ -15,7 +16,8 @@ export function ReplenishmentPicker({ order }: { order: Order }) {
   const choice = choices.find(batch => batch.number === selected)
   if (!canRequest || (!open && !choices.length)) return null
   return <>
-    <button className="secondary" onClick={() => show(true)}>Request replenishment</button>
+    <button className="order-toggle restock" aria-label="Request replenishment" title="Request replenishment"
+      onClick={() => show(true)}><Truck size={17}/><span>Restock</span></button>
     {open && <Modal title="Request bakery stock" close={() => show(false)}>
       <label className="batch-details">Batch
         <select aria-label="Batch" value={selected ?? ''} onChange={event => select(Number(event.target.value) || undefined)}>

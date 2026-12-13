@@ -1,38 +1,86 @@
-import { IngredientCheck } from '../materials/IngredientCheck'
-import { ProductionStatus } from './ProductionStatus'
 import { Printer } from 'lucide-react'
-import type { BatchPlan } from '../../shared/batches'
+import { batchLocations, type BatchPlan } from '../../shared/batches'
+import type { ProductStock } from '../../shared/stock'
+import { approvedWaste } from '../../shared/waste'
+import { IngredientCheck } from '../materials/IngredientCheck'
 import { usePermission } from '../StaffGate'
 import { Modal } from '../Modal'
 import { PlanBarcode } from './PlanBarcode'
 import { BatchOutputForm } from './BatchOutputForm'
 import { OutletReceiptForm } from './OutletReceiptForm'
+import { ProductionStatus } from './ProductionStatus'
 import { WasteDetails } from './WasteDetails'
 import { ReplenishmentDetails } from './Replenishments'
 import { PlanDetails } from './PlanDetails'
 import { planNumber } from './model'
 import './ticket.css'
 
-export function Ticket({ plan, close, saved, initial, receiving, replenish, waste, readyAt, refresh }: { plan: BatchPlan; close: () => void; saved: (plan: BatchPlan) => void; initial?: number; receiving?: number; replenish?: number; waste?: number; readyAt?: string; refresh: () => void }) {
+const sections = ['Transfers', 'Requests', 'Waste'] as const
+type Section = typeof sections[number]
+export type TicketTarget = {
+  number: number; section?: Section; readyAt?: string
+  quantity?: number; receiving?: number; replenish?: number; waste?: number
+}
+type Props = {
+  plan: BatchPlan; target: TicketTarget; today: string; stock?: ProductStock
+  select: (section: Section) => void; close: () => void; saved: () => void
+}
+
+function Production({ plan, target, saved }: Props) {
   const produce = usePermission('production')
+  return <>
+    <ProductionStatus plan={plan} suggested={target.readyAt} saved={saved} editable={produce}/>
+    {produce && plan.yieldUnits && <IngredientCheck plan={plan} yieldUnits={plan.yieldUnits}/>}
+    {produce ? <BatchOutputForm plan={plan} saved={saved} initial={target.quantity}/>
+      : <p>Transfers become available when the chef confirms actual output.</p>}
+  </>
+}
+
+function StockSummary({ plan, stock, today, saved }: Props) {
+  const { bakery, transit, received } = batchLocations(plan)
+  const available = stock?.batches.find(batch => batch.number === plan.number)
+  return <div className="batch-summary">
+    <BatchOutputForm plan={plan} saved={saved}/>
+    <p>{bakery - approvedWaste(plan, 'bakery')} in bakery · {transit} in transit · {received} received at outlet</p>
+    {plan.output && plan.output.expiry < today ? <strong>Expired · blocked from sale</strong>
+      : available && <strong>{available.outlet} available to sell at outlet</strong>}
+  </div>
+}
+
+function StockActions(props: Props) {
+  const { plan, target, saved, select } = props
   const dispatch = usePermission('dispatch')
   const receive = usePermission('receive')
-  return <Modal title={planNumber(plan.number)} close={close}>
+  const active = target.section ?? 'Transfers'
+  return <>
+    <StockSummary {...props}/>
+    <div className="batch-sections" role="group" aria-label="Batch actions">
+      {sections.map(section => <button key={section} aria-pressed={active === section}
+        onClick={() => select(section)}>{section}</button>)}
+    </div>
+    {active === 'Transfers' && <>
+      {dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
+      {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}/>}
+    </>}
+    {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} saved={saved}/>}
+    {active === 'Waste' && <WasteDetails plan={plan} initial={target.waste} refresh={saved}/>}
+  </>
+}
+
+export function Ticket(props: Props) {
+  const { plan, close } = props
+  return <Modal title={planNumber(plan.number) + ' · ' + plan.name} close={close}>
+    <div className="ticket-work">
+      {plan.output ? <StockActions {...props}/> : <Production {...props}/>}
+    </div>
     <div className="plan-slip" data-print-ticket>
       <h3>Practice only · {planNumber(plan.number)}</h3>
       <PlanDetails details={plan}/>
       <div className="ticket-code">
         <PlanBarcode number={plan.number}/>
-        <p>Internal plan only · Scan in Batches</p>
+        <p>Scan in Batches to open this plan. Scan at POS after outlet receipt.</p>
       </div>
     </div>
-    {produce && !plan.output && plan.yieldUnits && <IngredientCheck plan={plan} yieldUnits={plan.yieldUnits}/>}
-    <ProductionStatus key={readyAt ?? plan.production?.revision} plan={plan} suggested={readyAt} saved={saved} editable={produce}/>
-    {(produce || plan.output) && <BatchOutputForm plan={plan} saved={saved} initial={initial}/>}
-    {plan.output && dispatch && <OutletReceiptForm plan={plan} saved={saved} dispatch/>}
-    {plan.output && <OutletReceiptForm plan={plan} saved={saved} initial={receiving} readOnly={!receive}/>}
-    {plan.output && <ReplenishmentDetails plan={plan} initial={replenish} saved={saved}/>}
-    {plan.output && <WasteDetails plan={plan} initial={waste} refresh={refresh}/>}
     <div className="actions ticket-actions">
       <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print plan</button>
       <button className="primary" onClick={close}>Done</button>

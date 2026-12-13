@@ -1,32 +1,69 @@
-.nav-compact { display: none; }
-@media (max-width: 1440px) {
-  .app-header { gap: 22px; }
-  .app-header nav { gap: 9px; }
-  .app-header nav button { padding-inline: 7px; }
-  .app-header .local-label { display: none; }
+.app-header button { white-space: nowrap; min-height: 44px; }
+.app-header .pos-link {
+  position: relative; height: 100%; padding-inline: 6px;
+  color: var(--green);
 }
-@media (max-width: 1140px) {
-  .app-header nav svg { display: none; }
-  .app-header nav button { font-size: 14px; padding-inline: 5px; white-space: nowrap; }
+.pos-link[aria-pressed=true]::after {
+  content: ''; position: absolute; height: 3px; inset: auto 0 -1px;
+  background: var(--green); border-radius: 4px 4px 0 0;
 }
-@media (max-width: 920px) {
-  .app-header { display: grid; grid-template-columns: 1fr auto; gap: 0; height: auto; padding: 10px var(--pad) 0; }
-  .header-end { grid-area: 1/2; }
-  .app-header nav { grid-column: 1/-1; justify-content: space-between; height: 48px; gap: 0; }
-  .app-header nav button { padding: 0 4px; flex: auto; justify-content: center; }
+.pos-link[aria-pressed=false]:hover { background: var(--paper); }
+.pos-short { display: none; }
+.basket-count {
+  font-size: 12px; color: white; background: var(--green);
+  border-radius: 20px; min-width: 21px; padding: 2px 6px;
 }
-@media (max-width: 660px) {
-  .nav-full { display: none; }
-  .nav-compact { display: inline; }
-  .app-header nav { height: 58px; }
-  .app-header nav button {
-    flex: 1 0 0; flex-direction: column; gap: 3px; padding: 0;
-    font-size: clamp(11px,3.2vw,14px); letter-spacing: -.015em;
-  }
-  .app-header nav button svg { display: block; width: 17px; height: 17px; }
+.workspace-trigger { padding: 0 15px; border: 1px solid var(--line); border-radius: 12px; }
+.workspace-trigger:hover, .workspace-trigger[aria-expanded=true] { color: var(--green); background: var(--paper); }
+.workspace-shade { backdrop-filter: none; background: #11241e4d; }
+.workspace-drawer {
+  position: fixed; inset: 0 0 0 auto; z-index: 11; width: min(400px, 100vw);
+  display: flex; flex-direction: column; background: white; box-shadow: -8px 0 40px #11241e1f;
 }
-
-@media (max-width: 420px) {
-  .app-header nav { overflow-x: auto; justify-content: flex-start; }
-  .app-header nav button { min-width: 46px; }
+.workspace-drawer .modal-head { padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.workspace-drawer .modal-head button { padding: 11px; }
+.workspace-list { overflow: auto; padding: 12px; flex: 1; }
+.workspace-list button {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+  width: 100%; text-align: left; gap: 14px; padding: 14px 12px;
+  border-radius: 12px; font-size: 16px; font-weight: 675;
+}
+.workspace-list button:hover { background: var(--paper); }
+.workspace-list button[aria-pressed=true] { color: var(--green); background: var(--mint); }
+.workspace-list button svg:first-child { color: var(--green); }
+.workspace-list button svg:last-child { color: var(--subtle); }
+.workspace-list small { display: block; font-size: 13px; color: var(--subtle); font-weight: 450; }
+.workspace-drawer footer {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--line); padding: 16px 22px max(16px, env(safe-area-inset-bottom));
+  font-size: 13px; color: var(--subtle); overflow-wrap: anywhere;
+}
+@media (max-width: 790px) {
+  .app-header { height: 64px; gap: 16px; }
+  .app-header button { font-size: 14px; gap: 6px; }
+  .header-end { gap: 8px; }
+  .workspace-trigger { padding-inline: 10px; }
+}
+@media (max-width: 590px) {
+  .pos-full { display: none; }
+  .pos-short { display: inline; }
+  .app-header { gap: 8px; padding-inline: 12px; }
+  .app-header button { gap: 5px; }
+  .app-header .brand img + span { display: none; }
+  .app-header .brand img.business-logo { width: 77px; }
+  .app-header .brand { font-size: 17px; }
+  .app-header .pos-link { padding-inline: 2px; }
+  .app-header .ask, .workspace-trigger { padding-inline: 9px; }
+}
+@media (max-width: 425px) {
+  .app-header .pos-link svg, .app-header .workspace-trigger svg { display: none; }
+  .app-header .brand img.business-logo { width: 64px; }
+  .header-end { gap: 5px; }
+}
+@media (max-width: 365px) {
+  .app-header { padding-inline: 8px; gap: 5px; }
+  .app-header .ask svg { display: none; }
+  .app-header .brand { font-size: 14px; }
+  .app-header button { font-size: 13px; }
+  .app-header .ask, .app-header .workspace-trigger { padding-inline: 6px; }
 }

@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 import type { SalesSummary } from '../shared/contracts'
 import { productSales } from '../shared/productSales'
@@ -26,7 +27,7 @@ async function openReport(page: Page) {
   await page.route('**/api/status', route => route.fulfill({ json: { assistant: true } }))
   await page.route('**/api/sales/today', route => route.fulfill({ json: data }))
   await page.goto('/')
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await button(page, 'Products').click()
   await expect(page.getByTestId('daily-total')).toHaveText('₹300')
 }

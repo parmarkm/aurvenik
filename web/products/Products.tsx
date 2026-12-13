@@ -1,3 +1,4 @@
+import { AISettingsButton } from '../AISettingsButton'
 import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
 import { ChevronRight, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
@@ -82,7 +83,7 @@ export function Products({ menu, enabled, settings }: Props) {
     <ProductHeader menu={menu} toggle={() => { show(!ai); notify('') }} ai={ai} open={open}/>
     {ai && (enabled ? <MenuPrompt key={menu.data.revision} revision={menu.data.revision} open={open}/> :
       <div className="order-ai setup-ai"><p>Enable AI to describe a menu change.</p>
-        <button className="secondary" onClick={settings}>AI settings</button></div>)}
+        <AISettingsButton open={settings}/></div>)}
     {message && <p role="status">{message}</p>}
     {menu.failed && <p role="alert">Could not refresh. Check the connection and try again.</p>}
     <ProductList items={menu.data.products} open={open}/>

@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Page } from '@playwright/test'
 
 function button(page: Page, name: string) {
@@ -20,7 +21,7 @@ async function checkReceiptAndSales(page: Page, total: string) {
   await expect(receipt).toContainText('₹180')
   await button(page, 'New order').click()
   await page.reload()
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await expect(page.getByRole('heading', { name: 'Today’s sales' })).toBeVisible()
   await expect(page.getByTestId('daily-total')).toHaveText(total)
 }
@@ -90,7 +91,7 @@ test('settings preserve the current basket and apply the new service to the next
   try {
     await page.goto('/')
     await addOrder(page)
-    await button(page, 'Settings').click()
+    await openWorkspace(page, 'Settings')
     await page.getByLabel('Business name').fill('Cedar Café')
     await button(page, 'Takeaway').click()
     await saveSettings(page)

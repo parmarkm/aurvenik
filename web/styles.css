@@ -28,29 +28,18 @@ h1 { font-size: 32px; }
 h2 { font-size: 23px; }
 h3 { font-size: 19px; }
 p { color: var(--subtle); font-size: 15px; }
-.app-header, .brand, .app-header button, nav, .header-end, .local-label, .primary, .secondary {
+.app-header, .brand, .app-header button, .header-end, .primary, .secondary {
   display: flex; align-items: center;
 }
 .app-header {
   background: #fff; padding: 0 var(--pad); height: 74px; flex: none;
-  border-bottom: 1px solid var(--line); gap: clamp(32px, 5vw, 92px);
+  border-bottom: 1px solid var(--line); gap: 32px;
 }
 .brand { font-size: 25px; gap: 9px; letter-spacing: -.055em; color: #133e30; }
 .brand img { width: 35px; }
 .app-header button { font-size: 15px; font-weight: 620; gap: 9px; }
 .app-header button svg { width: 19px; height: 19px; }
-nav { height: 100%; gap: 20px; }
-nav button {
-  height: 100%; color: var(--subtle); position: relative; padding: 0 9px;
-}
-nav button:hover, nav button[aria-pressed=true] { color: var(--green); }
-nav button[aria-pressed=true]::after {
-  content: ''; position: absolute; height: 3px; inset: auto 0 -1px;
-  background: var(--green); border-radius: 4px 4px 0 0;
-}
-.header-end { margin-left: auto; gap: 24px; }
-.local-label { font-size: 13px; gap: 8px; color: var(--subtle); font-weight: 550; }
-.local-label span { width: 7px; height: 7px; border-radius: 50%; background: #41966b; box-shadow: 0 0 0 4px #ebf5ee; }
+.header-end { margin-left: auto; gap: 12px; }
 .ask { border-radius: 50px; color: var(--green); background: var(--mint); padding: 10px 17px; }
 .ask:hover, .add:hover { background: #d4e8dd; }
 .primary, .secondary {

@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, type Page } from '@playwright/test'
 import { batchInputSchema, type BatchInput, type BatchPlan } from '../shared/batches'
 import { catalog } from '../shared/catalog'
@@ -31,7 +32,7 @@ export async function setup(page: Page, loseReply = false, yieldUnits?: number) 
     return route.fulfill({ json: plans[0] })
   })
   await page.goto('/')
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await expect(button(page, 'Plan batch')).toBeEnabled()
   return { writes, book, recipes, menu }
 }

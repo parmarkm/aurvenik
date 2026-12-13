@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { scryptSync } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -14,7 +15,7 @@ async function signIn(page: Page, username: string) {
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password').fill(password)
   await button(page, 'Sign in').click()
-  await button(page, 'Night close').click()
+  await openWorkspace(page, 'Night close')
 }
 
 test('cashier can close with AI off and owner signs the saved close', async ({ page }) => {

@@ -32,7 +32,7 @@ function useNavigation(prefs: Preferences) {
     queue(request)
     if (!sameEditor) prefs.discard()
     setPage(next)
-    setMobileCart(false)
+    if (request || (page === 'Point of sale' && next === page)) setMobileCart(false)
     return true
   }
   return { page, go, mobileCart, setMobileCart, route: { pending, clear: () => queue(undefined) } }
@@ -40,10 +40,17 @@ function useNavigation(prefs: Preferences) {
 
 const workspaces = { Batches, Recipes, 'Menu items': Products }
 
+function useMenuFilters() {
+  const [category, selectCategory] = useState('All items')
+  const [search, setSearch] = useState('')
+  return { category, selectCategory, search, setSearch }
+}
+
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
   const { page, go, mobileCart, setMobileCart, route } = useNavigation(prefs)
   const [assistant, setAssistant] = useState(false)
+  const filters = useMenuFilters()
   const Workspace = page === 'Batches' || page === 'Recipes' || page === 'Menu items' ? workspaces[page] : null
   const enabled = prefs.current.ai.enabled
   const settings = () => go('ai')
@@ -54,14 +61,14 @@ function Session({ menu }: { menu: MenuState }) {
     if (enabled && go(destination[request.task], request)) setAssistant(false)
   }
   return <PromptRoute.Provider value={route}>
-    <Header logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
+    <Header count={order.count} logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Materials' ? <Materials/> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
       Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
-        <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)}/>
+        <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
         <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>
       </main>}
     {assistant && <Assistant launch={launch} close={() => setAssistant(false)} openSettings={settings}/>}

@@ -22,11 +22,11 @@ export function CloseSettings({ data, reload }: { data: ClosingView; reload: () 
     <form className="workspace-fields" onSubmit={save}>
       <label className="workspace-label">Trading-day cutoff (IST)<input className="workspace-control" required type="time" value={settings.cutoff}
         onChange={event => set({ ...settings, cutoff: event.target.value })}/></label>
-      <label className="workspace-label">Designated second signer<select className="workspace-control" value={settings.secondSigner}
+      {data.accounts.length >= 2 && <label className="workspace-label">Designated second signer<select className="workspace-control" value={settings.secondSigner}
         onChange={event => set({ ...settings, secondSigner: event.target.value })}>
         <option value="">Choose a staff account</option>
         {data.accounts.map(account => <option key={account}>{account}</option>)}
-      </select></label>
+      </select></label>}
       <button className="secondary" disabled={busy}>Save close settings</button>
       {error && <p className="workspace-error" role="alert">{error}</p>}
     </form>

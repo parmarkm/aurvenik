@@ -1,3 +1,4 @@
+import { AISettingsButton } from '../AISettingsButton'
 import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
 import { RefreshCw, Sparkles } from 'lucide-react'
@@ -59,7 +60,7 @@ function Library({ menu, enabled, settings, book }: View) {
   if (!current) return <p>Add an available menu item before creating a recipe.</p>
   return <>
     {ai && (enabled ? <RecipePrompt open={proposal}/> : <div className="order-ai setup-ai">
-      <p>Enable AI for recipe suggestions.</p><button className="secondary" onClick={settings}>AI settings</button>
+      <p>Enable AI for recipe suggestions.</p><AISettingsButton open={settings}/>
     </div>)}
     <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>

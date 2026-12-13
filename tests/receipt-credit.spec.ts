@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { nuArkBranding } from '../shared/branding'
 import { catalog } from '../shared/catalog'
@@ -55,7 +56,7 @@ async function checkMerchant(receipt: Locator) {
 
 test('the Nu\'Ark receipt preview keeps the logo and places the only app credit below the merchant footer', async ({ page }) => {
   await counter(page, { ...settings, general: { ...settings.general, businessName: 'Aurvenik' } })
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await button(page, 'Branding').click()
   await button(page, "Use Nu'Ark preset").click()
   await button(page, 'Receipt').click()
@@ -67,7 +68,7 @@ test('the Nu\'Ark receipt preview keeps the logo and places the only app credit 
 
 test('the Receipts preview keeps merchant details and the credit with or without a footer', async ({ page }) => {
   await counter(page, settings)
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await button(page, 'Receipts').click()
   const preview = page.locator('.example-bill .receipt')
   await checkMerchant(preview)
@@ -78,7 +79,7 @@ test('the Receipts preview keeps merchant details and the credit with or without
 
 async function printedReceipt(page: Page, preferences: Settings, info?: ReceiptInfo) {
   await counter(page, preferences, info)
-  await button(page, 'Sales').click()
+  await openWorkspace(page, 'Sales')
   await page.getByRole('button', { name: /#0032/ }).click()
   const receipt = page.locator('[data-print-ticket]')
   await expect(receipt).toContainText('Demo receipt #0032')

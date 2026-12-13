@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { expect, test } from '@playwright/test'
 import { ask, button, draft, manual, preview, prompt, setup } from './batch-fixture'
 
@@ -9,7 +10,7 @@ test('manual approval preserves the operation on a lost response, even after rel
   await button(page, 'Save plan').click()
   await expect(button(page, 'Retry save')).toBeVisible()
   await page.reload()
-  await button(page, 'Batches').click()
+  await openWorkspace(page, 'Batches')
   await expect(button(page, 'Plan batch')).toBeDisabled()
   await button(page, 'Retry save').click()
   await button(page, 'View Plan #0001').click()

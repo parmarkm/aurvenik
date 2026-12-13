@@ -44,6 +44,7 @@ export function ReplenishmentDetails({ plan, initial, saved }: { plan: BatchPlan
   }
   return <section className="batch-details">
     <h3>Replenishment requests</h3>
+    {!requests.length && !canRequest && <p>No requests from the outlet for this batch.</p>}
     {requests.map(item => <div key={item.operationId}>
       <span>{item.quantity} requested · {item.sent} dispatched · {item.cancelled ? 'Remaining cancelled' : outstanding(item) + ' pending'}</span>
       {canRequest && outstanding(item) > 0 && <button className="secondary" disabled={busy}

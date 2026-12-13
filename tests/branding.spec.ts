@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace'
 import { logoServer, upload } from './logo-fixture'
 import { expect, test, type Page } from '@playwright/test'
 import { brandingSchema, nuArkBranding, type Branding } from '../shared/branding'
@@ -12,7 +13,7 @@ const receipt = (page: Page) => page.getByLabel('Receipt preview')
 const logoPath = (id: string) => '/api/branding/logos/' + id
 
 async function openBranding(page: Page) {
-  await button(page, 'Settings').click()
+  await openWorkspace(page, 'Settings')
   await button(page, 'Branding').click()
   await expect(preview(page)).toBeVisible()
 }

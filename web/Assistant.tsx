@@ -1,21 +1,29 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Question } from './Question'
-import { Settings } from 'lucide-react'
+import { AISettingsButton } from './AISettingsButton'
+import { usePermission, useStaff } from './StaffGate'
+import { staffPage } from './Header'
 import { productSales, requestedRanking, type SalesAnswer } from '../shared/productSales'
 import type { AssistantAnswer } from '../shared/tasks'
-import type { Request } from './PromptRoute'
+import { destination, type Request } from './PromptRoute'
 import { Modal, type Close } from './Modal'
 import { ApiError, ask, status, today } from './api'
 import { money } from './format'
 import { Receipt } from './Payment'
 import { ProductSales } from './ProductSales'
 
-function useLookup(launch: Props['launch']) {
+function useActive() {
   const active = useRef(true)
   useLayoutEffect(() => {
     active.current = true
     return () => { active.current = false }
   }, [])
+  return active
+}
+
+function useLookup(launch: Props['launch']) {
+  const role = useStaff().user?.role
+  const active = useActive()
   const [result, setResult] = useState<SalesAnswer>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -26,6 +34,9 @@ function useLookup(launch: Props['launch']) {
     try {
       const answer = await operation()
       if (!active.current) return
+      if ('task' in answer && !staffPage(role, destination[answer.task])) {
+        return setError('Your staff account does not have access to this workspace.')
+      }
       if ('task' in answer) launch({ task: answer.task, text })
       else setResult({ ...answer, ranking: requestedRanking(text) })
     } catch (e) {
@@ -38,14 +49,14 @@ function useLookup(launch: Props['launch']) {
 type Props = {close: Close; openSettings: () => void; launch: (request: Request) => void}
 type QueryProps = Pick<ReturnType<typeof useLookup>, 'busy' | 'lookup'>
 
-function AssistantActions({ close, openSettings, busy, lookup }: Omit<Props, 'launch'> & QueryProps) {
+function AssistantActions({ close, openSettings, busy, lookup, configured }: Omit<Props, 'launch'> & QueryProps & { configured?: boolean }) {
+  const admin = usePermission('admin')
+  const counter = usePermission('counter')
   return <>
-    <button className="secondary" onClick={() => lookup(() => today().then(productSales))} disabled={busy}>
+    {counter && <button className="secondary" onClick={() => lookup(() => today().then(productSales))} disabled={busy}>
       View today’s sales directly
-    </button>
-    <button className="assistant-settings" onClick={() => { close(); openSettings() }}>
-      <Settings size={17}/>AI settings
-    </button>
+    </button>}
+    {(admin || configured === false) && <AISettingsButton compact open={() => { close(); openSettings() }}/>}
   </>
 }
 
@@ -59,6 +70,7 @@ function Answer({ result }: { result: SalesAnswer }) {
 }
 
 export function Assistant({ close, openSettings, launch }: Props) {
+  const counter = usePermission('counter')
   const [configured, configure] = useState<boolean>()
   const {busy, error, result, lookup} = useLookup(launch)
   useEffect(() => { status().then(s => configure(s.assistant)).catch(() => configure(false)) }, [])
@@ -66,12 +78,12 @@ export function Assistant({ close, openSettings, launch }: Props) {
   if (result?.receipt) return <Receipt sale={result.receipt} close={close} invoice={result.invoice}/>
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
-    {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}
+    {configured === false && <p>Local AI is off or isn’t configured.{counter && ' You can still look up sales directly.'}</p>}
     {configured && <p>Ask one thing at a time. Review changes before saving.</p>}
     {configured && <Question busy={busy} answered={!!result} ask={text => lookup(() => ask(text), text)}/>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Checking…</p>}
     {result && <Answer result={result}/>}
-    <AssistantActions close={close} openSettings={openSettings} busy={busy} lookup={lookup}/>
+    <AssistantActions configured={configured} close={close} openSettings={openSettings} busy={busy} lookup={lookup}/>
   </Modal>
 }
