@@ -1,3 +1,4 @@
+import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import type { Recipe } from '../../shared/recipes'
@@ -27,7 +28,7 @@ function Header({ ai, busy, toggle, refresh }: Header) {
 function useBook(menu: MenuState) {
   const { cards, save, ...load } = useRecipes(menu.data)
   const [id, select] = useState('')
-  const [ai, show] = useState(false)
+  const [ai, show] = useComposer('recipe')
   const [editor, edit] = useState<Editor>()
   const [message, notify] = useState('')
   function choose(productId: string) {

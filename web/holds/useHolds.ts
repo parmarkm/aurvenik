@@ -25,11 +25,11 @@ function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard', label: s
     wait(false)
     warn('')
   }
-  async function submit() {
+  async function submit(instructions: string) {
     const id = ++current.current
     wait(true)
     try {
-      const result = await reviewHold(value)
+      const result = await reviewHold(instructions)
       if (id === current.current) suggest(result.action, result.label)
     } catch (e) {
       if (id === current.current) warn(e instanceof ApiError ? e.message : 'AI unavailable. Select manually.')

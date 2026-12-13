@@ -1,0 +1,20 @@
+# ASK-001 · Use one prompt from any screen
+
+**v0.1.12 · Counter demo**. An operator can ask a question or start a review from **Ask AI** without finding the module first.
+
+| Starting state | Screen path | Example in Ask AI | Stop |
+| --- | --- | --- | --- |
+| One cappuccino, takeaway | Add Sourdough Loaf | Add one sourdough loaf | The proposed total is ₹180. Apply to see the same unpaid order. |
+| One unpaid order | Held orders → enter a label | Hold this order as Table 4 | Confirm the named hold before the basket is put aside. |
+| Sample menu | Menu items → Cappuccino | Set Cappuccino to ₹130.25 | Review the editable price. Cancelling keeps ₹120. |
+| Sample cake recipe | Recipes → Pineapple Cake → Edit Egg | Change Egg in Pineapple Cake from 250g to 300g | Check both weights before confirming a new revision. |
+| Sales today | Sales → Products or Receipts | Show today’s sales by product / Show the latest receipt | Read the local figures or receipt. Printing requires another click. |
+
+## Boundaries
+
+- The browser sends one prompt of up to 500 characters to the local assistant endpoint. The model can return a single permitted operation. The server rejects extra fields, unknown operations and obvious conflicting instructions. A model can still misunderstand. Try one action at a time.
+- A report uses one classification followed by a local read. An edit uses a second model call in the destination module to prepare the suggestion. Opening the module directly skips classification. Both routes use the same original text and normal business checks. The model supplies no executable queries or prices for checkout.
+- A destination receives the request once when its editor is available. Closing Ask AI while waiting prevents late navigation. Declining to discard unsaved settings keeps them intact. Changing the current order invalidates an outdated preview.
+- No route confirms a change, collects payment or starts printing. A retry before approval may generate another suggestion. After approval the owning workflow handles retry and operation IDs. Disabled or unreachable AI leaves manual controls available.
+
+Run `pnpm test` and `pnpm test:e2e`. The [classifier checks](../../tests/assistant-routing.test.ts) and [browser examples](../../tests/routing.spec.ts) use simulated responses. Repeat on the owner's saved default API to judge recognition and response time.

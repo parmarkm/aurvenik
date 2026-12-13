@@ -1,7 +1,7 @@
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
 import type { Held, HoldInput } from '../shared/holds'
-import type { SalesAnswer } from '../shared/productSales'
+import type { AssistantAnswer } from '../shared/tasks'
 import type { MenuData, MenuEdit } from '../shared/products'
 import type { Basket } from '../shared/basket'
 import type { Checkout, Sale, SalesSummary } from '../shared/contracts'
@@ -39,7 +39,7 @@ export const reviewItem = (prompt: string, revision: number) =>
   request<MenuEdit['product']>('/api/assistant/menu', { prompt, revision }, 'POST', inferenceTimeout)
 export const reviewOrder = (prompt: string, basket: Basket, revision: number) =>
   request<Basket>('/api/assistant/order', { prompt, basket, revision }, 'POST', inferenceTimeout)
-export const ask = (prompt: string) => request<SalesAnswer>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
+export const ask = (prompt: string) => request<AssistantAnswer>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
 export const settings = () => request<Settings>('/api/settings')
 export function saveSettings<K extends Section>(section: K, value: Settings[K], apiKey?: string) {
   const body = section === 'ai' && apiKey ? { ...value, apiKey } : value

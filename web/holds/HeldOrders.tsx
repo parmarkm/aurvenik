@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useComposer } from '../PromptRoute'
 import { Bookmark, ChevronRight, Trash2 } from 'lucide-react'
 import type { Held } from '../../shared/holds'
 import { Modal } from '../Modal'
@@ -8,7 +8,7 @@ import type { Order } from '../order'
 import { useHolds, type Holds } from './useHolds'
 import './holds.css'
 
-type Props = { order: Order; enabled: boolean }
+type Props = { receive?: boolean; order: Order; enabled: boolean }
 type Control = { order: Order; holds: Holds }
 
 function Review({ order, holds }: Control) {
@@ -65,7 +65,7 @@ function Inbox({ order, holds, enabled }: Control & Props) {
   const { entries, prompt, canHold, canResume, busy } = holds
   if (!entries) return holds.error ? null : <p role="status">Loading held orders…</p>
   return <fieldset className="hold-inbox" disabled={busy}>
-    {enabled && <Prompt label="Held order instructions" value={prompt.value}
+    {enabled && <Prompt task="hold" label="Held order instructions" value={prompt.value}
       placeholder={canHold ? 'Hold this order as Table 4' : 'Resume Table 4'} change={prompt.change}
       busy={prompt.busy} submit={prompt.submit} action="Review request"/>}
     {prompt.error && <p role="alert">{prompt.error}</p>}
@@ -88,7 +88,7 @@ function Manager({ order, enabled, close }: Props & { close: () => void }) {
 }
 
 export function HeldOrders(props: Props) {
-  const [show, open] = useState(false)
+  const [show, open] = useComposer(props.receive ? 'hold' : undefined)
   return <>
     <button aria-label="Held orders" className="secondary hold-button" onClick={() => open(true)}>
       <Bookmark size={17}/><span>Held orders</span>

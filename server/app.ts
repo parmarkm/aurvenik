@@ -7,14 +7,14 @@ import { RecipeError } from '../shared/recipes'
 import { registerRecipes } from './recipes'
 import { registerHolds } from './holds'
 import { registerPrompts } from './prompts'
-import { askSales, ReceiptLookupError } from './assistant'
+import { askAssistant, ReceiptLookupError } from './assistant'
 import { createCredentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
 type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu' | 'holds' | 'recipes'>
-type Assistant = Parameters<typeof askSales>[2]
+type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
   [400, 'Check the request and try again.'],
@@ -23,7 +23,7 @@ const messages = new Map([
   [409, 'This checkout ID belongs to a different order. Review today’s sales.'],
   [413, 'The request is too large.'],
   [415, 'Send a JSON request.'],
-  [422, 'Ask for today’s total sales, order count, sales by product or a receipt.'],
+  [422, 'Ask for today’s sales, a receipt, or one change to an order, menu item or recipe.'],
   [503, 'The local assistant is unavailable. Open Sales to see today’s total.'],
 ])
 

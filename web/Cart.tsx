@@ -77,7 +77,7 @@ function CartFooter({ order, enabled }: BasketProps) {
     <div className="cart-total"><b>Total</b><strong>{money(order.amount)}</strong></div>
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
     <div className="cart-actions">
-      <HeldOrders order={order} enabled={enabled}/>
+      <HeldOrders receive order={order} enabled={enabled}/>
       <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable}>
         Charge<ArrowRight size={20}/>
       </button>

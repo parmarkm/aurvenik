@@ -26,12 +26,12 @@ function useReview(order: Order) {
     write(value)
     set(undefined)
   }
-  async function submit() {
+  async function submit(instructions: string) {
     const id = ++request.current
     const base = order.draft
     set({ base })
     try {
-      const target = await reviewOrder(text, { items: base.items, service: base.service }, order.menu.data.revision)
+      const target = await reviewOrder(instructions, { items: base.items, service: base.service }, order.menu.data.revision)
       if (id === request.current) set({ base, target })
     } catch (e) {
       const error = e instanceof ApiError ? e.message : 'AI didn’t respond. Use the menu or try again.'
@@ -83,7 +83,7 @@ export function OrderAssistant({ order, enabled, settings }: Props) {
     <button className="secondary" onClick={settings}>AI settings</button>
   </div>
   return <div className="order-ai">
-    <Prompt label="Order instructions" placeholder={order.count ? 'Make that one cappuccino' :
+    <Prompt task="order" label="Order instructions" placeholder={order.count ? 'Make that one cappuccino' :
       'Two cappuccinos and a loaf, takeaway'} value={text} busy={busy} change={edit}
       action="Review order" submit={submit}/>
     {error && <p role="alert">{error}</p>}

@@ -1,3 +1,4 @@
+import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
 import { ChevronRight, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
 import type { MenuProduct } from '../../shared/products'
@@ -66,7 +67,7 @@ function ProductHeader({ menu, toggle, ai, open }: Actions) {
 
 export function Products({ menu, enabled, settings }: Props) {
   const [editor, setEditor] = useState<{ item?: Item; data: MenuState['data'] }>()
-  const [ai, show] = useState(false)
+  const [ai, show] = useComposer('menu')
   const [message, notify] = useState('')
   function open(item?: Item) {
     notify('')

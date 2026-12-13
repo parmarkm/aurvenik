@@ -1,3 +1,4 @@
+import { useComposer } from './PromptRoute'
 import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
@@ -50,7 +51,7 @@ type MenuProps = { order: Order; showCart: () => void; enabled: boolean; setting
 function OrderTools({ order, enabled, settings, search, change }: Omit<MenuProps, 'showCart'> & {
   search: string; change: (value: string) => void
 }) {
-  const [open, toggle] = useState(false)
+  const [open, toggle] = useComposer('order')
   return <>
     <div className="menu-head">
       <h1>Menu</h1>

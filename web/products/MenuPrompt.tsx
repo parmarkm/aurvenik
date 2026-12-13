@@ -17,11 +17,11 @@ export function MenuPrompt({ revision, open }: Props) {
     wait(false)
     warn('')
   }
-  async function submit() {
+  async function submit(instructions: string) {
     const id = ++request.current
     wait(true)
     try {
-      const proposal = await reviewItem(text, revision)
+      const proposal = await reviewItem(instructions, revision)
       if (request.current === id) open(proposal)
     } catch (err) {
       if (request.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Edit manually or retry.')
@@ -30,11 +30,11 @@ export function MenuPrompt({ revision, open }: Props) {
   return <RequestBox {...{ text, busy, error, change, submit }}/>
 }
 
-type Request = { text: string; busy: boolean; error: string; change: (s: string) => void; submit: () => void }
+type Request = { text: string; busy: boolean; error: string; change: (s: string) => void; submit: (text: string) => void }
 
 function RequestBox({ text, busy, error, change, submit }: Request) {
   return <div className="order-ai">
-    <Prompt label="Menu instructions" placeholder="Add Mango Tart in Desserts for ₹95"
+    <Prompt task="menu" label="Menu instructions" placeholder="Add Mango Tart in Desserts for ₹95"
       action="Review change" value={text} busy={busy} change={change} submit={submit}/>
     <p>Try “Set Cappuccino to ₹130” or “Archive Club Sandwich”. Review the details before saving.</p>
     {error && <p role="alert">{error}</p>}

@@ -96,7 +96,7 @@ test('Ask AI brings up the same saved receipt and waits for the cashier to print
   })
   await page.goto('/')
   await button(page, 'Ask AI').click()
-  await page.getByLabel("Ask about today's sales").fill('Print receipt #0032')
+  await page.getByLabel("AI request").fill('Print receipt #0032')
   await button(page, 'Ask').click()
   await expect(page.getByRole('dialog')).toContainText('Demo receipt #0032')
   await expect(page.locator('html')).not.toHaveAttribute('data-prints')

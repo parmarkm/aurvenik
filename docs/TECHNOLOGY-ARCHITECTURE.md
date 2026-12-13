@@ -31,7 +31,7 @@ The diagram shows a change that requires approval. Both entry points use the sam
 | Local application | Node.js LTS, Fastify and Zod | Serve the UI and authenticated API on the LAN. Use server-sent events for live updates and reload current records after reconnecting. |
 | Modules | TypeScript packages in a pnpm workspace | A module owns its writes. Other modules use its public operations. Keep optional integrations outside the core sale. |
 | Data | PostgreSQL and Drizzle | Use transactions, unique constraints, version checks and precise quantities and money. Encrypt backups on a separate device and test restores. |
-| AI | Ollama on the LAN, optional OpenAI API adapter | Both produce proposals for the same registered operations. Keep provider credentials on the server. |
+| AI | [Configured local or LAN API](07-ai/02-providers/api-configuration.md) with a server-selected default model | Discover the route and authentication requirements. Keep keys on the server. Both direct module prompts and [Ask AI](07-ai/ask-aurvenik.md) reach the same operations. |
 | Hardware | Local print worker, system drivers, optional Electron desktop bridge and bwip-js | Pair each printer with a route and a paper template. A tablet can request a print through the local server. |
 | Tests | Vitest, disposable PostgreSQL data and Playwright | Test rules in isolation, race conditions against a real database and user flows through the browser. Verify physical output separately. |
 

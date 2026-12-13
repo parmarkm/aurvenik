@@ -36,7 +36,9 @@ it.each([prompt, 'How much did we sell today?', 'Aaj kitni sale hui?'])(
       stream: false,
       format: {
         additionalProperties: false,
-        properties: { operation: { enum: ['sales.today', 'sales.products.today', 'sales.receipt.today', 'unsupported'] } },
+        properties: { operation: { enum: [
+          'sales.today', 'sales.products.today', 'sales.receipt.today', 'order', 'menu', 'hold', 'recipe', 'unsupported',
+        ] } },
       },
       messages: [{ role: 'system' }, { role: 'user', content: text }],
     })

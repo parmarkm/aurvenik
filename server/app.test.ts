@@ -93,3 +93,17 @@ test('unsupported prompts, model errors and storage failures return safe message
   expect(failure.json()).toEqual({ message: expect.any(String) })
   expect(failure.body).not.toContain('private')
 })
+
+test('a global change request selects a review screen without loading business records', async () => {
+  const { app, store } = mockCounter()
+  const model = vi.fn(async () => Response.json({
+    done: true, message: { content: '{"operation":"order"}' },
+  }))
+  vi.stubGlobal('fetch', model)
+  const response = await app.inject({ ...ask, payload: { prompt: 'Add one sourdough loaf' } })
+  expect(response.json()).toEqual({ task: 'order' })
+  expect(model).toHaveBeenCalledTimes(1)
+  expect(store.checkout).not.toHaveBeenCalled()
+  expect(store.today).not.toHaveBeenCalled()
+  expect(store.menu.save).not.toHaveBeenCalled()
+})

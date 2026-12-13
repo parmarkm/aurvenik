@@ -22,12 +22,12 @@ function useSuggestion(open: Props['open']) {
     wait(false)
     warn('')
   }
-  async function submit() {
+  async function submit(instructions: string) {
     const id = ++request.current
     wait(true)
     warn('')
     try {
-      const proposal = await reviewRecipe(text)
+      const proposal = await reviewRecipe(instructions)
       if (request.current === id) accept(open, proposal, warn)
     } catch (err) {
       if (request.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Edit manually or retry.')
@@ -39,7 +39,7 @@ function useSuggestion(open: Props['open']) {
 export function RecipePrompt({ open }: Props) {
   const { text, busy, error, submit, change } = useSuggestion(open)
   return <div className="order-ai">
-    <Prompt label="Recipe instructions" value={text} busy={busy} submit={submit} change={change}
+    <Prompt task="recipe" label="Recipe instructions" value={text} busy={busy} submit={submit} change={change}
       placeholder="Change Egg in Pineapple Cake from 250g to 300g" action="Review suggestion"/>
     <p>Include the old and new weights, or try “Generate ingredients for Butter Croissant recipe”.</p>
     {error && <p role="alert">{error}</p>}

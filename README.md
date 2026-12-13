@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.11 counter demo
+# Aurvenik · v0.1.12 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -29,7 +29,7 @@ Once the AI API is enabled, select **Order with AI** next to the menu search. Tr
 - **Cancel** leaves the basket alone. Changing the order by hand invalidates an earlier preview.
 - Mention each item's name and quantity. Try “Remove the bread”, “Change to dine in” or “Clear the order”. If several cakes match, specify which one.
 - The model receives the typed request. Aurvenik checks menu names and quantities and calculates prices. A model can misunderstand a prompt, so review the proposed result. **Charge → Confirm cash** is always a separate manual step.
-- Use the menu if the model is unavailable. **Ask AI** in the top bar handles sales questions.
+- Use the menu if the model is unavailable. For a shortcut from any page, select **Ask AI**. Ask about sales or a receipt, or type a single order, hold, menu or recipe request. A change opens the matching review screen. See [examples and safeguards](docs/07-ai/ask-aurvenik.md).
 
 ## Set an unpaid order aside
 
