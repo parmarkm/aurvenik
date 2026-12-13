@@ -1,5 +1,5 @@
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
-import type { BatchBook, BatchPlan, BatchInput } from '../shared/batches'
+import type { BatchBook, BatchPlan, BatchInput, OutletReceiptInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
 import type { KitchenTicket } from '../shared/kitchen'
 import type { Held, HoldClaim, HoldInput } from '../shared/holds'
@@ -67,6 +67,8 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
 )
 
 export const getBatches = () => request<BatchBook>('/api/batches')
+export const receiveBatch = (number: number, receipt: OutletReceiptInput) =>
+  request<BatchPlan>('/api/batches/' + number + '/receipts', receipt, 'PUT')
 export const saveBatchOutput = (number: number, quantity: number) =>
   request<BatchPlan>('/api/batches/' + number + '/output', { quantity }, 'PUT')
 export const saveBatch = (input: BatchInput) => request<BatchPlan>('/api/batches', input, 'PUT')

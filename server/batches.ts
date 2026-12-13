@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { BatchError, batchInputSchema, batchOutputSchema, type BatchInput } from '../shared/batches'
+import { BatchError, batchInputSchema, batchOutputSchema, outletReceiptSchema, type BatchInput } from '../shared/batches'
 import type { ModelConfig } from '../shared/settings'
 import { proposeBatch } from './assistant/batch'
 import type { openStore } from './store'
@@ -15,6 +15,14 @@ export function registerBatches(app: FastifyInstance, batches: Storage['batches'
       throw new BatchError('Check the batch number and actual output.', 400)
     }
     return batches.complete(number, output.data.quantity)
+  })
+  app.put<{ Params: { number: string } }>('/api/batches/:number/receipts', async request => {
+    const number = Number(request.params.number)
+    const receipt = outletReceiptSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !receipt.success) {
+      throw new BatchError('Check the batch number and received quantity.', 400)
+    }
+    return batches.receive(number, receipt.data)
   })
   app.put('/api/batches', async request => {
     const input = batchInputSchema.safeParse(request.body)

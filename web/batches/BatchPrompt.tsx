@@ -4,7 +4,7 @@ import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 
-type Props = { lookup: (number: number, quantity?: number) => boolean; data: Basis; open: (suggestion: Suggestion) => void }
+type Props = { lookup: (number: number, quantity?: number, receipt?: number) => boolean; data: Basis; open: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -16,9 +16,10 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
 function lookupPlan(text: string, props: Props, warn: (message: string) => void) {
   const completion = /^record (\d{1,3}) (?:units|packets) (?:completed|produced) for batch #?(\d{1,10})$/i.exec(text.trim())
   const quantity = completion ? Number(completion[1]) : undefined
-  const number = completion ? Number(completion[2]) : requestedPlan(text)
+  const receipt = /^receive (\d{1,3}) units from batch #?(\d{1,10})$/i.exec(text.trim())
+  const number = receipt ? Number(receipt[2]) : completion ? Number(completion[2]) : requestedPlan(text)
   if (!number) return false
-  if (!props.lookup(number, quantity)) warn('No plan with this number. Check the saved plans and refresh.')
+  if (!props.lookup(number, quantity, receipt ? Number(receipt[1]) : undefined)) warn('No plan with this number. Check the saved plans and refresh.')
   return true
 }
 

@@ -140,7 +140,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),
-    batches: batchStore(db, () => calendar.format(clock())),
+    batches: batchStore(db, () => calendar.format(clock()), clock),
     holds: heldStore(db, clock, saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     today: () => today(db, clock),

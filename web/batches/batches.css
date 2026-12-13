@@ -70,3 +70,9 @@
   .batch-row small { font-size: 12px; }
   .batch-dates strong { font-size: 14px; }
 }
+
+.batch-details form { display: grid; gap: 10px; }
+.batch-details label { display: grid; gap: 5px; }
+.batch-details input[type=number] {
+  padding: 9px 12px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: white;
+}

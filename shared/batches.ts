@@ -23,11 +23,20 @@ export const batchOutputSchema = z.strictObject({
 })
 export type BatchOutput = { quantity: number; manufactured: string; expiry: string }
 
+export const outletReceiptSchema = batchOutputSchema.extend({ operationId: z.uuid() })
+export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
+export type OutletReceipt = OutletReceiptInput & { receivedAt: string }
+
+export function receivedUnits(plan: { receipts?: OutletReceipt[] }) {
+  return plan.receipts?.reduce((total, receipt) => total + receipt.quantity, 0) ?? 0
+}
+
 export type BatchPlan = BatchInput & {
   number: number
   name: string
   ingredients: Recipe['ingredients']
   expiry: string
+  receipts?: OutletReceipt[]
   output?: BatchOutput
 }
 export type BatchBook = { today: string; plans: BatchPlan[] }

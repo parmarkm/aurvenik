@@ -95,9 +95,10 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
   const [ticket, view] = useState<BatchPlan>()
   const [initial, prefill] = useState<number>()
-  function lookup(number: number, quantity?: number) {
+  const [receiving, prefillReceipt] = useState<number>()
+  function lookup(number: number, quantity?: number, receipt?: number) {
     const plan = book?.plans.find(item => item.number === number)
-    if (plan) { prefill(quantity); view(plan) }
+    if (plan) { prefill(quantity); prefillReceipt(receipt); view(plan) }
     return !!plan
   }
   if (loading) return <p role="status">Loading plans…</p>
@@ -107,8 +108,8 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={open}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><button className="secondary" onClick={settings}>AI settings</button>
     </div>)}
-    <Plans plans={book.plans} open={plan => { prefill(undefined); view(plan) }}/>
-    {ticket && <Ticket key={ticket.number} plan={ticket} initial={initial}
+    <Plans plans={book.plans} open={plan => { prefill(undefined); prefillReceipt(undefined); view(plan) }}/>
+    {ticket && <Ticket key={ticket.number} plan={ticket} initial={initial} receiving={receiving}
       saved={plan => { view(plan); state.refresh() }} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>

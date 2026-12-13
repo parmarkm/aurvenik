@@ -27,4 +27,10 @@ Record product, batch, quantity, origin, destination, event time and operation I
 
 Open a saved plan in Batches, enter the actual units and choose **Confirm output**. In Batch AI, “Record 10 units completed for batch 12” opens the same form with the quantity filled in. The actual production date comes from the server’s current local calendar date. The recorded shelf life determines the actual expiry.
 
-Each saved plan has one completion. Repeating the same confirmed quantity returns the existing result. A different quantity after completion is rejected. This record represents production in the bakery. Outlet receiving, checkout stock enforcement, ready-time tracking and ingredient deduction are separate increments.
+Each saved plan has one completion. Repeating the same confirmed quantity returns the existing result. A different quantity after completion is rejected. This record represents production in the bakery. Checkout stock enforcement, ready-time tracking and ingredient deduction are separate increments.
+
+## Outlet receiving increment
+
+In Batches, open a completed plan by selecting it or scanning or typing its existing plan code. Enter the quantity that arrived and choose **Confirm outlet receipt**. “Receive 7 units from batch 12” in Batch AI opens the same form for review. The completed plan shows the remaining bakery count and total received at the outlet. Another device can reload Batches to see those counts.
+
+Receipts record a quantity and timestamp against a batch. They move quantities directly from the bakery. Reopening a batch with an unconfirmed receipt lets staff retry it with the same quantity and operation ID. The server prevents over-receiving, receiving an expired batch and double counting a retry. Optional dispatch, individual unit barcodes and stock enforcement at checkout are separate increments.
