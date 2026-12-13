@@ -47,7 +47,18 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | What if the customer declines the revised pickup time or cannot be reached? | The barista handles it case by case. |
 | Who can approve an advance refund on a cancelled order? | The Executive Chef or an admin. |
 | Who issues and records an approved refund? | The barista can return the money and record the refund after approval. |
+| How should a refund be returned? | Default to the original payment method and record exceptions. |
 
-## Where to resume
+## Remaining operational questions
 
-Continue the operational review with whether refunds should use the original payment method or allow another method. Use one product, such as croissants, and ask what the chef needs to check before committing to a suggested quantity and time. Ingredient and packaging availability, oven capacity, lead time and work already underway are candidates. Other open decisions include night count responsibilities, delivery-platform order entry, and customer-data sources and campaign rollout.
+Answer these together. Suggested defaults are for review.
+
+1. **Stock and labels.** Can staff pick the batch expiring first by default and record the actual batch when they pick another? Do you sell both individual pieces and boxes made from those same pieces?
+2. **Ingredients and purchasing.** Who receives ingredients and packaging? When should ingredients be deducted in practice, such as when the chef takes them or when actual production is recorded? What do you do with unused ingredients?
+3. **Production progress.** Should the chef record stages such as preparing, proofing and baking, or only track in progress, expected ready time and actual output?
+4. **Night close.** Who counts the bakery and outlet, and who signs off? What time defines the end of the trading day? What cash, UPI, card, advance and refund totals must match?
+5. **Pre-orders and payments.** When do you collect an advance and the balance? Should each full or partial refund record the amount, reason, method and payment reference when available?
+6. **Delivery and wholesale.** Which channels should staff enter manually at first, and which need integration early? Who updates availability when an item sells out?
+7. **Customer records and history.** What customer details do you already collect? What past sales, production or event records can we use for forecasting?
+8. **Marketing and forecasts.** Which events and promotions most affect demand? Which channel and campaign should we support first?
+9. **First practice shift.** Which parts of production, receiving, sales, wastage and closing must work together before staff can trial Aurvenik?
