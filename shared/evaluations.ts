@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
-export const evaluationId = z.enum(['order', 'correct', 'sales', 'products', 'menu', 'hold', 'receipt', 'recipe'])
+export const evaluationId = z.enum([
+  'order', 'correct', 'sales', 'products', 'menu', 'hold', 'receipt', 'recipe', 'routing', 'barcode', 'batch', 'kitchen',
+])
 export type EvaluationId = z.infer<typeof evaluationId>
 export type EvaluationResult = { id: EvaluationId; passed: boolean; detail: string }
 type Evaluation = { id: EvaluationId; title: string; prompt: string; expected: string }
@@ -45,5 +47,25 @@ export const evaluations: Evaluation[] = [
     id: 'recipe', title: 'Adjust a recipe',
     prompt: 'Change Pineapple Cake recipe, change egg qty from 250g to 300g',
     expected: 'Pineapple Cake · Egg from 250 g to 300 g',
+  },
+  {
+    id: 'routing', title: 'Route an order',
+    prompt: 'Add one sourdough loaf',
+    expected: 'Ask AI selects Order with AI',
+  },
+  {
+    id: 'barcode', title: 'Assign a barcode',
+    prompt: 'Assign barcode 00123456 to Cappuccino',
+    expected: 'Cappuccino · 00123456',
+  },
+  {
+    id: 'batch', title: 'Plan a batch',
+    prompt: 'Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details',
+    expected: '10 Sourdough Loaf packets · Planned today · 7 days',
+  },
+  {
+    id: 'kitchen', title: 'Preview a kitchen ticket',
+    prompt: 'Print kitchen ticket for Table 4',
+    expected: 'Table 4 · Preview only',
   },
 ]

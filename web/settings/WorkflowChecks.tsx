@@ -99,8 +99,8 @@ export function WorkflowChecks() {
   const checks = useChecks()
   return <details className="workflow-checks">
     <summary>Test AI workflows <ChevronDown size={18}/></summary>
-    <p>Send these eight sample prompts one at a time to the saved model. Each check uses isolated practice data.
-      Your orders, sales and recipes stay unchanged.</p>
+    <p>Send these {evaluations.length} sample prompts one at a time to the saved model.
+      Each check uses isolated practice data. Your business records stay unchanged.</p>
     <Controls {...checks}/>
     <ul>{evaluations.map(item => <SampleRow key={item.id} sample={item} checks={checks}/>)}</ul>
   </details>

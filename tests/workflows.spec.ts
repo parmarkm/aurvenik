@@ -24,10 +24,14 @@ test('the operator can test one workflow or run a sequence and see a mismatched 
   })
   await setup(page)
   expect(ids).toEqual([])
+  await expect(page.getByText('Send these 12 sample prompts')).toBeVisible()
+  for (const name of ['Route an order', 'Assign a barcode', 'Plan a batch', 'Preview a kitchen ticket']) {
+    await expect(button(page, 'Test ' + name)).toBeEnabled()
+  }
   await button(page, 'Test Adjust a recipe').click()
   await expect(page.getByText('1 passed · 0 failed')).toBeVisible()
   await button(page, 'Run all checks').click()
-  await expect(page.getByText('7 passed · 1 failed')).toBeVisible()
+  await expect(page.getByText('11 passed · 1 failed')).toBeVisible()
   await expect(page.getByText('Unexpected menu proposal.')).toBeVisible()
   expect(ids).toEqual(['recipe', ...evaluations.map(item => item.id)])
   await button(page, 'Point of sale').click()

@@ -20,6 +20,10 @@ const replies: Record<EvaluationId, object> = {
   hold: { action: 'hold', label: 'Table 7' },
   receipt: { operation: 'sales.receipt.today' },
   recipe: { action: 'set', product: 'Pineapple Cake', ingredient: 'egg', expectedGrams: 250, grams: 300 },
+  kitchen: { action: 'ticket', label: 'Table 4' },
+  routing: { operation: 'order' },
+  barcode: { operation: 'assign-barcode', name: 'Cappuccino', barcode: '00123456' },
+  batch: { product: 'bread', quantity: 10, days: 7 },
 }
 
 function connection() {
@@ -75,6 +79,13 @@ it.each([
   ['hold', { action: 'resume', label: 'Table 7' }],
   ['receipt', replies.sales],
   ['recipe', { ...replies.recipe, grams: 301 }],
+  ['kitchen', { action: 'ticket', label: 'Table 9' }],
+  ['kitchen', { action: 'discard', label: 'Table 4' }],
+  ['routing', { operation: 'menu' }],
+  ['barcode', { ...replies.barcode, barcode: '123456' }],
+  ['barcode', { ...replies.barcode, barcode: 123456 }],
+  ['batch', { ...replies.batch, quantity: 7, days: 10 }],
+  ['batch', { ...replies.batch, product: 'Pineapple Cake' }],
 ] as const)('rejects a different operation or amount for %s', async (id, reply) => {
   model(reply)
   await expect(evaluate(id, config, key)).resolves.toMatchObject({ id, passed: false })

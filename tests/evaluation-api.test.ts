@@ -16,7 +16,9 @@ function counter(enabled: boolean) {
   onTestFinished(async () => {
     await app.close()
     for (const method of [store.today, store.checkout, store.settings.write, ...Object.values(menu),
-      ...Object.values(store.recipes), ...Object.values(store.holds)]) expect(method).not.toHaveBeenCalled()
+      ...Object.values(store.recipes), ...Object.values(store.holds), ...Object.values(store.batches)]) {
+      expect(method).not.toHaveBeenCalled()
+    }
   })
   return { app, request }
 }
@@ -39,4 +41,19 @@ it('does not contact the API with AI disabled', async () => {
   const { app, request } = counter(false)
   expect((await app.inject({ ...run, payload: { id: 'order' } })).statusCode).toBe(503)
   expect(request).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['kitchen', { action: 'ticket', label: 'Table 4' }],
+  ['routing', { operation: 'order' }],
+  ['barcode', { operation: 'assign-barcode', name: 'Cappuccino', barcode: '00123456' }],
+  ['batch', { product: 'bread', quantity: 10, days: 7 }],
+] as const)('tests %s without reading or writing the counter’s business records', async (id, reply) => {
+  const { app, request } = counter(true)
+  const message = { content: JSON.stringify(reply) }
+  request.mockResolvedValueOnce(Response.json({ data: [{ model_name: 'default' }] }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message }] }))
+  const result = await app.inject({ ...run, payload: { id } })
+  expect(result.json()).toMatchObject({ id, passed: true })
+  expect(request).toHaveBeenCalledTimes(2)
 })

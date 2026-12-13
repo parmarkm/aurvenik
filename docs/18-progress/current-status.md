@@ -1,11 +1,11 @@
-# v0.1.17 · Kitchen order tickets
+# v0.1.18 · Twelve default-model checks
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. [Hold a takeaway order](../10-modules/21-kitchen/held-ticket.md) as Table 4, then ask “Print kitchen ticket for Table 4”. Check the original quantities before printing.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Open **Settings → AI → Test AI workflows → Run all checks** to [test the saved default model](../07-ai/02-providers/workflow-checks.md) with isolated data.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 236 focused Vitest and 22 Chromium checks passed. The print layout showed all 100 items without prices or controls. A closed hold blocked printing. |
-| Isolated counter | The simulated default API opened KOT #0001 with Table 4, takeaway and one cappuccino. The 80 mm PDF excluded prices. A second window was unable to collect cash while the first was confirming. Payment recovery preserved four sales totalling ₹590. |
+| Automated | Lint, strict TypeScript, Vite, 63 focused Vitest and 3 browser checks passed. The UI reported a simulated mismatch and stopped after a connection failure. |
+| Isolated counter | The simulator passed all 12 samples. Menu, sales, holds, recipes and plans were identical before and after. The full exercise sent 32 requests using the default alias. |
 | Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
@@ -26,5 +26,6 @@
 | 0.1.14 | `eba6ca1` | Open an internal plan by barcode and print it. Code 39 decoding passed on 80 mm and A4 PDFs at 203 and 300 dpi. |
 | 0.1.15 | `83c5387` | Retry a hold with the original request after losing the reply or reloading the tab. |
 | 0.1.16 | `b0280cc` | Reserve a resumed order for one payment window at a time. |
+| 0.1.17 | `9af5030` | Open and print the original saved kitchen ticket for an unpaid hold. |
 
-Next, extend the default-model checks to the new actions. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, make supported prompts easier to discover and edit in Ask AI. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
