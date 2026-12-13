@@ -1,3 +1,4 @@
+import { WorkflowChecks } from './WorkflowChecks'
 import { CheckCircle2, ChevronRight, ReceiptText, Sparkles, Store } from 'lucide-react'
 import type { Section } from '../../shared/settings'
 import type { Preferences } from './useSettings'
@@ -20,7 +21,10 @@ function Panel({section, prefs}: Omit<Props, 'select'>) {
     return <General value={values.general} change={value => change('general', value)}/>
   }
   if (section === 'ai') {
-    return <AI key={prefs.revision} value={values.ai} change={prefs.changeAI}/>
+    return <>
+      <AI key={prefs.revision} value={values.ai} change={prefs.changeAI}/>
+      {prefs.current.ai.enabled && !prefs.dirty && <WorkflowChecks/>}
+    </>
   }
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }

@@ -1,11 +1,11 @@
-# v0.1.9 · Recipe ingredients and weight changes
+# v0.1.10 · Test the configured AI model
 
-**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. In [Recipes](../10-modules/06-recipes/counter-recipes.md) use the pencil beside Egg or ask “Change pineapple cake recipe, change egg qty from 250g to 300g”. Review the old and new values before saving. For a menu item without a recipe, enter the ingredients or ask AI for a draft.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Once the saved API is enabled, open **Settings → AI → Test AI workflows**. Run one sample or the [eight checks](../07-ai/02-providers/workflow-checks.md) and review pass or failure plus elapsed seconds.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 450 Vitest checks and 44 Chromium tests passed. Storage tests covered conflicting updates, operation ID reuse and restart. |
-| Isolated counter | The original sample recipe stayed at version 1 during review. Approval created version 2. The new 300 g egg quantity and a separate croissant recipe survived restart. Four existing paid sales still totalled ₹590. |
-| Integration | All 11 model calls from order taking through recipe generation used a simulated default model. The POS width check covered 320 to 1,366 pixels. |
+| Automated | Lint, strict TypeScript and Vite passed with 490 Vitest checks and 47 Chromium tests. Mismatch, cancellation and loss of the API were exercised separately. |
+| Isolated counter | All eight samples passed against a simulated API. Comparing menu, sales, recipes and holds before and after the run showed identical records. The full exercise used the default alias for 19 calls. |
+| Owner's LAN | The new checks have not been run against the owner's model. No speed or accuracy claim is made for it. The real sales comparison and outage trial in the [working agreement](../00-index/working-agreement.md) remain open. |
 
-Next, let an operator test sample prompts against the configured model without writing business data. Sample and AI ingredient lists are unverified. No live LAN latency, hardware, real payments, kitchen validation or concurrent staff trial has been recorded. [v0.2 checks](../00-index/working-agreement.md) stay open.
+Next, support keyboard-style scanning at the counter and barcode entry by prompt. Use practice data with a single trusted operator.

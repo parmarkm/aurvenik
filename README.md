@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.9 counter demo
+# Aurvenik · v0.1.10 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -70,6 +70,10 @@ Open **Settings** beside **Sales**. Each section has its own **Save changes** bu
 5. Turn on **Enable AI** and **Save changes**. Ask “What are today's sales?” and compare the amount and count with **Sales**. If the API is offline, choose **View today’s sales directly**.
 
 For discovery, the counter checks `/model/info`, `/v1/models` and `/api/tags`. The first two use `/v1/chat/completions`. The last uses `/api/chat` and also accepts `default:latest`. The model classifies your question. Aurvenik reads the figures locally. A list of models cannot confirm which one is in memory.
+
+### Check the default model
+
+Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Try one prompt or select **Run all checks**. The counter sends eight sample prompts one at a time, shows a pass or failure and measures elapsed seconds. Sample runs use isolated data and cannot save orders, print, change recipes or affect your sales. See the [expected results](docs/07-ai/02-providers/workflow-checks.md).
 
 ### Keys and upgrades
 

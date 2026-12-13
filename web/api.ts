@@ -1,3 +1,4 @@
+import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
 import type { Held, HoldInput } from '../shared/holds'
 import type { SalesAnswer } from '../shared/productSales'
@@ -62,3 +63,6 @@ export const getRecipes = () => request<Recipe[]>('/api/recipes')
 export const saveRecipe = (edit: RecipeEdit) => request<Recipe>('/api/recipes', edit, 'PUT')
 export const reviewRecipe = (prompt: string) =>
   request<Omit<RecipeEdit, 'operationId'>>('/api/assistant/recipe', { prompt }, 'POST', inferenceTimeout)
+
+export const runCheck = (id: EvaluationId) =>
+  request<EvaluationResult>('/api/assistant/check', { id }, 'POST', inferenceTimeout)

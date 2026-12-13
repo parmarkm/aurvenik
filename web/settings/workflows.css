@@ -1,0 +1,26 @@
+.workflow-checks { border-top: 1px solid var(--line); padding-top: 18px; }
+.workflow-checks summary, .checks-controls, .sample-line, .sample-line span {
+  display: flex; align-items: center; gap: 8px;
+}
+.workflow-checks summary { justify-content: space-between; cursor: pointer; font-weight: 670; color: var(--green); }
+.workflow-checks summary::-webkit-details-marker { display: none; }
+.workflow-checks[open] summary svg { transform: rotate(180deg); }
+.checks-controls { flex-wrap: wrap; gap: 12px; margin: 16px 0; font-size: 14px; }
+.checks-controls span { color: var(--subtle); }
+.workflow-checks li { padding: 13px 0; border-top: 1px solid var(--line); }
+.workflow-checks li:last-child { padding-bottom: 0; }
+.sample-line b { flex: 1; font-size: 15px; }
+.sample-line span { color: var(--subtle); font-size: 13px; gap: 5px; font-variant-numeric: tabular-nums; }
+.sample-line span[data-passed=true] { color: var(--green); }
+.sample-line span[data-passed=false], .settings-body .workflow-checks p.check-error { color: #9e3623; }
+.sample-line button {
+  border: 1px solid var(--line); background: var(--paper); color: var(--green);
+  padding: 10px; border-radius: 10px; flex: none;
+}
+.sample-line button:hover { background: var(--mint); }
+.sample-line button:disabled { opacity: .5; }
+.workflow-checks small { font-size: 13px; font-weight: 550; }
+@media (max-width: 425px) {
+  .sample-line { display: grid; grid-template-columns: 1fr auto; gap: 4px; }
+  .sample-line button { grid-area: 1 / 2 / 3 / 3; }
+}

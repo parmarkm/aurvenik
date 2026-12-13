@@ -37,7 +37,9 @@ export async function complete(
     : { temperature: 0, response_format: { type: 'json_object' } }
   const body = JSON.stringify({ model: config.model, messages, stream: false, ...options })
   const data = await requestJson(url, key, body)
-  const content = useTags ? native.parse(data).message.content : chat.parse(data).choices[0].message.content
+  const result = (useTags ? native : chat).safeParse(data)
+  if (!result.success) throw new ApiFailure('invalid', 'Invalid API response.')
+  const content = 'message' in result.data ? result.data.message.content : result.data.choices[0].message.content
   if (key?.trim() && content.includes(key.trim())) throw new ApiFailure('invalid', 'Invalid API response.')
   return content
 }
