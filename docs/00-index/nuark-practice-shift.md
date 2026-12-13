@@ -16,3 +16,10 @@ The baseline reconciles as **10 produced = 5 sold + 2 at the outlet + 3 in the b
 The build order follows the handoffs above. Production and inventory supply the outlet stock that checkout needs. Sales, movements and waste then feed closing and the live MIS. Customer orders and campaigns can add demand context as those workflows are introduced.
 
 Use settings for the trial trading day, cutoff and second signer. If the trial includes a pre-order, use settings to specify when the advance and balance are due. Check that sales and reconciliation use the configured cutoff and closing requires the configured second signer.
+
+## Deployment and setup requirements
+
+- Production and POS are the initial build scope. Both use one shared Aurvenik instance and a common stock record. Authorized staff can connect from different physical locations, including remotely. Hosting, connectivity loss behavior and backup arrangements are still open.
+- Use generic scanners, printers and cameras where supported by the device and browser. Preserve typed barcode and manual quantity entry. Test actual peripherals during the practice shift.
+- The owner will provide the trial product, recipe and other business data directly in Aurvenik. The practice workflow must include in-app setup before the first batch starts.
+- Verify that production and POS can sign in from separate devices, that receiving updates the shared outlet quantity, and that two POS sessions cannot reserve the same last piece.
