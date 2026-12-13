@@ -1,15 +1,18 @@
-import { Banknote, CircleCheck, LoaderCircle, RotateCw } from 'lucide-react'
+import { Banknote, CircleCheck, LoaderCircle, Printer, RotateCw } from 'lucide-react'
 import type { Sale, SaleLine } from '../shared/contracts'
 import type { Order } from './order'
 import { Modal, type Close } from './Modal'
 import { money, time, receiptNumber } from './format'
 import { ReceiptHeader, ReceiptFooter } from './ReceiptBrand'
+import './print.css'
 
 function Breakdown({ lines, total }: { lines: SaleLine[]; total: number }) {
   return <div className="breakdown">
     {lines.map(line =>
       <div key={line.productId}>
-        <span>{line.quantity} × {line.name}</span>
+        <span>{line.quantity} × {line.name}
+          {line.quantity > 1 && <small className="unit-price">{money(line.price)} each</small>}
+        </span>
         <b>{money(line.quantity * line.price)}</b>
       </div>)}
     <div className="receipt-total"><b>Total</b><strong>{money(total)}</strong></div>
@@ -21,7 +24,7 @@ type ReceiptProps = { sale: Sale; close: Close; paid?: boolean }
 export function Receipt({sale, close, paid}: ReceiptProps) {
   const id = receiptNumber(sale.number)
   return <Modal title={paid ? 'Payment complete' : 'Receipt ' + id} close={close}>
-    <div className="receipt">
+    <div className="receipt receipt-slip">
       <ReceiptHeader info={sale.receiptInfo}/>
       <p>Demo receipt {id} · {sale.service}</p>
       <p>{sale.createdAt && new Date(sale.createdAt).toLocaleDateString('en-IN', {
@@ -31,7 +34,10 @@ export function Receipt({sale, close, paid}: ReceiptProps) {
       <div className="payment-status"><CircleCheck size={17}/> Paid in cash</div>
       <ReceiptFooter info={sale.receiptInfo}/>
     </div>
-    <button className="primary" onClick={close}>{paid ? 'New order' : 'Done'}</button>
+    <div className="actions receipt-actions">
+      <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print receipt</button>
+      <button className="primary" onClick={close}>{paid ? 'New order' : 'Done'}</button>
+    </div>
   </Modal>
 }
 

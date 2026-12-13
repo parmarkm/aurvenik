@@ -40,9 +40,17 @@ function Report({ data }: { data: SalesSummary }) {
 
 function Transactions({ data }: { data: SalesSummary }) {
   const [sale, setSale] = useState<Sale>()
+  const [filter, setFilter] = useState('')
+  const rows = data.sales.filter(s => receiptNumber(s.number).includes(filter.trim()))
   return <>
     {!data.count && <p>Completed orders will appear here.</p>}
-    {data.sales.map(s =>
+    {data.count > 0 && <label className="product-search receipt-search">
+      <ReceiptText size={17}/>
+      <input aria-label="Find receipt by number" placeholder="Find receipt by number"
+        type="search" inputMode="numeric" value={filter} onChange={e => setFilter(e.target.value)}/>
+    </label>}
+    {data.count > 0 && !rows.length && <p role="status">No matching receipt today.</p>}
+    {rows.map(s =>
       <button className="sale-row" key={s.number} onClick={() => setSale(s)}>
         <ReceiptText size={20}/><b>{receiptNumber(s.number)}</b><span>{time(s.createdAt)}</span>
         <span>{s.service}</span><b>{money(s.total)}</b><ChevronRight size={18}/>

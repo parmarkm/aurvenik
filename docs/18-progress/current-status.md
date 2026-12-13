@@ -1,11 +1,11 @@
-# v0.1.6 · Today's sales by product
+# v0.1.7 · Receipt lookup and printing
 
-**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. **Sales → Products** and **Ask AI → Sales by product** show the same report. Rank products by money, quantity or order count. See the [report definition](../10-modules/33-reports/todays-products.md).
+**13 December 2026 · Development demo** — [Start](../../README.md) with `pnpm dev`. Try **Ask AI → Last receipt** or **Sales → Receipts**. Select **Print receipt** to open the system dialog. See [printing checks](../10-modules/20-billing/receipt-printing.md).
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 259 Vitest checks and 30 Chromium tests passed. |
-| Counter comparison | After two ₹180 transactions, both paths returned two cappuccinos worth ₹240 and two loaves worth ₹120. The report total was ₹360. All six model calls across ordering, menu changes and reporting went to a simulated HTTP API using its default model. |
-| Price and retry checks | Charge checks prices before showing cash confirmation. Changed prices interrupt slow proposals. Legacy pending cash retries keep the original request. Closing a menu prompt or opening another item ignores a late reply. |
+| Automated | Lint, strict TypeScript, Vite, 337 Vitest checks and 34 Chromium tests passed. They include stricter checks for omitted items, unexpected actions and incorrect model quantities. |
+| Counter comparison | A simulated default model classified the request for #0001. The recovered PDF contained one ₹120 cappuccino, a ₹60 loaf, the ₹180 total, takeaway, date and cash marker. The manual lookup found the same receipt. Today's sales stayed at ₹360. |
+| Browser printing | Chromium's 80 mm and A4 PDF output preserved 100 lines in a long receipt. An explicit print action was required for both a new receipt and a reprint. No physical printer or driver has been tested. |
 
-The [owner's LAN comparison](../00-index/working-agreement.md) is still open. Continue to use isolated demo data. Next, reopen a saved receipt by prompt and require a separate action to print it.
+Next, hold and resume an unpaid order without affecting the sales total. [v0.2 verification](../00-index/working-agreement.md) on the owner's LAN is still open. Use isolated sample data.

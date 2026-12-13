@@ -3,7 +3,7 @@ import { checkoutSchema } from '../shared/contracts'
 import { BasketError } from '../shared/basket'
 import { MenuError, menuEditSchema } from '../shared/products'
 import { registerPrompts } from './prompts'
-import { askSales } from './assistant'
+import { askSales, ReceiptLookupError } from './assistant'
 import { createCredentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import { registerSettings } from './settings'
@@ -19,7 +19,7 @@ const messages = new Map([
   [409, 'This checkout ID belongs to a different order. Review today’s sales.'],
   [413, 'The request is too large.'],
   [415, 'Send a JSON request.'],
-  [422, 'Ask for today’s total sales, order count or sales by product.'],
+  [422, 'Ask for today’s total sales, order count, sales by product or a receipt.'],
   [503, 'The local assistant is unavailable. Open Sales to see today’s total.'],
 ])
 
@@ -39,6 +39,7 @@ function protectRequests(app: FastifyInstance) {
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof MenuError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof ReceiptLookupError) return reply.code(422).send({ message: error.message })
     if (error instanceof BasketError) return reply.code(422).send({ message: error.message })
     if (error instanceof ApiFailure) return reply.code(503).send({ message: error.message })
     const status = error instanceof Error && 'statusCode' in error ? error.statusCode : undefined

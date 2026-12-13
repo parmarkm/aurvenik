@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.6 counter demo
+# Aurvenik · v0.1.7 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -40,6 +40,10 @@ If another window edits the menu, refresh the list before taking a payment. When
 ## Check sales by product
 
 Choose **Sales → Products** or **Ask AI → Sales by product**. Try “Give me the product by sales for today”. Rank the list by revenue, quantity or orders. Use **View today’s sales directly** to get the same figures when the model is offline. [Report examples](docs/10-modules/33-reports/todays-products.md) explain how a renamed or repriced item appears.
+
+## Find and print a receipt
+
+Choose **Sales → Receipts** and search by receipt number. Alternatively, open **Ask AI** and try “Show the latest receipt” or “Print receipt #0001”. The lookup covers completed sales today. Check the original receipt and click **Print receipt** to open the system dialog. Choose a printer or save as PDF. Reprinting leaves sales unchanged. See [paper and printer checks](docs/10-modules/20-billing/receipt-printing.md).
 
 ## Configure your counter
 

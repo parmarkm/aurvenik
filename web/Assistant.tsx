@@ -4,6 +4,7 @@ import { productSales, requestedRanking, type SalesAnswer } from '../shared/prod
 import { Modal, type Close } from './Modal'
 import { ApiError, ask, status, today } from './api'
 import { money } from './format'
+import { Receipt } from './Payment'
 import { ProductSales } from './ProductSales'
 
 function useLookup() {
@@ -55,6 +56,7 @@ function Question({ busy, lookup }: QueryProps) {
     <div className="sales-prompts">
       <button type="button" disabled={busy} onClick={() => submit(total)}>Total sales</button>
       <button type="button" disabled={busy} onClick={() => submit(products)}>Sales by product</button>
+      <button type="button" disabled={busy} onClick={() => submit('Show the latest receipt')}>Last receipt</button>
     </div>
   </form>
 }
@@ -73,6 +75,7 @@ export function Assistant({ close, openSettings }: Props) {
   const {busy, error, result, lookup} = useLookup()
   useEffect(() => { status().then(s => configure(s.assistant)).catch(() => configure(false)) }, [])
 
+  if (result?.receipt) return <Receipt sale={result.receipt} close={close}/>
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
     {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}
