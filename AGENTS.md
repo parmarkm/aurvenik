@@ -5,6 +5,7 @@ Use the [working agreement](docs/00-index/working-agreement.md) for documentatio
 ## One behavior per task
 
 - State the observable outcome in one sentence. Identify the owning feature, inputs, outputs, allowed edits and exclusions. If two outcomes can ship independently, split them.
+- For every new business action, pair screen steps with a sample AI prompt and one shared operation. Test matching outcomes, switching between input methods, and manual use during an AI outage. Follow the [working agreement](docs/00-index/working-agreement.md) for confirmations.
 - Check the current implementation and tests first. If the behavior already works, verify it and leave the files unchanged.
 - Keep the change local. Include its tests. Avoid unrelated refactoring, formatting, new dependencies or speculative features.
 - If the work reveals a missing prerequisite, describe it as a separate task. Keep the original acceptance criteria intact.

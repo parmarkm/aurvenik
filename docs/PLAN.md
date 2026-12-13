@@ -4,7 +4,7 @@
 
 Aurvenik will run one food business with two or three people. A cashier should be able to correct an order during a rush, a baker should be able to label a batch, and the owner should be able to reconcile sales. All three should see the same records over the local network.
 
-**Build one feature at a time. Give the coding assistant one independently testable behavior at a time.** Every feature needs a manual path and an explicit decision about what the in-app AI can read, propose or execute.
+**Build one feature at a time. Give the coding assistant one independently testable behavior at a time.** Each new business action needs equivalent [screen and AI workflows](00-index/working-agreement.md) that share the same operation and leave the same result.
 
 ## What success looks like
 

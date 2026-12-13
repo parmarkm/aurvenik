@@ -1,6 +1,6 @@
 # How we document, build and roll out Aurvenik
 
-**Version 1.0 · First checkout iteration authorized · 12 December 2026**
+**Version 1.1 · Screen and AI workflows · 13 December 2026**
 
 **One working application, one visible improvement at a time.** Start with a counter sale shared by restaurants, bakeries and cafés. Keep that sale working as we add features for up to three users. The owner can try each version and decide what matters next.
 
@@ -13,12 +13,22 @@ Start with three short references. Reuse the [product plan](../PLAN.md) for the 
 | When | What to maintain | Where it belongs under `docs/` |
 | --- | --- | --- |
 | Selecting a workflow | One row per capability with its source, verification status, Aurvenik priority and evidence of coverage | `02-research/` |
-| Preparing a feature | One brief covering the user action, expected outcome, failure case, manual path, AI permissions and relevant data changes | Owning feature in `10-modules/` |
+| Preparing a feature | One brief pairing the screen steps with a real prompt, shared operation, expected result, permissions, confirmation and failure cases | Owning feature in `10-modules/` |
 | Preparing a coding task | One testable behavior, allowed edits, exclusions, retry behavior, test and stopping point | In the brief, or `16-tasks/` for a separate handoff |
 | Changing a shared rule | The decision, why it changed and affected interfaces | `17-decisions/` |
 | Finishing an iteration | Runnable version, launch instructions, test results, limitations and next task | One current entry in `18-progress/` |
 
 The developer updates the relevant entries alongside the change and links to the original rule or test. Research Petpooja and comparable products one workflow at a time. Keep unverified capabilities visible and continue building while evidence is pending.
+
+### Every new business action needs a screen path and an AI path
+
+For each action, start with the same starting state and specify the outcome a user should see through either path. A cashier can start by typing and finish by tapping, or the reverse, without re-entering the order.
+
+- Both paths call the same business operation with the same validation, prices, permissions and retry rules. The assistant interprets the request. Aurvenik resolves the records and calculates the result.
+- Reads show the application's figures. For changes, preview the proposed result and ask for confirmation. A prompt cannot bypass a required human step such as confirming cash received.
+- Before marking a feature complete, compare both paths, demonstrate a switch between them and verify that manual work continues if AI fails. Record any remaining gap with the feature.
+
+See the [decision](../17-decisions/001-screen-and-ai.md) and [proposed order-taking example](../10-modules/18-pos/ai-order-draft.md).
 
 ## 2. Keep the application runnable
 
