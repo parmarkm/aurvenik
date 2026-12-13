@@ -4,6 +4,7 @@ import { setQuantity, type Basket } from '../shared/basket'
 import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
+import { heldDraft } from './holds/pending'
 import { newId } from './operation'
 import { checkout, ApiError, getHolds, getMenu } from './api'
 import { sum } from './format'
@@ -13,7 +14,7 @@ const key = 'aurvenik.pending.cash.v1'
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
   const stored = sessionStorage.getItem(key)
   if (stored) return checkoutSchema.parse(JSON.parse(stored))
-  return { items: [], service, menuRevision, operationId: newId() }
+  return heldDraft() ?? { items: [], service, menuRevision, operationId: newId() }
 }
 
 function adjust(order: Checkout, productId: string, by: number): Checkout {
@@ -69,7 +70,7 @@ function confirmPrice(order: Checkout, change: (state: Payment) => void, resumed
 }
 
 function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
-  const [payment, setPayment] = useState<Payment>(order.items.length ? 'retry' : 'editing')
+  const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(key) ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const pay = useSubmit(order, setPayment, paid => {
     setReceipt(paid)

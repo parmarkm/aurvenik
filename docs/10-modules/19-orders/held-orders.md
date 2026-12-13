@@ -14,3 +14,9 @@
 **Retries** — Hold and checkout share one order ID. A hold retry cannot recreate an order after payment or discard. A repeated discard remains closed. A checkout transaction closes the hold and writes the receipt together. Check **Held orders** and **Sales** after an uncertain response. No device reservation or staff access control is provided yet. Use one operator for the demo.
 
 [Storage checks](../../../server/store/holds.test.ts) · [API checks](../../../tests/holds-api.test.ts) · [Screen and prompt comparison](../../../tests/holds.spec.ts).
+
+## ORD-002 · Recover a hold after a lost reply
+
+**v0.1.15**. A hold proposed by prompt or entered manually uses the same save. If the reply is lost, **Check held order** blocks other edits. **Retry hold** sends the original label, service, products, quantities, menu revision and operation ID again. The same tab retains the approved request across reloads. Once the hold is confirmed, the cashier gets an empty basket with a fresh ID.
+
+In the [browser tests](../../../tests/hold-retry.spec.ts), interrupt the request before or after the server saves. Reload, retry and verify exactly one saved order. A following bread purchase must never remove the already held coffee. After closing a tab, check held orders and sales before starting again.

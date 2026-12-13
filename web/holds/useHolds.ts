@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { holdKey, holdLabelSchema, type Held } from '../../shared/holds'
-import { ApiError, getHolds, getMenu, saveHold, discardHold, reviewHold } from '../api'
+import { holdKey, type Held } from '../../shared/holds'
+import { ApiError, getHolds, getMenu, discardHold, reviewHold } from '../api'
+import { commitHold, pendingHold } from './pending'
 import type { Order } from '../order'
 
 export type Selection = { action: 'resume' | 'discard'; held: Held }
@@ -63,13 +64,6 @@ function usePick(entries: Held[] | undefined, order: Order) {
   return { selected, canHold, canResume, prompt, manual, label, change }
 }
 
-async function save(order: Order, label: string) {
-  const parsed = holdLabelSchema.safeParse(label)
-  if (!parsed.success) throw new ApiError('Use an order label of 1 to 40 characters.', 400)
-  await saveHold({ ...order.draft, label: parsed.data, menuRevision: order.menu.data.revision })
-  order.release()
-}
-
 async function act(order: Order, selection: Selection) {
   const { action, held } = selection
   if (action === 'discard') {
@@ -92,6 +86,7 @@ async function act(order: Order, selection: Selection) {
 export function useHolds(order: Order, close: () => void) {
   const { entries, error, warn } = useInbox()
   const pick = usePick(entries, order)
+  const [pending, remember] = useState(pendingHold)
   const [busy, wait] = useState(false)
   async function confirm() {
     if (busy) return
@@ -100,13 +95,14 @@ export function useHolds(order: Order, close: () => void) {
     pick.prompt.change('')
     try {
       if (pick.selected) await act(order, pick.selected)
-      else await save(order, pick.label)
+      else await commitHold(order, pick.label)
       close()
     } catch (e) {
+      remember(pendingHold())
       warn(e instanceof ApiError ? e.message : 'Could not confirm the result. Retry or check Held orders.')
     } finally { wait(false) }
   }
-  return { ...pick, entries, error, busy, confirm }
+  return { ...pick, entries, error, busy, pending, confirm }
 }
 
 export type Holds = ReturnType<typeof useHolds>

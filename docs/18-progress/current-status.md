@@ -1,11 +1,11 @@
-# v0.1.14 · Internal batch tickets
+# v0.1.15 · Recover an interrupted hold
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. [Open a saved plan](../10-modules/12-batches/planning.md) by name, barcode or prompt. Choose **Print plan** to open the system dialog.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. If the server reply is lost, choose [Retry hold](../10-modules/19-orders/held-orders.md) in the same tab.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Strict TypeScript, Vite, 745 Vitest and 72 Chromium checks passed. After splitting the ticket tests and prompt hook, lint and all 10 affected browser checks passed again. |
-| Isolated counter | The saved bread plan survived a restart. Its Code 39 ticket decoded as P000001 from both 80 mm and A4 PDFs at 203 and 300 dpi. The simulated model routed the print request to review. No extra sale or plan appeared. |
+| Automated | Lint, strict TypeScript, Vite and 17 Chromium tests passed for hold recovery, checkout and routing. Both failure before saving and reply loss after saving were exercised. |
+| Isolated counter | After the server saved Table 4, its reply was dropped. Reload and retry recovered the same hold. A later ₹60 bread sale used a fresh ID, preserving the saved coffee. |
 | Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
@@ -23,5 +23,6 @@
 | 0.1.11 | `ab44b0f` | Assign a barcode and scan it in the counter search. |
 | 0.1.12 | `b86a35e` | Ask for a change from any page and review it in the relevant module. |
 | 0.1.13 | `d4f7b64` | Plan 10 packets with a dated snapshot of the approved recipe. |
+| 0.1.14 | `eba6ca1` | Open an internal plan by barcode and print it. Code 39 decoding passed on 80 mm and A4 PDFs at 203 and 300 dpi. |
 
-Next, recover a hold if the server reply is lost. Until then, after an uncertain hold, check the saved list in a fresh tab before serving another customer. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, reserve a resumed order during cash confirmation. Avoid opening the same order for payment in two windows. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.

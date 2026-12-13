@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { pendingHold } from './pending'
 import { useComposer } from '../PromptRoute'
 import { Bookmark, ChevronRight, Trash2 } from 'lucide-react'
 import type { Held } from '../../shared/holds'
@@ -78,8 +80,24 @@ function Inbox({ order, holds, enabled }: Control & Props) {
   </fieldset>
 }
 
+function RetryHold({ holds }: { holds: Holds }) {
+  const { label, service, items } = holds.pending!
+  const count = items.reduce((total, item) => total + item.quantity, 0)
+  return <Modal title="Check held order">
+    <div className="hold-review">
+      <h3>{label}</h3>
+      <span>{service} · {count} {count === 1 ? 'item' : 'items'}</span>
+    </div>
+    <p role="alert">We couldn’t confirm the hold. Retry the same order before serving another customer.</p>
+    <button className="primary" disabled={holds.busy} onClick={holds.confirm}>
+      {holds.busy ? 'Checking…' : 'Retry hold'}
+    </button>
+  </Modal>
+}
+
 function Manager({ order, enabled, close }: Props & { close: () => void }) {
   const holds = useHolds(order, close)
+  if (holds.pending) return <RetryHold holds={holds}/>
   return <Modal title="Held orders" close={holds.busy ? undefined : close}>
     {holds.selected ? <Review holds={holds} order={order}/> :
       <Inbox order={order} holds={holds} enabled={enabled}/>}
@@ -89,10 +107,17 @@ function Manager({ order, enabled, close }: Props & { close: () => void }) {
 
 export function HeldOrders(props: Props) {
   const [show, open] = useComposer(props.receive ? 'hold' : undefined)
+  // Only the cart instance handles recovery, even on a narrow screen.
+  const [restore, recover] = useState(() => props.receive && !!pendingHold())
+  const ready = props.order.payment === 'editing' && !props.order.receipt
+  function close() {
+    recover(false)
+    open(false)
+  }
   return <>
     <button aria-label="Held orders" className="secondary hold-button" onClick={() => open(true)}>
       <Bookmark size={17}/><span>Held orders</span>
     </button>
-    {show && <Manager {...props} close={() => open(false)}/>}
+    {ready && (show || restore) && <Manager {...props} close={close}/>}
   </>
 }
