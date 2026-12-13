@@ -4,6 +4,7 @@ import { setQuantity, type Basket } from '../shared/basket'
 import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
+import { useClaim } from './holds/useClaim'
 import { heldDraft } from './holds/pending'
 import { newId } from './operation'
 import { checkout, ApiError, getHolds, getMenu } from './api'
@@ -31,7 +32,7 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
   return { ...item, name, price, active }
 }
 
-type Payment = 'checking' | 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale'
+type Payment = 'checking' | 'editing' | 'confirm' | 'sending' | 'retry' | 'rejected' | 'stale' | 'unavailable'
 
 function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {
   const sending = useRef(false)
@@ -48,7 +49,7 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
     } catch (err) {
       if (err instanceof ApiError && [400, 409, 412].includes(err.status)) {
         sessionStorage.removeItem(key)
-        setPayment(err.status === 412 ? 'stale' : 'rejected')
+        setPayment(err.status === 412 && !order.claimId ? 'stale' : 'rejected')
       } else setPayment('retry')
     } finally {
       sending.current = false
@@ -56,7 +57,9 @@ function useSubmit(order: Checkout, setPayment: (stage: Payment) => void, saved:
   }
 }
 
-function confirmPrice(order: Checkout, change: (state: Payment) => void, resumed?: Held) {
+function confirmPrice(
+  order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>, resumed?: Held,
+) {
   return async () => {
     change('checking')
     try {
@@ -64,7 +67,9 @@ function confirmPrice(order: Checkout, change: (state: Payment) => void, resumed
         return change('rejected')
       }
       const menu = await getMenu()
-      change(menu.revision === order.menuRevision ? 'confirm' : 'stale')
+      if (menu.revision !== order.menuRevision) return change('stale')
+      if (resumed && !await acquire()) return change('unavailable')
+      change('confirm')
     } catch { change('stale') }
   }
 }
@@ -72,19 +77,26 @@ function confirmPrice(order: Checkout, change: (state: Payment) => void, resumed
 function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(key) ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
-  const pay = useSubmit(order, setPayment, paid => {
+  const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
+  const submit = useSubmit(claim.payload, setPayment, paid => {
+    claim.clear()
     setReceipt(paid)
     reset()
     setPayment('editing')
   })
 
+  function pay() {
+    if (payment === 'retry' || (payment === 'confirm' && claim.ready())) return submit()
+  }
+
   function cancel() {
+    claim.cancel()
     if (payment === 'rejected') reset()
     setPayment('editing')
     setReceipt(null)
   }
 
-  return { payment, receipt, pay, confirm: confirmPrice(order, setPayment, resumed), cancel }
+  return { payment, receipt, pay, confirm: confirmPrice(order, setPayment, claim.acquire, resumed), cancel }
 }
 
 function useBasket(defaultService: Checkout['service'], menu: MenuState) {

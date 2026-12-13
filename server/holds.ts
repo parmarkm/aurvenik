@@ -1,11 +1,18 @@
 import type { FastifyInstance } from 'fastify'
-import { HoldError, holdInputSchema } from '../shared/holds'
+import { HoldError, holdClaimSchema, holdInputSchema } from '../shared/holds'
 import type { openStore } from './store'
 
 type Holds = Awaited<ReturnType<typeof openStore>>['holds']
 const discard = holdInputSchema.pick({ operationId: true })
 
 export function registerHolds(app: FastifyInstance, holds: Holds) {
+  for (const action of ['claim', 'release'] as const) {
+    app.post('/api/holds/' + action, async request => {
+      const input = holdClaimSchema.safeParse(request.body)
+      if (!input.success) throw new HoldError('Check the order and reservation IDs.', 400)
+      return holds[action](input.data)
+    })
+  }
   app.get('/api/holds', async () => holds.list())
   app.post('/api/holds', async request => {
     const input = holdInputSchema.safeParse(request.body)

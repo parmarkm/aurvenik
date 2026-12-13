@@ -13,6 +13,6 @@ export function counterFixture() {
     menu: sampleMenu(),
     batches: { day: vi.fn(), read: vi.fn(), save: vi.fn() },
     recipes: { list: vi.fn(), save: vi.fn() },
-    holds: { list: vi.fn(), hold: vi.fn(), discard: vi.fn() },
+    holds: { claim: vi.fn(), release: vi.fn(), list: vi.fn(), hold: vi.fn(), discard: vi.fn() },
   }
 }

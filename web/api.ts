@@ -1,7 +1,7 @@
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { BatchBook, BatchPlan, BatchInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
-import type { Held, HoldInput } from '../shared/holds'
+import type { Held, HoldClaim, HoldInput } from '../shared/holds'
 import type { AssistantAnswer } from '../shared/tasks'
 import type { MenuData, MenuEdit } from '../shared/products'
 import type { Basket } from '../shared/basket'
@@ -52,6 +52,8 @@ export const checkApi = (input: ApiProbe) =>
 export const testModel = (input: ApiProbe) =>
   request<ModelCheck>('/api/settings/ai/test-model', input, 'POST', inferenceTimeout)
 
+export const claimPayment = (input: HoldClaim) => request<{ seconds: number }>('/api/holds/claim', input)
+export const releasePayment = (input: HoldClaim) => request<{ released: true }>('/api/holds/release', input)
 export const getHolds = () => request<Held[]>('/api/holds')
 export const saveHold = (input: HoldInput) => request<Held>('/api/holds', input)
 export const discardHold = (operationId: string) => request('/api/holds/discard', { operationId })

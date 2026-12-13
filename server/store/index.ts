@@ -7,7 +7,8 @@ import { MenuError, type MenuData, type MenuProduct } from '../../shared/product
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { batchStore, createBatches } from './batches'
-import { completeHold, createHolds, heldStore } from './holds'
+import { createHolds } from './holdRows'
+import { completeHold, heldStore } from './holds'
 import { createRecipes, recipeStore } from './recipes'
 import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
@@ -35,12 +36,14 @@ const createSales = sql`
 
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items }: Checkout): string {
+function fingerprint({ service, items, claimId }: Checkout): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
     .sort(([a], [b]) => a.localeCompare(b, 'en'))
-  return createHash('sha256').update(JSON.stringify([service, cart])).digest('hex')
+  // Preserve the fingerprint of earlier payments with no reservation.
+  const payload = claimId === undefined ? [service, cart] : [service, cart, claimId]
+  return createHash('sha256').update(JSON.stringify(payload)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -85,9 +88,9 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
   return db.transaction(async (tx) => {
     const [prior] = await tx.select().from(sales).where(eq(sales.operationId, operationId))
     if (prior) return replay(prior, key)
-    await completeHold(tx, operationId)
 
     const now = clock()
+    await completeHold(tx, operationId, now, input.claimId)
     const receipt = makeReceipt(input, now, await readMenu(tx))
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
@@ -118,7 +121,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     await db.execute(createSales)
     await db.execute(createSettings)
     await createMenu(db)
-    await db.execute(createHolds)
+    await createHolds(db)
     await createRecipes(db)
     await db.execute(createBatches)
   } catch (error) {

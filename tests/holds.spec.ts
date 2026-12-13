@@ -70,10 +70,16 @@ async function counter(page: Page, saved: Held[] = []) {
 
 async function mockCash(page: Page, saved: Held[]) {
   const checkouts: Checkout[] = []
+  let claimId = ''
+  await page.route('**/api/holds/claim', route => {
+    claimId = route.request().postDataJSON().claimId
+    expect(route.request().postDataJSON()).toEqual({ operationId: saved[0].operationId, claimId: expect.any(String) })
+    return route.fulfill({ json: { seconds: 120 } })
+  })
   await page.route('**/api/checkout', route => {
     const input = checkoutSchema.parse(route.request().postDataJSON())
     expect(input).toEqual({
-      operationId: saved[0].operationId, menuRevision: 0, service: 'Takeaway', items: [coffee, bread],
+      operationId: saved[0].operationId, claimId, menuRevision: 0, service: 'Takeaway', items: [coffee, bread],
     })
     checkouts.push(input)
     saved.shift()

@@ -46,6 +46,7 @@ type DialogProps = { order: Order; close: Close }
 function Confirm({ order, close }: DialogProps) {
   const saving = order.payment === 'sending'
   return <Modal title="Cash payment" close={saving ? undefined : close}>
+    {order.resumed && <p>Cash review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
     <p>Confirm the cash received for this {order.service.toLowerCase()} order.</p>
     <Breakdown lines={order.lines} total={order.amount}/>
     <div className="actions">
@@ -72,6 +73,9 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
   if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
   switch (order.payment) {
     case 'checking': return <Modal title="Checking prices"><p role="status">Checking the latest menu…</p></Modal>
+    case 'unavailable': return <Modal title="Payment unavailable" close={close}>
+      <p>Another window may be collecting cash or the reservation ended. Check the order and any cash received before trying again.</p>
+    </Modal>
     case 'stale': return <StaleOrder order={order} close={close}/>
     case 'editing': return null
     case 'retry': return <Modal title="Check payment status">
@@ -80,7 +84,7 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
       <button className="primary" onClick={order.pay}><RotateCw size={18}/> Retry checkout</button>
     </Modal>
     case 'rejected': return <Modal title="Checkout rejected" close={close}>
-      <p>Review today's sales before starting a new order. This cart could not be accepted.</p>
+      <p>Check today’s sales and reconcile any cash received before trying again.</p>
       <button className="primary" onClick={close}>Dismiss</button>
     </Modal>
     default: return <Confirm order={order} close={close}/>

@@ -16,7 +16,11 @@ export function holdKey(label: string) {
   return label.trim().normalize('NFKC').replace(/\s+/g, ' ').toLowerCase()
 }
 
-export const holdInputSchema = checkoutSchema.extend({
+export const claimSeconds = 120
+export const holdClaimSchema = z.strictObject({ operationId: z.uuid(), claimId: z.uuid() })
+export type HoldClaim = z.infer<typeof holdClaimSchema>
+
+export const holdInputSchema = checkoutSchema.omit({ claimId: true }).extend({
   label: holdLabelSchema,
   menuRevision: checkoutSchema.shape.menuRevision.unwrap(),
 })

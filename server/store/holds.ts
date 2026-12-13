@@ -1,37 +1,15 @@
 import { createHash } from 'node:crypto'
-import { desc, eq, sql } from 'drizzle-orm'
-import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
+import { desc, eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '../../shared/holds'
 import type { MenuData } from '../../shared/products'
+import { checkClaim, claims, cleared } from './holdClaims'
+import { find, holds, type Terminal } from './holdRows'
 import { readMenu } from './products'
 
-type Terminal = 'discarded' | 'completed'
 type Transaction = Pick<PgliteDatabase, 'select' | 'update'>
 type SaleExists = (tx: Transaction, operationId: string) => Promise<boolean>
 type Clock = () => Date
-
-const holds = pgTable('counter_holds', {
-  operationId: text('operation_id').primaryKey(),
-  sequence: serial('sequence').notNull(),
-  fingerprint: text('fingerprint').notNull(),
-  state: text('state').$type<'active' | Terminal>().notNull(),
-  activeLabel: text('active_label').unique(),
-  held: jsonb('held').$type<Held>(),
-})
-
-export const createHolds = sql`
-  CREATE TABLE IF NOT EXISTS counter_holds (
-    operation_id text PRIMARY KEY,
-    sequence serial NOT NULL,
-    fingerprint text NOT NULL,
-    state text NOT NULL CHECK (state IN ('active', 'discarded', 'completed')),
-    active_label text UNIQUE,
-    held jsonb,
-    CHECK ((state = 'active') = (held IS NOT NULL)),
-    CHECK ((state = 'active') = (active_label IS NOT NULL))
-  )
-`
 
 function fingerprint({ label, items, service, menuRevision }: HoldInput) {
   const cart = items.map(({ productId, quantity }) => [productId, quantity] as const)
@@ -44,11 +22,6 @@ async function list(db: PgliteDatabase) {
   const rows = await db.select({ held: holds.held }).from(holds)
     .where(eq(holds.state, 'active')).orderBy(desc(holds.sequence))
   return rows.map(row => row.held!)
-}
-
-async function find(tx: Transaction, operationId: string) {
-  const [row] = await tx.select().from(holds).where(eq(holds.operationId, operationId))
-  return row
 }
 
 function replay(row: typeof holds.$inferSelect, key: string) {
@@ -98,26 +71,29 @@ async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: Sa
 
 // Completed and discarded IDs stay reserved. Release the name and remove the
 // private label and unpaid basket from storage once the hold is closed.
-async function closeHold(tx: Transaction, operationId: string, state: Terminal) {
+async function closeHold(tx: Transaction, operationId: string, state: Terminal, now: Date, claimId?: string) {
   const prior = await find(tx, operationId)
   if (!prior) {
+    if (claimId !== undefined) throw new HoldError('This payment has no matching held order.', 409)
     if (state === 'discarded') throw new HoldError('No held order matches this ID.', 400)
     return
   }
   if (prior.state === 'discarded' && state === 'discarded') return
   if (prior.state !== 'active') throw closed(prior.state)
-  await tx.update(holds).set({ state, activeLabel: null, held: null }).where(eq(holds.operationId, operationId))
+  checkClaim(prior, now, claimId)
+  await tx.update(holds).set({ state, activeLabel: null, held: null, ...cleared })
+    .where(eq(holds.operationId, operationId))
 }
 
-export function completeHold(tx: Transaction, operationId: string) {
-  return closeHold(tx, operationId, 'completed')
+export function completeHold(tx: Transaction, operationId: string, now: Date, claimId?: string) {
+  return closeHold(tx, operationId, 'completed', now, claimId)
 }
 
-async function discard(db: PgliteDatabase, operationId: string) {
+async function discard(db: PgliteDatabase, operationId: string, clock: Clock) {
   if (!holdInputSchema.shape.operationId.safeParse(operationId).success) {
     throw new HoldError('Check the held order ID.', 400)
   }
-  await db.transaction(tx => closeHold(tx, operationId, 'discarded'))
+  await db.transaction(tx => closeHold(tx, operationId, 'discarded', clock()))
   return { operationId }
 }
 
@@ -125,6 +101,7 @@ export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists) {
   return {
     list: () => list(db),
     hold: (input: HoldInput) => hold(db, input, clock, sold),
-    discard: (operationId: string) => discard(db, operationId),
+    discard: (operationId: string) => discard(db, operationId, clock),
+    ...claims(db, clock),
   }
 }

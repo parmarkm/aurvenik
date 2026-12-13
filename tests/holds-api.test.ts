@@ -65,3 +65,22 @@ it('an AI discard request only previews the action and label', async () => {
   expect(holds.hold).not.toHaveBeenCalled()
   expect(holds.discard).not.toHaveBeenCalled()
 })
+
+it('reserving or releasing a held payment requires two valid IDs and no basket fields', async () => {
+  const { app, holds } = testCounter()
+  const ids = { operationId: payload.operationId, claimId: randomUUID() }
+  for (const action of ['claim', 'release'] as const) {
+    const request = { method: 'POST', url: '/api/holds/' + action, payload: ids } as const
+    const result = action === 'claim' ? { seconds: 120 } : { released: true }
+    holds[action].mockResolvedValue(result)
+    for (const malformed of [discard.payload, { ...ids, items: payload.items }, { ...ids, claimId: 'bad' }]) {
+      expect((await app.inject({ ...request, payload: malformed })).statusCode).toBe(400)
+    }
+    expect((await app.inject({ ...request, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
+    expect((await app.inject(request)).json()).toEqual(result)
+    expect(holds[action]).toHaveBeenCalledExactlyOnceWith(ids)
+  }
+  expect((await app.inject({ ...save, payload: { ...payload, ...ids } })).statusCode).toBe(400)
+  expect(holds.hold).not.toHaveBeenCalled()
+  expect(holds.discard).not.toHaveBeenCalled()
+})
