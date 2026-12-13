@@ -1,0 +1,74 @@
+.settings-page[data-section=branding] { max-width: 1320px; }
+.branding-intro, .brand-presets, .brand-presets button, .logo-row, .logo-tools, .logo-tools button, .preview-toolbar {
+  display: flex; align-items: center;
+}
+.branding-intro { justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.brand-presets { flex-wrap: wrap; gap: 6px 14px; }
+.brand-presets button, .logo-tools button {
+  color: var(--green); gap: 6px; font-size: 14px; font-weight: 650; min-height: 35px;
+}
+.brand-presets button:first-child {
+  color: #4a3426; padding: 8px 12px; border-radius: 10px; gap: 10px;
+  background: #faf7f2; border: 1px solid #e4d6c0;
+}
+.brand-presets button img { width: 65px; }
+.brand-presets button:hover, .logo-tools button:hover { text-decoration: underline; }
+.branding-panel {
+  border-top: 1px solid var(--line); padding-top: 22px; display: grid;
+  gap: var(--inset); grid-template-columns: minmax(320px, .85fr) minmax(0,1.2fr);
+}
+.branding-controls { display: grid; gap: 22px; align-content: start; }
+.logo-row { gap: 15px; }
+.logo-row + .logo-row { margin-top: 14px; }
+.logo-tile {
+  background: var(--paper); width: 32%; height: 82px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 11px; color: var(--subtle);
+}
+.logo-tile img { width: 90%; height: 68px; object-fit: contain; }
+.logo-row small, .palette small { display: block; margin-top: 2px; font-weight: 480; font-size: 13px; color: var(--subtle); }
+.logo-tools { gap: 18px; }
+.logo-tools button:last-child:not(:first-child) { color: var(--subtle); font-weight: 550; }
+.brand-fields {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px;
+  padding-top: 20px; border-top: 1px solid var(--line);
+}
+.brand-fields select {
+  border-radius: 10px; width: 100%; color: var(--ink); border: 1px solid #cfd7d1;
+  font-weight: 500; padding: 10px; background: white;
+}
+.brand-fields.palette { gap: 12px; padding-top: 14px; border: 0; }
+.settings-body .palette label {
+  display: flex; align-items: center; gap: 9px; font-size: 14px; line-height: 1.3; cursor: pointer;
+}
+.settings-body .palette input[type=color] {
+  width: 40px; height: 40px; border: 1px solid #d8ded7; border-radius: 10px; cursor: pointer;
+  padding: 2px; overflow: hidden;
+}
+.palette input::-webkit-color-swatch-wrapper { padding: 0; }
+.palette input::-webkit-color-swatch { border: 0; border-radius: 7px; }
+.palette input::-moz-color-swatch { border: 0; border-radius: 7px; }
+.brand-preview {
+  background: #f3f5f2; padding: 16px 19px; border-radius: 14px; align-self: start; min-width: 0;
+}
+.brand-preview .receipt { margin: auto; max-width: 320px; background: white; box-shadow: 0 1px 6px #152a1e10; }
+.preview-toolbar { justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.preview-toolbar [role=group] { background: white; padding: 3px; border-radius: 10px; border: 1px solid var(--line); }
+.preview-toolbar button { padding: 6px 10px; font-size: 13px; font-weight: 630; border-radius: 7px; }
+.settings-body .brand-preview > p:not(.receipt p) { margin-top: 14px; font-size: 13px; }
+.settings-page[data-section=branding] .settings-actions {
+  position: sticky; bottom: 0; background: white; border-radius: 0 0 18px 18px;
+}
+@media (max-width: 1060px) and (min-width: 801px), (max-width: 740px) {
+  .branding-panel { grid-template-columns: minmax(0,1fr); }
+  .branding-controls > div:first-child {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px;
+  }
+  .branding-controls > div:first-child > p { grid-column: 1/-1; }
+  .logo-row + .logo-row { margin-top: 0; }
+}
+@media (max-width: 565px) {
+  .branding-controls > div:first-child { grid-template-columns: minmax(0,1fr); }
+  .brand-preview { padding: 12px; margin-inline: -9px; }
+  .branding-panel { padding-top: 16px; }
+  .brand-fields select { padding-inline: 6px; font-size: 14px; }
+}

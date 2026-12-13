@@ -1,4 +1,15 @@
-.receipt-actions { flex-wrap: wrap; }
+.brand img.business-logo { width: 119px; height: 49px; object-fit: contain; object-position: left; }
+.receipt img.business-logo { width: 134px; height: 58px; object-fit: contain; }
+.receipt-actions { flex-wrap: wrap; align-items: center; gap: 9px; }
+.receipt-actions button { padding-inline: 13px; }
+.receipt-actions .change-document { font-size: 14px; color: var(--green); font-weight: 620; padding: 10px 3px; }
+.receipt-actions .change-document:hover { text-decoration: underline; }
+@media (max-width: 430px) {
+  .receipt-actions .change-document { width: 100%; }
+}
+@media (max-width: 920px) {
+  .brand img.business-logo { height: 40px; width: 100px; }
+}
 .receipt-actions button { white-space: nowrap; }
 .breakdown > div { text-align: left; font-variant-numeric: tabular-nums; }
 .breakdown > div > span { overflow-wrap: anywhere; }
@@ -9,6 +20,7 @@
 }
 
 @media print {
+  .modal:has(.receipt-actions[data-omit-logo]) :is([data-print-ticket], [data-print-invoice]) img { display: none; }
   /* Pick the paper in the system dialog. Keep the same column on a full sheet. */
   @page ticket { margin: 4mm; }
   html:has([data-print-ticket]) { page: ticket; background: white; }
@@ -27,6 +39,7 @@
     --green: black; --subtle: black;
   }
   .receipt-slip img { width: 7mm; filter: grayscale(1); }
+  .receipt-slip img.business-logo { width: 36mm; height: 16mm; }
   .receipt-slip h3 { font-size: 13pt; }
   .receipt-slip p, .receipt-slip .payment-status { font-size: 10pt; }
   .receipt-slip .breakdown { border-color: black; margin-top: 3mm; padding-top: 1mm; }

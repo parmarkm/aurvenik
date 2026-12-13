@@ -1,4 +1,5 @@
 import { BookOpen, ChartNoAxesCombined, ChefHat, Package, Settings, Sparkles, Store } from 'lucide-react'
+import { logoUrl } from './branding/logos'
 import type { Section } from '../shared/settings'
 import './navigation.css'
 
@@ -13,7 +14,7 @@ export type Page = typeof destinations[number][0] | Section
 type Props = { page: Page; go: (page: Page) => void; ask: () => void }
 
 export function isSettings(page: Page): page is Section {
-  return page === 'general' || page === 'receipt' || page === 'ai'
+  return page === 'general' || page === 'receipt' || page === 'branding' || page === 'ai'
 }
 
 function MainNavigation({ page, go }: Omit<Props, 'ask'>) {
@@ -28,9 +29,16 @@ function MainNavigation({ page, go }: Omit<Props, 'ask'>) {
   </nav>
 }
 
-export function Header({ page, go, ask }: Props) {
+function CounterBrand({ logo }: { logo: string }) {
+  if (logo === 'aurvenik') return <div className="brand"><img src="/brand.svg" alt=""/>Aurvenik</div>
+  return <div className="brand">
+    {logo === 'none' ? 'Aurvenik' : <img className="business-logo" src={logoUrl(logo)} alt="Primary logo"/>}
+  </div>
+}
+
+export function Header({ page, go, ask, logo }: Props & { logo: string }) {
   return <header className="app-header">
-    <div className="brand"><img src="/brand.svg" alt=""/>Aurvenik</div>
+    <CounterBrand logo={logo}/>
     <MainNavigation page={page} go={go}/>
     <div className="header-end">
       <span className="local-label"><span/>Local demo</span>

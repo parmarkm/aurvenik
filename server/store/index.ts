@@ -9,6 +9,7 @@ import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { batchStore, createBatches } from './batches'
 import { createHolds } from './holdRows'
 import { completeHold, heldStore } from './holds'
+import { createLogos, logoStore } from './logos'
 import { createRecipes, recipeStore } from './recipes'
 import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
@@ -114,16 +115,21 @@ async function today(db: PgliteDatabase, clock: Clock): Promise<SalesSummary> {
   return { day, count: rows.length, total, sales: rows.map(readSale) }
 }
 
+async function initialize(db: PgliteDatabase) {
+  await db.execute(createSales)
+  await db.execute(createSettings)
+  await createMenu(db)
+  await createHolds(db)
+  await createRecipes(db)
+  await db.execute(createBatches)
+  await db.execute(createLogos)
+}
+
 export async function openStore(dataDir?: string, clock: Clock = () => new Date()) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
   try {
-    await db.execute(createSales)
-    await db.execute(createSettings)
-    await createMenu(db)
-    await createHolds(db)
-    await createRecipes(db)
-    await db.execute(createBatches)
+    await initialize(db)
   } catch (error) {
     await client.close()
     throw error
@@ -131,6 +137,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
 
   return {
     settings: settingsStore(db),
+    logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),
     batches: batchStore(db, () => calendar.format(clock())),

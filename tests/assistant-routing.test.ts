@@ -24,6 +24,10 @@ function model(operation: string, extra: object = {}) {
 afterEach(() => vi.unstubAllGlobals())
 
 const tasks: [string, AssistantTask][] = [
+  ["Use the Nu'Ark preset", 'branding'],
+  ['Set invoice accent to #A7B89A', 'branding'],
+  ['Set print font to DejaVu Sans', 'branding'],
+  ['Use the minimal invoice layout', 'branding'],
   ['Add a cappuccino', 'order'],
   ['Two cappuccinos and one sourdough loaf, takeaway', 'order'],
   ['Make that one cappuccino', 'order'],
@@ -104,6 +108,11 @@ it.each([
   ['Print a batch label', 'batch'],
   ['Show today’s sales', 'batch'],
   ['Reconcile my invoices', 'unsupported'],
+  ['Apply branding from https://example.org/logo.svg', 'branding'],
+  ['Set invoice text to #444444 and print it', 'branding'],
+  ['Use NuArk preset', 'menu'],
+  ['Use NuArk preset and save', 'branding'],
+  ['Last invoice', 'branding'],
 ])('rejects out-of-scope or conflicting routing for %s', async (prompt, intent) => {
   const { ask, readToday } = model(intent)
   await expect(ask(prompt)).rejects.toMatchObject({ statusCode: 422 })

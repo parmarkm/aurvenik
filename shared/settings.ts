@@ -1,3 +1,4 @@
+import { brandingSchema, defaultBranding } from './branding'
 import { z } from 'zod'
 
 export function isLocalEndpoint(value: string) {
@@ -63,21 +64,24 @@ export function defaultModel(list: Catalog) {
   return undefined
 }
 
-export const settingsSchema = z.strictObject({ general, receipt, ai })
+export const settingsSchema = z.strictObject({ general, receipt, ai, branding: brandingSchema })
 export type Settings = z.infer<typeof settingsSchema>
 export type Section = keyof Settings
 export const defaultSettings: Settings = {
   general: { businessName: 'Aurvenik', address: '', phone: '', defaultService: 'Dine in' },
   receipt: { footer: '', showContact: true },
+  branding: defaultBranding,
   ai: { enabled: false, baseUrl: 'http://127.0.0.1:4000', model: '' },
 }
 
 export type ReceiptInfo = ReturnType<typeof receiptInfo>
-export function receiptInfo({ general, receipt }: Pick<Settings, 'general' | 'receipt'>) {
+type ReceiptSettings = Pick<Settings, 'general' | 'receipt'> & Partial<Pick<Settings, 'branding'>>
+export function receiptInfo({ general, receipt, branding }: ReceiptSettings) {
   return {
     businessName: general.businessName,
     address: receipt.showContact ? general.address : '',
     phone: receipt.showContact ? general.phone : '',
     footer: receipt.footer,
+    ...(branding && { branding }),
   }
 }

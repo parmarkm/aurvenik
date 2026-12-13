@@ -5,6 +5,7 @@ import type { Page } from './Header'
 export type Request = { task: AssistantTask; text: string }
 export const destination: Record<AssistantTask, Page> = {
   order: 'Point of sale', hold: 'Point of sale', menu: 'Menu items', recipe: 'Recipes', batch: 'Batches',
+  branding: 'branding',
 }
 
 type Delivery = { pending?: Request; clear: () => void }
@@ -21,7 +22,7 @@ export function useComposer(task?: AssistantTask) {
 
 type Receiver = {
   task: AssistantTask
-  change: (text: string) => void
+  change?: (text: string) => void
   submit: (text: string) => void
 }
 
@@ -35,7 +36,7 @@ export function usePromptRoute({ task, change, submit }: Receiver) {
     if (!route || !pending || pending.task !== task || pending === delivered.current) return
     delivered.current = pending
     route.clear()
-    change(pending.text)
+    change?.(pending.text)
     submit(pending.text)
   }, [route, task, change, submit])
 }

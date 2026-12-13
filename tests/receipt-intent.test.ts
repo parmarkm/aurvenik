@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { askSales, ReceiptLookupError } from '../server/assistant'
+import { askAssistant, askSales, ReceiptLookupError } from '../server/assistant'
 import type { Sale, SalesSummary } from '../shared/contracts'
 
 const config = { model: 'default', catalog: 'info' as const, baseUrl: 'http://127.0.0.1:4000' }
@@ -51,6 +51,29 @@ it.each([
 })
 
 it.each([
+  ['Show invoice #0001', first],
+  ['Show latest invoice', last],
+  ['Print invoice 1', first],
+  ['Reprint the latest A4 invoice', last],
+] as const)('previews the saved sale as an invoice for %s', async (prompt, receipt) => {
+  const { readToday, request } = model()
+  const before = structuredClone(summary)
+  const result = await askAssistant(prompt, readToday, config)
+  expect(result).toStrictEqual({ ...figures, receipt, invoice: true })
+  expect(readToday).toHaveBeenCalledExactlyOnceWith()
+  expect(summary).toStrictEqual(before)
+  expect(request).toHaveBeenCalledTimes(2)
+  expect(String(request.mock.calls[1][1]?.body)).not.toMatch(/private-|menu name|12650|12100|36850/)
+})
+
+it.each([
+  'Show invoice',
+  'Print invoice #0',
+  'Show invoice 1 or 3',
+  'Show invoice 1 from yesterday',
+  'Change invoice 1',
+  'Print invoice 1 and refund it',
+  'Create a new invoice 1',
   'Show receipt',
   'Print receipt #0',
   'Show receipt #-1',
@@ -73,10 +96,17 @@ it.each([
   expect(readToday).not.toHaveBeenCalled()
 })
 
-it.each([{ number: 3 }, { receipt: last }, { query: 'select' }])('rejects model-supplied receipt data %#', async extra => {
-  const { readToday } = model({ ...intent, ...extra })
-  await expect(askSales('Show receipt 1', readToday, config)).rejects.toMatchObject({ statusCode: 503 })
-  expect(readToday).not.toHaveBeenCalled()
+it.each([{ number: 3 }, { receipt: last }, { invoice: true }, { print: true }, { query: 'select' }])(
+  'rejects model-supplied receipt data %#', async extra => {
+    const { readToday } = model({ ...intent, ...extra })
+    await expect(askSales('Show receipt 1', readToday, config)).rejects.toMatchObject({ statusCode: 503 })
+    expect(readToday).not.toHaveBeenCalled()
+  },
+)
+
+it('reports a missing invoice without substituting an existing sale', async () => {
+  const { readToday } = model()
+  await expect(askAssistant('Show invoice 2', readToday, config)).rejects.toThrow('That invoice is missing')
 })
 
 it('does not answer a request for a receipt with a misclassified sales report', async () => {

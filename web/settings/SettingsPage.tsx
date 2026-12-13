@@ -1,5 +1,7 @@
 import { WorkflowChecks } from './WorkflowChecks'
-import { CheckCircle2, ChevronRight, ReceiptText, Sparkles, Store } from 'lucide-react'
+import { BrandingPanel } from '../branding/BrandingPanel'
+import { CheckCircle2, ChevronRight, Palette, ReceiptText, Sparkles, Store } from 'lucide-react'
+import { readable } from '../../shared/branding'
 import type { Section } from '../../shared/settings'
 import type { Preferences } from './useSettings'
 import { General } from './General'
@@ -11,6 +13,7 @@ const sections = [
   ['general', Store, 'General'],
   ['ai', Sparkles, 'AI'],
   ['receipt', ReceiptText, 'Receipts'],
+  ['branding', Palette, 'Branding'],
 ] as const
 
 type Props = { section: Section; prefs: Preferences; select: (section: Section) => void }
@@ -26,18 +29,21 @@ function Panel({section, prefs}: Omit<Props, 'select'>) {
       {prefs.current.ai.enabled && !prefs.dirty && <WorkflowChecks/>}
     </>
   }
+  if (section === 'branding') return <BrandingPanel prefs={prefs}/>
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }
 
 function Actions({prefs, section}: Omit<Props, 'select'>) {
-  const { dirty, message, discard, busy } = prefs
+  const { dirty, message, discard, busy, readingLogo, values } = prefs
+  const valid = section === 'ai' ? !!values.ai.model :
+    section !== 'branding' || readable(values.branding.ink, values.branding.paper)
   return <footer className="settings-actions">
     {message && <span role={message.error ? 'alert' : 'status'}>
       {!message.error && <CheckCircle2 size={16}/>}{message.text}
     </span>}
     {dirty && <button type="button" className="secondary" disabled={busy} onClick={discard}>Discard</button>}
-    <button type="submit" className="primary" disabled={!dirty || busy || (section === 'ai' && !prefs.values.ai.model)}>
-      {busy ? 'Saving…' : 'Save changes'}
+    <button type="submit" className="primary" disabled={!dirty || busy || !valid}>
+      {readingLogo ? 'Reading image…' : busy ? 'Saving…' : 'Save changes'}
     </button>
   </footer>
 }
@@ -61,7 +67,7 @@ function SettingsForm({section, prefs}: Omit<Props, 'select'>) {
 
 export function SettingsPage({section, prefs, select}: Props) {
   return <main className="settings-scroll" key={section}>
-    <div className="settings-page">
+    <div className="settings-page" data-section={section}>
       <h1>Settings</h1>
       <div className="settings-layout">
         <div className="settings-list" role="group" aria-label="Settings sections">

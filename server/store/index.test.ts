@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import type { Checkout } from '../../shared/contracts'
+import { nuArkBranding } from '../../shared/branding'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { openStore } from './index'
 
@@ -119,8 +120,10 @@ test('receipts retain their original details after changing settings and restart
   const clock = () => new Date('2026-12-12T12:00:00Z')
   const first = await withStore(async ({ settings, checkout }) => {
     await settings.write('general', general)
+    await settings.write('branding', nuArkBranding)
     const sale = await checkout(input)
-    expect(sale.receiptInfo).toEqual(receiptInfo({ general, receipt: defaultSettings.receipt }))
+    expect(sale.receiptInfo).toEqual(receiptInfo({ ...defaultSettings, general, branding: nuArkBranding }))
+    await settings.write('branding', defaultSettings.branding)
     await settings.write('general', { ...general, businessName: 'New name' })
     await settings.write('receipt', receipt)
     await settings.write('ai', ai)
@@ -130,9 +133,8 @@ test('receipts retain their original details after changing settings and restart
     expect(await store.checkout(input)).toEqual(first)
     expect((await store.today()).sales).toEqual([first])
     const second = await store.checkout(order())
-    expect(second.receiptInfo).toEqual({
-      businessName: 'New name', address: '', phone: '', footer: 'Thank you!',
-    })
+    const details = { businessName: 'New name', address: '', phone: '', footer: 'Thank you!' }
+    expect(second.receiptInfo).toEqual({ ...details, branding: defaultSettings.branding })
     expect(JSON.stringify(second)).not.toContain(ai.baseUrl)
     expect(JSON.stringify(second)).not.toContain(ai.model)
   }, dir, clock)

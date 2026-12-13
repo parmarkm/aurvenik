@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { defaultSettings, settingsSchema, type Section, type Settings } from '../../shared/settings'
-import { ApiError, saveSettings, settings } from '../api'
+import type { LogoSlot } from '../../shared/branding'
+import { ApiError, saveSettings, settings, uploadLogo } from '../api'
+import { readLogo, resolveLogos, validateDraft } from '../branding/logos'
 
 type Message = { error: boolean; text: string }
 
@@ -10,7 +12,7 @@ function useStoredSettings() {
   const reload = useCallback(async () => {
     setLoad('loading')
     try {
-      setCurrent(await settings())
+      setCurrent({ ...defaultSettings, ...await settings() })
       setLoad('ready')
     } catch {
       setLoad('error')
@@ -66,20 +68,42 @@ function useDraft(current: Settings) {
   return { values, change, changeAI, dirty, discard, message, notify, apiKey, revision }
 }
 
+async function validateSection(key: Section, values: Settings) {
+  if (key !== 'branding') return settingsSchema.shape[key].safeParse(values[key])
+  const draft = validateDraft(values.branding)
+  if (!draft.success) return draft
+  return settingsSchema.shape.branding.safeParse(await resolveLogos(values.branding, uploadLogo))
+}
+
+function logoHandler(draft: ReturnType<typeof useDraft>, setBusy: (busy: boolean) => void) {
+  return async (slot: LogoSlot, file: File) => {
+    setBusy(true)
+    try {
+      const logo = await readLogo(file)
+      draft.change('branding', { ...draft.values.branding, [slot]: logo })
+    } catch (error) {
+      draft.notify({ error: true, text: error instanceof Error ? error.message : 'Choose a different image.' })
+    } finally { setBusy(false) }
+  }
+}
+
 export type Preferences = ReturnType<typeof useSettings>
 
 export function useSettings() {
   const { current, setCurrent, ...loading } = useStoredSettings()
-  const { notify, apiKey, ...draft } = useDraft(current)
+  const changes = useDraft(current)
+  const { notify, apiKey, ...draft } = changes
   const [busy, setBusy] = useState(false)
+  const [readingLogo, setReadingLogo] = useState(false)
+  const chooseLogo = logoHandler(changes, setReadingLogo)
 
   async function save(key: Section) {
     if (key === 'ai' && !draft.values.ai.model) return
-    const result = settingsSchema.shape[key].safeParse(draft.values[key])
-    if (!result.success) return notify({ error: true, text: result.error.issues[0].message })
     setBusy(true)
     try {
-      setCurrent(await saveSettings(key, result.data, apiKey))
+      const result = await validateSection(key, draft.values)
+      if (!result.success) return notify({ error: true, text: result.error.issues[0].message })
+      setCurrent({ ...defaultSettings, ...await saveSettings(key, result.data, apiKey) })
       draft.discard()
       notify({ error: false, text: 'Changes saved' })
     } catch (error) {
@@ -89,5 +113,5 @@ export function useSettings() {
       setBusy(false)
     }
   }
-  return { ...loading, ...draft, current, save, busy }
+  return { ...loading, ...draft, current, save, busy: busy || readingLogo, chooseLogo, readingLogo }
 }

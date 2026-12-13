@@ -12,10 +12,12 @@ import { registerPrompts } from './prompts'
 import { askAssistant, ReceiptLookupError } from './assistant'
 import { createCredentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
+import { registerLogos } from './logos'
+import type { LogoStore } from './store/logos'
 import { registerSettings } from './settings'
 import type { openStore } from './store'
 
-type Store = Pick<Awaited<ReturnType<typeof openStore>>, 'checkout' | 'today' | 'settings' | 'menu' | 'holds' | 'recipes' | 'batches'>
+type Store = Omit<Awaited<ReturnType<typeof openStore>>, 'close' | 'logos'> & { logos?: LogoStore }
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -25,7 +27,7 @@ const messages = new Map([
   [409, 'This checkout ID belongs to a different order. Review today’s sales.'],
   [413, 'The request is too large.'],
   [415, 'Send a JSON request.'],
-  [422, 'Ask for today’s sales, a receipt, or one change to an order, menu item, recipe or batch plan.'],
+  [422, 'Ask for today’s sales, a receipt or an invoice, or request one order, menu, recipe, batch or branding change.'],
   [503, 'The local assistant is unavailable. Open Sales to see today’s total.'],
 ])
 
@@ -57,7 +59,8 @@ function protectRequests(app: FastifyInstance) {
 export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials()) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
-  const currentAI = registerSettings(app, store.settings, keys, assistant)
+  if (store.logos) registerLogos(app, store.logos)
+  const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
   app.get('/api/menu', async () => store.menu.read())
   app.put('/api/menu', async (request, reply) => {

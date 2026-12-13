@@ -1,0 +1,77 @@
+@font-face {
+  font-family: "DejaVu Sans Local"; src: url('/branding/DejaVuSans.woff') format('woff');
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "DejaVu Sans Local"; src: url('/branding/DejaVuSans-Bold.woff') format('woff');
+  font-weight: 700; font-display: swap;
+}
+.invoice {
+  container-type: inline-size; color: var(--invoice-ink); background: var(--invoice-paper);
+  padding: 6%; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; line-height: 1.55;
+}
+.invoice-heading, .invoice-details, .invoice-end > div {
+  display: flex; justify-content: space-between; align-items: center; gap: 6%;
+}
+.invoice-heading { border-bottom: 2px solid var(--invoice-rule); padding-bottom: 5.5%; }
+.invoice-heading img { width: 32%; height: 14cqi; object-fit: contain; object-position: left; }
+.invoice-heading [data-logo=icon] { width: 12%; }
+.invoice-heading > div { margin-left: auto; text-align: right; font-size: clamp(11px,2.6cqi,15px); }
+.invoice-heading strong { display: block; font-size: 1.95em; line-height: 1.3; letter-spacing: .035em; }
+.invoice-details {
+  align-items: start; margin: 6.5% 0 8%; font-size: clamp(10px,2.35cqi,14px); white-space: pre-line;
+}
+.invoice-details div { min-width: 0; }
+.invoice-details div:last-child { max-width: 58%; text-align: right; }
+.invoice-details :is(b, span) { display: block; }
+.invoice-details b { font-size: 1.12em; margin-block: .2em; }
+.invoice table { width: 100%; font-size: clamp(10px,2.4cqi,14px); border-collapse: collapse; }
+.invoice thead { background: var(--invoice-accent); color: var(--invoice-heading); }
+.invoice :is(th, td) {
+  padding: 1.8% 2%; text-align: right; white-space: nowrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--invoice-ink) 22%, transparent);
+}
+.invoice tbody td { padding-block: 2.35%; }
+.invoice :is(th, td):first-child { text-align: left; white-space: normal; width: 55%; }
+.invoice-end { font-size: clamp(11px,2.6cqi,15px); }
+.invoice-end > div { padding: 4% 2%; border-bottom: 2px solid var(--invoice-rule); }
+.invoice-end strong { font-size: 1.2em; text-align: right; }
+.invoice-end footer { padding-top: 7%; white-space: pre-line; text-align: center; }
+.invoice[data-template=minimal] .invoice-heading { padding-bottom: 3%; border-color: var(--invoice-accent); }
+.invoice[data-template=minimal] .invoice-heading strong { letter-spacing: -.025em; font-size: 1.5em; }
+.invoice[data-template=minimal] .invoice-details { margin: 4% 0; }
+.invoice[data-template=minimal] thead { background: none; color: inherit; border-bottom: 2px solid var(--invoice-rule); }
+.invoice[data-template=minimal] td { padding-block: 1.3%; }
+.invoice[data-template=minimal] .invoice-end > div { border: none; border-left: 4px solid var(--invoice-accent); }
+@container (width < 315px) {
+  .invoice :is(th, td) { padding-inline: 1%; white-space: normal; }
+  .invoice :is(th, td):first-child { width: 32%; }
+  .invoice-heading img { width: 40%; height: 18cqi; }
+  .invoice-heading strong { font-size: 1.55em; }
+  .invoice-details { gap: 3%; }
+}
+@media screen {
+  .modal:has(> .invoice) { width: min(680px,96vw); }
+  .invoice { box-shadow: 0 0 0 1px #1c2c2220, 0 4px 12px #1c2c2209; }
+  .modal:has(> .invoice) .receipt-actions { position: sticky; bottom: -1px; background: white; padding-block: 8px; }
+}
+@media print {
+  @page invoice { size: A4 portrait; margin: 10mm; }
+  html:has([data-print-invoice]) { page: invoice; background: white; }
+  html body:has([data-print-invoice]) {
+    margin: 0 !important; padding: 0 !important; overflow: visible !important;
+  }
+  body:has([data-print-invoice]) > :not(.modal:has(> [data-print-invoice])),
+  .modal:has(> [data-print-invoice]) > :not([data-print-invoice]) { display: none !important; }
+  .modal:has(> [data-print-invoice]) {
+    display: block; position: static; transform: none; max-height: none; overflow: visible;
+    width: 100%; margin: 0; padding: 0; box-shadow: none;
+  }
+  [data-print-invoice] {
+    min-height: 276mm; padding: 9mm; box-decoration-break: clone; print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .invoice tr, .invoice-end, .invoice-details { break-inside: avoid; }
+  .invoice tr:last-child { break-after: avoid; }
+  .invoice thead { display: table-header-group; }
+}

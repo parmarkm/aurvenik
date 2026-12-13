@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.19 counter demo
+# Aurvenik · v0.1.20 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -24,7 +24,7 @@ If the response is lost, use **Retry checkout** in the same tab. This reuses the
 
 ## Try the AI actions
 
-Open **Ask AI** from any page. **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The three quick lookups for total sales, product sales and the latest receipt run immediately.
+Open **Ask AI** from any page. **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The quick lookups for total sales, product sales, the latest receipt and the latest invoice run immediately.
 
 For a test without writing business records, use **Settings → AI → Test AI workflows → Run all checks**. All 12 prompts use sample data. The [counter walkthrough](docs/00-index/counter-walkthrough.md) covers the screen and prompt paths on your own installation.
 
@@ -77,12 +77,21 @@ Choose **Sales → Products** or **Ask AI → Sales by product**. Try “Give me
 
 Choose **Sales → Receipts** and search by receipt number. Alternatively, open **Ask AI** and try “Show the latest receipt” or “Print receipt #0001”. The lookup covers completed sales today. Check the original receipt and click **Print receipt** to open the system dialog. Choose a printer or save as PDF. Reprinting leaves sales unchanged. See [paper and printer checks](docs/10-modules/20-billing/receipt-printing.md).
 
+## Add your logo and print an invoice
+
+1. Save your business name in **Settings → General**. In **Receipts**, check contact visibility and set an optional thank-you message.
+2. Open **Settings → Branding → Use Nu'Ark preset** or ask “Use the Nu’Ark preset”. Replace either logo if desired. Compare **A4 invoice** and **Receipt**, adjust the layout, print font or colours, then choose **Save changes**.
+3. Complete a practice sale and choose **View invoice**. Alternatively, ask “Show the latest invoice”. Select **Print invoice** and choose A4 or Save as PDF. The original thermal receipt is available under **View receipt**.
+
+The [branding guide](docs/09-core/configuration/branding.md) covers individual uploads, the local fonts and AI prompts. The demo uses walk-in sales and does not calculate taxes. Earlier sales keep the original saved branding.
+
 ## Configure your counter
 
 Open **Settings** beside **Sales**. Each section has its own **Save changes** button. Saved settings stay in the local database after a restart.
 
 - **General** sets the business name, contact details and default order type. An order already in the basket keeps its current type.
 - **Receipts** lets you preview the footer and choose whether to show contact details. Previous receipts keep the details recorded at checkout.
+- **Branding** controls the primary logo for the counter and A4, the secondary receipt logo, print font, invoice layout and palette.
 - **AI** lets you set up a local API or turn off prompt handling. **Ask AI → AI settings** opens the same page.
 
 ### Connect an AI API

@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
-import { defaultSettings, probeSchema, settingsSchema, type ModelConfig } from '../shared/settings'
+import { defaultSettings, probeSchema, settingsSchema, type ModelConfig, type Section } from '../shared/settings'
 import { checkConnection, checkModel } from './assistant/access'
 import type { Credentials } from './assistant/credentials'
 import { aiInput, prepareAI, readAI } from './ai-settings'
+import { knownLogos } from './logos'
+import type { LogoStore } from './store/logos'
 import type { openStore } from './store'
 
 type Storage = Awaited<ReturnType<typeof openStore>>['settings']
@@ -26,7 +28,20 @@ function settingsReader(storage: Storage, config?: ModelConfig) {
   }
 }
 
-export function registerSettings(app: FastifyInstance, storage: Storage, keys: Credentials, config?: ModelConfig) {
+async function savePreference(
+  section: Exclude<Section, 'ai'>, body: unknown, storage: Storage, logos?: LogoStore,
+) {
+  const input = settingsSchema.shape[section].safeParse(body)
+  if (!input.success) return input.error.issues[0].message
+  if ('primaryLogo' in input.data && !(await knownLogos(input.data, logos))) {
+    return 'A selected logo is missing. Upload it again before saving.'
+  }
+  await storage.write(section, input.data)
+}
+
+export function registerSettings(
+  app: FastifyInstance, storage: Storage, keys: Credentials, config?: ModelConfig, logos?: LogoStore,
+) {
   const current = settingsReader(storage, config)
   app.get('/api/settings', current)
   app.put<{ Params: { section: string } }>('/api/settings/:section', async (request, reply) => {
@@ -38,9 +53,8 @@ export function registerSettings(app: FastifyInstance, storage: Storage, keys: C
       const next = await prepareAI(input.data, (await current()).ai, keys)
       await storage.write('ai', next)
     } else {
-      const input = settingsSchema.shape[section.data].safeParse(request.body)
-      if (!input.success) return reply.code(400).send({ message: input.error.issues[0].message })
-      await storage.write(section.data, input.data)
+      const message = await savePreference(section.data, request.body, storage, logos)
+      if (message) return reply.code(400).send({ message })
     }
     return current()
   })

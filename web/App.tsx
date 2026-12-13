@@ -20,10 +20,11 @@ function useNavigation(prefs: Preferences) {
   const [mobileCart, setMobileCart] = useState(false)
   useEffect(() => { document.title = 'Aurvenik · ' + (isSettings(page) ? 'Settings' : page) }, [page])
   function go(next: Page, request?: Request) {
-    if (prefs.busy || (page === next && isSettings(page))) return
-    if (prefs.dirty && !window.confirm('Discard unsaved changes?')) return
+    const sameEditor = page === next && isSettings(page)
+    if (prefs.busy || (sameEditor && !request)) return
+    if (!sameEditor && prefs.dirty && !window.confirm('Discard unsaved changes?')) return
     queue(request)
-    prefs.discard()
+    if (!sameEditor) prefs.discard()
     setPage(next)
     setMobileCart(false)
     return true
@@ -47,7 +48,7 @@ function Session({ menu }: { menu: MenuState }) {
     if (enabled && go(destination[request.task], request)) setAssistant(false)
   }
   return <PromptRoute.Provider value={route}>
-    <Header page={page} go={go} ask={() => setAssistant(true)}/>
+    <Header logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Sales' ? <Sales/> :
       Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}/> :

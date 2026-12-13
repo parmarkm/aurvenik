@@ -8,7 +8,7 @@ export type ProductRow = {
   total: number
 }
 
-export type SalesAnswer = DailyTotal & { products?: ProductRow[]; ranking?: Metric; receipt?: Sale }
+export type SalesAnswer = DailyTotal & { products?: ProductRow[]; ranking?: Metric; receipt?: Sale; invoice?: true }
 export type Metric = 'quantity' | 'orders' | 'total'
 
 type Entry = { latest: number; row: ProductRow }

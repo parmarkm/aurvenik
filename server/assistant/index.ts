@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requestedBranding } from '../../shared/brandingPrompt'
 import { requestedPlan } from '../../shared/planCode'
 import { productSales, type SalesAnswer } from '../../shared/productSales'
 import type { SalesSummary } from '../../shared/contracts'
@@ -13,7 +14,7 @@ export { ReceiptLookupError } from './receipt'
 
 const intent = z.strictObject({
   operation: z.enum([
-    'sales.today', 'sales.products.today', 'sales.receipt.today', 'order', 'menu', 'hold', 'recipe', 'batch', 'unsupported',
+    'sales.today', 'sales.products.today', 'sales.receipt.today', 'order', 'menu', 'hold', 'recipe', 'batch', 'branding', 'unsupported',
   ]),
 })
 const instructions = [
@@ -22,9 +23,11 @@ const instructions = [
   'Examples include "How much did we sell today?" and "Aaj kitni sale hui?".',
   'Return {"operation":"sales.products.today"} for today’s sales by product or item, ranked by revenue, units or order count.',
   'Examples include "Give me the product by sales for today" and "Show today’s item-wise sales".',
-  'Return {"operation":"sales.receipt.today"} to view or print one of today’s completed orders.',
-  'Examples include "Print receipt 1", "Show the last order", "Give me order details for #3".',
-  'The user must specify a number or the last or latest receipt. Do not return any receipt data or number.',
+  'Return {"operation":"sales.receipt.today"} to view or print a receipt or invoice for one completed order today.',
+  'Examples include "Print receipt 1", "Show the last order", "Give me order details for #3", "Show latest invoice".',
+  'The user must specify a number or the last or latest document. Never return a number or format.',
+  'Return {"operation":"branding"} for a branding preset, print font, invoice layout, template or colour preview.',
+  'Examples include "Use a branding preset", "Set invoice accent to #A7B89A", "Set print font to DM Sans".',
   'Return {"operation":"order"} for an unpaid basket, including quantities, adding by barcode or changing service.',
   'Examples include "Two teas, takeaway", "Make that one tea", "Add barcode 00123456" and "Remove the loaf".',
   'Return {"operation":"menu"} to create, price, rename, move, archive or restore an item or assign or remove its barcode.',
@@ -84,10 +87,12 @@ function checkPrompt(prompt: string) {
   const kitchen = kitchenRequest(prompt)
   if (kitchen === 'invalid') throw unsupported()
   const reference = receiptReference(prompt)
+  const branding = !!requestedBranding(prompt)
+  if (!branding && !reference && /\binvoices?\b/i.test(prompt.normalize('NFKC'))) throw unsupported()
   const report = kitchen === 'none' && !reference && asksForReport(prompt)
   // Apply date checks only to reports, preserving decimal prices and four-digit barcodes.
   if (report && (otherPeriod(prompt) || changes(prompt))) throw unsupported()
-  return { report, reference, ticket: kitchen === 'ticket' }
+  return { report, reference, branding, ticket: kitchen === 'ticket' }
 }
 
 async function classify(prompt: string, config: Target, key?: string) {
@@ -108,7 +113,7 @@ async function classify(prompt: string, config: Target, key?: string) {
 }
 
 function unsupported() {
-  const message = 'Ask about today’s sales or receipts, or request one order, menu, recipe or batch task.'
+  const message = 'Ask about today’s sales, a receipt or an invoice, or request one order, menu, recipe, batch or branding task.'
   return Object.assign(new Error(message), { statusCode: 422 })
 }
 
@@ -119,6 +124,12 @@ export async function checkSalesIntent(baseUrl: string, key?: string) {
   }
 }
 
+function reportAnswer(summary: SalesSummary, operation: 'sales.products.today' | 'sales.today') {
+  if (operation === 'sales.products.today') return productSales(summary)
+  const { total, count, day } = summary
+  return { total, count, day }
+}
+
 export async function askAssistant(
   prompt: string,
   readToday: () => Promise<SalesSummary>,
@@ -126,8 +137,10 @@ export async function askAssistant(
   key?: string,
 ): Promise<AssistantAnswer> {
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
-  const { reference, report, ticket } = checkPrompt(prompt)
+  const { reference, report, branding, ticket } = checkPrompt(prompt)
   const operation = await classify(prompt, config, key)
+  if (branding && operation === 'branding') return { task: operation }
+  if (branding || operation === 'branding') throw unsupported()
   if (operation === 'sales.receipt.today') {
     if (!reference) throw unsupported()
     return receiptAnswer(await readToday(), reference)
@@ -138,10 +151,7 @@ export async function askAssistant(
     return { task: operation }
   }
   if (!report) throw unsupported()
-  const summary = await readToday()
-  if (operation === 'sales.products.today') return productSales(summary)
-  const { total, count, day } = summary
-  return { total, count, day }
+  return reportAnswer(await readToday(), operation)
 }
 
 export async function askSales(

@@ -42,6 +42,7 @@ export const reviewItem = (prompt: string, revision: number) =>
 export const reviewOrder = (prompt: string, basket: Basket, revision: number) =>
   request<Basket>('/api/assistant/order', { prompt, basket, revision }, 'POST', inferenceTimeout)
 export const ask = (prompt: string) => request<AssistantAnswer>('/api/assistant', { prompt }, 'POST', inferenceTimeout)
+export const uploadLogo = (data: string) => request<{ id: string }>('/api/branding/logos', { data })
 export const settings = () => request<Settings>('/api/settings')
 export function saveSettings<K extends Section>(section: K, value: Settings[K], apiKey?: string) {
   const body = section === 'ai' && apiKey ? { ...value, apiKey } : value

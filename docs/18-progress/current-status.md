@@ -1,12 +1,12 @@
-# v0.1.19 · Editable AI examples
+# v0.1.20 · Business logos and A4 invoices
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Follow the [illustrated counter walkthrough](../00-index/counter-walkthrough.md) and try **Ask AI → Take an order**. Change the text before sending. Test the actual saved API under **Settings → AI → Test AI workflows**.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Use **Settings → Branding → Use Nu'Ark preset** to review the [supplied design](../09-core/configuration/branding.md). Save the design, make a practice sale and select **View invoice**. Try “Show the latest invoice” with Ask AI. This is a walk-in demo without tax calculation.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 819 Vitest tests and 86 Chromium tests passed, including small screens, prompt editing, simulated outages, duplicate requests and simultaneous payments on one held order. |
-| Isolated counter | A simulated HTTP endpoint received 32 requests using the default alias. All twelve practice checks passed and left the stored records unchanged. A second payment window was blocked, a lost reply recovered the original receipt, and the four completed sales stayed at ₹590 after saving a batch plan and restarting. |
-| Upgrade | An isolated v0.1.3 database was opened with the v0.1.19 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
+| Automated | Lint, strict TypeScript, Vite, 896 Vitest tests and 96 Chromium tests passed. Browser checks covered desktop and mobile, two different uploads, pre-upload validation, failed upload recovery, AI drafts, print isolation and a missing logo. |
+| Isolated counter | A simulated default API previewed the preset and a colour change. The cashier adjusted the draft manually and saved. A ₹530 A4 PDF and 80 mm receipt agreed. After another ₹60 sale, resetting branding and restarting left both sales and their distinct logo references intact. The latest invoice opened by prompt. A 100-line PDF contained every item once and repeated the headings on all seven pages. |
+| Upgrade | An isolated v0.1.3 database was opened with the v0.1.20 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
 ## Working releases
@@ -28,5 +28,6 @@
 | 0.1.16 | `b0280cc` | Reserve a resumed order for one payment window at a time. |
 | 0.1.17 | `9af5030` | Open and print the original saved kitchen ticket for an unpaid hold. |
 | 0.1.18 | `8cc726b` | Test twelve default-model workflows using isolated examples. |
+| 0.1.19 | `fa6e8c2` | Edit an AI example on mobile or desktop and follow the illustrated counter walkthrough. |
 
-Next, compare the owner’s LAN model with the counter on an actual demo sale. Verify manual operation during an outage. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, check the approved logo sizes on the intended A4 and thermal printers and compare a prompt with Sales using the owner's LAN model. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.

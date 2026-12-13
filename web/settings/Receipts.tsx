@@ -1,5 +1,6 @@
 import { receiptInfo, type Settings } from '../../shared/settings'
 import { catalog } from '../../shared/catalog'
+import { appearance } from '../branding/appearance'
 import { Switch } from './Switch'
 import { money } from '../format'
 import { ReceiptHeader, ReceiptFooter } from '../ReceiptBrand'
@@ -19,7 +20,7 @@ export function Receipts({ values, change }: Props) {
     </label>
     <div className="example-bill">
       <h3>Receipt preview</h3>
-      <div className="receipt">
+      <div className="receipt" style={appearance(values.branding)}>
         <ReceiptHeader info={info}/>
         <p>Demo receipt · {values.general.defaultService}</p>
         <div className="breakdown">

@@ -63,7 +63,7 @@ export function Assistant({ close, openSettings, launch }: Props) {
   const {busy, error, result, lookup} = useLookup(launch)
   useEffect(() => { status().then(s => configure(s.assistant)).catch(() => configure(false)) }, [])
 
-  if (result?.receipt) return <Receipt sale={result.receipt} close={close}/>
+  if (result?.receipt) return <Receipt sale={result.receipt} close={close} invoice={result.invoice}/>
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
     {configured === false && <p>Local AI is off or isn’t configured. You can still look up sales directly.</p>}

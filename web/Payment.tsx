@@ -1,43 +1,23 @@
-import { Banknote, CircleCheck, LoaderCircle, Printer, RotateCw } from 'lucide-react'
-import type { Sale, SaleLine } from '../shared/contracts'
+import { useState } from 'react'
+import { Invoice } from './branding/Invoice'
+import { PrintActions } from './branding/PrintActions'
+import { Banknote, LoaderCircle, RotateCw } from 'lucide-react'
+import type { Sale } from '../shared/contracts'
 import type { Order } from './order'
 import { Modal, type Close } from './Modal'
-import { money, time, receiptNumber } from './format'
-import { ReceiptHeader, ReceiptFooter } from './ReceiptBrand'
+import { receiptNumber } from './format'
+import { Breakdown, ThermalReceipt } from './branding/ThermalReceipt'
 import './print.css'
 
-function Breakdown({ lines, total }: { lines: SaleLine[]; total: number }) {
-  return <div className="breakdown">
-    {lines.map(line =>
-      <div key={line.productId}>
-        <span>{line.quantity} × {line.name}
-          {line.quantity > 1 && <small className="unit-price">{money(line.price)} each</small>}
-        </span>
-        <b>{money(line.quantity * line.price)}</b>
-      </div>)}
-    <div className="receipt-total"><b>Total</b><strong>{money(total)}</strong></div>
-  </div>
-}
+type ReceiptProps = { sale: Sale; close: Close; paid?: boolean; invoice?: boolean }
 
-type ReceiptProps = { sale: Sale; close: Close; paid?: boolean }
-
-export function Receipt({sale, close, paid}: ReceiptProps) {
-  const id = receiptNumber(sale.number)
-  return <Modal title={paid ? 'Payment complete' : 'Receipt ' + id} close={close}>
-    <div className="receipt receipt-slip" data-print-ticket>
-      <ReceiptHeader info={sale.receiptInfo}/>
-      <p>Demo receipt {id} · {sale.service}</p>
-      <p>{sale.createdAt && new Date(sale.createdAt).toLocaleDateString('en-IN', {
-        day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
-      })} · {time(sale.createdAt)} IST</p>
-      <Breakdown lines={sale.lines} total={sale.total}/>
-      <div className="payment-status"><CircleCheck size={17}/> Paid in cash</div>
-      <ReceiptFooter info={sale.receiptInfo}/>
-    </div>
-    <div className="actions receipt-actions">
-      <button className="secondary" onClick={() => window.print()}><Printer size={18}/>Print receipt</button>
-      <button className="primary" onClick={close}>{paid ? 'New order' : 'Done'}</button>
-    </div>
+export function Receipt({sale, close, paid, invoice = false}: ReceiptProps) {
+  const [a4, select] = useState(invoice)
+  const name = a4 ? 'Invoice ' : 'Receipt '
+  const title = paid ? 'Payment complete' : name + receiptNumber(sale.number)
+  return <Modal title={title} close={close}>
+    {a4 ? <Invoice sale={sale}/> : <ThermalReceipt sale={sale}/>}
+    <PrintActions invoice={a4} toggle={() => select(!a4)} close={close} paid={paid}/>
   </Modal>
 }
 

@@ -49,7 +49,7 @@ test('saving and repeating a section preserves all other choices', async () => {
   await save('ai', ai)
   await save('receipt', receipt)
   const again = await save('receipt', receipt)
-  expect(again.json()).toEqual({ general, ai, receipt })
+  expect(again.json()).toEqual({ ...defaultSettings, general, ai, receipt })
   expect(await read()).toEqual(again.json())
 })
 

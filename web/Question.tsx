@@ -15,6 +15,7 @@ const lookups = [
   ['Total sales', 'What are today’s sales?'],
   ['Sales by product', 'Show today’s sales by product'],
   ['Last receipt', 'Show the latest receipt'],
+  ['Last invoice', 'Show the latest invoice'],
 ]
 
 function Message({ input, text, change, busy }: Editor) {
