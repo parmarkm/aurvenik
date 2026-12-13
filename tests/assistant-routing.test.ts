@@ -42,6 +42,8 @@ const tasks: [string, AssistantTask][] = [
   ['Change pineapple cake recipe, change egg qty from 250g to 300g', 'recipe'],
   ['Generate ingredients for a Butter Croissant recipe', 'recipe'],
   ['Set egg from 250g to 300g in Pineapple Cake', 'recipe'],
+  ['Print batch plan #0001', 'batch'],
+  ['Show plan P000001', 'batch'],
   ['Plan 10 Sourdough Loaf packets, made today, expires in 7 days', 'batch'],
   ['Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details', 'batch'],
 ]

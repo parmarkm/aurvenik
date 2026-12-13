@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { requestedPlan } from '../../shared/planCode'
 import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 
-type Props = { data: Basis; open: (suggestion: Suggestion) => void }
+type Props = { lookup: (number: number) => boolean; data: Basis; open: (suggestion: Suggestion) => void }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -12,12 +13,24 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }
 
-function useSuggestion(props: Props) {
+function lookupPlan(text: string, props: Props, warn: (message: string) => void) {
+  const number = requestedPlan(text)
+  if (!number) return false
+  if (!props.lookup(number)) warn('No plan with this number. Check the saved plans and refresh.')
+  return true
+}
+
+function useRequestId() {
   const current = useRef(0)
+  useLayoutEffect(() => () => { current.current++ }, [])
+  return current
+}
+
+function useSuggestion(props: Props) {
+  const current = useRequestId()
   const [text, set] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
-  useLayoutEffect(() => () => { current.current++ }, [])
   function change(value: string) {
     current.current++
     set(value)
@@ -26,8 +39,9 @@ function useSuggestion(props: Props) {
   }
   async function submit(instructions: string) {
     const id = ++current.current
-    wait(true)
     warn('')
+    if (lookupPlan(instructions, props, warn)) return
+    wait(true)
     try {
       const result = await reviewBatch(instructions)
       if (current.current === id) accept(props, result, warn)
@@ -43,7 +57,7 @@ export function BatchPrompt(props: Props) {
   return <div className="order-ai">
     <Prompt task="batch" label="Batch instructions" value={text} busy={busy} change={change}
       submit={submit} placeholder="Plan 10 bread packets, mfg today, exp +7 days" action="Review suggestion"/>
-    <p>Review the packet count and dates. This step only prepares a plan.</p>
+    <p>Review the packet count and dates, or try “Show batch plan #0001”.</p>
     {error && <p role="alert">{error}</p>}
   </div>
 }

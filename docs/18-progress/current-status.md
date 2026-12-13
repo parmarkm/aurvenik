@@ -1,11 +1,11 @@
-# v0.1.13 · Plan a bread batch
+# v0.1.14 · Internal batch tickets
 
-**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. Use **Batches** or **Ask AI** to [plan ten packets](../10-modules/12-batches/planning.md) and review ingredients and projected expiry.
+**13 December 2026 · Development demo** — [Launch](../../README.md) with `pnpm dev`. [Open a saved plan](../10-modules/12-batches/planning.md) by name, barcode or prompt. Choose **Print plan** to open the system dialog.
 
 | Check | Observed result |
 | --- | --- |
-| Automated | Lint, strict TypeScript, Vite, 699 Vitest and 70 Chromium tests passed. Covered concurrent retries, response loss, stale versions, midnight and navigation at 12 screen widths. |
-| Isolated counter | A simulated default model proposed ten Sourdough Loaf packets for 13 December. Saving preserved 20 December as the projected expiry and four recipe ingredients across a restart. Four sales still totalled ₹590. |
+| Automated | Strict TypeScript, Vite, 745 Vitest and 72 Chromium checks passed. After splitting the ticket tests and prompt hook, lint and all 10 affected browser checks passed again. |
+| Isolated counter | The saved bread plan survived a restart. Its Code 39 ticket decoded as P000001 from both 80 mm and A4 PDFs at 203 and 300 dpi. The simulated model routed the print request to review. No extra sale or plan appeared. |
 | Upgrade | An isolated v0.1.3 database was opened with the v0.1.13 store. Settings and a ₹180 receipt survived repricing. A second sale, restarts and retries preserved exactly ₹370 across two receipts. |
 | Pending trials | A physical scanner, printer, the owner's LAN model and [practice shift checks](../00-index/working-agreement.md) remain unverified here. |
 
@@ -22,5 +22,6 @@
 | 0.1.10 | `acd0d35` | Test the default model using eight isolated sample requests. |
 | 0.1.11 | `ab44b0f` | Assign a barcode and scan it in the counter search. |
 | 0.1.12 | `b86a35e` | Ask for a change from any page and review it in the relevant module. |
+| 0.1.13 | `d4f7b64` | Plan 10 packets with a dated snapshot of the approved recipe. |
 
-Next, use an internal barcode to reopen and print an existing plan. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.
+Next, recover a hold if the server reply is lost. Until then, after an uncertain hold, check the saved list in a fresh tab before serving another customer. Keep one trusted operator on isolated data. Follow the [rollout checks](../00-index/working-agreement.md) before advancing to v0.2.

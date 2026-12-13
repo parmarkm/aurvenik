@@ -24,3 +24,14 @@ Both methods open the same editable form. Choose **Review plan**. If today is 29
 ## Evidence
 
 Run `pnpm test` and `pnpm test:e2e`. Check [store retries and midnight](../../../tests/batch-store.test.ts), [prompt mismatches](../../../tests/batch-intent.test.ts), [API boundaries](../../../tests/batches-api.test.ts) and [manual, AI and disconnected browser flows](../../../tests/batches.spec.ts). After saving, change a recipe and confirm that the old plan still shows the original ingredients.
+
+## BAT-002 · Find and print a saved plan
+
+**v0.1.14.** The saved plan number determines its internal Code 39 barcode. Plan #0001 has code `P000001`. A code identifies a plan within one demo database. It cannot identify a retail product, a produced lot or individual packets.
+
+- **Screen** — Choose a saved row in **Batches**. Alternatively, focus **Search plans** and scan the full code followed by Enter. To simulate a scanner, type `P000001` and press Enter. An unknown code cannot open another plan.
+- **Prompt** — In **Ask AI** or **Batch AI**, type “Print batch plan #0001” or “Show plan P000001”. The application takes the exact number from the request and displays the stored snapshot. Ask AI uses the model to route the request. Batch AI recognizes this exact lookup locally.
+- **Paper** — Verify quantities, dates and ingredients. Click **Print plan** yourself, then choose the printer and paper in the system dialog. The layout targets 80 mm paper or a wider sheet. If delivery is uncertain, inspect the printer before reprinting. Reprints reuse the same number and barcode and never trigger production or another save.
+- **Device trial** — Enable Code 39 on the scanner with an Enter suffix. Scan the printed code with no extra prefix, checksum or start and stop characters. Confirm the same plan opens under Batches. Use the separate numeric [menu barcode](../14-barcodes/counter-scanning.md) at the register.
+
+[Barcode and ID tests](../../../tests/plan-code.test.ts) and [browser checks](../../../tests/batches.spec.ts) cover both paths. The business must validate physical readability and delivery with its scanner and printer before relying on paper tickets.

@@ -24,7 +24,7 @@ type ReceiptProps = { sale: Sale; close: Close; paid?: boolean }
 export function Receipt({sale, close, paid}: ReceiptProps) {
   const id = receiptNumber(sale.number)
   return <Modal title={paid ? 'Payment complete' : 'Receipt ' + id} close={close}>
-    <div className="receipt receipt-slip">
+    <div className="receipt receipt-slip" data-print-ticket>
       <ReceiptHeader info={sale.receiptInfo}/>
       <p>Demo receipt {id} · {sale.service}</p>
       <p>{sale.createdAt && new Date(sale.createdAt).toLocaleDateString('en-IN', {

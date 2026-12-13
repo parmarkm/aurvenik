@@ -10,15 +10,15 @@
 
 @media print {
   /* Pick the paper in the system dialog. Keep the same column on a full sheet. */
-  @page receipt { margin: 4mm; }
-  html:has(.receipt-slip) { page: receipt; background: white; }
-  html body:has(.receipt-slip) {
-    /* Override the dialog's scroll lock to allow the receipt to span pages. */
+  @page ticket { margin: 4mm; }
+  html:has([data-print-ticket]) { page: ticket; background: white; }
+  html body:has([data-print-ticket]) {
+    /* Override the dialog's scroll lock to allow the ticket to span pages. */
     margin: 0 !important; padding: 0 !important; overflow: visible !important;
   }
-  body:has(.receipt-slip) > :not(.modal:has(> .receipt-slip)),
-  .modal:has(> .receipt-slip) > :not(.receipt-slip) { display: none !important; }
-  .modal:has(> .receipt-slip) {
+  body:has([data-print-ticket]) > :not(.modal:has(> [data-print-ticket])),
+  .modal:has(> [data-print-ticket]) > :not([data-print-ticket]) { display: none !important; }
+  .modal:has(> [data-print-ticket]) {
     display: block; position: static; transform: none; max-height: none; overflow: visible;
     width: min(72mm, 100%); margin: 0 auto; padding: 0; box-shadow: none;
   }

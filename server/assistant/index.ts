@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requestedPlan } from '../../shared/planCode'
 import { productSales, type SalesAnswer } from '../../shared/productSales'
 import type { SalesSummary } from '../../shared/contracts'
 import type { ModelConfig } from '../../shared/settings'
@@ -30,6 +31,7 @@ const instructions = [
   'Return {"operation":"hold"} to hold, resume or discard a named unpaid order, e.g. "Resume Table 4".',
   'Return {"operation":"recipe"} to generate recipe ingredients or adjust an ingredient in grams.',
   'Return {"operation":"batch"} for a production plan with count, manufacture today and expiry in days.',
+  'Also return {"operation":"batch"} to view or print an existing batch plan with a number, e.g. "Print batch plan #0001".',
   'A batch can include a barcode and ingredient preview. Example "Plan 10 tart packets, mfg today, exp +7 days".',
   'Return {"operation":"unsupported"} for payments, refunds, changing completed sales, other dates, mixed, unclear or other tasks.',
   'Do not return arguments, names, amounts, commands or any user text.',
@@ -48,6 +50,7 @@ function otherPeriod(prompt: string) {
 // Classification can select a proposal screen, never an action or its inputs.
 // Keep obvious conflicts (such as assigning versus adding a barcode) out of the wrong screen.
 function fitsTask(prompt: string, task: AssistantTask) {
+  if (requestedPlan(prompt)) return task === 'batch'
   if (/\b(?:batch|mfg|made today|manufactured today|produced today)\b/i.test(prompt)) {
     return task === 'batch' && !/\b(?:print|complete|stock|deduct|save|finalize)\b/i.test(prompt)
   }

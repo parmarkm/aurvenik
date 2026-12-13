@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.13 counter demo
+# Aurvenik · v0.1.14 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -52,6 +52,8 @@ Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **R
 ## Plan a batch of bread
 
 Open **Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits. This demo records no production or inventory movements.
+
+Select a saved plan or ask “Print batch plan #0001”. Check the internal barcode and choose **Print plan** to open the system dialog. You can scan the ticket in **Search plans**. The ticket is for practice only.
 
 ## Check sales by product
 

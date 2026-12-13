@@ -8,6 +8,7 @@ import { useComposer } from '../PromptRoute'
 import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
 import { Planner } from './Planner'
+import { Ticket } from './Ticket'
 import { Plans } from './Plans'
 import { useSave } from './save'
 import './batches.css'
@@ -42,7 +43,7 @@ function usePlanner(menu: MenuState) {
   const state = useBook(menu)
   function done(plan?: BatchPlan) {
     edit(undefined)
-    notify(plan ? planNumber(plan.number) + ' saved.' : '')
+    notify(plan ? planNumber(plan.number) + ' saved. Open it to scan the barcode or print the plan.' : '')
     if (plan) state.refresh()
   }
   const save = useSave(done)
@@ -92,14 +93,21 @@ function Recovery({ save }: { save: Controls['save'] }) {
 
 function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
+  const [ticket, view] = useState<BatchPlan>()
+  function lookup(number: number) {
+    const plan = book?.plans.find(item => item.number === number)
+    if (plan) view(plan)
+    return !!plan
+  }
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
     {!available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
-    {ai && !save.pending && (enabled ? <BatchPrompt data={data} open={open}/> : <div className="order-ai setup-ai">
+    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={open}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><button className="secondary" onClick={settings}>AI settings</button>
     </div>)}
-    <Plans plans={book.plans}/>
+    <Plans plans={book.plans} open={view}/>
+    {ticket && <Ticket plan={ticket} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>
 }
