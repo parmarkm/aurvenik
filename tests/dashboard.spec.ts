@@ -30,6 +30,17 @@ async function move(page: Page, url: string, action: string) {
   expect(response.ok(), await response.text()).toBeTruthy()
 }
 
+async function checkTransfers(page: Page, url: string) {
+  await move(page, url, 'dispatches')
+  const row = page.getByRole('article', { name: /Sourdough Loaf/ })
+  await expect(row).toContainText('7')
+  await move(page, url, 'receipts')
+  await expect(row).toHaveCount(0)
+  await button(page, 'All batches').click()
+  await expect(row).toContainText('3')
+  return row
+}
+
 test('the dashboard updates after another terminal dispatches and receives stock', async ({ page }) => {
   test.setTimeout(60000)
   const store = await openStore(undefined, () => new Date('2026-12-13T09:00:00Z'))
@@ -41,13 +52,7 @@ test('the dashboard updates after another terminal dispatches and receives stock
     await page.goto(url)
     await button(page, 'Add Cappuccino').click()
     await checkPrompt(page)
-    await move(page, url, 'dispatches')
-    const row = page.getByRole('article', { name: /Sourdough Loaf/ })
-    await expect(row).toContainText('7')
-    await move(page, url, 'receipts')
-    await expect(row).toHaveCount(0)
-    await button(page, 'All batches').click()
-    await expect(row).toContainText('3')
+    const row = await checkTransfers(page, url)
     await page.setViewportSize({ width: 360, height: 740 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(360)
     await button(page, 'Point of sale').click()

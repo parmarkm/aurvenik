@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { usePromptRoute } from '../PromptRoute'
 import { CheckCircle2, LoaderCircle, LockKeyhole, Server } from 'lucide-react'
 import { splitPastedPort } from './address'
 import { useApiSetup, type Props, type Setup } from './useApiSetup'
@@ -55,6 +57,12 @@ function Model({ setup, value }: { setup: Setup; value: Props['value'] }) {
   </div>
 }
 
+function ConnectionHint() {
+  const [requested, mark] = useState(false)
+  usePromptRoute({ task: 'ai', submit: () => mark(true) })
+  return requested ? <p role="status">Check the connection and make changes here. Keep API keys in the key field.</p> : null
+}
+
 export function AI(props: Props) {
   const setup = useApiSetup(props)
   const { value } = props
@@ -63,6 +71,7 @@ export function AI(props: Props) {
     <div><h2>API configuration</h2>
       <p>Enter the API address on this computer or your local network. We’ll check for a default model.</p>
     </div>
+    <ConnectionHint/>
     <AddressFields setup={setup}/>
     {state.needsKey && <KeyField setup={setup}/>}
     <div className="api-check">

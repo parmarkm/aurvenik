@@ -10,7 +10,7 @@ When staff sign-in is enabled, every business API requires a staff session. An a
 | Receiving helper (`receiving-helper`) | Outlet receiving, stock requests and outlet waste reports |
 | Executive Chef or Owner (`admin`) | All of the above, plus waste approval, menu, settings and second signer selection |
 
-The chef and helpers start in **Batches**. Cashiers and admins start at **Point of sale**. **Workspaces** lists the other pages available to each account. A cashier sees Batches, Sales and Night close. The server checks permissions on writes from both manual and prompted forms. Some operational data remains readable through the shared API.
+The chef and helpers start in **Batches**. Cashiers and admins start at **Point of sale**. **Workspaces** lists the other pages available to each account. A cashier sees Dashboard, Batches, Sales and Night close. The chef and helpers can check the dashboard without seeing sales totals. Only the chef and admin see material balances. The server checks permissions on writes from both manual and prompted forms. Some operational data remains readable through the shared API.
 
 Without staff sign-in the local demo can preview night close. To submit a close, configure two different counter-capable accounts (cashier or admin). An admin opens **Workspaces → Night close → Close settings** and designates one of them as second signer. The other submits the counts. The signer opens or refreshes the submitted close and chooses **Sign off close**.
 
@@ -20,7 +20,7 @@ Without staff sign-in the local demo can preview night close. To submit a close,
 2. Sign in as the owner. Choose **Add account** or enter “Create cashier sam” in **Staff prompt**. Enter the password in the account form only. Choose **Review changes** and **Confirm changes**. Add a chef in the same way. There are three active places including the owner.
 3. Change roles, reset passwords or deactivate accounts here. “Change sam to chef”, “Disable sam”, “Enable sam” and “Reset password for sam” prepare the same reviews. A committed change revokes the affected account’s sessions. A retry uses its original ID. Staff names remain in the audit history. An admin cannot demote or deactivate themselves. Move a designated signer and complete any outstanding reviews before removing their counter access.
 
-Use separate browser profiles for simultaneous accounts. Keep a working administrator login. No default password or anonymous reset is provided.
+Finish, hold or clear each account’s open orders before closing its browser or changing its access. A lost tab can leave stock reserved. Use separate browser profiles for simultaneous accounts. Keep a working administrator login. No default password or anonymous reset is provided.
 
 ## Optional one-time import for existing installations
 

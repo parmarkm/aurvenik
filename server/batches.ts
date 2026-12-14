@@ -27,7 +27,7 @@ function registerProduction(app: FastifyInstance, batches: Storage['batches']) {
     if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !output.success) {
       throw new BatchError('Check the batch number, actual output and shortage reason.', 400)
     }
-    return batches.complete(number, output.data.quantity, staffActor(request), output.data.shortageReason)
+    return batches.complete(number, output.data.quantity, staffActor(request), output.data.shortageReason, output.data.inventoryRevision)
   })
   app.put<{ Params: { number: string } }>('/api/batches/:number/production', async request => {
     const number = Number(request.params.number)

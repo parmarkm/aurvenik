@@ -1,0 +1,69 @@
+import type { StaffRole } from './staff'
+import { localOperation, permits } from './operations'
+
+const management = {
+  Management: [
+    'Show menu items', 'Show archived menu items', 'Show staff', 'Create cashier sam',
+    'Change role of sam to chef', 'Disable staff sam', 'Reset password for sam',
+  ],
+  Settings: [
+    'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
+    'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
+    'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',
+  ],
+}
+
+function counterExamples(day: (offset: number) => string) {
+  return {
+    Counter: [
+      'Show current order', 'Add barcode P000001', 'Show held orders', 'Put back resumed order',
+      'Clear current order', 'Review cash checkout', 'List today’s receipts', 'Show average order value today',
+    ],
+    Dashboard: [
+      'Show dashboard', 'Show stock in transit', 'Show requests for bread', 'Show expiry alerts', 'Show production status',
+    ],
+    Production: [
+      'Show recipe for Pineapple Cake', 'Set recipe yield for Sourdough Loaf to 10 units',
+      'Set packaging for Sourdough Loaf to 1 Bread bag per unit', 'Remove Bread bag from packaging for Sourdough Loaf',
+      'Start batch #1 for 8 units, ready ' + day(1) + ' 16:30 IST', 'Record 8 units completed for batch 1',
+    ],
+  }
+}
+
+function shiftExamples(day: (offset: number) => string) {
+  return {
+    Transfers: [
+      'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
+      'Cancel remaining request #1 for batch 1',
+    ],
+    Waste: [
+      'Report 1 unit as bakery waste from batch 1', 'Report 1 unit as outlet waste from batch 1',
+      'Show pending waste', 'Approve waste report #1 for batch 1', 'Reject waste report #1 for batch 1',
+    ],
+    Materials: [
+      'Receive 500 g of Wheat flour', 'Receive 10 units of Bread bag', 'Show material stock', 'Show material history',
+      'Count 100 g of Wheat flour because shift check', 'Dispose 1 unit of Bread bag because torn',
+      'Approve packaging Bread bag', 'Reject ingredient Wheat flour',
+    ],
+    'Night close': [
+      'Open night close', 'Show previous night close', 'Open saved close for ' + day(-1),
+      'Set counted cash to ₹300.50', 'Set bakery count for batch 1 to 3', 'Set outlet count for batch 1 to 2',
+      'Set trading day cutoff to 02:00', 'Set second signer to owner', 'Review night close', 'Sign night close',
+    ],
+  }
+}
+
+export function promptExamples(now: number) {
+  const day = (offset: number) => new Date(now + offset * 86400000 + 330 * 60000).toISOString().slice(0, 10)
+  return { ...counterExamples(day), ...shiftExamples(day), ...management }
+}
+
+export function promptLibrary(role: StaffRole | undefined, now: number) {
+  return Object.entries(promptExamples(now)).flatMap(([group, examples]) => {
+    const rows = examples.flatMap(text => {
+      const operation = localOperation(text)
+      return operation && permits(role, operation) ? [{ text, policy: operation.policy }] : []
+    })
+    return rows.length ? [{ group, rows }] : []
+  })
+}

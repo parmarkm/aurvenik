@@ -16,6 +16,7 @@ export function staffPrompt(text: string): Change | undefined {
   if (create) return withRole('create', create[2], create[1])
   const change = /^change (?:role of )?([a-z0-9][a-z0-9_.-]{0,47}) to ([a-z-]+)$/.exec(prompt)
   if (change) return withRole('role', change[1], change[2])
+  if (/^(enable|disable) ai$/.test(prompt)) return
   const existing = /^(enable|disable|reset password for) (?:staff )?([a-z0-9][a-z0-9_.-]{0,47})$/.exec(prompt)
   if (existing) return {
     action: existing[1] === 'enable' ? 'enable' : existing[1] === 'disable' ? 'disable' : 'reset',

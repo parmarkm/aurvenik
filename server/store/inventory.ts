@@ -91,12 +91,19 @@ function usage(view: InventoryView, needs: MaterialNeed[], batch: number, reason
 // Called inside the same transaction that first puts the batch into production.
 export async function consume(
   tx: Writer, batch: number, requirements: MaterialNeed[], reason: string | undefined, actor: string, at: string,
+  inventoryRevision?: string,
 ) {
   const id = 'batch:' + batch
   const note = reason?.trim()
-  const fingerprint = hash([requirements.map(line => [line.kind, line.name, line.quantity]), note])
+  const input = [requirements.map(line => [line.kind, line.name, line.quantity]), note]
+  if (inventoryRevision) input.push(inventoryRevision)
+  const fingerprint = hash(input)
   if (await replay(tx, id, actor, fingerprint)) return
-  const movements = usage(await readInventory(tx), requirements, batch, note, actor, at)
+  const view = await readInventory(tx)
+  if (note && inventoryRevision !== view.revision) {
+    throw new MaterialError('Stock changed. Review the shortages and enter a new reason to proceed.', 409)
+  }
+  const movements = usage(view, requirements, batch, note, actor, at)
   await tx.insert(entries).values({ id, actor, fingerprint, effect: { movements } })
 }
 

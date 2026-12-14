@@ -24,9 +24,20 @@ function ProductRow({ item, open }: { item: MenuProduct; open: Open }) {
   </button>
 }
 
-function ProductList({ items, open }: { items: MenuProduct[]; open: Open }) {
-  const [query, search] = useState('')
-  const [filter, choose] = useState('All')
+type Filter = { query: string; filter: string }
+type ListProps = { items: MenuProduct[]; open: Open; criteria: Filter; change: (filter: Filter) => void }
+
+function useFilters(show: (visible: boolean) => void) {
+  const [criteria, change] = useState<Filter>({ query: '', filter: 'All' })
+  function lookup({ query, filter }: Filter) {
+    change({ query, filter })
+    show(false)
+  }
+  return { criteria, change, lookup }
+}
+
+function ProductList({ items, open, criteria, change }: ListProps) {
+  const { query, filter } = criteria
   const matches = items.filter(item =>
     (filter === 'All' || item.active === (filter === 'Available'))
     && [item.name, item.category, item.barcode].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
@@ -34,11 +45,11 @@ function ProductList({ items, open }: { items: MenuProduct[]; open: Open }) {
     <div className="product-filters">
       <div className="search-box"><Search size={18}/>
         <input aria-label="Find menu items" placeholder="Name, category or barcode" value={query}
-          onChange={e => search(e.target.value)}/>
+          onChange={e => change({ query: e.target.value, filter })}/>
       </div>
       <div role="group" aria-label="Availability">
         {['All', 'Available', 'Archived'].map(label => <button key={label}
-          aria-pressed={label === filter} onClick={() => choose(label)}>{label}</button>)}
+          aria-pressed={label === filter} onClick={() => change({ query, filter: label })}>{label}</button>)}
       </div>
     </div>
     <div className="product-list">
@@ -70,6 +81,7 @@ export function Products({ menu, enabled, settings }: Props) {
   const [editor, setEditor] = useState<{ item?: Item; data: MenuState['data'] }>()
   const [ai, show] = useComposer('menu')
   const [message, notify] = useState('')
+  const { criteria, change, lookup } = useFilters(show)
   function open(item?: Item) {
     notify('')
     show(false)
@@ -81,12 +93,12 @@ export function Products({ menu, enabled, settings }: Props) {
   }
   return <main className="products-scroll"><div className="products-page">
     <ProductHeader menu={menu} toggle={() => { show(!ai); notify('') }} ai={ai} open={open}/>
-    {ai && (enabled ? <MenuPrompt key={menu.data.revision} revision={menu.data.revision} open={open}/> :
+    {ai && (enabled ? <MenuPrompt key={menu.data.revision} revision={menu.data.revision} open={open} lookup={lookup}/> :
       <div className="order-ai setup-ai"><p>Enable AI to describe a menu change.</p>
         <AISettingsButton open={settings}/></div>)}
     {message && <p role="status">{message}</p>}
     {menu.failed && <p role="alert">Could not refresh. Check the connection and try again.</p>}
-    <ProductList items={menu.data.products} open={open}/>
+    <ProductList items={menu.data.products} open={open} criteria={criteria} change={change}/>
     {editor && <ItemEditor menu={{ ...menu, data: editor.data }} initial={editor.item} close={() => setEditor(undefined)} saved={saved}/>}
   </div></main>
 }

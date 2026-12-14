@@ -78,15 +78,7 @@ function registerStock(app: FastifyInstance, { stock }: Store) {
   })
 }
 
-export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false) {
-  const app = Fastify({ bodyLimit: 16 * 1024 })
-  protectRequests(app)
-  const directory = registerStaff(app, staff, store.directory, secure)
-  if (store.dashboard) registerDashboard(app, store.dashboard)
-  if (store.logos) registerLogos(app, store.logos)
-  const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
-  app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
-  registerStock(app, store)
+function registerCounter(app: FastifyInstance, store: Store) {
   app.get('/api/menu', async () => {
     const menu = await store.menu.read()
     const stock = await store.stock?.read()
@@ -103,6 +95,18 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
     if (!input.success) return fail(reply, 400)
     return store.checkout(input.data)
   })
+}
+
+export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false) {
+  const app = Fastify({ bodyLimit: 16 * 1024 })
+  protectRequests(app)
+  const directory = registerStaff(app, staff, store.directory, secure)
+  if (store.dashboard) registerDashboard(app, store.dashboard)
+  if (store.logos) registerLogos(app, store.logos)
+  const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
+  app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
+  registerStock(app, store)
+  registerCounter(app, store)
   registerHolds(app, store.holds)
   registerRecipes(app, store.recipes)
   registerBatches(app, store.batches)

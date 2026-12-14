@@ -1,4 +1,4 @@
-import { shortageReasonSchema, type ProductionSchedule } from './productionSchedule'
+import { pairedShortage, shortageFields, type ProductionSchedule } from './productionSchedule'
 import type { WasteRecord } from './waste'
 import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
@@ -24,7 +24,7 @@ export type BatchInput = z.infer<typeof batchInputSchema>
 const unitCountSchema = z.strictObject({
   quantity: z.int().min(1).max(999),
 })
-export const batchOutputSchema = unitCountSchema.extend({ shortageReason: shortageReasonSchema.optional() })
+export const batchOutputSchema = unitCountSchema.extend(shortageFields).refine(pairedShortage)
 export type BatchOutputInput = z.infer<typeof batchOutputSchema>
 export type BatchOutput = BatchOutputInput & { manufactured: string; expiry: string }
 

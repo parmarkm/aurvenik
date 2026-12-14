@@ -7,16 +7,25 @@ import { usePromptRoute } from '../PromptRoute'
 
 const empty = { kind: 'ingredient' as MaterialReceiptInput['kind'], name: '', quantity: '' }
 
-export function MaterialReceiptForm({ saved }: { saved: (name: string) => void }) {
+function useDeliveryDraft() {
   const [pending, setPending] = useState(pendingReceipt)
   const [draft, setDraft] = useState(() => pending ? { kind: pending.kind, name: pending.name, quantity: String(pending.quantity) } : empty)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  usePromptRoute({ task: 'materials', submit: text => {
+  function fill(text: string) {
     const proposal = materialReceiptPrompt(text)
-    if (proposal && !pending) setDraft({ ...proposal, quantity: String(proposal.quantity) })
-  } })
+    if (!proposal) return
+    if (pending || busy) return setError('Finish the pending receipt before entering another delivery.')
+    setError('')
+    setDraft({ ...proposal, quantity: String(proposal.quantity) })
+  }
+  usePromptRoute({ task: 'materials', submit: fill })
+  return { pending, setPending, draft, setDraft, busy, setBusy, error, setError, fill }
+}
 
+export function useDelivery(saved: (name: string) => void) {
+  const state = useDeliveryDraft()
+  const { busy, pending, draft, setPending, setBusy, setError, setDraft } = state
   async function confirm(event: FormEvent) {
     event.preventDefault()
     if (busy) return
@@ -36,6 +45,11 @@ export function MaterialReceiptForm({ saved }: { saved: (name: string) => void }
     } finally { setBusy(false) }
   }
 
+  return { ...state, confirm }
+}
+
+export function MaterialReceiptForm({ form }: { form: ReturnType<typeof useDelivery> }) {
+  const { confirm, draft, setDraft, pending, busy, error } = form
   return <form className="workspace-stack material-receipt" onSubmit={confirm}>
     <fieldset className="workspace-fields" disabled={!!pending}>
       <label className="workspace-label">Material type<select className="workspace-control" value={draft.kind} onChange={event =>

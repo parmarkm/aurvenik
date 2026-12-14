@@ -3,9 +3,10 @@ import { expect, test, vi } from 'vitest'
 import { buildApp } from './app'
 import { openStore } from './store'
 
-test('staff setup closes the demo and enforces access for direct and prompted operations', async () => {
-  const store = await openStore()
-  const app = buildApp(store, { baseUrl: 'http://localhost:11434', model: 'demo' })
+type App = ReturnType<typeof buildApp>
+type Headers = { cookie: string }
+
+function helpers(app: App) {
   const password = randomUUID()
   const staff = (username: string, role: string, revision: number) => ({
     username, role, revision, operationId: randomUUID(), active: true, password,
@@ -16,34 +17,57 @@ test('staff setup closes the demo and enforces access for direct and prompted op
     return { cookie: String(res.headers['set-cookie']).split(';')[0] }
   }
   const endpoint = { url: '/api/staff', method: 'PUT' } as const
+  return { staff, login, endpoint, password }
+}
+
+async function verifyChef(app: App, chef: Headers) {
+  for (const url of ['/api/staff', '/api/sales/today', '/api/holds', '/api/closing']) {
+    expect((await app.inject({ url, headers: chef })).statusCode).toBe(403)
+  }
+  const dashboard = await app.inject({ url: '/api/dashboard', headers: chef })
+  expect(dashboard.statusCode).toBe(200)
+  expect(dashboard.json()).not.toHaveProperty('sales')
+  expect(dashboard.json()).toHaveProperty('materials', { pending: 0, shortages: 0 })
+  const approval = { action: 'approve', operationId: randomUUID(), revision: 'v1', reportId: randomUUID() }
+  const forbidden = await app.inject({ method: 'PUT', url: '/api/inventory', headers: chef, payload: approval })
+  expect(forbidden.statusCode).toBe(403)
+}
+
+async function verifyAssistant(app: App, headers: Headers, chef: Headers) {
+  const fetch = vi.fn(async () => Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } }))
+  vi.stubGlobal('fetch', fetch)
+  const ask = (prompt: string, role = headers) => app.inject({ url: '/api/assistant', method: 'POST', payload: { prompt }, headers: role })
+  expect((await ask('Create cashier sam')).json()).toEqual({ task: 'staff' })
+  expect((await ask('Create cashier sam', chef)).statusCode).toBe(403)
+  expect((await ask('Create cashier sam password sample-secret')).statusCode).toBe(422)
+  expect(fetch).not.toHaveBeenCalled()
+  expect((await ask('What are today’s sales?', chef)).statusCode).toBe(403)
+  return ask
+}
+
+async function startShift(app: App, fixture: ReturnType<typeof helpers>) {
+  const { staff, login, endpoint, password } = fixture
+  const first = await app.inject({ ...endpoint, payload: staff('owner', 'admin', 0) })
+  expect(first.statusCode).toBe(200)
+  expect(first.body).not.toContain(password)
+  expect((await app.inject('/api/menu')).statusCode).toBe(401)
+  const headers = await login('owner')
+  const save = { ...endpoint, headers, payload: staff('baker', 'chef', 1) }
+  expect((await app.inject(save)).statusCode).toBe(200)
+  const chef = await login('baker')
+  await app.inject(save)
+  return { headers, chef }
+}
+
+test('staff setup closes the demo and enforces access for direct and prompted operations', async () => {
+  const store = await openStore()
+  const app = buildApp(store, { baseUrl: 'http://localhost:11434', model: 'demo' })
+  const fixture = helpers(app)
+  const { staff, login, endpoint } = fixture
   try {
-    const first = await app.inject({ ...endpoint, payload: staff('owner', 'admin', 0) })
-    expect(first.statusCode).toBe(200)
-    expect(first.body).not.toContain(password)
-    expect((await app.inject('/api/menu')).statusCode).toBe(401)
-    const headers = await login('owner')
-    const save = { ...endpoint, headers, payload: staff('baker', 'chef', 1) }
-    expect((await app.inject(save)).statusCode).toBe(200)
-    const chef = await login('baker')
-    await app.inject(save)
-    for (const url of ['/api/staff', '/api/sales/today', '/api/holds', '/api/closing']) {
-      expect((await app.inject({ url, headers: chef })).statusCode).toBe(403)
-    }
-    const dashboard = await app.inject({ url: '/api/dashboard', headers: chef })
-    expect(dashboard.statusCode).toBe(200)
-    expect(dashboard.json()).not.toHaveProperty('sales')
-    expect(dashboard.json()).toHaveProperty('materials', { pending: 0, shortages: 0 })
-    const approval = { action: 'approve', operationId: randomUUID(), revision: 'v1', reportId: randomUUID() }
-    const forbidden = await app.inject({ method: 'PUT', url: '/api/inventory', headers: chef, payload: approval })
-    expect(forbidden.statusCode).toBe(403)
-    const fetch = vi.fn(async () => Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } }))
-    vi.stubGlobal('fetch', fetch)
-    const ask = (prompt: string, role = headers) => app.inject({ url: '/api/assistant', method: 'POST', payload: { prompt }, headers: role })
-    expect((await ask('Create cashier sam')).json()).toEqual({ task: 'staff' })
-    expect((await ask('Create cashier sam', chef)).statusCode).toBe(403)
-    expect((await ask('Create cashier sam password sample-secret')).statusCode).toBe(422)
-    expect(fetch).not.toHaveBeenCalled()
-    expect((await ask('What are today’s sales?', chef)).statusCode).toBe(403)
+    const { headers, chef } = await startShift(app, fixture)
+    await verifyChef(app, chef)
+    const ask = await verifyAssistant(app, headers, chef)
     expect((await app.inject({ ...endpoint, headers, payload: staff('baker', 'cashier', 2) })).statusCode).toBe(200)
     expect((await app.inject({ url: '/api/menu', headers: chef })).statusCode).toBe(401)
     const cashier = await login('baker')

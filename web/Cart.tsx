@@ -2,11 +2,11 @@ import { planCode } from '../shared/planCode'
 import type { BatchAllocation } from '../shared/stock'
 import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
 import type { Order } from './order'
 import { money } from './format'
 import { Photo } from './Photo'
-import { Modal } from './Modal'
+import { canClear, Charge, ClearReview, ReturnReview } from './CounterReview'
 
 function Service({order}: {order: Order}) {
   return <div className="service" role="group" aria-label="Order type">
@@ -48,14 +48,8 @@ function EmptyCart() {
 function Clear({ order }: { order: Order }) {
   const [show, setShow] = useState(false)
   return <>
-    <button className="clear" disabled={!order.count || order.stockBusy || order.heldStock} onClick={() => setShow(true)}><Trash2 size={16}/>Clear</button>
-    {show && <Modal title="Clear this order?" close={() => setShow(false)}>
-      <p>All items will be removed from the current order.</p>
-      <div className="actions">
-        <button className="secondary" onClick={() => setShow(false)}>Cancel</button>
-        <button className="primary" onClick={() => { order.clear(); setShow(false) }}>Clear order</button>
-      </div>
-    </Modal>}
+    <button className="clear" disabled={!canClear(order)} onClick={() => setShow(true)}><Trash2 size={16}/>Clear</button>
+    {show && <ClearReview order={order} close={() => setShow(false)}/>}
   </>
 }
 
@@ -66,13 +60,7 @@ function ReturnHold({ order }: { order: Order }) {
   return <div className="active-hold">
     <b>{order.resumed?.label}</b>
     <button onClick={() => set(true)}>Put back</button>
-    {show && <Modal title="Return to held orders?" close={() => set(false)}>
-      <p>The originally held order will stay saved. Any changes since resuming it will be lost.</p>
-      <div className="actions">
-        <button className="secondary" onClick={() => set(false)}>Cancel</button>
-        <button className="primary" onClick={order.release}>Return original</button>
-      </div>
-    </Modal>}
+    {show && <ReturnReview order={order} close={() => set(false)}/>}
   </div>
 }
 
@@ -82,9 +70,7 @@ function CartFooter({ order, enabled }: BasketProps) {
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
     <div className="cart-actions">
       <HeldOrders receive order={order} enabled={enabled}/>
-      <button className="primary charge" onClick={order.confirm} disabled={!order.count || order.unavailable || order.checkoutBlocked}>
-        Charge<ArrowRight size={20}/>
-      </button>
+      <Charge order={order}/>
     </div>
   </footer>
 }

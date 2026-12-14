@@ -40,9 +40,11 @@ function useReport(number: number, saved: () => void) {
   return { pending, busy, error, send }
 }
 
-export function WasteForm({ number, locations, saved, initial }: { number: number; initial?: number; locations: WasteLocation[]; saved: () => void }) {
+type Props = { number: number; initial?: number; initialLocation?: WasteLocation; locations: WasteLocation[]; saved: () => void }
+
+function useWasteReport({ number, locations, saved, initial, initialLocation }: Props) {
   const { pending, busy, error, send } = useReport(number, saved)
-  const [location, setLocation] = useState(locations[0])
+  const [location, setLocation] = useState(initialLocation ?? locations[0])
   const [quantity, setQuantity] = useState(initial === undefined ? '' : String(initial))
   const [reason, setReason] = useState('')
   const [photo, setPhoto] = useState('')
@@ -55,6 +57,12 @@ export function WasteForm({ number, locations, saved, initial }: { number: numbe
     } }
     if (await send(data)) { setQuantity(''); setReason(''); setPhoto('') }
   }
+  return { pending, busy, error, disabled, ready, submit, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto }
+}
+
+export function WasteForm(props: Props) {
+  const { locations } = props
+  const { pending, busy, error, disabled, ready, submit, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto } = useWasteReport(props)
   return <form className="batch-details" onSubmit={event => { event.preventDefault(); void submit() }}>
     <label>Waste location<select value={pending?.location ?? location} disabled={disabled}
       onChange={event => setLocation(wasteLocation.parse(event.target.value))}>

@@ -1,0 +1,52 @@
+import { expect, test, vi } from 'vitest'
+import { askAssistant } from '../../server/assistant'
+import { localOperation, permits } from '../../shared/operations'
+import { promptExamples, promptLibrary } from '../../shared/promptExamples'
+import { staffRoles, type StaffRole } from '../../shared/staff'
+
+const now = Date.parse('2026-12-14T00:00:00Z')
+const prompts = Object.values(promptExamples(now)).flat()
+const config = { baseUrl: 'http://localhost:4000', requiresKey: true, model: 'default' }
+
+test.each(prompts)('typed route for %s requires neither a model nor a sales read', async text => {
+  const read = vi.fn()
+  const op = localOperation(text)
+  expect(op).toBeDefined()
+  await expect(askAssistant(text, read, config)).resolves.toEqual({ task: op!.task })
+  expect(read).not.toHaveBeenCalled()
+  expect(localOperation(text)).toEqual(op)
+})
+
+test('role-specific prompt lists exclude actions outside their workspace or operation permissions', () => {
+  for (const role of staffRoles) {
+    const visible = promptLibrary(role, now).flatMap(group => group.rows.map(row => row.text))
+    const allowed = prompts.filter(text => permits(role, localOperation(text)!))
+    expect(visible).toEqual(allowed)
+  }
+})
+
+test.each<[string, StaffRole, boolean]>([
+  ['Dispatch 7 units from batch 1', 'cashier', false],
+  ['Dispatch 7 units from batch 1', 'dispatch-helper', true],
+  ['Receive 7 units from batch 1', 'receiving-helper', true],
+  ['Approve waste report #1 for batch 1', 'chef', false],
+  ['Approve packaging Bread bag', 'chef', false],
+  ['Show average order value today', 'chef', false],
+  ['Set trading day cutoff to 02:00', 'cashier', false],
+  ['Set outlet count for batch 1 to 2', 'cashier', true],
+  ['Sign night close', 'chef', false],
+  ['Reset password for sam', 'admin', true],
+])('%s permission for %s', (prompt, role, allowed) => {
+  expect(permits(role, localOperation(prompt)!)).toBe(allowed)
+})
+
+test('ambiguous or confidential prompts do not reach inference', async () => {
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  try {
+    for (const text of ['Add 2 of barcode P000001', 'Configure AI key sample', 'Approve all waste', 'Set business phone to']) {
+      await expect(askAssistant(text, vi.fn(), config, 'test-key')).rejects.toMatchObject({ statusCode: 422 })
+    }
+    expect(fetch).not.toHaveBeenCalled()
+  } finally { vi.unstubAllGlobals() }
+})

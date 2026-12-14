@@ -1,3 +1,6 @@
+import type { BatchPlan } from '../../shared/batches'
+import { stockPrompt } from '../../shared/stockPrompt'
+import { stockTarget } from './stockTarget'
 import { batchAction, type BatchAction } from '../../shared/batchAction'
 import { usePermission } from '../StaffGate'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
@@ -8,7 +11,13 @@ import { Prompt } from '../Prompt'
 import { snapshot, type Basis, type Suggestion } from './model'
 import type { TicketTarget } from './Ticket'
 
-type Props = { lookup: (target: TicketTarget) => string | undefined; data: Basis; open?: (suggestion: Suggestion) => void }
+type Props = {
+  lookup: (target: TicketTarget) => string | undefined
+  plans: BatchPlan[]
+  showQueue: () => void
+  data: Basis
+  open?: (suggestion: Suggestion) => void
+}
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
@@ -17,7 +26,7 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }
 
-type Access = { dispatch: boolean; receive: boolean }
+type Access = { admin: boolean; dispatch: boolean; receive: boolean }
 
 function actionTarget({ action, quantity, number }: BatchAction): TicketTarget {
   switch (action) {
@@ -27,6 +36,19 @@ function actionTarget({ action, quantity, number }: BatchAction): TicketTarget {
     case 'request': return { number, section: 'Requests', replenish: quantity }
     case 'waste': return { number, section: 'Waste', waste: quantity }
   }
+}
+
+function lookupStock(text: string, props: Props, access: Access, warn: (message: string) => void) {
+  const intent = stockPrompt(text)
+  if (!intent) return false
+  const target = stockTarget(props.plans, intent, access)
+  if (typeof target === 'string') warn(target)
+  else if ('queue' in target) props.showQueue()
+  else {
+    const error = props.lookup(target)
+    if (error) warn(error)
+  }
+  return true
 }
 
 function lookupPlan(text: string, props: Props, access: Access, warn: (message: string) => void) {
@@ -47,15 +69,9 @@ function lookupPlan(text: string, props: Props, access: Access, warn: (message: 
   return true
 }
 
-function useRequestId() {
+function useInstructions() {
   const current = useRef(0)
   useLayoutEffect(() => () => { current.current++ }, [])
-  return current
-}
-
-function useSuggestion(props: Props) {
-  const access = { dispatch: usePermission('dispatch'), receive: usePermission('receive') }
-  const current = useRequestId()
   const [text, set] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -65,10 +81,16 @@ function useSuggestion(props: Props) {
     wait(false)
     warn('')
   }
+  return { text, busy, error, change, current, wait, warn }
+}
+
+function useSuggestion(props: Props) {
+  const access = { admin: usePermission('admin'), dispatch: usePermission('dispatch'), receive: usePermission('receive') }
+  const { current, wait, warn, ...instructions } = useInstructions()
   async function submit(instructions: string) {
     const id = ++current.current
     warn('')
-    if (lookupPlan(instructions, props, access, warn)) return
+    if (lookupStock(instructions, props, access, warn) || lookupPlan(instructions, props, access, warn)) return
     if (!props.open) return warn('Open an existing batch by number to review receiving.')
     wait(true)
     try {
@@ -78,7 +100,7 @@ function useSuggestion(props: Props) {
       if (current.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Plan manually or retry.')
     } finally { if (current.current === id) wait(false) }
   }
-  return { text, busy, error, change, submit, access }
+  return { ...instructions, submit, access }
 }
 
 export function BatchPrompt(props: Props) {

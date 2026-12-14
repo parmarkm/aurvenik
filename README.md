@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.38 counter demo
+# Aurvenik · v0.1.39 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -32,7 +32,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Edit products, prices and retail barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png)
 
 ## Try the first sale
 
@@ -45,7 +45,7 @@ If the response is lost, use **Retry checkout** in the same tab. This reuses the
 
 ## Try the AI actions
 
-Open **Ask AI** from any page. **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The quick lookups for total sales, product sales, the latest receipt and the latest invoice run immediately.
+With AI enabled, open **Ask AI** from any page. Choose **Browse prompts by workspace** for [role-specific examples](docs/07-ai/operation-coverage.md). **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The quick lookups for total sales, product sales, the latest receipt and the latest invoice run immediately.
 
 For a test without writing business records, use **Settings → AI → Test AI workflows → Run all checks**. All 12 prompts use sample data. The [counter walkthrough](docs/00-index/counter-walkthrough.md) covers the screen and prompt paths on your own installation.
 

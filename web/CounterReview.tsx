@@ -1,0 +1,65 @@
+import { ArrowRight } from 'lucide-react'
+import type { CounterPrompt } from '../shared/counterPrompt'
+import { Breakdown } from './branding/ThermalReceipt'
+import { HeldManager } from './holds/HeldOrders'
+import { Modal } from './Modal'
+import type { Order } from './order'
+
+type Props = { order: Order; close: () => void }
+export type Panel = Exclude<CounterPrompt['action'], 'scan'>
+
+export function canClear(order: Order) {
+  return !!order.count && !order.stockBusy && !order.heldStock && order.payment === 'editing'
+}
+
+export function ClearReview({ order, close }: Props) {
+  return <Modal title="Clear this order?" close={close}>
+    <p>All items will be removed from the current order.</p>
+    <div className="actions">
+      <button className="secondary" onClick={close}>Cancel</button>
+      <button className="primary" disabled={!canClear(order)} onClick={() => { order.clear(); close() }}>Clear order</button>
+    </div>
+  </Modal>
+}
+
+export function ReturnReview({ order, close }: Props) {
+  return <Modal title="Return to held orders?" close={close}>
+    <p><b>{order.resumed?.label}</b></p>
+    <p>The originally held order will stay saved. Any changes since resuming it will be lost.</p>
+    <div className="actions">
+      <button className="secondary" onClick={close}>Cancel</button>
+      <button className="primary" disabled={!order.resumed || order.stockBusy} onClick={() => {
+        order.release()
+        close()
+      }}>Return original</button>
+    </div>
+  </Modal>
+}
+
+export function Charge({ order, close }: Omit<Props, 'close'> & { close?: () => void }) {
+  const disabled = !order.count || order.unavailable || order.checkoutBlocked || order.payment !== 'editing'
+  return <button className="primary charge" disabled={disabled} onClick={() => {
+    close?.()
+    void order.confirm()
+  }}>Charge<ArrowRight size={20}/></button>
+}
+
+function Summary({ order, close, cash }: Props & { cash: boolean }) {
+  return <Modal title={cash ? 'Review cash checkout' : 'Current order'} close={close}>
+    <p>{order.resumed && <b>{order.resumed.label} · </b>}{order.service}</p>
+    {order.count ? <Breakdown lines={order.lines} total={order.amount}/> : <p>Your order is empty.</p>}
+    {order.unavailable && <p role="alert">Remove unavailable items before charging.</p>}
+    {cash && !!order.count && <p>Charge checks current prices. Confirm cash only after receiving payment.</p>}
+    <div className="actions">
+      <button className="secondary" onClick={close}>{cash ? 'Cancel' : 'Done'}</button>
+      {cash && <Charge order={order} close={close}/>}
+    </div>
+  </Modal>
+}
+
+export function CounterReview({ panel, ...props }: Props & { panel: Panel }) {
+  if (panel === 'clear') return <ClearReview {...props}/>
+  if (panel === 'return') return <ReturnReview {...props}/>
+  if (panel === 'list') return <HeldManager {...props} enabled/>
+  return <Summary {...props} cash={panel === 'cash'}/>
+}

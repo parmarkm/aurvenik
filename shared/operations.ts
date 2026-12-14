@@ -1,0 +1,67 @@
+import { permits, register, resolveOperation, route, type Access } from '../modules/operations/index'
+import { batchAction, type BatchAction } from './batchAction'
+import { browsePrompt } from './browsePrompt'
+import { closingPrompt } from './closingPrompt'
+import { counterPrompt } from './counterPrompt'
+import { dashboardPrompt } from './dashboard'
+import { inventoryPrompt } from './inventory'
+import { materialReceiptPrompt } from './materials'
+import { packagingPrompt } from './packaging'
+import { productionSchedulePrompt } from './productionSchedule'
+import { requestedRecipeYield } from './recipeYield'
+import { settingsPrompt, sensitiveSettingsPrompt } from './settingsPrompt'
+import { staffPrompt, privatePrompt } from './staffPrompt'
+import { stockPermission, stockPrompt } from './stockPrompt'
+
+export { permits }
+
+const movement: Record<BatchAction['action'], Access> = {
+  dispatch: 'dispatch', receive: 'receive', request: 'receive', output: 'production', waste: 'shared',
+}
+
+const counter = [
+  register('counter', counterPrompt, ({ task, action }) =>
+    route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
+  register('browse', browsePrompt, ({ task }) => route(task, 'read')),
+  register('closing', closingPrompt, ({ action }) => {
+    const admin = ['cutoff', 'signer', 'settings'].includes(action)
+    const read = ['current', 'previous', 'saved', 'refresh', 'settings'].includes(action)
+    return route('closing', read ? 'read' : 'review', admin ? 'admin' : 'counter')
+  }),
+]
+
+const production = [
+  register('dashboard', dashboardPrompt, () => route('dashboard', 'read')),
+  register('transfer', batchAction, ({ action }) => route('batch', 'review', movement[action])),
+  register('stock', stockPrompt, intent =>
+    route('batch', intent.action === 'pending' ? 'read' : 'review', stockPermission(intent))),
+  register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
+  register('receipt', materialReceiptPrompt, () => route('materials', 'review')),
+  register('inventory', inventoryPrompt, ({ action }) => {
+    const decision = action === 'approve' || action === 'reject'
+    return route('inventory', action === 'show' ? 'read' : 'review', decision ? 'admin' : 'production')
+  }),
+  register('packaging', packagingPrompt, () => route('recipe', 'review')),
+  register('yield', requestedRecipeYield, () => route('recipe', 'review')),
+]
+
+const configuration = [
+  register('settings', settingsPrompt, ({ task, action }) => {
+    if (action === 'uploadLogo' || task === 'ai') return route(task, 'manual')
+    return route(task, action === 'open' || action === 'preview' ? 'read' : 'review')
+  }),
+  register('staff', staffPrompt, ({ action }) => route('staff', action === 'open' ? 'read' : 'review')),
+]
+
+const handlers = [...configuration, ...production, ...counter]
+
+export function localOperation(text: string) {
+  return resolveOperation(handlers, text)
+}
+
+// Do not offer a partially understood local operation to an unrelated model tool.
+export function localOnly(text: string) {
+  return privatePrompt(text) || sensitiveSettingsPrompt(text)
+    || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
+    || /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)
+}

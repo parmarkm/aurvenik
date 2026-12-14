@@ -98,7 +98,7 @@ function RetryHold({ holds }: { holds: Holds }) {
   </Modal>
 }
 
-function Manager({ order, enabled, close }: Props & { close: () => void }) {
+export function HeldManager({ order, enabled, close }: Props & { close: () => void }) {
   const holds = useHolds(order, close)
   if (holds.pending) return <RetryHold holds={holds}/>
   if (holds.selected?.action === 'ticket') {
@@ -124,6 +124,6 @@ export function HeldOrders(props: Props) {
     <button aria-label="Held orders" className="secondary hold-button" disabled={props.order.stockBusy} onClick={() => open(true)}>
       <Bookmark size={17}/><span>Held orders</span>
     </button>
-    {ready && (show || restore) && <Manager {...props} close={close}/>}
+    {ready && (show || restore) && <HeldManager {...props} close={close}/>}
   </>
 }

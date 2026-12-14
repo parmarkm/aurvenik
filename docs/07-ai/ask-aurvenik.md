@@ -36,6 +36,10 @@ Admins can perform these steps. A cashier cannot dispatch bakery stock. The serv
 
 [Parser and routing tests](../../tests/batch-action.test.ts) cover invalid numbers, mixed instructions and local matching. [Browser checks](../../tests/batch-action.spec.ts) cover a corrected quantity, distinct accounts and confirmation with the model offline.
 
+## ASK-004 · Find a workflow by role
+
+See the [current coverage and confirmation rules](operation-coverage.md). With AI enabled, **Browse prompts by workspace** lists the operations available to the signed-in account. The examples use local matching for exact requests. The original model-driven routes remain available.
+
 ## Boundaries
 
 - The browser sends one prompt of up to 500 characters to the local assistant endpoint. The model can return a single permitted operation. The server rejects extra fields, unknown operations and obvious conflicting instructions. A model can still misunderstand. Try one action at a time.

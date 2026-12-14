@@ -22,3 +22,17 @@
   .ai-question .sales-prompts button { padding: 7px 10px; }
   .ai-question .question > svg { display: none; }
 }
+
+.prompt-library { margin-top: 12px; border-top: 1px solid var(--line); }
+.prompt-library summary, .prompt-library button {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 44px; font-size: 14px; text-align: left; cursor: pointer; width: 100%;
+}
+.prompt-library summary { color: var(--green); font-weight: 650; }
+.prompt-library summary::-webkit-details-marker { display: none; }
+.prompt-library[open] summary svg { transform: rotate(180deg); }
+.prompt-library p { color: var(--subtle); font-size: 13px; margin: 12px 0; }
+.prompt-library select { width: 100%; }
+.prompt-library button { border-top: 1px solid var(--line); padding: 8px 4px; }
+.prompt-library button:hover { background: var(--mint); }
+.prompt-library small { color: var(--green); font-weight: 600; }

@@ -11,6 +11,10 @@ function productKey(value: string) {
   if (product.success) return menuKey(product.data)
 }
 
+export function packagingRequest(text: string) {
+  return /^(?:set packaging for|remove (?:.+ from )?packaging for)\b/iu.test(text.trim())
+}
+
 export function packagingPrompt(text: string): Request | undefined {
   const prompt = text.trim().replace(/[.!]$/, '')
   const set = /^set packaging for (.+?) to (\d{1,3}) (.+) per unit$/iu.exec(prompt)

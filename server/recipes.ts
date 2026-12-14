@@ -1,4 +1,4 @@
-import { packagingFor, packagingPrompt } from '../shared/packaging'
+import { packagingFor, packagingPrompt, packagingRequest } from '../shared/packaging'
 import { requestedRecipeYield } from '../shared/recipeYield'
 import { menuKey, type MenuData } from '../shared/products'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
@@ -37,7 +37,7 @@ export async function recipeProposal(store: Storage, prompt: string, config: Mod
   const menu = await store.menu.read()
   const recipes = await store.recipes.list()
   const requested = requestedRecipeYield(prompt) ?? packagingPrompt(prompt)
-  if (!requested && /^(?:set packaging for|remove (?:.+ from )?packaging for)\b/iu.test(prompt.trim())) {
+  if (!requested && packagingRequest(prompt)) {
     throw new RecipeError('Try “Set packaging for Sourdough Loaf to 1 Bread bag per unit”.', 400)
   }
   const proposal = requested ? localProposal(requested, menu, recipes) : await proposeRecipe(prompt, menu, recipes, config, key)

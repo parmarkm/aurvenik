@@ -1,3 +1,4 @@
+import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { WorkflowChecks } from './WorkflowChecks'
 import { BrandingPanel } from '../branding/BrandingPanel'
 import { CheckCircle2, ChevronRight, Palette, ReceiptText, Sparkles, Store } from 'lucide-react'
@@ -18,7 +19,9 @@ const sections = [
 
 type Props = { section: Section; prefs: Preferences; select: (section: Section) => void }
 
-function Panel({section, prefs}: Omit<Props, 'select'>) {
+type Editor = Omit<Props, 'select'> & { preview: BrandReview }
+
+function Panel({section, prefs, preview}: Editor) {
   const { values, change } = prefs
   if (section === 'general') {
     return <General value={values.general} change={value => change('general', value)}/>
@@ -29,7 +32,7 @@ function Panel({section, prefs}: Omit<Props, 'select'>) {
       {prefs.current.ai.enabled && !prefs.dirty && <WorkflowChecks/>}
     </>
   }
-  if (section === 'branding') return <BrandingPanel prefs={prefs}/>
+  if (section === 'branding') return <BrandingPanel prefs={prefs} preview={preview}/>
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }
 
@@ -48,7 +51,7 @@ function Actions({prefs, section}: Omit<Props, 'select'>) {
   </footer>
 }
 
-function SettingsForm({section, prefs}: Omit<Props, 'select'>) {
+function SettingsForm({section, prefs, preview}: Editor) {
   if (prefs.load === 'loading') return <p role="status">Loading settings…</p>
   if (prefs.load === 'error') return <div className="settings-card settings-body">
     <p role="alert">Unable to load settings. Check the counter connection.</p>
@@ -59,16 +62,20 @@ function SettingsForm({section, prefs}: Omit<Props, 'select'>) {
     if (prefs.dirty && !prefs.busy) void prefs.save(section)
   }}>
     <fieldset className="settings-body" disabled={prefs.busy}>
-      <Panel section={section} prefs={prefs}/>
+      <Panel section={section} prefs={prefs} preview={preview}/>
     </fieldset>
     <Actions prefs={prefs} section={section}/>
   </form>
 }
 
-export function SettingsPage({section, prefs, select}: Props) {
-  return <main className="settings-scroll" key={section}>
+function SettingsEditor({section, prefs, select}: Props) {
+  const preview = useBrandReview()
+  return <main className="settings-scroll">
     <div className="settings-page" data-section={section}>
-      <h1>Settings</h1>
+      <header className="settings-heading">
+        <h1>Settings</h1>
+        <SettingsRequest section={section} prefs={prefs} preview={preview}/>
+      </header>
       <div className="settings-layout">
         <div className="settings-list" role="group" aria-label="Settings sections">
           {sections.map(([key, Icon, name]) =>
@@ -76,8 +83,12 @@ export function SettingsPage({section, prefs, select}: Props) {
               <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
             </button>)}
         </div>
-        <SettingsForm section={section} prefs={prefs}/>
+        <SettingsForm section={section} prefs={prefs} preview={preview}/>
       </div>
     </div>
   </main>
+}
+
+export function SettingsPage(props: Props) {
+  return <SettingsEditor key={props.section} {...props}/>
 }

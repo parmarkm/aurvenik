@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { browsePrompt } from '../../shared/browsePrompt'
 import { ApiError, reviewRecipe } from '../api'
 import { Prompt } from '../Prompt'
 import type { Proposal } from './draft'
 
-type Props = { open: (proposal: Proposal) => void }
+type Props = { open: (proposal: Proposal) => void; lookup: (name: string) => boolean }
 
 function accept(open: Props['open'], proposal: Proposal, warn: (message: string) => void) {
   try { open(proposal) }
@@ -22,7 +23,7 @@ function useSuggestion(open: Props['open']) {
     wait(false)
     warn('')
   }
-  async function submit(instructions: string) {
+  async function propose(instructions: string) {
     const id = ++request.current
     wait(true)
     warn('')
@@ -33,15 +34,20 @@ function useSuggestion(open: Props['open']) {
       if (request.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Edit manually or retry.')
     } finally { if (request.current === id) wait(false) }
   }
-  return { text, busy, error, submit, change }
+  return { text, busy, error, warn, propose, change }
 }
 
-export function RecipePrompt({ open }: Props) {
-  const { text, busy, error, submit, change } = useSuggestion(open)
+export function RecipePrompt({ open, lookup }: Props) {
+  const { text, busy, error, warn, propose, change } = useSuggestion(open)
+  function submit(instructions: string) {
+    const browse = browsePrompt(instructions)
+    if (browse?.task !== 'recipe') return void propose(instructions)
+    if (!lookup(browse.product)) warn('Use the full name of one available menu item.')
+  }
   return <div className="order-ai">
     <Prompt task="recipe" label="Recipe instructions" value={text} busy={busy} submit={submit} change={change}
       placeholder="Change Egg in Pineapple Cake from 250g to 300g" action="Review suggestion"/>
-    <p>Include the old and new weights, or try “Generate ingredients for Butter Croissant recipe”.</p>
+    <p>Try “Show recipe for Pineapple Cake” or “Generate ingredients for Butter Croissant recipe”.</p>
     <p>For packaging, try “Set packaging for Sourdough Loaf to 1 Bread bag per unit”.</p>
     {error && <p role="alert">{error}</p>}
   </div>

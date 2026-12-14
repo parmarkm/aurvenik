@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { RefreshCw, Sparkles } from 'lucide-react'
+import { materialReceiptPrompt } from '../../shared/materials'
 import { inventoryPrompt, type InventoryView } from '../../shared/inventory'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
@@ -10,7 +11,7 @@ import { ReviewInventory } from './ReviewInventory'
 import { materialQuantity, resolveDraft, type Draft, type OpenDraft } from './stockAction'
 import { useInventoryChange } from './useInventory'
 
-type Props = { view: InventoryView; refresh: () => void; saved: (result: InventoryView) => void }
+type Props = { receive: (text: string) => void; view: InventoryView; refresh: () => void; saved: (result: InventoryView) => void }
 type Change = ReturnType<typeof useInventoryChange>
 
 function Recovery({ pending, busy, save }: Change) {
@@ -25,10 +26,14 @@ function Recovery({ pending, busy, save }: Change) {
   </div>
 }
 
-function Instructions({ open, show }: { open: OpenDraft; show: (history: boolean) => void }) {
+function Instructions({ open, show, receive }: Pick<Props, 'receive'> & { open: OpenDraft; show: (history: boolean) => void }) {
   const [text, change] = useState('')
   const [invalid, warn] = useState(false)
   function submit(value: string) {
+    if (materialReceiptPrompt(value)) {
+      warn(false)
+      return receive(value)
+    }
     const intent = inventoryPrompt(value)
     warn(!intent)
     if (intent?.action === 'show') show(/history/i.test(value))
@@ -38,7 +43,7 @@ function Instructions({ open, show }: { open: OpenDraft; show: (history: boolean
     <Prompt task="inventory" label="Inventory instructions" placeholder="Count 500 g of Flour because shift check"
       value={text} change={change} busy={false} submit={submit} action="Review request"/>
     {invalid && <p role="alert">Check the material name, unit and reason.</p>}
-    <p>Try “Count 500 g of Flour because shift check” or “Dispose 2 units of Bread bag because torn”.</p>
+    <p>Try “Receive 500 g of Flour”, “Count 500 g of Flour because shift check” or “Dispose 2 units of Bread bag because torn”.</p>
   </div>
 }
 
@@ -82,7 +87,7 @@ export function Inventory(props: Props) {
   }
   return <section className="workspace-stack material-stock" ref={stock}>
     <Toolbar refresh={refresh} visible={visible} toggle={() => show(!visible)}/>
-    {visible && <Instructions open={open} show={reveal}/>}
+    {visible && <Instructions receive={props.receive} open={open} show={reveal}/>}
     {change.message && <p role="status" className="workspace-status">{change.message}</p>}
     {(error || change.error) && <p role="alert" className="workspace-error">{error || change.error}</p>}
     {change.pending ? <Recovery {...change}/> : <MaterialBalances view={view} admin={admin} open={open}/>}

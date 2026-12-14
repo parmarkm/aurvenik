@@ -12,10 +12,16 @@ export type ProductionChange = (
 type Context = { actor: string; clock: () => Date }
 type Use = { quantity: number; actor: string; at: string }
 
-async function deduct(tx: Parameters<typeof consume>[0], batch: BatchPlan, use: Use, reason?: string) {
+type Review = Pick<BatchOutputInput, 'shortageReason' | 'inventoryRevision'>
+
+function sameReview(a: Review, b: Review) {
+  return a.shortageReason === b.shortageReason && a.inventoryRevision === b.inventoryRevision
+}
+
+async function deduct(tx: Parameters<typeof consume>[0], batch: BatchPlan, use: Use, review: Review) {
   const needs = materialNeeds(batch, use.quantity)
   if (!needs.length) return {}
-  await consume(tx, batch.number, needs, reason, use.actor, use.at)
+  await consume(tx, batch.number, needs, review.shortageReason, use.actor, use.at, review.inventoryRevision)
   return { materialUse: use }
 }
 
@@ -37,7 +43,7 @@ function verifyStart(batch: BatchPlan, input: ProductionScheduleInput, actor: st
   if (quantity > batch.quantity) throw new BatchError('Start no more than the planned quantity.', 400)
   if (!prior) return
   assertActor(batch, actor)
-  if (quantity !== (prior.startQuantity ?? batch.quantity) || prior.shortageReason !== input.shortageReason) {
+  if (quantity !== (prior.startQuantity ?? batch.quantity) || !sameReview(prior, input)) {
     throw new BatchError('Production has already started. Review the batch.', 409)
   }
 }
@@ -64,7 +70,7 @@ export function schedule(request: ProductionScheduleInput, { actor, clock }: Con
     // Rescheduling an older, untracked batch must never create backdated usage.
     if (batch.production) return { production }
     const use = { quantity: input.startQuantity ?? batch.quantity, actor, at: production.startedAt }
-    return { production, ...await deduct(tx, batch, use, input.shortageReason) }
+    return { production, ...await deduct(tx, batch, use, input) }
   }
 }
 
@@ -72,7 +78,7 @@ function verifyOutput(batch: BatchPlan, input: BatchOutputInput, actor: string) 
   if (batch.production && input.shortageReason) throw new BatchError('Materials belong to the original production start.', 409)
   if (!batch.output) return
   if (!batch.production) assertActor(batch, actor)
-  if (batch.output.quantity !== input.quantity || batch.output.shortageReason !== input.shortageReason) {
+  if (batch.output.quantity !== input.quantity || !sameReview(batch.output, input)) {
     throw new BatchError('Output has already been recorded.', 409)
   }
 }
@@ -81,13 +87,16 @@ export function complete(request: BatchOutputInput, { actor, clock }: Context, d
   return async (tx, batch) => {
     const parsed = batchOutputSchema.safeParse(request)
     if (!parsed.success) throw new BatchError('Check the actual quantity and shortage reason.', 400)
-    const { quantity, shortageReason } = parsed.data
+    const { quantity, shortageReason, inventoryRevision } = parsed.data
     verifyOutput(batch, parsed.data, actor)
     if (batch.output) return
     const manufactured = day()
-    const output = { quantity, manufactured, expiry: expiryDate(manufactured, batch.days), ...(shortageReason && { shortageReason }) }
+    const output = {
+      quantity, manufactured, expiry: expiryDate(manufactured, batch.days),
+      ...(shortageReason && { shortageReason, inventoryRevision }),
+    }
     if (batch.production) return { output }
     const use = { quantity, actor, at: clock().toISOString() }
-    return { output, ...await deduct(tx, batch, use, shortageReason) }
+    return { output, ...await deduct(tx, batch, use, parsed.data) }
   }
 }

@@ -4,12 +4,21 @@ export const readyTimeSchema = z.iso.datetime({ offset: true, precision: -1 })
 export const shortageReasonSchema = z.string().trim().min(1).max(240)
 const startQuantitySchema = z.int().min(1).max(999)
 
+export const shortageFields = {
+  shortageReason: shortageReasonSchema.optional(),
+  inventoryRevision: z.string().min(1).max(128).optional(),
+}
+
+export function pairedShortage(input: { shortageReason?: string; inventoryRevision?: string }) {
+  return (input.shortageReason !== undefined) === (input.inventoryRevision !== undefined)
+}
+
 export const productionScheduleSchema = z.strictObject({
   expectedReadyAt: readyTimeSchema,
   revision: z.int().min(0),
   startQuantity: startQuantitySchema.optional(),
-  shortageReason: shortageReasonSchema.optional(),
-})
+  ...shortageFields,
+}).refine(pairedShortage)
 export type ProductionScheduleInput = z.infer<typeof productionScheduleSchema>
 export type ProductionSchedule = ProductionScheduleInput & { startedAt: string; updatedAt: string }
 

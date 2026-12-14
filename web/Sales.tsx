@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChartBar, ChevronRight, RefreshCw, ReceiptText } from 'lucide-react'
+import { browsePrompt, type BrowsePrompt } from '../shared/browsePrompt'
+import { usePromptRoute } from './PromptRoute'
 import type { Sale, SalesSummary } from '../shared/contracts'
 import { today } from './api'
 import { money, receiptNumber, time } from './format'
@@ -11,6 +13,17 @@ function useSales() {
   const [data, setData] = useState<SalesSummary>()
   const [failed, setFailed] = useState(false)
   const [request, refresh] = useState(0)
+  const [query, select] = useState<Extract<BrowsePrompt, { task: 'sales' }>>()
+  usePromptRoute({ task: 'sales', submit: text => {
+    const browse = browsePrompt(text)
+    if (browse?.task !== 'sales') return
+    select(browse)
+    if (data || failed) {
+      setData(undefined)
+      setFailed(false)
+      refresh(i => i + 1)
+    }
+  } })
   useEffect(() => {
     let active = true
     today().then(summary => {
@@ -18,10 +31,10 @@ function useSales() {
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [request])
-  return {data, failed, reload: () => refresh(i => i + 1)}
+  return {data, failed, query, reload: () => refresh(i => i + 1)}
 }
 
-function Report({ data }: { data: SalesSummary }) {
+function Report({ data, average }: { data: SalesSummary; average: boolean }) {
   const [products, setProducts] = useState(false)
   const tabs = <div className="sales-tabs" role="group" aria-label="Sales report">
     <button aria-pressed={!products} onClick={() => setProducts(false)}><ReceiptText size={17}/>Receipts</button>
@@ -31,7 +44,7 @@ function Report({ data }: { data: SalesSummary }) {
     <div className="sales-stats">
       <div>Cash sales<strong data-testid="daily-total">{money(data.total)}</strong></div>
       <div>Orders<strong>{data.count}</strong></div>
-      <div>Avg. order<strong>{money(data.count ? data.total / data.count : 0)}</strong></div>
+      <div role={average ? 'status' : undefined}>Avg. order<strong>{money(data.count ? data.total / data.count : 0)}</strong></div>
     </div>
     {products ? <ProductSales products={productSales(data).products} tabs={tabs}/> :
       <>{tabs}<Transactions data={data}/></>}
@@ -60,7 +73,7 @@ function Transactions({ data }: { data: SalesSummary }) {
 }
 
 export function Sales() {
-  const {data, failed, reload} = useSales()
+  const {data, failed, query, reload} = useSales()
   return <main className="sales-scroll">
     <section className="sales-page">
       <div className="flex items-center justify-between">
@@ -68,7 +81,7 @@ export function Sales() {
         <button className="secondary" onClick={reload}><RefreshCw size={16}/>Refresh</button>
       </div>
       {failed ? <p role="alert">Couldn't load sales. Check your connection, then refresh.</p> :
-        data ? <><p>{data.day} · India Standard Time</p><Report data={data}/></> :
+        data ? <><p>{data.day} · India Standard Time</p><Report data={data} average={query?.action === 'average'}/></> :
           <p role="status">Loading sales…</p>}
     </section>
   </main>

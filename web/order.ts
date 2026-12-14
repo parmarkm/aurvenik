@@ -147,9 +147,9 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
     }
     setOrder(previous => adjust(previous, productId, by))
   }
-  const apply = (base: Checkout, target: Basket) => {
+  const apply = (base: Checkout, target: Basket, batch?: number) => {
     if (payment.payment !== 'editing' || stockBusy || heldStock || base !== order) return
-    if (tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }); return }
+    if (batch || tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }, batch); return }
     setOrder(previous => previous === base ? { ...previous, ...target } : previous)
   }
   const setService = (service: Checkout['service']) => setOrder({ ...order, service })

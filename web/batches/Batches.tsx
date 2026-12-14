@@ -1,6 +1,6 @@
 import { AISettingsButton } from '../AISettingsButton'
 import { usePermission } from '../StaffGate'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, RefreshCw, Sparkles } from 'lucide-react'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
 import type { Recipe } from '../../shared/recipes'
@@ -123,15 +123,17 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
   const produce = usePermission('production')
   const { ticket, target, view, lookup, refresh } = useTicket(state)
+  const queue = useRef<HTMLElement>(null)
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
     {produce && !available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
-    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
+    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
+      data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
     </div>)}
     <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => view({ number: plan.number, section: 'Requests' })}/>
-    <WasteQueue plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste' })}/>
+    <WasteQueue anchor={queue} plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste', pendingOnly: true })}/>
     <Plans plans={book.plans} open={plan => view({ number: plan.number })}/>
     {ticket && target && <Ticket key={ticket.number} plan={ticket} target={target}
       stock={data.menu.stock?.[ticket.productId]} today={book.today}

@@ -61,11 +61,11 @@ test('an unapproved shortage rolls back the whole start, explicit exception reta
   await expect(schedule()).rejects.toMatchObject({ statusCode: 409 })
   expect((await store.batches.read()).plans[0].production).toBeUndefined()
   expect((await store.inventory.read()).movements).toEqual([])
-  const exception = { shortageReason: 'Stock delivered, entry pending' }
+  const exception = { shortageReason: 'Stock delivered, entry pending', inventoryRevision: (await store.inventory.read()).revision }
   const first = await schedule(exception)
   expect(await schedule(exception)).toEqual(first)
   await expect(schedule(exception, 'owner')).rejects.toMatchObject({ statusCode: 409 })
-  await expect(schedule({ shortageReason: 'New reason' })).rejects.toMatchObject({ statusCode: 409 })
+  await expect(schedule({ ...exception, shortageReason: 'New reason' })).rejects.toMatchObject({ statusCode: 409 })
   await expect(schedule({ ...exception, startQuantity: 8 })).rejects.toMatchObject({ statusCode: 409 })
   const { movements } = await store.inventory.read()
   expect(movements).toHaveLength(5)
@@ -78,7 +78,8 @@ test('direct output uses actual units once, even without a yield, with no guesse
   const { store, plan, bags } = await setup()
   const { number } = await plan()
   await bags(10)
-  const finish = (actor = 'chef') => store.batches.complete(number, 6, actor, 'Entry pending')
+  const { revision } = await store.inventory.read()
+  const finish = (actor = 'chef') => store.batches.complete(number, 6, actor, 'Entry pending', revision)
   await expect(store.batches.complete(number, 6)).rejects.toMatchObject({ statusCode: 409 })
   expect((await store.batches.read()).plans[0].output).toBeUndefined()
   const [first, replay] = await Promise.all([finish(), finish()])
@@ -127,4 +128,27 @@ test('resuming a pre-ledger production does not backfill ingredient use', async 
   const result = await batches.complete(1, 5)
   expect(result.output?.quantity).toBe(5)
   expect(result.materialUse).toBeUndefined()
+}, 30_000)
+
+test('an exception for missing bags cannot authorize another terminal’s new ingredient shortage', async () => {
+  const { store, plan, bags } = await setup(10)
+  const batch = await plan()
+  const other = await plan()
+  for (const { name, grams } of batch.ingredients) {
+    await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name, quantity: grams }, 'chef')
+  }
+  await bags(19)
+  const shortageReason = 'One additional bag just arrived'
+  const inventoryRevision = (await store.inventory.read()).revision
+  await store.batches.complete(other.number, 1, 'owner')
+  const after = await store.inventory.read()
+  const schedule = (revision: string) => store.batches.schedule(batch.number, { ...start, shortageReason, inventoryRevision: revision })
+  await expect(schedule(inventoryRevision)).rejects.toMatchObject({ statusCode: 409 })
+  await expect(store.batches.complete(batch.number, 10, 'chef', shortageReason, inventoryRevision)).rejects.toMatchObject({ statusCode: 409 })
+  await expect(store.batches.complete(batch.number, 10, 'chef', shortageReason)).rejects.toMatchObject({ statusCode: 400 })
+  expect(await store.inventory.read()).toEqual(after)
+  expect((await store.batches.read()).plans.find(row => row.number === batch.number)).toEqual(batch)
+  const saved = await schedule(after.revision)
+  expect(await schedule(after.revision)).toEqual(saved)
+  await expect(schedule(inventoryRevision)).rejects.toMatchObject({ statusCode: 409 })
 }, 30_000)

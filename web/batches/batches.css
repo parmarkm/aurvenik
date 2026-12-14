@@ -78,5 +78,8 @@
 
 .waste-photo { display: grid; gap: 8px; }
 .waste-photo img, .waste-photo video { display: block; max-width: 100%; max-height: 220px; object-fit: contain; }
-.waste-entry { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.waste-entry, .request-entry { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
 .waste-entry a { text-decoration: underline; }
+.waste-entry img { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; }
+.waste-queue { scroll-margin-block: 18px; padding-block: 12px; }
+.waste-queue:focus { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 10px; }

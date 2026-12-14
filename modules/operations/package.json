@@ -1,0 +1,6 @@
+{
+  "name": "@aurvenik/operations",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

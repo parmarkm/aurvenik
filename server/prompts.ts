@@ -1,9 +1,7 @@
 import { evaluationId } from '../shared/evaluations'
 import { evaluate } from './assistant/evaluation'
 import { staffRole } from './staff'
-import { allowsTask } from '../shared/tasks'
-import { privatePrompt, staffPrompt } from '../shared/staffPrompt'
-import { DirectoryError } from '../shared/directory'
+import { checkedAnswer, checkRoute, salesReader } from './assistant/promptAccess'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { basketSchema } from '../shared/basket'
@@ -35,12 +33,14 @@ function assistant(app: FastifyInstance, currentAI: Connection, keys: Credential
       const input = schema.safeParse(request.body)
       if (!input.success) return reply.code(400).send({ message: 'Check the request and try again.' })
       const text = (input.data as {prompt?: string}).prompt
-      if (text && privatePrompt(text) && (path || !staffPrompt(text))) {
-        return reply.code(422).send({ message: 'Use Staff or Settings for credentials. Never include passwords or API keys in prompts.' })
+      const route = text ? checkRoute(path, text, staffRole(request)) : {}
+      if (route.invalid) {
+        return reply.code(422).send({ message: 'Use a supported prompt or open the workspace. Keep passwords and API keys out of prompts.' })
       }
       const config = await currentAI()
       if (!config.enabled) throw new ApiFailure('unavailable', 'Enable AI in Settings or continue manually.')
-      const key = config.requiresKey ? await keys.read(config.baseUrl) : undefined
+      if (route.destination) return { task: route.destination }
+      const key = !route.recipe && config.requiresKey ? await keys.read(config.baseUrl) : undefined
       return handle(input.data, config, key, request)
     })
   }
@@ -59,15 +59,8 @@ export function registerPrompts(app: FastifyInstance, store: Operations, current
   prompt('/check', z.strictObject({ id: evaluationId }), ({ id }, config, key) => evaluate(id, config, key))
   prompt('', question, async ({ prompt }, config, key, request) => {
     const role = staffRole(request)
-    const today = () => {
-      if (!allowsTask(role, 'order')) throw new DirectoryError('Only counter staff can read sales.', 403)
-      return store.today()
-    }
-    const answer = await askAssistant(prompt, today, config, key)
-    if ('task' in answer && !allowsTask(role, answer.task)) {
-      throw new DirectoryError('Your account does not have access to this workspace.', 403)
-    }
-    return answer
+    const today = salesReader(role, () => store.today())
+    return checkedAnswer(await askAssistant(prompt, today, config, key), prompt, role)
   })
   prompt('/batch', question, ({ prompt }, config, key) => batchProposal(store, prompt, config, key))
   prompt('/recipe', question, ({ prompt }, config, key) => recipeProposal(store, prompt, config, key))

@@ -1,0 +1,68 @@
+import { useState } from 'react'
+import { Sparkles } from 'lucide-react'
+import { requestedBranding } from '../../shared/brandingPrompt'
+import type { LogoSlot } from '../../shared/branding'
+import type { Section } from '../../shared/settings'
+import { settingsPrompt, type SettingsProposal } from '../../shared/settingsPrompt'
+import { Prompt } from '../Prompt'
+import { useComposer } from '../PromptRoute'
+import type { Preferences } from './useSettings'
+
+export function useBrandReview() {
+  const [receipt, select] = useState(false)
+  const [upload, focus] = useState<{ slot: LogoSlot }>()
+  return { receipt, select, upload, focus }
+}
+
+export type BrandReview = ReturnType<typeof useBrandReview>
+type Props = { prefs: Preferences; section: Section; preview: BrandReview }
+
+const examples = {
+  general: 'Set default order type to Takeaway',
+  receipt: 'Set receipt footer to Thank you',
+  branding: 'Preview thermal receipt',
+}
+
+function apply({ prefs, preview }: Props, request: SettingsProposal) {
+  const { change, values } = prefs
+  if (request.action === 'open') return
+  if (request.task === 'general') return change('general', { ...values.general, ...request.changes })
+  if (request.task === 'receipt') return change('receipt', { ...values.receipt, ...request.changes })
+  if (request.action === 'preview') return preview.select(request.receipt)
+  if (request.action === 'uploadLogo') return preview.focus({ slot: request.slot })
+  change('branding', { ...values.branding, [request.slot]: 'none' })
+}
+
+function useSubmission(props: Props) {
+  const [text, edit] = useState('')
+  const [invalid, warn] = useState(false)
+  function submit(value: string) {
+    const { prefs, section } = props
+    if (prefs.busy) return
+    const request = settingsPrompt(value)
+    if (request?.task === section) return apply(props, request)
+    const preset = section === 'branding' && requestedBranding(value)
+    if (preset) return prefs.change('branding', { ...prefs.values.branding, ...preset })
+    warn(true)
+  }
+  return { value: text, change: (value: string) => { warn(false); edit(value) }, invalid, submit }
+}
+
+export function SettingsRequest(props: Props) {
+  const { section, prefs } = props
+  const [visible, show] = useComposer(section)
+  const { invalid, ...input } = useSubmission(props)
+  if (section === 'ai' || prefs.load !== 'ready') return null
+  const example = examples[section]
+  return <>
+    <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
+      <Sparkles size={17}/>Settings prompt
+    </button>
+    {visible && <div className="order-ai">
+      <Prompt task={section} label="Settings instructions" busy={prefs.busy} placeholder={example}
+        {...input} action="Preview"/>
+      {invalid ? <p role="alert">Try “{example}” in this section.</p>
+        : <p>Review your draft below. Choose Save changes to apply it.</p>}
+    </div>}
+  </>
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Printer } from 'lucide-react'
 import { batchLocations, type BatchPlan } from '../../shared/batches'
 import type { ProductStock } from '../../shared/stock'
-import { approvedWaste } from '../../shared/waste'
+import { approvedWaste, type WasteLocation } from '../../shared/waste'
 import { IngredientCheck } from '../materials/IngredientCheck'
 import { usePermission } from '../StaffGate'
 import { Modal } from '../Modal'
@@ -21,6 +21,7 @@ type Section = typeof sections[number]
 export type TicketTarget = {
   number: number; section?: Section; readyAt?: string; startQuantity?: number
   quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number
+  location?: WasteLocation; pendingOnly?: boolean; cancel?: string; review?: { id: string; action: 'approve' | 'reject' }
 }
 type Props = {
   plan: BatchPlan; target: TicketTarget; today: string; stock?: ProductStock
@@ -72,8 +73,8 @@ function StockActions(props: Props) {
       {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching} dispatch/>}
       {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}/>}
     </>}
-    {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} saved={saved}/>}
-    {active === 'Waste' && <WasteDetails plan={plan} initial={target.waste} refresh={saved}/>}
+    {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} cancelId={target.cancel} saved={saved}/>}
+    {active === 'Waste' && <WasteDetails plan={plan} target={target} refresh={saved}/>}
   </>
 }
 

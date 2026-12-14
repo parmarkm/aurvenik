@@ -1,0 +1,50 @@
+# ASK-004 · Find a workflow and review the same operation
+
+**Outcome** — A staff member can use **Ask AI → Browse prompts by workspace** to prepare an operation available to their role. Selecting a sample only fills the request. Edit the sample to identify a real record, then ask. A review can be corrected or cancelled. The owning screen remains available during an outage.
+
+## What to try
+
+The examples below assume AI is enabled. The new shortcuts use local phrase matching. Exact dates, quantities, names and record numbers come from the operator. A supported read can open a screen or filter an existing list. For other wording the existing classifier and model-backed proposals cover orders, saved orders, sales, menu edits, recipe changes, batch planning and branding. Recognition depends on the configured API and model. No prompt runs SQL.
+
+| Screen or control | Example prompt | What still needs a person |
+| --- | --- | --- |
+| Point of sale → Add a product | Add barcode P000001 | Check the proposed batch and quantity, then apply |
+| Current order → Clear | Clear current order | Confirm discarding the cart or cancel |
+| Held orders → Put back | Put back resumed order | Confirm restoring the original hold |
+| Point of sale → Charge | Review cash checkout | Charge, check prices and confirm the physical cash |
+| Sales → Receipts | List today’s receipts | Choose a receipt or ask for a specific one |
+| Sales → Average order | Show average order value today | Review the trading day and sales |
+| Dashboard → In transit | Show stock in transit | Compare units in transit with received units |
+| Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
+| Recipes → Saved recipe | Show recipe for Pineapple Cake | Check the current weights and yield |
+| Recipes → Packaging | Set packaging for Sourdough Loaf to 1 Bread bag per unit | Review the full list and save the revision |
+| Materials → Delivery | Receive 10 units of Bread bag | Confirm delivery |
+| Materials → Count stock | Count 500 g of Wheat flour because shift check | Check the variance and submit it for review |
+| Materials → Report disposal | Dispose 1 unit of Bread bag because torn | Set aside the stock and submit the report |
+| Materials → Pending reports | Approve packaging Bread bag | An administrator checks the reason and confirms |
+| Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Choose a future time and review any shortage |
+| Batches → Requests | Cancel remaining request #1 for batch 1 | Check the remaining quantity before cancelling |
+| Batches → Waste | Report 1 unit as outlet waste from batch 1 | Supply a reason and photo before submitting |
+| Batches → Waste awaiting review | Approve waste report #1 for batch 1 | An administrator reviews the photo and decides |
+| Night close → Trading period | Show previous night close | Check the period before editing counts |
+| Night close → Counts and cash | Set outlet count for batch 1 to 2 | Complete the physical count and cash, then submit |
+| Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
+| Night close → Sign off | Sign night close | Only the designated second account can sign |
+| Staff → Add account | Create cashier sam | An administrator supplies a password in the form and confirms |
+| Settings → General | Set default order type to Takeaway | Check the draft and save |
+| Settings → Receipt | Set receipt footer to Thank you | Check the text and save |
+| Settings → Branding | Upload secondary logo | Choose the file locally, inspect the preview and save |
+| Settings → AI | Open AI settings | Configure the URL, key and connection in Settings only |
+
+For more examples see the [original model-backed workflows](ask-aurvenik.md), [reviewed counter actions](../10-modules/18-pos/counter-prompts.md) and [inventory trial](../10-modules/08-inventory/production-inputs.md). A prompt cannot attach a file, take a photo, supply credentials, sign for another user, trigger a physical print or declare a payment complete.
+
+## How the architecture holds
+
+- **Scope** — The [operations package](../../modules/operations/index.ts) defines task permissions, input parsers, destination handlers and review policies. [Local registrations](../../shared/operations.ts) pair each feature parser with its task and operation-level permission. Both the server and the examples use these registrations. Model-backed tools keep their existing strict output schemas and tests.
+- **Contract** — Resolve a single typed destination. Check access before opening it. Send the original prompt to the destination once. Resolve records locally and reject ambiguity. Recheck authorization in the business API on confirmation. Passwords, contact settings, connection details and sensitive account prompts stay outside inference. Keep all credentials out of prompts.
+- **Repetition** — Asking twice can show another draft. No prompt records a business change by itself. The same screen handles review and retries, including exact batch reservations and signed material variances. A shortage override is bound to the inventory revision the chef saw. A change in stock requires fresh review.
+- **Stop and evidence** — Run the [registry tests](../../modules/operations/index.test.ts), [permission checks](../../server/assistant/promptAccess.test.ts) and the browser tests for prompt-library, counter-prompts, browse-prompts, stock-prompts, closing-prompts, settings-prompts and inventory. Check role filtering, retained manual drafts, stale results and no writes before confirmation.
+
+## Limits to keep visible
+
+The global prompt box requires enabled AI. A configured system can use these shortcuts during an inference outage. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { BatchPlan } from '../../shared/batches'
-import { materialNeeds, type InventoryBalance, type MaterialNeed } from '../../shared/inventory'
+import { materialNeeds, type InventoryBalance, type InventoryView, type MaterialNeed } from '../../shared/inventory'
 import { materialKey } from '../../shared/materials'
 import { shortageReasonSchema } from '../../shared/productionSchedule'
 import { getInventory } from '../api'
@@ -15,13 +15,13 @@ export function compareMaterials(needs: MaterialNeed[], balances: InventoryBalan
 }
 
 function useAvailability(tracked: boolean) {
-  const [balances, set] = useState<InventoryBalance[]>()
+  const [stock, set] = useState<Pick<InventoryView, 'balances' | 'revision'>>()
   const [failed, fail] = useState(false)
   const [version, bump] = useState(0)
   useEffect(() => {
     if (!tracked) return
     let active = true
-    getInventory().then(data => { if (active) set(data.balances) })
+    getInventory().then(({ balances, revision }) => { if (active) set({ balances, revision }) })
       .catch(() => { if (active) fail(true) })
     return () => { active = false }
   }, [tracked, version])
@@ -30,7 +30,7 @@ function useAvailability(tracked: boolean) {
     fail(false)
     bump(value => value + 1)
   }
-  return { balances, failed, refresh }
+  return { ...stock, failed, refresh }
 }
 
 export function useMaterialCheck(plan: BatchPlan, units: number) {
@@ -50,6 +50,6 @@ export function useMaterialCheck(plan: BatchPlan, units: number) {
   }
   return {
     tracked, rows, failed: stock.failed, refresh, short, ready, reason, change,
-    input: shortageReason ? { shortageReason } : {},
+    input: shortageReason ? { shortageReason, inventoryRevision: stock.revision } : {},
   }
 }

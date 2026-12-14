@@ -89,6 +89,8 @@ importers:
 
   modules/inventory: {}
 
+  modules/operations: {}
+
   modules/staff: {}
 
 packages:

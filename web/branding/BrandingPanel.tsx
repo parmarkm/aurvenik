@@ -1,15 +1,14 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { ImagePlus, RotateCcw, Upload } from 'lucide-react'
 import { defaultBranding, nuArkBranding, readable, type LogoSlot, type Branding } from '../../shared/branding'
 import type { Preferences } from '../settings/useSettings'
-import { usePromptRoute } from '../PromptRoute'
-import { requestedBranding } from '../../shared/brandingPrompt'
+import type { BrandReview } from '../settings/SettingsRequest'
 import { logoUrl } from './logos'
 import { BrandPreview } from './BrandPreview'
 import './editor.css'
 
 type Props = { value: Branding; change: (next: Branding) => void }
-type LogoProps = Props & { slot: LogoSlot; choose: Preferences['chooseLogo'] }
+type LogoProps = Props & { slot: LogoSlot; choose: Preferences['chooseLogo']; upload: BrandReview['upload'] }
 
 function logoPicker(choose: LogoProps['choose'], slot: LogoSlot) {
   return (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -19,7 +18,16 @@ function logoPicker(choose: LogoProps['choose'], slot: LogoSlot) {
   }
 }
 
-function LogoField({ value, change, choose, slot }: LogoProps) {
+function useUploadFocus(slot: LogoSlot, upload: BrandReview['upload']) {
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (upload?.slot === slot) button.current?.focus()
+  }, [upload, slot])
+  return button
+}
+
+function LogoField({ value, change, choose, slot, upload }: LogoProps) {
+  const button = useUploadFocus(slot, upload)
   const input = useRef<HTMLInputElement>(null)
   const logo = logoUrl(value[slot])
   const primary = slot === 'primaryLogo'
@@ -34,7 +42,7 @@ function LogoField({ value, change, choose, slot }: LogoProps) {
       <input type="file" hidden ref={input} aria-label={label} accept="image/png,image/jpeg,image/webp"
         onChange={logoPicker(choose, slot)}/>
       <div className="logo-tools">
-        <button type="button" aria-label={'Upload ' + label.toLowerCase()} onClick={() => input.current?.click()}>
+        <button ref={button} type="button" aria-label={'Upload ' + label.toLowerCase()} onClick={() => input.current?.click()}>
           <Upload size={14}/>{logo ? 'Replace' : 'Upload'}
         </button>
         {logo && <button type="button" aria-label={'Remove ' + label.toLowerCase()}
@@ -90,20 +98,8 @@ function Presets({ change }: Pick<Props, 'change'>) {
   </div>
 }
 
-function useBranding(prefs: Preferences) {
+export function BrandingPanel({ prefs, preview }: { prefs: Preferences; preview: BrandReview }) {
   const fields = { value: prefs.values.branding, change: (next: Branding) => prefs.change('branding', next) }
-  usePromptRoute({
-    task: 'branding',
-    submit(text) {
-      const proposal = requestedBranding(text)
-      if (proposal) fields.change({ ...fields.value, ...proposal })
-    },
-  })
-  return fields
-}
-
-export function BrandingPanel({ prefs }: { prefs: Preferences }) {
-  const fields = useBranding(prefs)
   return <>
     <div className="branding-intro">
       <div><h2>Branding</h2><p>Apply a preset or customise your own. Saved sales keep their original design.</p></div>
@@ -112,14 +108,14 @@ export function BrandingPanel({ prefs }: { prefs: Preferences }) {
     <div className="branding-panel">
       <div className="branding-controls">
         <div>
-          <LogoField {...fields} choose={prefs.chooseLogo} slot="primaryLogo"/>
-          <LogoField {...fields} choose={prefs.chooseLogo} slot="secondaryLogo"/>
+          <LogoField {...fields} choose={prefs.chooseLogo} upload={preview.upload} slot="primaryLogo"/>
+          <LogoField {...fields} choose={prefs.chooseLogo} upload={preview.upload} slot="secondaryLogo"/>
           <p>PNG, JPEG or WebP up to 5 MB each.</p>
         </div>
         <Typography {...fields}/>
         <Palette {...fields}/>
       </div>
-      <BrandPreview values={prefs.values}/>
+      <BrandPreview values={prefs.values} showSlip={preview.receipt} select={preview.select}/>
     </div>
   </>
 }

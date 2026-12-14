@@ -12,3 +12,7 @@
   background: white; border-inline-end: 1px solid var(--line);
 }
 .close-scroll thead th:first-child { background: var(--paper); }
+.close-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.night-close .order-ai { min-width: 0; margin: 0; }
+.night-close .order-ai p { margin-top: 8px; font-size: 14px; }
+.night-close fieldset { min-width: 0; }

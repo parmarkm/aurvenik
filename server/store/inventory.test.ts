@@ -19,8 +19,8 @@ async function fixture() {
   const { read, save } = inventoryStore(db, clock)
   const { receive } = materialsStore(db, clock)
   const delivery = (line: MaterialNeed) => receive({ ...line, operationId: randomUUID() }, 'chef')
-  const use = (batch: number, items: MaterialNeed[], reason?: string, actor = 'chef') =>
-    db.transaction(tx => consume(tx, batch, items, reason, actor, at))
+  const use = (batch: number, items: MaterialNeed[], reason?: string, actor = 'chef', revision?: string) =>
+    db.transaction(tx => consume(tx, batch, items, reason, actor, at, revision))
   return { db, read, save, delivery, use, close: () => client.close() }
 }
 
@@ -66,7 +66,9 @@ test('competing batches cannot silently create a shortage and failures leave no 
     const unchanged = await read()
     await expect(use(3, [{ ...flour, quantity: 20 }, { ...packets, quantity: 5 }], ' ')).rejects.toMatchObject({ statusCode: 409 })
     await expect(read()).resolves.toEqual(unchanged)
-    await use(3, items, 'Delivery received, not entered yet')
+    const accept = () => use(3, items, 'Delivery received, not entered yet', 'chef', unchanged.revision)
+    await accept()
+    await accept()
     const view = await read()
     expect(view.balances[0]).toMatchObject({ used: 900, onHand: -400, available: -400 })
     expect(view.movements[0]).toMatchObject({ reason: 'Delivery received, not entered yet', batch: 3 })

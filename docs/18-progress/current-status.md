@@ -1,3 +1,20 @@
+# v0.1.39 · Reviewed prompts by workspace
+
+**14 December 2026 · Development demo.** Run `pnpm install --frozen-lockfile` and `pnpm dev`. In the app, check the version under **Workspaces**. The cashier starts on **Point of sale**. With AI enabled, **Ask AI → Browse prompts by workspace** lists [supported examples and confirmation requirements](../07-ai/operation-coverage.md) for the current user. The model server selects the default model. Exact registered shortcuts do not need an inference call.
+
+| Version | What to verify in the same local instance |
+| --- | --- |
+| v0.1.36 | [Staff](../00-index/staff-accounts.md) manages up to three active accounts, including the admin. |
+| v0.1.37 | [Dashboard](../10-modules/34-dashboard/DASH-001.md) keeps physical counts separate from sellable and reserved stock. |
+| v0.1.38 | [Materials](../10-modules/08-inventory/production-inputs.md) records usage at production start and tracks stock counts, pending holds and reviewed adjustments. |
+| v0.1.39 | [Counter prompts](../10-modules/18-pos/counter-prompts.md), inventory, waste, close and settings reuse the same review screens. A change to stock invalidates a shortage override awaiting confirmation. |
+
+**Verification** — The build, 1,171 Vitest checks and 135 browser tests passed. A second browser pass covered 20 affected paths after the final authorization and module changes. ESLint reported 28 length warnings and no errors. Vite flagged the main bundle at 584 kB before gzip. Inference used simulated or offline endpoints.
+
+**Upgrade trial** — A disposable database created with v0.1.35 was reopened twice on the new code. A receipt, three bakery units, seven outlet units and 500 g of flour persisted. Retrying the original checkout returned the original receipt and left the sales count at one. No business data or credentials were imported into this workspace.
+
+**Next trial** — Back up your data with the app stopped. Run the [three-person practice shift](../../README.md#follow-one-practice-batch-through-the-shift) in separate browser profiles on one instance. Test the configured LAN model, scanner, camera and system printer on site. Verify opening ingredient counts before relying on balances. Set yields and packaging before planning. The demo still needs multi-year performance testing, physical device checks and backup restoration rehearsal before live use.
+
 # v0.1.38 · Production input accounting
 
 [INV-001 and INV-002](../10-modules/08-inventory/production-inputs.md) connect Recipes, Batches, Materials and Dashboard through the same production transaction. Configure recipe yield and per-unit packaging before planning. Batches already started keep their existing history. The chef can reduce a run or document an exception. Counts and disposal reports require an administrator decision. Signed movements and pending holds explain the difference between available and physical stock.

@@ -1,5 +1,6 @@
 import { useRef, useState, type RefObject } from 'react'
 import { ArrowUp, Barcode, BookOpen, Bookmark, ChefHat, Coffee, CookingPot, Package, Pencil, Sparkles } from 'lucide-react'
+import { PromptLibrary } from './PromptLibrary'
 import { evaluations, type EvaluationId } from '../shared/evaluations'
 import { usePermission, useStaff } from './StaffGate'
 import { allowsTask } from '../shared/tasks'
@@ -47,7 +48,7 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
     input.current?.focus()
     input.current?.scrollIntoView({ block: 'nearest' })
   }
-  return <fieldset disabled={busy} className="ai-examples">
+  return <><fieldset disabled={busy} className="ai-examples">
     <legend>Start with an example</legend>
     <div>{examples.map(([id, Icon]) => {
       const task = id === 'barcode' ? 'menu' : id === 'correct' ? 'order' : id === 'kitchen' ? 'hold' : id
@@ -57,7 +58,7 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
         <Icon size={16}/>{title}
       </button>
     })}</div>
-  </fieldset>
+  </fieldset><PromptLibrary choose={choose} busy={busy}/></>
 }
 
 export function Question({ busy, ask, answered }: Props) {

@@ -151,8 +151,8 @@ export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Da
       recordProduction(db, number, schedule(input, { actor, clock })),
     receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
     dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
-    complete: (number: number, quantity: number, actor = 'local-demo', shortageReason?: string) =>
-      recordProduction(db, number, complete({ quantity, shortageReason }, { actor, clock }, day)),
+    complete: (number: number, quantity: number, actor = 'local-demo', shortageReason?: string, inventoryRevision?: string) =>
+      recordProduction(db, number, complete({ quantity, shortageReason, inventoryRevision }, { actor, clock }, day)),
     read: () => read(db, day),
     save: (input: BatchInput) => save(db, input, day),
   }

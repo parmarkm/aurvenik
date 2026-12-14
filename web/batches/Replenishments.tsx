@@ -23,8 +23,9 @@ export function ReplenishmentQueue({ plans, today, open }: {
   </section>
 }
 
-export function ReplenishmentDetails({ plan, initial, saved }: { plan: BatchPlan; initial?: number; saved: (plan: BatchPlan) => void }) {
-  const canRequest = usePermission('receive')
+type Props = { plan: BatchPlan; initial?: number; cancelId?: string; saved: (plan: BatchPlan) => void }
+
+function useRequestActions({ plan, saved }: Props) {
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const requests = plan.replenishments ?? []
@@ -42,15 +43,24 @@ export function ReplenishmentDetails({ plan, initial, saved }: { plan: BatchPlan
     catch { warn('Could not confirm cancellation. Refresh or retry.') }
     finally { wait(false) }
   }
+  return { busy, error, requests, limit, reload, cancel }
+}
+
+export function ReplenishmentDetails(props: Props) {
+  const { plan, initial, cancelId } = props
+  const canRequest = usePermission('receive')
+  const { busy, error, requests, limit, reload, cancel } = useRequestActions(props)
   return <section className="batch-details">
     <h3>Replenishment requests</h3>
+    {cancelId && <p className="batch-note">Review the remaining units before cancelling. Dispatched stock stays in transit or at the outlet.</p>}
     {!requests.length && !canRequest && <p>No requests from the outlet for this batch.</p>}
-    {requests.map(item => <div key={item.operationId}>
+    {requests.map((item, index) => (!cancelId || item.operationId === cancelId) && <div className="batch-details request-entry" key={item.operationId}>
+      <strong>Request #{index + 1}</strong>
       <span>{item.quantity} requested · {item.sent} dispatched · {item.cancelled ? 'Remaining cancelled' : outstanding(item) + ' pending'}</span>
       {canRequest && outstanding(item) > 0 && <button className="secondary" disabled={busy}
         onClick={() => void cancel(item.operationId)}>Cancel remaining request</button>}
     </div>)}
-    {canRequest && <ReplenishmentForm number={plan.number} limit={limit} initial={initial} onSaved={() => void reload()}/>}
+    {canRequest && !cancelId && <ReplenishmentForm number={plan.number} limit={limit} initial={initial} onSaved={() => void reload()}/>}
     {error && <p role="alert">{error}</p>}
   </section>
 }

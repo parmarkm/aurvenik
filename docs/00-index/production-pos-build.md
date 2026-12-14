@@ -15,6 +15,12 @@ The server owns stock and reservations. Each business action validates and saves
 
 Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
+## Current practice build through v0.1.39
+
+The original steps below are a record of delivery order. The current build adds [individual staff access](staff-accounts.md), a [shared live dashboard](../10-modules/34-dashboard/DASH-001.md), [production material accounting](../10-modules/08-inventory/production-inputs.md) and [reviewed prompts by role](../07-ai/operation-coverage.md). Both terminals must connect to the same Aurvenik instance. Start from **Point of sale** for a cashier or **Batches** for a chef.
+
+**Stock to deduct** uses net material balances. **Compare ingredient receipts** is a separate historical comparison with all deliveries. Use the former for deciding how much to start. Production needs recipe yield to track ingredient usage and per-unit packaging to track bags, labels and boxes. Confirmed usage is kept separately from actual finished output.
+
 ## Dependencies and limits of the first increment
 
 - The existing recipe snapshot captures ingredients but has no recipe yield. Define yield and ingredient stock before deducting materials when production starts. The first output increment can verify finished quantity independently.
@@ -77,10 +83,10 @@ In v0.1.30 the chef opens a saved batch, enters an expected ready date and time 
 
 ### Recipe yield
 
-In v0.1.31 choose a saved recipe and select **Set recipe yield**, or ask “Set recipe yield for Sourdough Loaf to 8 units”. Enter the number of sale units made by the saved ingredient list and review the change before saving. New batch previews scale the ingredients to the planned count and round each requirement up to a whole gram. Saved batches retain the reviewed recipe and yield. Recipes without a yield still show their base quantities. Ingredient availability, packaging requirements and stock deductions are later steps.
+In v0.1.31 choose a saved recipe and select **Set recipe yield**, or ask “Set recipe yield for Sourdough Loaf to 8 units”. Enter the number of sale units made by the saved ingredient list and review the change before saving. New batch previews scale the ingredients to the planned count and round each requirement up to a whole gram. Saved batches retain the reviewed recipe and yield. Recipes without a yield still show their base quantities. The materials ledger added in v0.1.38 uses this yield.
 
 ### Materials receipts
 
 In v0.1.32 the chef records whole grams of ingredients or individual packaging pieces under **Materials**. “Receive 2000 g of Wheat flour” and “Receive 100 units of Bread bags” open the same form for confirmation. The server records the receipt, staff account and time. An unconfirmed receipt can be retried from the same browser tab without doubling the delivery.
 
-A batch with a saved recipe yield has a **Compare ingredient receipts** section. The comparison uses matching material names and cumulative receipts. Physical counts, consumption deductions and packaging requirements per product are still needed to calculate on-hand shortages. The comparison leaves the production decision with the chef.
+A batch with a saved recipe yield has a **Compare ingredient receipts** section. The comparison uses matching material names and cumulative receipts. The later inventory workflow adds physical counts, consumption deductions and packaging requirements for on-hand shortages. The comparison leaves the production decision with the chef.

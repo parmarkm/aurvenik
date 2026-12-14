@@ -1,6 +1,7 @@
 import { AISettingsButton } from '../AISettingsButton'
 import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
+import { menuKey } from '../../shared/products'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import type { Recipe } from '../../shared/recipes'
 import type { MenuState } from '../products/useMenu'
@@ -54,12 +55,18 @@ type View = Props & { book: ReturnType<typeof useBook> }
 
 function Library({ menu, enabled, settings, book }: View) {
   const { ai, cards, current, choose, open } = book
+  function lookup(name: string) {
+    const matches = cards.filter(card => menuKey(card.product.name) === menuKey(name))
+    if (matches.length !== 1) return false
+    choose(matches[0].product.id)
+    return true
+  }
   function proposal(value: Proposal) {
     open(suggested(cards, menu.data.revision, value))
   }
   if (!current) return <p>Add an available menu item before creating a recipe.</p>
   return <>
-    {ai && (enabled ? <RecipePrompt open={proposal}/> : <div className="order-ai setup-ai">
+    {ai && (enabled ? <RecipePrompt open={proposal} lookup={lookup}/> : <div className="order-ai setup-ai">
       <p>Enable AI for recipe suggestions.</p><AISettingsButton open={settings}/>
     </div>)}
     <div className="recipe-layout">

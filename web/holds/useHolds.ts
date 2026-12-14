@@ -1,3 +1,4 @@
+import { counterPrompt } from '../../shared/counterPrompt'
 import { useEffect, useRef, useState } from 'react'
 import { holdKey, type Held } from '../../shared/holds'
 import { ApiError, getHolds, getMenu, discardHold, reviewHold } from '../api'
@@ -28,6 +29,7 @@ function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard' | 'ticket
   }
   async function submit(instructions: string) {
     const id = ++current.current
+    if (counterPrompt(instructions)?.action === 'list') return change('')
     wait(true)
     try {
       const result = await reviewHold(instructions)
