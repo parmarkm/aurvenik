@@ -1,3 +1,5 @@
+import { inventoryPrompt } from '../../shared/inventory'
+import { packagingPrompt } from '../../shared/packaging'
 import { dashboardPrompt } from '../../shared/dashboard'
 import { staffPrompt, privatePrompt } from '../../shared/staffPrompt'
 import { batchAction } from '../../shared/batchAction'
@@ -147,7 +149,8 @@ export async function askAssistant(
   if (privatePrompt(prompt)) throw unsupported()
   if (dashboardPrompt(prompt)) return { task: 'dashboard' }
   if (materialReceiptPrompt(prompt)) return { task: 'materials' }
-  if (requestedRecipeYield(prompt)) return { task: 'recipe' }
+  if (inventoryPrompt(prompt)) return { task: 'inventory' }
+  if (packagingPrompt(prompt) || requestedRecipeYield(prompt)) return { task: 'recipe' }
   if (productionSchedulePrompt(prompt) || batchAction(prompt)) return { task: 'batch' }
   if (/^(?:open night close|start (?:the )?night close|review (?:the )?night close|sign (?:the )?night close)[.!]?$/i.test(prompt.trim())) return { task: 'closing' }
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')

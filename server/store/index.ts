@@ -1,3 +1,4 @@
+import { createInventory, inventoryStore } from './inventory'
 import { dashboardStore } from './dashboard'
 import { createDirectory, directoryStore } from './staffDirectory'
 import { createMaterials, materialsStore } from './materials'
@@ -128,6 +129,7 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createSales)
   await db.execute(createDirectory)
   await db.execute(createMaterials)
+  await db.execute(createInventory)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
   await db.execute(createSettings)
@@ -154,6 +156,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     directory: directoryStore(db, clock),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),
+    inventory: inventoryStore(db, clock),
     materials: materialsStore(db, clock),
     logos: logoStore(db),
     menu: menuStore(db),

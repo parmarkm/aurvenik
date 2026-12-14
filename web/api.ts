@@ -1,3 +1,4 @@
+import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
 import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
 import type { ProductionScheduleInput } from '../shared/productionSchedule'
@@ -8,7 +9,7 @@ import type { BatchAllocation, StockChange } from '../shared/stock'
 import type { Directory, DirectoryInput } from '../shared/directory'
 import type { StaffSession } from '../shared/staff'
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
-import type { BatchBook, BatchPlan, BatchInput, OutletReceiptInput } from '../shared/batches'
+import type { BatchBook, BatchPlan, BatchInput, BatchOutputInput, OutletReceiptInput } from '../shared/batches'
 import type { Recipe, RecipeEdit } from '../shared/recipes'
 import type { KitchenTicket } from '../shared/kitchen'
 import type { Held, HoldClaim, HoldInput } from '../shared/holds'
@@ -40,6 +41,11 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
   return data
 }
 
+export const getInventory = () => request<InventoryView>('/api/inventory')
+export async function saveInventory(input: InventoryInput) {
+  await request<InventoryReview>('/api/inventory', input, 'PUT')
+  return getInventory()
+}
 export const getDashboard = () => request<DashboardData>('/api/dashboard')
 export const getDirectory = () => request<Directory & { managedExternally: boolean }>('/api/staff')
 export const saveAccount = (input: DirectoryInput) => request<Directory>('/api/staff', input, 'PUT')
@@ -99,8 +105,8 @@ export const dispatchBatch = (number: number, input: OutletReceiptInput) =>
   request<BatchPlan>('/api/batches/' + number + '/dispatches', input, 'PUT')
 export const receiveBatch = (number: number, receipt: OutletReceiptInput) =>
   request<BatchPlan>('/api/batches/' + number + '/receipts', receipt, 'PUT')
-export const saveBatchOutput = (number: number, quantity: number) =>
-  request<BatchPlan>('/api/batches/' + number + '/output', { quantity }, 'PUT')
+export const saveBatchOutput = (number: number, input: BatchOutputInput) =>
+  request<BatchPlan>('/api/batches/' + number + '/output', input, 'PUT')
 export const saveBatch = (input: BatchInput) => request<BatchPlan>('/api/batches', input, 'PUT')
 export const reviewBatch = (prompt: string) =>
   request<Omit<BatchInput, 'operationId'>>('/api/assistant/batch', { prompt }, 'POST', inferenceTimeout)

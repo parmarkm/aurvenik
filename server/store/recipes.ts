@@ -15,6 +15,7 @@ const versions = pgTable('counter_recipe_history', {
   productId: text('product_id').notNull(),
   revision: integer('revision').notNull(),
   yieldUnits: integer('yield_units'),
+  packaging: jsonb('packaging').$type<NonNullable<Recipe['packaging']>>(),
   ingredients: jsonb('ingredients').$type<Recipe['ingredients']>().notNull(),
 })
 
@@ -59,13 +60,14 @@ export async function createRecipes(db: PgliteDatabase) {
     )
   `)
   await db.execute(sql`ALTER TABLE counter_recipe_history ADD COLUMN IF NOT EXISTS yield_units integer CHECK (yield_units BETWEEN 1 AND 999)`)
+  await db.execute(sql`ALTER TABLE counter_recipe_history ADD COLUMN IF NOT EXISTS packaging jsonb`)
   const menu = await readMenu(db)
   await seed(db, menu, cake, 'Pineapple Cake')
   await seed(db, menu, bread, 'Sourdough Loaf')
 }
 
-function recipe({ productId, revision, ingredients, yieldUnits }: typeof versions.$inferSelect): Recipe {
-  return { productId, revision, ingredients, ...(yieldUnits === null ? {} : { yieldUnits }) }
+function recipe({ productId, revision, ingredients, yieldUnits, packaging }: typeof versions.$inferSelect): Recipe {
+  return { productId, revision, ingredients, ...(yieldUnits && { yieldUnits }), ...(packaging && { packaging }) }
 }
 
 export async function readRecipe(db: Pick<PgliteDatabase, 'select'>, productId: string) {
@@ -98,11 +100,14 @@ function nextVersion(edit: RecipeEdit, current?: Recipe): Recipe {
   if (change.action === 'yield' && current) {
     return { ...current, revision: edit.revision + 1, yieldUnits: change.units }
   }
+  if (change.action === 'packaging' && current) {
+    return { ...current, revision: edit.revision + 1, packaging: change.packaging }
+  }
   const ingredients = change.action === 'create'
     ? change.ingredients.map(line => ({ ...line, id: randomUUID() }))
     : (current?.ingredients ?? []).map(line => change.action === 'set' && line.id === change.ingredientId
       ? setIngredientMass(line, change.grams) : line)
-  return { productId, ingredients, revision: edit.revision + 1, ...(current?.yieldUnits ? { yieldUnits: current.yieldUnits } : {}) }
+  return { ...current, productId, ingredients, revision: edit.revision + 1 }
 }
 
 function replay(prior: typeof versions.$inferSelect, fingerprint: string) {
@@ -112,7 +117,7 @@ function replay(prior: typeof versions.$inferSelect, fingerprint: string) {
 
 async function save(db: PgliteDatabase, input: RecipeEdit) {
   const parsed = recipeEditSchema.safeParse(input)
-  if (!parsed.success) throw new RecipeError('Check the ingredient names and quantities in grams.', 400)
+  if (!parsed.success) throw new RecipeError('Check recipe names and quantities.', 400)
   const edit = parsed.data
   const { operationId } = edit
   const fingerprint = createHash('sha256').update(JSON.stringify(edit)).digest('hex')

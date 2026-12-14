@@ -25,7 +25,7 @@ export function registerDashboard(app: FastifyInstance, dashboard: ReturnType<ty
   const streams = new Set<ServerResponse>()
   app.get('/api/dashboard', request => {
     const role = staffRole(request)
-    return dashboard.read(!role || hasStaffPermission(role, 'counter'))
+    return dashboard.read(!role || hasStaffPermission(role, 'counter'), !role || hasStaffPermission(role, 'production'))
   })
   app.get('/api/dashboard/events', (_request, reply) => {
     reply.hijack()

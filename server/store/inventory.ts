@@ -1,0 +1,108 @@
+import { createHash } from 'node:crypto'
+import { asc, eq, sql } from 'drizzle-orm'
+import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import {
+  inventorySchema, type InventoryInput, type InventoryMovement, type InventoryReview,
+  type InventoryView, type MaterialNeed,
+} from '../../shared/inventory'
+import { MaterialError } from '../../shared/materials'
+import { balances, delivery, identity } from './inventoryBalances'
+import { reviewEffect } from './inventoryReview'
+import { readReceipts } from './materials'
+
+type Effect = { movements: InventoryMovement[]; review?: InventoryReview }
+type Reader = Pick<PgliteDatabase, 'select'>
+type Writer = Pick<PgliteDatabase, 'select' | 'insert'>
+
+const entries = pgTable('production_inventory_entries', {
+  sequence: serial().primaryKey(),
+  id: text().unique().notNull(),
+  actor: text().notNull(),
+  fingerprint: text().notNull(),
+  effect: jsonb().$type<Effect>().notNull(),
+})
+
+export const createInventory = sql`
+  CREATE TABLE IF NOT EXISTS production_inventory_entries (
+    sequence serial PRIMARY KEY, id text NOT NULL UNIQUE, actor text NOT NULL,
+    fingerprint text NOT NULL, effect jsonb NOT NULL
+  )
+`
+
+function hash(value: unknown) {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
+}
+
+export async function readInventory(tx: Reader): Promise<InventoryView> {
+  const receipts = await readReceipts(tx)
+  const rows = await tx.select().from(entries).orderBy(asc(entries.sequence))
+  const reports = new Map<string, InventoryReview>()
+  const movements = receipts.map(delivery)
+  for (const { effect: { review, movements: changes } } of rows) {
+    if (review) reports.set(review.operationId, review)
+    movements.push(...changes)
+  }
+  const revision = hash([receipts.map(row => row.operationId), rows.map(row => row.id)])
+  const reviews = [...reports.values()].reverse()
+  const stock = balances(movements, reviews)
+  movements.reverse().sort((a, b) => b.at.localeCompare(a.at))
+  return { revision, balances: stock, movements, reviews }
+}
+
+async function replay(tx: Reader, id: string, actor: string, fingerprint: string) {
+  const [prior] = await tx.select().from(entries).where(eq(entries.id, id))
+  if (prior && (prior.actor !== actor || prior.fingerprint !== fingerprint)) {
+    throw new MaterialError('This stock operation was already used for a different request.', 409)
+  }
+  return prior?.effect
+}
+
+async function save(db: PgliteDatabase, command: InventoryInput, actor: string, clock: () => Date) {
+  const parsed = inventorySchema.safeParse(command)
+  if (!parsed.success) throw new MaterialError('Check the inventory report or decision.', 400)
+  const input = parsed.data
+  const id = input.operationId
+  const fingerprint = hash(input)
+  return db.transaction(async tx => {
+    // Immutable effects preserve the original report even after an admin reviews it.
+    const prior = await replay(tx, id, actor, fingerprint)
+    if (prior?.review) return prior.review
+    const view = await readInventory(tx)
+    if (view.revision !== input.revision) throw new MaterialError('Stock changed. Refresh inventory and review again.', 409)
+    const effect = reviewEffect(view, input, actor, clock().toISOString())
+    await tx.insert(entries).values({ id, actor, fingerprint, effect })
+    return effect.review
+  })
+}
+
+function usage(view: InventoryView, needs: MaterialNeed[], batch: number, reason: string | undefined, actor: string, at: string) {
+  const available = new Map(view.balances.map(row => [identity(row), row.available]))
+  return needs.map(({ kind, name, quantity }): InventoryMovement => {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new MaterialError('Invalid production quantity.', 400)
+    const key = identity({ kind, name })
+    const remaining = (available.get(key) ?? 0) - quantity
+    if (remaining < 0 && !reason) throw new MaterialError('Insufficient ' + name + '. Review stock and record a reason to proceed.', 409)
+    available.set(key, remaining)
+    return { type: 'use', kind, name, quantity: -quantity, actor, at, batch, ...(reason ? { reason } : {}) }
+  })
+}
+
+// Called inside the same transaction that first puts the batch into production.
+export async function consume(
+  tx: Writer, batch: number, requirements: MaterialNeed[], reason: string | undefined, actor: string, at: string,
+) {
+  const id = 'batch:' + batch
+  const note = reason?.trim()
+  const fingerprint = hash([requirements.map(line => [line.kind, line.name, line.quantity]), note])
+  if (await replay(tx, id, actor, fingerprint)) return
+  const movements = usage(await readInventory(tx), requirements, batch, note, actor, at)
+  await tx.insert(entries).values({ id, actor, fingerprint, effect: { movements } })
+}
+
+export function inventoryStore(db: PgliteDatabase, clock: () => Date) {
+  return {
+    read: () => db.transaction(readInventory),
+    save: (input: InventoryInput, actor: string) => save(db, input, actor, clock),
+  }
+}

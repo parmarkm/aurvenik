@@ -1,4 +1,4 @@
-import type { ProductionSchedule } from './productionSchedule'
+import { shortageReasonSchema, type ProductionSchedule } from './productionSchedule'
 import type { WasteRecord } from './waste'
 import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
@@ -21,12 +21,14 @@ export const batchInputSchema = z.strictObject({
 })
 
 export type BatchInput = z.infer<typeof batchInputSchema>
-export const batchOutputSchema = z.strictObject({
+const unitCountSchema = z.strictObject({
   quantity: z.int().min(1).max(999),
 })
-export type BatchOutput = { quantity: number; manufactured: string; expiry: string }
+export const batchOutputSchema = unitCountSchema.extend({ shortageReason: shortageReasonSchema.optional() })
+export type BatchOutputInput = z.infer<typeof batchOutputSchema>
+export type BatchOutput = BatchOutputInput & { manufactured: string; expiry: string }
 
-export const outletReceiptSchema = batchOutputSchema.extend({ operationId: z.uuid() })
+export const outletReceiptSchema = unitCountSchema.extend({ operationId: z.uuid() })
 export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
 export type OutletReceipt = OutletReceiptInput & { receivedAt: string; fromDispatch?: true }
 export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string; requests?: ReplenishmentLink[] }
@@ -48,6 +50,8 @@ export type BatchPlan = BatchInput & {
   name: string
   ingredients: Recipe['ingredients']
   yieldUnits?: number
+  packaging?: Recipe['packaging']
+  materialUse?: { quantity: number; at: string; actor: string }
   expiry: string
   waste?: WasteRecord[]
   replenishments?: Replenishment[]

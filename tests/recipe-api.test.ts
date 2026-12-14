@@ -57,3 +57,23 @@ it('checks the write envelope before attempting to store any revision', async ()
   expect((await app.inject({ ...save, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
   expect(recipes.save).not.toHaveBeenCalled()
 })
+
+it('reviews packaging locally and keeps other materials when updating a line', async () => {
+  const { app, recipes } = counter()
+  const box = { name: 'Cake box', units: 1 }
+  const label = { name: 'Label', units: 1 }
+  recipes.list.mockResolvedValue([{ ...recipe, packaging: [box, label] }])
+  function reviewPackaging(prompt: string) {
+    return app.inject({ ...ask, payload: { prompt } })
+  }
+  const update = await reviewPackaging('Set packaging for Pineapple Cake to 2 label per unit')
+  expect(update.json()).toEqual({ ...proposal, change: { action: 'packaging', packaging: [box, { ...label, units: 2 }] } })
+  const remove = await reviewPackaging('Remove Label from packaging for Pineapple Cake')
+  expect(remove.json()).toEqual({ ...proposal, change: { action: 'packaging', packaging: [box] } })
+  const clear = await reviewPackaging('Remove packaging for Pineapple Cake')
+  expect(clear.json()).toEqual({ ...proposal, change: { action: 'packaging', packaging: [] } })
+  expect((await reviewPackaging('Remove Unknown from packaging for Pineapple Cake')).statusCode).toBe(400)
+  expect((await reviewPackaging('Set packaging for Pineapple Cake to 0 Cake box per unit')).statusCode).toBe(400)
+  expect(fetch).not.toHaveBeenCalled()
+  expect(recipes.save).not.toHaveBeenCalled()
+})

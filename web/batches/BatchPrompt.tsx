@@ -41,7 +41,7 @@ function lookupPlan(text: string, props: Props, access: Access, warn: (message: 
   } else if ((requested?.action === 'receive' || requested?.action === 'request') && !access.receive) {
     warn('Only outlet receiving staff can receive or request stock.')
   } else {
-    const error = props.lookup(requested ? actionTarget(requested) : { number, readyAt: schedule?.expectedReadyAt })
+    const error = props.lookup(requested ? actionTarget(requested) : { number, readyAt: schedule?.expectedReadyAt, startQuantity: schedule?.startQuantity })
     if (error) warn(error)
   }
   return true

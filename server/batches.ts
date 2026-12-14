@@ -1,3 +1,4 @@
+import { staffActor } from './staff'
 import { productionScheduleSchema } from '../shared/productionSchedule'
 import type { FastifyInstance } from 'fastify'
 import { BatchError, batchInputSchema, batchOutputSchema, outletReceiptSchema, type BatchInput } from '../shared/batches'
@@ -9,28 +10,32 @@ type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu' | 
 
 export function registerBatches(app: FastifyInstance, batches: Storage['batches']) {
   app.get('/api/batches', async () => batches.read())
-  app.put<{ Params: { number: string } }>('/api/batches/:number/output', async request => {
-    const number = Number(request.params.number)
-    const output = batchOutputSchema.safeParse(request.body)
-    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !output.success) {
-      throw new BatchError('Check the batch number and actual output.', 400)
-    }
-    return batches.complete(number, output.data.quantity)
-  })
-  app.put<{ Params: { number: string } }>('/api/batches/:number/production', async request => {
-    const number = Number(request.params.number)
-    const input = productionScheduleSchema.safeParse(request.body)
-    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !input.success) {
-      throw new BatchError('Check the batch number and expected ready time.', 400)
-    }
-    return batches.schedule(number, input.data)
-  })
+  registerProduction(app, batches)
   registerMovement(app, 'receipts', batches.receive)
   registerMovement(app, 'dispatches', batches.dispatch)
   app.put('/api/batches', async request => {
     const input = batchInputSchema.safeParse(request.body)
     if (!input.success) throw new BatchError('Check the product, packet count and dates.', 400)
     return batches.save(input.data)
+  })
+}
+
+function registerProduction(app: FastifyInstance, batches: Storage['batches']) {
+  app.put<{ Params: { number: string } }>('/api/batches/:number/output', async request => {
+    const number = Number(request.params.number)
+    const output = batchOutputSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !output.success) {
+      throw new BatchError('Check the batch number, actual output and shortage reason.', 400)
+    }
+    return batches.complete(number, output.data.quantity, staffActor(request), output.data.shortageReason)
+  })
+  app.put<{ Params: { number: string } }>('/api/batches/:number/production', async request => {
+    const number = Number(request.params.number)
+    const input = productionScheduleSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !input.success) {
+      throw new BatchError('Check the batch number, ready time, start quantity and shortage reason.', 400)
+    }
+    return batches.schedule(number, input.data, staffActor(request))
   })
 }
 

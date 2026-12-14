@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
+import { PackagingFields } from './Packaging'
 import type { Fields } from './draft'
 
 type Inputs = Extract<Fields['draft'], { action: 'create' }>['lines']
@@ -23,6 +24,7 @@ function CreateLines({ lines, set }: { lines: Inputs; set: (lines: Inputs) => vo
 }
 
 export function Ingredients({ draft, update }: Fields) {
+  if (draft.action === 'packaging') return <PackagingFields lines={draft.lines} set={lines => update({ ...draft, lines })}/>
   if (draft.action === 'yield') return <label>Finished units per recipe
     <input autoFocus inputMode="numeric" value={draft.units} onChange={event => update({ ...draft, units: event.target.value })}/>
   </label>

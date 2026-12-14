@@ -87,6 +87,8 @@ importers:
 
   modules/dashboard: {}
 
+  modules/inventory: {}
+
   modules/staff: {}
 
 packages:

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Printer } from 'lucide-react'
 import { batchLocations, type BatchPlan } from '../../shared/batches'
 import type { ProductStock } from '../../shared/stock'
@@ -18,7 +19,7 @@ import './ticket.css'
 const sections = ['Transfers', 'Requests', 'Waste'] as const
 type Section = typeof sections[number]
 export type TicketTarget = {
-  number: number; section?: Section; readyAt?: string
+  number: number; section?: Section; readyAt?: string; startQuantity?: number
   quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number
 }
 type Props = {
@@ -28,11 +29,20 @@ type Props = {
 
 function Production({ plan, target, saved }: Props) {
   const produce = usePermission('production')
+  const [direct, set] = useState(!!target.quantity)
+  const [pending, lock] = useState(false)
   return <>
-    <ProductionStatus plan={plan} suggested={target.readyAt} saved={saved} editable={produce}/>
+    {produce && !plan.production && <div className="batch-sections" role="group" aria-label="Production actions">
+      <button disabled={pending} aria-pressed={!direct} onClick={() => set(false)}>Start</button>
+      <button disabled={pending} aria-pressed={direct} onClick={() => set(true)}>Record output</button>
+    </div>}
+    {(!direct || plan.production || !produce) &&
+      <ProductionStatus plan={plan} suggested={target.readyAt} startQuantity={target.startQuantity}
+        saved={saved} editable={produce} busy={pending} lock={lock}/>}
+    {produce && (direct || plan.production) &&
+      <BatchOutputForm plan={plan} saved={saved} initial={target.quantity} busy={pending} lock={lock}/>}
     {produce && plan.yieldUnits && <IngredientCheck plan={plan} yieldUnits={plan.yieldUnits}/>}
-    {produce ? <BatchOutputForm plan={plan} saved={saved} initial={target.quantity}/>
-      : <p>Transfers become available when the chef confirms actual output.</p>}
+    {!produce && <p>Transfers become available when the chef confirms actual output.</p>}
   </>
 }
 

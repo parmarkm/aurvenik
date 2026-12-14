@@ -1,0 +1,51 @@
+import type { InventoryBalance, InventoryMovement, InventoryReview, MaterialNeed } from '../../shared/inventory'
+import { materialKey, type MaterialReceipt } from '../../shared/materials'
+
+type Material = Pick<MaterialNeed, 'kind' | 'name'>
+
+export function identity({ kind, name }: Material) {
+  return kind + ':' + materialKey(name)
+}
+
+export function delivery({ kind, name, quantity, receivedAt, receivedBy }: MaterialReceipt): InventoryMovement {
+  return { kind, name, quantity, type: 'receipt', actor: receivedBy, at: receivedAt }
+}
+
+function opening({ kind, name }: Material): InventoryBalance {
+  return {
+    kind, name, key: materialKey(name), received: 0, used: 0, adjusted: 0, disposed: 0,
+    pending: 0, onHand: 0, available: 0,
+  }
+}
+
+function apply(row: InventoryBalance, { type, quantity }: InventoryMovement) {
+  if (type === 'receipt') row.received += quantity
+  if (type === 'use') row.used -= quantity
+  if (type === 'disposal') row.disposed -= quantity
+  if (type === 'adjustment') row.adjusted += quantity
+  row.onHand += quantity
+  row.available += quantity
+}
+
+function hold(row: InventoryBalance, review: InventoryReview) {
+  // A reported loss is unavailable even while an admin investigates the discrepancy.
+  const missing = Math.max(0, review.expected - review.quantity)
+  const quantity = review.action === 'dispose' ? review.quantity : missing
+  row.pending += quantity
+  row.available -= quantity
+}
+
+export function balances(movements: InventoryMovement[], reviews: InventoryReview[]) {
+  const rows = new Map<string, InventoryBalance>()
+  for (const movement of movements) {
+    const key = identity(movement)
+    const row = rows.get(key) ?? opening(movement)
+    apply(row, movement)
+    rows.set(key, row)
+  }
+  for (const review of reviews) {
+    const row = rows.get(identity(review))
+    if (row && review.status === 'pending') hold(row, review)
+  }
+  return [...rows.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name))
+}

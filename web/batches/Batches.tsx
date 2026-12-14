@@ -108,6 +108,8 @@ function useTicket({ book, refresh: reload }: Controls) {
       return 'The chef must confirm actual output before stock can move or be reported as waste.'
     }
     if (plan.output && (next.quantity || next.readyAt)) return 'The chef already confirmed output for this batch.'
+    if (next.startQuantity && plan.production) return 'This batch has already started. Only its ready time can change.'
+    if (next.startQuantity && next.startQuantity > plan.quantity) return 'Start no more than the planned quantity.'
     view(next)
   }
   function refresh() {

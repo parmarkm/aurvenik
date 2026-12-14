@@ -10,7 +10,7 @@ type Props = { plans: BatchPlan[]; open: (plan: BatchPlan) => void }
 
 function PlanRow({ plan, open }: { plan: BatchPlan; open: () => void }) {
   const { transit } = batchLocations(plan)
-  const units = plan.output?.quantity ?? plan.quantity
+  const units = plan.output?.quantity ?? plan.production?.startQuantity ?? plan.quantity
   return <button className="batch-row" onClick={open} aria-label={'View ' + planNumber(plan.number)}>
     <Photo id={plan.productId} name={plan.name}/>
     <span className="batch-title"><b>{plan.name}</b>

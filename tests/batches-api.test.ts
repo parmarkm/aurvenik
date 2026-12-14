@@ -84,5 +84,5 @@ it('validates the ready time and writes only through the production endpoint', a
   expect((await app.inject({ ...schedule, payload: { ...payload, revision: -1 } })).statusCode).toBe(400)
   expect(store.batches.schedule).not.toHaveBeenCalled()
   expect((await app.inject({ ...schedule, payload })).json()).toEqual(plan)
-  expect(store.batches.schedule).toHaveBeenCalledExactlyOnceWith(1, payload)
+  expect(store.batches.schedule).toHaveBeenCalledExactlyOnceWith(1, payload, 'local-demo')
 })

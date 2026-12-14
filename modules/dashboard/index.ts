@@ -24,6 +24,7 @@ export type DashboardData = {
   today: string
   day: string
   cutoff: string
+  materials?: { shortages: number; pending: number }
   sales?: { total: number; count: number; units: number }
   batches: DashboardBatch[]
 }

@@ -1,40 +1,71 @@
 import { useState, type FormEvent } from 'react'
 import type { BatchPlan } from '../../shared/batches'
-import { readyTimeSchema } from '../../shared/productionSchedule'
-import { saveProductionSchedule } from '../api'
+import { productionScheduleSchema } from '../../shared/productionSchedule'
+import { ApiError, saveProductionSchedule } from '../api'
 import { businessDate, time } from '../format'
+import { MaterialCheck } from './MaterialCheck'
+import { useMaterialCheck } from './useMaterialCheck'
 
 function istInput(value?: string) {
   if (!value) return ''
   return new Date(Date.parse(value) + 330 * 60_000).toISOString().slice(0, 16)
 }
 
-type Props = { plan: BatchPlan; suggested?: string; editable: boolean; saved: (plan: BatchPlan) => void }
+type Props = {
+  plan: BatchPlan; suggested?: string; startQuantity?: number; editable: boolean; busy: boolean; lock: (value: boolean) => void; saved: (plan: BatchPlan) => void
+}
 
-function ScheduleForm({ plan, suggested, saved }: Props) {
+function useSchedule({ plan, suggested, startQuantity }: Props) {
   const [ready, setReady] = useState(() => istInput(suggested ?? plan.production?.expectedReadyAt))
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const expectedReadyAt = ready + '+05:30'
-  const valid = readyTimeSchema.safeParse(expectedReadyAt).success
+  const [units, setUnits] = useState(String(startQuantity ?? plan.quantity))
+  const check = useMaterialCheck(plan, Number(units))
+  const parsed = productionScheduleSchema.safeParse({
+    expectedReadyAt: ready + '+05:30', revision: plan.production?.revision ?? 0,
+    ...(plan.production || Number(units) === plan.quantity ? {} : { startQuantity: Number(units) }),
+    ...check.input,
+  })
+  const input = parsed.success && check.ready && Number(units) <= plan.quantity ? parsed.data : undefined
+  function change(value: string) {
+    check.change('')
+    setUnits(value)
+  }
+  return { ready, setReady, units, change, check, input }
+}
 
+function useScheduleSave(props: Props) {
+  const state = useSchedule(props)
+  const { busy } = props
+  const [error, setError] = useState('')
   async function confirm(event: FormEvent) {
     event.preventDefault()
-    if (!valid || busy) return
-    setBusy(true)
+    if (!state.input || busy) return
+    props.lock(true)
     setError('')
     try {
-      saved(await saveProductionSchedule(plan.number, { expectedReadyAt, revision: plan.production?.revision ?? 0 }))
+      props.saved(await saveProductionSchedule(props.plan.number, state.input))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not save production status.')
-    } finally { setBusy(false) }
+      if (cause instanceof ApiError && cause.status === 409) state.check.refresh()
+      setError(cause instanceof ApiError ? cause.message : 'Could not save production status. Retry without changing the details.')
+    } finally { props.lock(false) }
   }
+  return { ...state, busy, error, confirm }
+}
 
+function ScheduleForm(props: Props) {
+  const { plan } = props
+  const { ready, setReady, units, change, check, input, busy, error, confirm } = useScheduleSave(props)
+  const remaining = plan.quantity - Number(units)
   return <form className="batch-details" onSubmit={confirm}>
+    {!plan.production && <label>Units to start
+      <input required type="number" min="1" max={plan.quantity} value={units} disabled={busy}
+        onChange={event => change(event.target.value)}/>
+    </label>}
+    {remaining > 0 && remaining < plan.quantity && <p>Plan the remaining {remaining} units separately.</p>}
     <label>Expected ready time (IST)
-      <input required type="datetime-local" value={ready} onChange={event => setReady(event.target.value)} />
+      <input required type="datetime-local" value={ready} disabled={busy} onChange={event => setReady(event.target.value)} />
     </label>
-    <button className="secondary" disabled={!valid || busy}>{plan.production ? 'Update ready time' : 'Start production'}</button>
+    <MaterialCheck check={check} busy={busy}/>
+    <button className="secondary" disabled={!input || busy}>{plan.production ? 'Update ready time' : 'Start production'}</button>
     {error && <p role="alert">{error}</p>}
   </form>
 }
@@ -46,6 +77,10 @@ export function ProductionStatus(props: Props) {
     <p>{plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}
       {!plan.output && ready && <> · Expected {businessDate(ready)}, {time(ready)}</>}
     </p>
+    {plan.production && <p className="batch-note">
+      {plan.materialUse ? 'Stock deducted for ' + plan.materialUse.quantity + ' units. Output won’t deduct it again.'
+        : 'No material deductions recorded for this start.'}
+    </p>}
     {editable && !plan.output && <ScheduleForm {...props}/>}
   </section>
 }

@@ -1,6 +1,43 @@
 .material-receipt > button { justify-self: start; }
 .material-receipt + .workspace-status { margin-top: 12px; }
-.materials-table td:last-child { white-space: nowrap; }
-.materials-table th { overflow-wrap: anywhere; }
 .ingredient-check { margin-block: .8rem; }
 .ingredient-check p, .ingredient-check ul { margin-top: 10px; }
+
+.material-stock { min-width: 0; margin-top: 8px; scroll-margin: 20px; }
+.material-stock .order-ai { margin: 0; }
+.material-stock .order-ai > p { margin-top: 8px; font-size: 14px; }
+.material-line, .material-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.material-line { justify-content: space-between; }
+.material-tools button:is(.primary, .secondary) { min-height: 44px; padding: 9px 14px; font-size: 14px; }
+.material-tools button[aria-pressed="true"] { color: var(--green); border-color: var(--focus); background: var(--mint); }
+.material-tools button:disabled { color: var(--subtle); opacity: .65; }
+.material-record, .material-balance, .material-stock { overflow-wrap: anywhere; }
+.material-balance { display: grid; gap: 12px; padding: 18px 0; }
+.material-balance, .material-history li, .material-pending article { border-top: 1px solid var(--line); }
+.material-balance:last-child, .material-pending article:last-child { padding-bottom: 0; }
+.material-available {
+  padding: 6px 12px; border-radius: 20px; background: var(--mint);
+  color: var(--green); font-weight: 680; font-size: 15px;
+}
+.material-available[data-short="true"] { color: var(--warning-ink); background: var(--warning-paper); }
+.material-figures {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 8px;
+  font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.material-figures dt, .material-record p, .material-balance .material-line p { font-size: 14px; color: var(--subtle); }
+.material-figures dd { font-weight: 620; }
+.material-actions { flex-wrap: wrap; }
+.material-record { display: grid; gap: 4px; }
+.material-history .material-tools { margin-block: 16px; }
+.material-history li, .material-pending article { padding-block: 14px; }
+.material-history .material-line b { color: var(--green); }
+
+@media (max-width: 860px) {
+  .material-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .material-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .material-tools { gap: 6px; }
+  .material-tools button:is(.primary, .secondary) { padding-inline: 10px; }
+  .material-actions button { min-width: 100%; }
+}

@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.37 counter demo
+# Aurvenik · v0.1.38 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -26,13 +26,13 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
 | Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
-| Record ingredient or packaging deliveries | **Workspaces → Materials** |
+| Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
 | Check counts, cash or sign a close | **Workspaces → Night close** |
 | Edit products, prices and retail barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png)
 
 ## Try the first sale
 
@@ -86,7 +86,7 @@ Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **R
 
 ## Plan a batch of bread
 
-For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield, the plan shows one recipe. **Materials** records cumulative deliveries. Check physical supplies separately.
+For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield the plan shows one recipe and flags that ingredient usage is untracked. Packaging is specified per finished item. **Materials** tracks deliveries, use, counts and disposal. See [material accounting](docs/10-modules/08-inventory/production-inputs.md) for a trial with weighed ingredients and bags.
 
 Open **Workspaces → Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits.
 
@@ -96,7 +96,7 @@ Select a saved plan or ask “Print batch plan #0001”. Check the internal barc
 
 On a fresh practice database, use the sample bread above. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
 
-1. **Chef** — Open the saved plan. Set the expected ready time, choose **Start production**, then **Confirm output** with 10 actual units. The barcode identifies the batch.
+1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, then **Confirm output** with 10 actual units. The barcode identifies the batch.
 2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
 3. **Cashier or receiving helper** — Open the batch in **Batches**, refreshing if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.

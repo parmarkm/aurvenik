@@ -15,6 +15,7 @@ function button(page: Page, name: string) {
 }
 
 function result({ change, productId, revision }: RecipeEdit): Recipe {
+  if (change.action === 'packaging') return { productId, revision: revision + 1, ingredients: [egg], packaging: change.packaging }
   if (change.action === 'yield') return { productId, revision: revision + 1, ingredients: [egg], yieldUnits: change.units }
   const ingredients = change.action === 'set' ? [{ ...egg, grams: change.grams }] :
     change.ingredients.map((item, i) => ({ ...item, id: String(i) }))

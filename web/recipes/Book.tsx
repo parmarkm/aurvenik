@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { BookOpen, ChevronRight, Pencil, Plus, Search } from 'lucide-react'
 import type { Ingredient } from '../../shared/recipes'
+import { PackagingSummary } from './Packaging'
 import { Photo } from '../Photo'
 import type { Card } from './draft'
 
 type Library = { cards: Card[]; current: Card; select: (productId: string) => void }
-type Details = { card: Card; open: (line?: Ingredient) => void; editYield: () => void }
+type Details = { card: Card; open: (line?: Ingredient) => void; editYield: () => void; editPackaging: () => void }
 
 function MenuChoice({ current, cards, select }: Library) {
   return <label className="recipe-choice">Menu item
@@ -56,7 +57,7 @@ function List({ lines, edit }: { lines: Ingredient[]; edit: (line: Ingredient) =
   </>
 }
 
-export function RecipeDetails({ card: { product, recipe }, open, editYield }: Details) {
+export function RecipeDetails({ card: { product, recipe }, open, editYield, editPackaging }: Details) {
   return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
     <div className="recipe-product">
       <Photo id={product.id} name={product.name}/>
@@ -76,5 +77,6 @@ export function RecipeDetails({ card: { product, recipe }, open, editYield }: De
         <p>Enter ingredients in grams or ask AI for a draft.</p>
         <button className="primary" onClick={() => open()}><Plus size={17}/>Create recipe</button>
       </div>}
+    {recipe && <PackagingSummary lines={recipe.packaging} edit={editPackaging}/>}
   </section>
 }

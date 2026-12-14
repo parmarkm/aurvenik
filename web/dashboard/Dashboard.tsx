@@ -55,6 +55,16 @@ function DashboardPrompt({ apply }: { apply: (query: DashboardQuery) => void }) 
   </div>
 }
 
+function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
+  const role = useStaff().user?.role
+  const alerts = data.materials
+  if (!staffPage(role, 'Materials') || !alerts || !(alerts.pending || alerts.shortages)) return null
+  return <div className="workspace-card dashboard-result">
+    <p><strong>Materials</strong> · {alerts.shortages} below zero · {alerts.pending} awaiting review</p>
+    <button onClick={() => go('Materials')}>Review materials <ArrowUpRight size={15}/></button>
+  </div>
+}
+
 function Overview({ data, go }: Navigation & { data: DashboardData }) {
   const role = useStaff().user?.role
   const stock = stockTotals(data.batches)
@@ -94,6 +104,7 @@ export function Dashboard({ go }: Navigation) {
     </p>}
     {feed.data && <>
       <Overview data={feed.data} go={go}/>
+      <MaterialAlerts data={feed.data} go={go}/>
       <BatchStock data={feed.data} query={query} apply={apply}/>
     </>}
   </div></main>

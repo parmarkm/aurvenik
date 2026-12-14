@@ -1,3 +1,4 @@
+import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
 import { DirectoryError } from '../shared/directory'
 import { MaterialError } from '../shared/materials'
@@ -107,6 +108,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   registerBatches(app, store.batches)
   if (store.waste) registerWaste(app, store.waste)
   if (store.replenishments) registerReplenishment(app, store.replenishments)
+  if (store.inventory) registerInventory(app, store.inventory)
   if (store.materials) registerMaterials(app, store.materials)
   if (store.closing) registerClosing(app, store.closing, directory)
   registerPrompts(app, store, currentAI, keys)

@@ -32,6 +32,10 @@ test('staff setup closes the demo and enforces access for direct and prompted op
     const dashboard = await app.inject({ url: '/api/dashboard', headers: chef })
     expect(dashboard.statusCode).toBe(200)
     expect(dashboard.json()).not.toHaveProperty('sales')
+    expect(dashboard.json()).toHaveProperty('materials', { pending: 0, shortages: 0 })
+    const approval = { action: 'approve', operationId: randomUUID(), revision: 'v1', reportId: randomUUID() }
+    const forbidden = await app.inject({ method: 'PUT', url: '/api/inventory', headers: chef, payload: approval })
+    expect(forbidden.statusCode).toBe(403)
     const fetch = vi.fn(async () => Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } }))
     vi.stubGlobal('fetch', fetch)
     const ask = (prompt: string, role = headers) => app.inject({ url: '/api/assistant', method: 'POST', payload: { prompt }, headers: role })
@@ -42,6 +46,10 @@ test('staff setup closes the demo and enforces access for direct and prompted op
     expect((await ask('What are today’s sales?', chef)).statusCode).toBe(403)
     expect((await app.inject({ ...endpoint, headers, payload: staff('baker', 'cashier', 2) })).statusCode).toBe(200)
     expect((await app.inject({ url: '/api/menu', headers: chef })).statusCode).toBe(401)
+    const cashier = await login('baker')
+    expect((await app.inject({ url: '/api/inventory', headers: cashier })).statusCode).toBe(403)
+    expect((await app.inject({ url: '/api/dashboard', headers: cashier })).json()).not.toHaveProperty('materials')
+    expect((await ask('Show material stock', cashier)).statusCode).toBe(403)
     const close = await app.inject({ url: '/api/closing', headers })
     expect(close.json().accounts).toEqual(['owner', 'baker'])
   } finally { vi.unstubAllGlobals(); await app.close(); await store.close() }

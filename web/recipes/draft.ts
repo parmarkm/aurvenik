@@ -1,11 +1,15 @@
 import type { MenuProduct } from '../../shared/products'
-import { recipeChangeSchema, validateRecipeChange, type Ingredient, type Recipe, type RecipeEdit } from '../../shared/recipes'
+import { recipeChangeSchema, validateRecipeChange, type Ingredient, type PackagingLine, type Recipe, type RecipeEdit } from '../../shared/recipes'
 import { newId } from '../operation'
 
 export type Card = { product: MenuProduct; recipe?: Recipe }
 export type Proposal = Omit<RecipeEdit, 'operationId'>
 type Line = { name: string; grams: string }
-type Draft = { action: 'create'; lines: Line[] } | { action: 'set'; line: Ingredient; grams: string } | { action: 'yield'; units: string }
+type PackagingDraft = { action: 'packaging'; lines: { name: string; units: string }[] }
+type Draft = PackagingDraft
+  | { action: 'create'; lines: Line[] }
+  | { action: 'set'; line: Ingredient; grams: string }
+  | { action: 'yield'; units: string }
 export type Editor = Card & { menuRevision: number; ai: boolean; draft: Draft }
 export type Fields = { draft: Draft; update: (draft: Draft) => void }
 
@@ -19,6 +23,17 @@ export function manualYield(card: Card, menuRevision: number): Editor {
   return { ...card, menuRevision, ai: false, draft: { action: 'yield', units: String(card.recipe?.yieldUnits ?? '') } }
 }
 
+function packagingDraft(packaging: PackagingLine[]): PackagingDraft {
+  const lines = packaging.map(({ name, units }) => ({ name, units: String(units) }))
+  return { action: 'packaging', lines }
+}
+
+export function manualPackaging(card: Card, menuRevision: number): Editor {
+  const lines = card.recipe?.packaging
+  const draft = packagingDraft(lines?.length ? lines : [{ name: '', units: 1 }])
+  return { ...card, menuRevision, ai: false, draft }
+}
+
 export function suggested(cards: Card[], menuRevision: number, proposal: Proposal): Editor {
   const card = cards.find(entry => entry.product.id === proposal.productId)
   if (!card || menuRevision !== proposal.menuRevision || (card.recipe?.revision ?? 0) !== proposal.revision) {
@@ -26,6 +41,7 @@ export function suggested(cards: Card[], menuRevision: number, proposal: Proposa
   }
   const change = recipeChangeSchema.parse(proposal.change)
   validateRecipeChange(card.recipe, change)
+  if (change.action === 'packaging') return { ...card, menuRevision, ai: true, draft: packagingDraft(change.packaging) }
   if (change.action === 'create') {
     const lines = change.ingredients.map(({ name, grams }) => ({ name, grams: String(grams) }))
     return { ...card, menuRevision, ai: true, draft: { action: 'create', lines } }
@@ -43,7 +59,19 @@ function grams(value: string) {
   return Number(value)
 }
 
+function readPackaging({ lines }: PackagingDraft) {
+  const packaging = lines.map(({ name, units }) => {
+    if (!name.trim()) throw new Error('Name every packaging material or remove the empty row.')
+    if (!/^\d+$/.test(units) || Number(units) < 1 || Number(units) > 999) {
+      throw new Error('Use whole packaging quantities from 1 to 999.')
+    }
+    return { name, units: Number(units) }
+  })
+  return { action: 'packaging', packaging }
+}
+
 function readChange(draft: Draft) {
+  if (draft.action === 'packaging') return readPackaging(draft)
   if (draft.action === 'yield') return { action: 'yield', units: /^\d+$/.test(draft.units) ? Number(draft.units) : 0 }
   if (draft.action === 'set') {
     return { action: 'set', ingredientId: draft.line.id, expectedGrams: draft.line.grams, grams: grams(draft.grams) }

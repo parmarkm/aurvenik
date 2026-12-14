@@ -1,0 +1,12 @@
+.material-check {
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--paper);
+  font-size: 14px; font-weight: 450;
+}
+.material-check header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.material-check .secondary { min-height: 36px; padding: 8px 10px; font-size: 13px; }
+.material-check dl { display: grid; gap: 8px; }
+.material-check dt { font-weight: 620; }
+.material-check dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.material-check .stock-gap { color: var(--warning-ink); font-weight: 620; }
+.shortage-decision { display: grid; gap: 10px; padding: 10px; border-radius: 8px; background: var(--warning-paper); }
+.shortage-decision p { color: var(--warning-ink); }

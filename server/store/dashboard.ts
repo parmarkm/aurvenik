@@ -3,6 +3,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { SalesSummary } from '../../shared/contracts'
 import type { DashboardBatch, DashboardData } from '../../shared/dashboard'
 import { outstanding } from '../../shared/replenishment'
+import { readInventory } from './inventory'
 import { plans } from './batches'
 import { readClosingSettings } from './closing'
 import { batchUsage, hadActivity, stockRow } from './closingStock'
@@ -45,9 +46,17 @@ function salesTotals({ total, count, sales }: SalesSummary) {
   return { total, count, units }
 }
 
+async function materialAlerts(tx: Read) {
+  const { balances, reviews } = await readInventory(tx)
+  return {
+    shortages: balances.filter(row => row.available < 0).length,
+    pending: reviews.filter(row => row.status === 'pending').length,
+  }
+}
+
 export function dashboardStore(db: PgliteDatabase, clock: () => Date, readSales: ReadSales) {
   return {
-    read: (includeSales: boolean): Promise<DashboardData> => db.transaction(async tx => {
+    read: (includeSales: boolean, includeMaterials = false): Promise<DashboardData> => db.transaction(async tx => {
       const now = clock()
       const { cutoff } = await readClosingSettings(tx)
       const window = tradingWindow(now, cutoff)
@@ -56,6 +65,7 @@ export function dashboardStore(db: PgliteDatabase, clock: () => Date, readSales:
       const report = await readSales(tx, window)
       return {
         asOf: now.toISOString(), today, day: window.day, cutoff,
+        ...(includeMaterials ? { materials: await materialAlerts(tx) } : {}),
         ...(includeSales ? { sales: salesTotals(report) } : {}),
         batches: await liveBatches(tx, window, today, report),
       }

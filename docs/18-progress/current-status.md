@@ -1,3 +1,7 @@
+# v0.1.38 · Production input accounting
+
+[INV-001 and INV-002](../10-modules/08-inventory/production-inputs.md) connect Recipes, Batches, Materials and Dashboard through the same production transaction. Configure recipe yield and per-unit packaging before planning. Batches already started keep their existing history. The chef can reduce a run or document an exception. Counts and disposal reports require an administrator decision. Signed movements and pending holds explain the difference between available and physical stock.
+
 # v0.1.37 · Live dashboard
 
 Workspaces → Dashboard brings together production, dispatched stock, outlet availability, reservations, requests, expiry and waste. “Show stock in transit” opens the same filtered view. Sales totals are restricted by role. The screen updates on other terminals’ writes and flags stale data. [DASH-001](../10-modules/34-dashboard/DASH-001.md) covers scope and verification.

@@ -24,10 +24,14 @@ async function receive(db: PgliteDatabase, input: MaterialReceiptInput, actor: s
   })
 }
 
-async function totals(db: PgliteDatabase): Promise<MaterialTotal[]> {
+export async function readReceipts(db: Pick<PgliteDatabase, 'select'>) {
   const rows = await db.select().from(receipts).orderBy(asc(receipts.id))
+  return rows.map(row => row.receipt)
+}
+
+async function totals(db: PgliteDatabase): Promise<MaterialTotal[]> {
   const items = new Map<string, MaterialTotal>()
-  for (const { receipt: { kind, name, quantity } } of rows) {
+  for (const { kind, name, quantity } of await readReceipts(db)) {
     const key = materialKey(name)
     const identity = kind + ':' + key
     const row = items.get(identity)

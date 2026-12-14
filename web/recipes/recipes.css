@@ -69,3 +69,5 @@
   .recipe-lines li { padding-block: 5px; }
   .recipe-sum { font-size: 14px; gap: 6px; padding: 12px; }
 }
+
+.recipe-packaging > p { margin: 10px 0 0; color: var(--subtle); font-size: 14px; }

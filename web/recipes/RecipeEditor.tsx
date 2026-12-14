@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import type { Recipe, RecipeEdit } from '../../shared/recipes'
 import { ApiError, saveRecipe } from '../api'
 import { Modal } from '../Modal'
+import { PackagingPreview } from './Packaging'
 import { Ingredients } from './Ingredients'
 import { review, type Editor } from './draft'
 import './editor.css'
@@ -37,6 +38,9 @@ function Preview({ change, editor }: { change: RecipeEdit['change']; editor: Edi
     return <ul className="recipe-preview">
       {change.ingredients.map(({ name, grams }) => <li key={name}><b>{name}</b><span>{grams} g</span></li>)}
     </ul>
+  }
+  if (change.action === 'packaging') {
+    return <PackagingPreview before={editor.recipe?.packaging} after={change.packaging}/>
   }
   if (change.action === 'yield') return <p>Recipe yield · {editor.recipe?.yieldUnits ?? 'Not set'} → {change.units} finished units</p>
   const ingredient = editor.recipe?.ingredients.find(item => item.id === change.ingredientId)
@@ -78,14 +82,16 @@ function useEditor({ editor, saved, close }: Props) {
   return { edit, draft, update, busy, error, retry, back, submit }
 }
 
+const titles = { yield: 'Set recipe yield', set: 'Change weight', create: 'New recipe', packaging: 'Edit packaging' }
+
 export function RecipeEditor(props: Props) {
   const { editor, close } = props
   const { edit, draft, update, busy, error, retry, back, submit } = useEditor(props)
-  const title = draft.action === 'yield' ? 'Set recipe yield' : draft.action === 'set' ? 'Change weight' : 'New recipe'
+  const title = titles[draft.action]
   return <Modal title={edit ? 'Review recipe' : title} close={busy ? undefined : close}>
     <div className="recipe-editor">
       <h3>{editor.product.name}</h3>
-      {editor.ai && draft.action !== 'yield' && <p className="recipe-notice">Unverified AI suggestion. Have your kitchen check every ingredient and weight.</p>}
+      {editor.ai && (draft.action === 'create' || draft.action === 'set') && <p className="recipe-notice">Unverified AI suggestion. Have your kitchen check every ingredient and weight.</p>}
       {edit ? <Preview editor={editor} change={edit.change}/> : <Ingredients draft={draft} update={update}/>}
       {error && <p role="alert">{error}</p>}
       <Buttons busy={busy} retry={retry} edit={edit} back={back} send={submit}/>

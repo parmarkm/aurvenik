@@ -20,7 +20,23 @@ export const ingredientInputSchema = z.strictObject({
 })
 
 export type Ingredient = z.infer<typeof ingredientInputSchema> & { id: string }
-export type Recipe = { productId: string; revision: number; ingredients: Ingredient[]; yieldUnits?: number }
+export const packagingLineSchema = z.strictObject({
+  name: ingredientInputSchema.shape.name,
+  units: z.int().min(1).max(999),
+})
+export type PackagingLine = z.infer<typeof packagingLineSchema>
+export type Recipe = {
+  productId: string
+  revision: number
+  ingredients: Ingredient[]
+  yieldUnits?: number
+  packaging?: PackagingLine[]
+}
+
+const packagingListSchema = z.array(packagingLineSchema).max(40).refine(
+  lines => new Set(lines.map(line => ingredientKey(line.name))).size === lines.length,
+  'Use one line per packaging material.',
+)
 
 export const ingredientListSchema = z.array(ingredientInputSchema).min(1).max(40).refine(
   ingredients => new Set(ingredients.map(line => ingredientKey(line.name))).size === ingredients.length,
@@ -32,6 +48,7 @@ const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)
 export const recipeChangeSchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('create'), ingredients: ingredientListSchema }),
   z.strictObject({ action: z.literal('yield'), units: yieldUnitsSchema }),
+  z.strictObject({ action: z.literal('packaging'), packaging: packagingListSchema }),
   z.strictObject({
     action: z.literal('set'),
     ingredientId: id,
@@ -53,6 +70,14 @@ export type RecipeEdit = z.infer<typeof recipeEditSchema>
 export function validateRecipeChange(current: Recipe | undefined, change: RecipeEdit['change']) {
   if (change.action === 'create') {
     if (current) throw new RecipeError('This item already has a recipe. Edit its ingredients instead.', 409)
+    return
+  }
+  if (change.action === 'packaging') {
+    if (!current) throw new RecipeError('Save the recipe before adding packaging.', 400)
+    const old = current.packaging ?? []
+    const unchanged = change.packaging.every((line, i) =>
+      old[i]?.name === line.name && old[i].units === line.units)
+    if (old.length === change.packaging.length && unchanged) throw new RecipeError('Packaging is unchanged.', 400)
     return
   }
   if (change.action === 'yield') {

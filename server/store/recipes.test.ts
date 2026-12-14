@@ -140,3 +140,23 @@ test('a lost acknowledgement recovers the exact revision after another edit and 
     expect(await recipes.list()).toEqual([snapshots.bread, snapshots.current])
   })
 }, 30000)
+
+test('a packaging edit stays with the recipe through ingredient and yield changes', async () => {
+  const { recipes } = await scratchStore()
+  const packaging = [{ name: 'Cake box', units: 1 }, { name: 'Label', units: 2 }]
+  const add = { ...change(), change: { action: 'packaging', packaging } } as const
+  const [first, retry] = await Promise.all([recipes.save(add), recipes.save(add)])
+  expect(first).toMatchObject({ revision: 2, packaging })
+  expect(retry).toEqual(first)
+  await expect(recipes.save({ ...add, operationId: randomUUID() })).rejects.toMatchObject(conflict)
+  await expect(recipes.save({ ...add, revision: 2, operationId: randomUUID() })).rejects.toMatchObject(invalid)
+  const ingredients = await recipes.save({ ...change(), revision: 2 })
+  expect(ingredients.packaging).toEqual(packaging)
+  const revised = await recipes.save({ ...change(), revision: 3, change: { action: 'yield', units: 4 } })
+  expect(revised.packaging).toEqual(packaging)
+  const clear: RecipeEdit = { ...change(), revision: 4, change: { action: 'packaging', packaging: [] } }
+  const result = await recipes.save(clear)
+  expect(result).toEqual({ ...revised, revision: 5, packaging: [] })
+  expect(await recipes.save(add)).toEqual(first)
+  await expect(recipes.save({ ...clear, operationId: add.operationId })).rejects.toMatchObject(conflict)
+})

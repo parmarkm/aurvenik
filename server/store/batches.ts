@@ -12,6 +12,7 @@ import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
 import { readMenu } from './products'
 import { readRecipe } from './recipes'
+import { complete, schedule, type ProductionChange } from './production'
 
 type BusinessDay = () => string
 type Snapshot = Omit<BatchPlan, 'operationId' | 'number'>
@@ -62,6 +63,7 @@ function snapshot(input: BatchInput, name: string, recipe?: Recipe): Snapshot {
     productId, menuRevision, recipeRevision, quantity, manufactured, days, name,
     expiry: expiryDate(manufactured, days),
     ingredients: recipe.ingredients,
+    ...(recipe.packaging ? { packaging: recipe.packaging } : {}),
     ...(recipe.yieldUnits ? { yieldUnits: recipe.yieldUnits } : {}),
   }
 }
@@ -93,18 +95,14 @@ async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Pr
   })
 }
 
-async function complete(db: PgliteDatabase, number: number, quantity: number, day: BusinessDay) {
+async function recordProduction(db: PgliteDatabase, number: number, change: ProductionChange) {
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row) throw new BatchError('Saved batch plan not found.', 400)
-    const prior = row.snapshot.output
-    if (prior) {
-      if (prior.quantity !== quantity) throw new BatchError('Output has already been recorded.', 409)
-      return plan(row)
-    }
-    const manufactured = day()
-    const output = { quantity, manufactured, expiry: expiryDate(manufactured, row.snapshot.days) }
-    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, output } })
+    const current = plan(row)
+    const update = await change(tx, current)
+    if (!update) return current
+    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, ...update } })
       .where(eq(plans.number, number)).returning()
     return plan(saved)
   })
@@ -146,31 +144,15 @@ async function move(
   })
 }
 
-async function schedule(db: PgliteDatabase, number: number, input: ProductionScheduleInput, clock: () => Date) {
-  return db.transaction(async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
-    if (!row) throw new BatchError('Saved batch plan not found.', 400)
-    const prior = row.snapshot.production
-    const expectedReadyAt = new Date(input.expectedReadyAt).toISOString()
-    if (prior?.expectedReadyAt === expectedReadyAt) return plan(row)
-    if (row.snapshot.output) throw new BatchError('Output has already been recorded.', 409)
-    if ((prior?.revision ?? 0) !== input.revision) throw new BatchError('The ready time changed. Reopen the batch and review it.', 409)
-    const now = clock()
-    if (Date.parse(expectedReadyAt) <= now.getTime()) throw new BatchError('Choose an expected ready time in the future.', 400)
-    const updatedAt = now.toISOString()
-    const production = { expectedReadyAt, revision: input.revision + 1, startedAt: prior?.startedAt ?? updatedAt, updatedAt }
-    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, production } }).where(eq(plans.number, number)).returning()
-    return plan(saved)
-  })
-}
-
 export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Date) {
   return {
     day,
-    schedule: (number: number, input: ProductionScheduleInput) => schedule(db, number, input, clock),
+    schedule: (number: number, input: ProductionScheduleInput, actor = 'local-demo') =>
+      recordProduction(db, number, schedule(input, { actor, clock })),
     receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
     dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
-    complete: (number: number, quantity: number) => complete(db, number, quantity, day),
+    complete: (number: number, quantity: number, actor = 'local-demo', shortageReason?: string) =>
+      recordProduction(db, number, complete({ quantity, shortageReason }, { actor, clock }, day)),
     read: () => read(db, day),
     save: (input: BatchInput) => save(db, input, day),
   }

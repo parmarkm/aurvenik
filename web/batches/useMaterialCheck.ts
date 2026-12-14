@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react'
+import type { BatchPlan } from '../../shared/batches'
+import { materialNeeds, type InventoryBalance, type MaterialNeed } from '../../shared/inventory'
+import { materialKey } from '../../shared/materials'
+import { shortageReasonSchema } from '../../shared/productionSchedule'
+import { getInventory } from '../api'
+
+export function compareMaterials(needs: MaterialNeed[], balances: InventoryBalance[]) {
+  return needs.map(need => {
+    const key = materialKey(need.name)
+    const match = balances.find(row => row.kind === need.kind && row.key === key)
+    const available = match?.available ?? 0
+    return { ...need, key, available, gap: Math.max(0, need.quantity - available) }
+  })
+}
+
+function useAvailability(tracked: boolean) {
+  const [balances, set] = useState<InventoryBalance[]>()
+  const [failed, fail] = useState(false)
+  const [version, bump] = useState(0)
+  useEffect(() => {
+    if (!tracked) return
+    let active = true
+    getInventory().then(data => { if (active) set(data.balances) })
+      .catch(() => { if (active) fail(true) })
+    return () => { active = false }
+  }, [tracked, version])
+  function refresh() {
+    set(undefined)
+    fail(false)
+    bump(value => value + 1)
+  }
+  return { balances, failed, refresh }
+}
+
+export function useMaterialCheck(plan: BatchPlan, units: number) {
+  const [reason, change] = useState('')
+  const first = !plan.production && !plan.output
+  const tracked = first && !!(plan.yieldUnits || plan.packaging?.length)
+  const stock = useAvailability(tracked)
+  const valid = Number.isInteger(units) && units > 0 && units <= 999
+  const needs = tracked && valid ? materialNeeds(plan, units) : []
+  const rows = stock.balances && compareMaterials(needs, stock.balances)
+  const short = rows?.some(row => row.gap > 0)
+  const shortageReason = short ? reason.trim() : undefined
+  const ready = !tracked || (!!rows && (!short || shortageReasonSchema.safeParse(shortageReason).success))
+  function refresh() {
+    change('')
+    if (tracked) stock.refresh()
+  }
+  return {
+    tracked, rows, failed: stock.failed, refresh, short, ready, reason, change,
+    input: shortageReason ? { shortageReason } : {},
+  }
+}
