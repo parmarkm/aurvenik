@@ -19,6 +19,7 @@ import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
+const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
 const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: module.Staff })))
 
 function useNavigation(prefs: Preferences) {
@@ -66,6 +67,7 @@ function Session({ menu }: { menu: MenuState }) {
   return <PromptRoute.Provider value={route}>
     <Header count={order.count} logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
+      page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
       page === 'Materials' ? <Materials/> :
       page === 'Night close' ? <NightClose/> :

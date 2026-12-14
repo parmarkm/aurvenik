@@ -29,6 +29,9 @@ test('staff setup closes the demo and enforces access for direct and prompted op
     for (const url of ['/api/staff', '/api/sales/today', '/api/holds', '/api/closing']) {
       expect((await app.inject({ url, headers: chef })).statusCode).toBe(403)
     }
+    const dashboard = await app.inject({ url: '/api/dashboard', headers: chef })
+    expect(dashboard.statusCode).toBe(200)
+    expect(dashboard.json()).not.toHaveProperty('sales')
     const fetch = vi.fn(async () => Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } }))
     vi.stubGlobal('fetch', fetch)
     const ask = (prompt: string, role = headers) => app.inject({ url: '/api/assistant', method: 'POST', payload: { prompt }, headers: role })

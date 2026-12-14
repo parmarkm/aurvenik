@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.36 counter demo
+# Aurvenik · v0.1.37 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -23,6 +23,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | --- | --- |
 | Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
+| See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
 | Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Record ingredient or packaging deliveries | **Workspaces → Materials** |

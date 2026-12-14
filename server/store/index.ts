@@ -1,3 +1,4 @@
+import { dashboardStore } from './dashboard'
 import { createDirectory, directoryStore } from './staffDirectory'
 import { createMaterials, materialsStore } from './materials'
 import { createHash } from 'node:crypto'
@@ -151,6 +152,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
 
   return {
     directory: directoryStore(db, clock),
+    dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),
     materials: materialsStore(db, clock),
     logos: logoStore(db),

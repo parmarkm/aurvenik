@@ -13,6 +13,17 @@ import { stockOrders } from './stockRows'
 type Transaction = Pick<PgliteDatabase, 'select' | 'insert' | 'update'>
 type Closed = (tx: Transaction, orderId: string) => Promise<boolean>
 
+export function availableBatch({ number, snapshot }: typeof plans.$inferSelect, day: string, spent: number) {
+  const { bakery, received } = batchLocations(snapshot)
+  const expiry = snapshot.output?.expiry ?? snapshot.expiry
+  const sellable = expiry >= day
+  return {
+    number, productId: snapshot.productId, expiry,
+    bakery: sellable ? Math.max(0, bakery - blockedWaste(snapshot, 'bakery')) : 0,
+    outlet: sellable ? Math.max(0, received - blockedWaste(snapshot, 'outlet') - spent) : 0,
+  }
+}
+
 async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: string) {
   const rows = await tx.select().from(plans)
   const orders = await tx.select().from(stockOrders)
@@ -21,13 +32,8 @@ async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: 
     if (order.state === 'cancelled' || (order.orderId === own && order.state === 'open')) continue
     for (const line of order.allocation) spent.set(line.batch, (spent.get(line.batch) ?? 0) + line.quantity)
   }
-  return rows.map(({ number, snapshot }) => {
-    const { bakery, received } = batchLocations(snapshot)
-    const expiry = snapshot.output?.expiry ?? snapshot.expiry
-    const sellable = expiry >= day
-    return { number, productId: snapshot.productId, expiry, bakery: sellable ? Math.max(0, bakery - blockedWaste(snapshot, 'bakery')) : 0,
-      outlet: sellable ? Math.max(0, received - blockedWaste(snapshot, 'outlet') - (spent.get(number) ?? 0)) : 0 }
-  }).sort((a, b) => a.expiry.localeCompare(b.expiry) || a.number - b.number)
+  return rows.map(row => availableBatch(row, day, spent.get(row.number) ?? 0))
+    .sort((a, b) => a.expiry.localeCompare(b.expiry) || a.number - b.number)
 }
 
 async function existing(tx: Pick<Transaction, 'select'>, id: string) {

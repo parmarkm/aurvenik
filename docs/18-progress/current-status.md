@@ -1,3 +1,7 @@
+# v0.1.37 · Live dashboard
+
+Workspaces → Dashboard brings together production, dispatched stock, outlet availability, reservations, requests, expiry and waste. “Show stock in transit” opens the same filtered view. Sales totals are restricted by role. The screen updates on other terminals’ writes and flags stale data. [DASH-001](../10-modules/34-dashboard/DASH-001.md) covers scope and verification.
+
 # v0.1.36 · Staff and permissions
 
 **14 December 2026 · Practice build.** Start with `pnpm dev`, then **Workspaces → Staff** to create the owner, chef and cashier. The [staff brief](../10-modules/31-staff/access.md) records the input paths, permissions and repeat checks. Existing staff files are [imported once](../00-index/staff-accounts.md). The admin controls subsequent account changes in this instance. Keep the administrator password safe. The counter remains the cashier's starting screen.

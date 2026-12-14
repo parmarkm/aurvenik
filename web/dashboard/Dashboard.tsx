@@ -1,0 +1,100 @@
+import { useState } from 'react'
+import { ArrowUpRight, Package, RefreshCw, Sparkles } from 'lucide-react'
+import { dashboardPrompt, type DashboardData, type DashboardQuery } from '../../shared/dashboard'
+import { businessDate, money, time } from '../format'
+import { staffPage, type Page } from '../Header'
+import { Prompt } from '../Prompt'
+import { useComposer } from '../PromptRoute'
+import { useStaff } from '../StaffGate'
+import { BatchStock } from './BatchStock'
+import { useDashboard } from './useDashboard'
+import { stockTotals } from './view'
+import './dashboard.css'
+
+type Navigation = { go: (page: Page) => void }
+type Feed = ReturnType<typeof useDashboard>
+
+function Updated({ data, live, stale }: Feed) {
+  if (!data) return stale ? null : <p role="status">Loading dashboard…</p>
+  const state = stale ? 'Last update' : live ? 'Live' : 'Auto-refresh'
+  return <p><span className="dashboard-feed" data-live={live && !stale}>{state}</span>
+    {' · '}{businessDate(data.asOf)} · {time(data.asOf)} IST</p>
+}
+
+type HeadingProps = Navigation & { feed: Feed; visible: boolean; toggle: () => void }
+
+function Heading({ feed, visible, toggle, go }: HeadingProps) {
+  const role = useStaff().user?.role
+  return <header className="dashboard-heading">
+    <div><h1>Dashboard</h1><Updated {...feed}/></div>
+    <button className="secondary" aria-label="Refresh dashboard" onClick={feed.refresh} disabled={feed.loading}>
+      <RefreshCw size={17} className={feed.loading ? 'animate-spin' : ''}/>
+    </button>
+    <button className="order-toggle" aria-expanded={visible} onClick={toggle}>
+      <Sparkles size={17}/>Dashboard prompt
+    </button>
+    {staffPage(role, 'Batches') && <button className="primary" onClick={() => go('Batches')}>
+      <Package size={18}/>Open batches
+    </button>}
+  </header>
+}
+
+function DashboardPrompt({ apply }: { apply: (query: DashboardQuery) => void }) {
+  const [text, change] = useState('')
+  const [invalid, warn] = useState(false)
+  function submit(value: string) {
+    const query = dashboardPrompt(value)
+    warn(!query)
+    if (query) apply(query)
+  }
+  return <div className="order-ai">
+    <Prompt task="dashboard" label="Dashboard instructions" placeholder="Show stock in transit"
+      busy={false} value={text} change={value => { change(value); warn(false) }} submit={submit} action="Show results"/>
+    {invalid ? <p role="alert">Filters unchanged. Try “Show production” or “Show dashboard for bread”.</p>
+      : <p>Try “Show expiry alerts” or “Show requests for bread”. Prompts filter batches locally.</p>}
+  </div>
+}
+
+function Overview({ data, go }: Navigation & { data: DashboardData }) {
+  const role = useStaff().user?.role
+  const stock = stockTotals(data.batches)
+  const sales = staffPage(role, 'Sales') && data.sales
+  return <div className="dashboard-overview">
+    <section className="workspace-card">
+      <h2>Current stock</h2>
+      <dl className="dashboard-totals">
+        <div><dt>Bakery available</dt><dd>{stock.bakery}</dd></div>
+        <div><dt>In transit</dt><dd>{stock.transit}</dd></div>
+        <div><dt>Outlet sellable</dt><dd>{stock.outlet}</dd></div>
+        <div><dt>Reserved</dt><dd>{stock.reserved}</dd></div>
+      </dl>
+    </section>
+    {sales && <section className="workspace-card dashboard-sales">
+      <div><h2>Trading day sales</h2>
+        <button onClick={() => go('Sales')}>View sales <ArrowUpRight size={15}/></button>
+      </div>
+      <p>{businessDate(data.day)} · Cutoff {data.cutoff} IST</p>
+      <div><strong>{money(sales.total)}</strong>
+        <p>{sales.count} {sales.count === 1 ? 'order' : 'orders'} · {sales.units} {sales.units === 1 ? 'unit' : 'units'}</p>
+      </div>
+    </section>}
+  </div>
+}
+
+export function Dashboard({ go }: Navigation) {
+  const feed = useDashboard()
+  const [visible, show] = useComposer('dashboard')
+  const [query, apply] = useState<DashboardQuery>({ filter: 'all' })
+  return <main className="workspace-scroll"><div className="workspace-page workspace-stack dashboard">
+    <Heading go={go} feed={feed} visible={visible} toggle={() => show(!visible)}/>
+    {visible && <DashboardPrompt apply={apply}/>}
+    {feed.stale && <p className="workspace-error" role="alert">
+      {feed.data ? 'Updates paused. Figures may be out of date.' : 'Could not load the dashboard.'}
+      {' '}Check the connection and refresh.
+    </p>}
+    {feed.data && <>
+      <Overview data={feed.data} go={go}/>
+      <BatchStock data={feed.data} query={query} apply={apply}/>
+    </>}
+  </div></main>
+}

@@ -1,0 +1,64 @@
+import { desc } from 'drizzle-orm'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import type { SalesSummary } from '../../shared/contracts'
+import type { DashboardBatch, DashboardData } from '../../shared/dashboard'
+import { outstanding } from '../../shared/replenishment'
+import { plans } from './batches'
+import { readClosingSettings } from './closing'
+import { batchUsage, hadActivity, stockRow } from './closingStock'
+import { availableBatch } from './stock'
+import { tradingWindow } from './tradingDay'
+
+type Read = Pick<PgliteDatabase, 'select'>
+type Window = ReturnType<typeof tradingWindow>
+type ReadSales = (tx: Read, window: Window) => Promise<SalesSummary>
+type Usage = Awaited<ReturnType<typeof batchUsage>>
+
+function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: string): DashboardBatch {
+  const { snapshot, number } = row
+  const sold = usage.sold.get(number) ?? 0
+  const reserved = usage.reserved.get(number) ?? 0
+  const { batch, ...physical } = stockRow(row, sold, reserved)
+  const available = availableBatch(row, today, sold + reserved)
+  const requested = snapshot.replenishments?.reduce((sum, request) => sum + outstanding(request), 0) ?? 0
+  return {
+    ...physical, number: batch, productId: snapshot.productId, planned: snapshot.quantity, requested,
+    ...(!snapshot.output && snapshot.production ? { readyAt: snapshot.production.expectedReadyAt } : {}),
+    expiry: available.expiry, expired: Boolean(snapshot.output && available.expiry < today),
+    availableBakery: available.bakery, availableOutlet: available.outlet,
+  }
+}
+
+async function liveBatches(tx: Read, window: Window, today: string, report: SalesSummary) {
+  const usage = await batchUsage(tx, new Set(report.sales.map(sale => sale.operationId)))
+  const rows = await tx.select().from(plans).orderBy(desc(plans.number))
+  return rows.flatMap(row => {
+    const batch = batchDetails(row, usage, today)
+    const active = !row.snapshot.output || batch.bakery || batch.outlet || batch.transit || batch.requested
+    if (active || usage.soldToday.has(row.number) || hadActivity(row.snapshot, window)) return [batch]
+    return []
+  })
+}
+
+function salesTotals({ total, count, sales }: SalesSummary) {
+  const units = sales.flatMap(sale => sale.lines).reduce((sum, line) => sum + line.quantity, 0)
+  return { total, count, units }
+}
+
+export function dashboardStore(db: PgliteDatabase, clock: () => Date, readSales: ReadSales) {
+  return {
+    read: (includeSales: boolean): Promise<DashboardData> => db.transaction(async tx => {
+      const now = clock()
+      const { cutoff } = await readClosingSettings(tx)
+      const window = tradingWindow(now, cutoff)
+      // Expiry follows the outlet calendar even before the trading day rolls over.
+      const today = tradingWindow(now, '00:00').day
+      const report = await readSales(tx, window)
+      return {
+        asOf: now.toISOString(), today, day: window.day, cutoff,
+        ...(includeSales ? { sales: salesTotals(report) } : {}),
+        batches: await liveBatches(tx, window, today, report),
+      }
+    }),
+  }
+}

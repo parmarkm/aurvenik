@@ -1,3 +1,4 @@
+import { dashboardPrompt } from '../../shared/dashboard'
 import { staffPrompt, privatePrompt } from '../../shared/staffPrompt'
 import { batchAction } from '../../shared/batchAction'
 import { materialReceiptPrompt } from '../../shared/materials'
@@ -144,6 +145,7 @@ export async function askAssistant(
 ): Promise<AssistantAnswer> {
   if (staffPrompt(prompt)) return { task: 'staff' }
   if (privatePrompt(prompt)) throw unsupported()
+  if (dashboardPrompt(prompt)) return { task: 'dashboard' }
   if (materialReceiptPrompt(prompt)) return { task: 'materials' }
   if (requestedRecipeYield(prompt)) return { task: 'recipe' }
   if (productionSchedulePrompt(prompt) || batchAction(prompt)) return { task: 'batch' }

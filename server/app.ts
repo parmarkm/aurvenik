@@ -1,3 +1,4 @@
+import { registerDashboard } from './dashboard'
 import { DirectoryError } from '../shared/directory'
 import { MaterialError } from '../shared/materials'
 import { registerMaterials } from './materials'
@@ -80,6 +81,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
+  if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))

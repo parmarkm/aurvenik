@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import {
   BookOpen, ChartNoAxesCombined, ChefHat, ChevronRight, ClipboardCheck,
-  LayoutGrid, Package, Settings, Sparkles, Store, Users, Warehouse, X,
+  LayoutDashboard, LayoutGrid, Package, Settings, Sparkles, Store, Users, Warehouse, X,
 } from 'lucide-react'
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
@@ -12,6 +12,7 @@ import { useStaff } from './StaffGate'
 import './navigation.css'
 
 const workspaces = [
+  ['Dashboard', LayoutDashboard, 'Live production, stock and outlet activity'],
   ['Sales', ChartNoAxesCombined, 'Receipts and sales by product'],
   ['Night close', ClipboardCheck, 'Stock counts, cash and sign-off'],
   ['Batches', Package, 'Production, transfers, requests and waste'],
@@ -30,7 +31,7 @@ export function isSettings(page: Page): page is Section {
 }
 
 export function staffPage(role: StaffRole | undefined, page: Page) {
-  if (!role || role === 'admin' || page === 'Batches') return true
+  if (!role || role === 'admin' || page === 'Batches' || page === 'Dashboard') return true
   if (role === 'chef') return page === 'Recipes' || page === 'Materials'
   return role === 'cashier' && (page === 'Point of sale' || page === 'Sales' || page === 'Night close')
 }

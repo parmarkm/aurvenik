@@ -1,3 +1,4 @@
+import type { DashboardData } from '../shared/dashboard'
 import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
 import type { ProductionScheduleInput } from '../shared/productionSchedule'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
@@ -39,6 +40,7 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
   return data
 }
 
+export const getDashboard = () => request<DashboardData>('/api/dashboard')
 export const getDirectory = () => request<Directory & { managedExternally: boolean }>('/api/staff')
 export const saveAccount = (input: DirectoryInput) => request<Directory>('/api/staff', input, 'PUT')
 export const staffSession = () => request<StaffSession>('/staff/session')

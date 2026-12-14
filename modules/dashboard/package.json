@@ -1,0 +1,6 @@
+{
+  "name": "@aurvenik/dashboard",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

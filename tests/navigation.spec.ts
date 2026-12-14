@@ -12,7 +12,7 @@ test('the counter leads with sales and a keyboard-accessible workspace drawer', 
   const drawer = page.getByRole('dialog', { name: 'Workspaces' })
   await expect(drawer).toContainText('Local demo')
   await expect(drawer).toContainText(/Aurvenik v[0-9]+[.][0-9]+[.][0-9]+/)
-  for (const name of ['Sales', 'Night close', 'Batches', 'Materials', 'Recipes', 'Menu items', 'Settings']) {
+  for (const name of ['Dashboard', 'Sales', 'Night close', 'Batches', 'Materials', 'Recipes', 'Menu items', 'Staff', 'Settings']) {
     await expect(button(page, name)).toBeVisible()
   }
   await page.keyboard.press('Escape')
