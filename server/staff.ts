@@ -1,3 +1,4 @@
+import { registerDirectory, staffSource, type DirectoryStore, type StaffSource } from './directory'
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -12,6 +13,10 @@ const authenticated = new WeakMap<FastifyRequest, StaffIdentity>()
 
 export function staffActor(request: FastifyRequest) {
   return authenticated.get(request)?.username ?? 'local-demo'
+}
+
+export function staffRole(request: FastifyRequest) {
+  return authenticated.get(request)?.role
 }
 
 const cookieName = 'aurvenik_staff'
@@ -49,7 +54,10 @@ function createSessions() {
     sessions.set(id, { user, expires: Date.now() + duration })
     return id
   }
-  return { current, signIn, revoke: (request: FastifyRequest) => sessions.delete(token(request) ?? '') }
+  function revokeUser(username: string) {
+    for (const [id, session] of sessions) if (session.user.username === username) sessions.delete(id)
+  }
+  return { current, signIn, revokeUser, revoke: (request: FastifyRequest) => sessions.delete(token(request) ?? '') }
 }
 
 function allowAttempt() {
@@ -62,40 +70,57 @@ function allowAttempt() {
   }
 }
 
-function registerSignIn(app: FastifyInstance, options: StaffOptions, sessions: ReturnType<typeof createSessions>) {
+type Sessions = ReturnType<typeof createSessions>
+
+function registerSignIn(app: FastifyInstance, source: StaffSource, sessions: Sessions, secure: boolean) {
   const attempt = allowAttempt()
-  const accounts = new Map(options.accounts.map(account => [account.username, account]))
   app.post('/staff/sign-in', async (request, reply) => {
     const input = credentialsSchema.safeParse(request.body)
     if (!input.success) return reply.code(400).send({ message: 'Enter a valid username and password.' })
     if (!attempt()) return reply.code(429).send({ message: 'Too many sign-in attempts. Try again in a minute.' })
-    const account = accounts.get(input.data.username)
-    if (!await checkPassword(input.data.password, account) || !account) {
+    const account = await source.account(input.data.username)
+    const valid = await checkPassword(input.data.password, account)
+    const current = valid && account ? await source.account(account.username) : undefined
+    if (!current || current.verifier !== account?.verifier || current.role !== account.role) {
       return reply.code(401).send({ message: 'Username or password is incorrect.' })
     }
-    const user = { username: account.username, role: account.role }
-    reply.header('Set-Cookie', cookie(sessions.signIn(request, user), duration / 1000, options.secure))
+    const user = { username: current.username, role: current.role }
+    reply.header('Set-Cookie', cookie(sessions.signIn(request, user), duration / 1000, secure))
     return { required: true, user }
   })
 }
 
-export function registerStaff(app: FastifyInstance, options?: StaffOptions) {
-  const sessions = createSessions()
-  app.get('/staff/session', async request => ({ required: Boolean(options), user: sessions.current(request) }))
-  if (!options) return
-  registerSignIn(app, options, sessions)
-  app.post('/staff/sign-out', async (request, reply) => {
-    sessions.revoke(request)
-    return reply.header('Set-Cookie', cookie('', 0, options.secure)).send({ required: true })
-  })
+function protectApi(app: FastifyInstance, source: StaffSource, sessions: Sessions) {
   app.addHook('onRequest', async (request, reply) => {
-    if (!request.url.startsWith('/api/')) return
+    const path = request.routeOptions.url ?? request.url.split('?')[0]
+    if (!path.startsWith('/api/')) return
     const user = sessions.current(request)
-    if (!user) return reply.code(401).send({ message: 'Sign in to continue.' })
+    if (!user) {
+      if (!await source.required()) return
+      return reply.code(401).send({ message: 'Sign in to continue.' })
+    }
     authenticated.set(request, user)
-    const permission = mutationPermission(request.method, request.url.split('?')[0])
+    const location = (request.params as { location?: string }).location
+    const route = location === 'outlet' || location === 'bakery' ? path.replace(':location', location) : path
+    const permission = mutationPermission(request.method, route)
     if (permission !== 'read' && !hasStaffPermission(user.role, permission)) {
       return reply.code(403).send({ message: 'Your role does not allow this action.' })
     }
   })
+}
+
+export function registerStaff(app: FastifyInstance, options?: StaffOptions, db?: DirectoryStore, secure = false) {
+  const source = staffSource(options, db)
+  const sessions = createSessions()
+  const secureCookies = options?.secure ?? secure
+  app.get('/staff/session', async request => ({ required: await source.required(), user: sessions.current(request) }))
+  if (!options && !db) return source
+  registerSignIn(app, source, sessions, secureCookies)
+  app.post('/staff/sign-out', async (request, reply) => {
+    sessions.revoke(request)
+    return reply.header('Set-Cookie', cookie('', 0, secureCookies)).send({ required: await source.required() })
+  })
+  protectApi(app, source, sessions)
+  registerDirectory(app, source, sessions.revokeUser)
+  return source
 }

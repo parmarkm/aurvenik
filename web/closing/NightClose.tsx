@@ -19,7 +19,7 @@ function CloseSummary({ data, cash }: { data: ClosingView; cash?: number }) {
 }
 
 function submissionBlock({ accounts, preview }: ClosingView, username?: string) {
-  if (!username) return 'Preview only. Enable staff sign-in with separate cashier and admin accounts to submit and sign a close.'
+  if (!username) return 'Preview only. Enable staff sign-in with separate cashier and admin accounts in Workspaces → Staff to submit and sign a close.'
   if (accounts.length < 2) return 'A second cashier or admin account is required to sign a close.'
   if (!accounts.includes(preview.secondSigner)) return 'An admin must choose a second signer in Close settings.'
   if (preview.secondSigner === username) return 'You are the designated signer. A different cashier or admin must submit the counts first.'

@@ -1,6 +1,8 @@
 import { useRef, useState, type RefObject } from 'react'
 import { ArrowUp, Barcode, BookOpen, Bookmark, ChefHat, Coffee, CookingPot, Package, Pencil, Sparkles } from 'lucide-react'
 import { evaluations, type EvaluationId } from '../shared/evaluations'
+import { usePermission, useStaff } from './StaffGate'
+import { allowsTask } from '../shared/tasks'
 import './question.css'
 
 type Props = { busy: boolean; ask: (text: string) => void; answered: boolean }
@@ -39,6 +41,7 @@ function example(id: EvaluationId) {
 }
 
 function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
+  const role = useStaff().user?.role
   function choose(prompt: string) {
     change(prompt)
     input.current?.focus()
@@ -47,6 +50,8 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
   return <fieldset disabled={busy} className="ai-examples">
     <legend>Start with an example</legend>
     <div>{examples.map(([id, Icon]) => {
+      const task = id === 'barcode' ? 'menu' : id === 'correct' ? 'order' : id === 'kitchen' ? 'hold' : id
+      if (!allowsTask(role, task) || (task === 'batch' && role && role !== 'admin' && role !== 'chef')) return null
       const { title, prompt } = example(id)
       return <button key={id} type="button" onClick={() => choose(prompt)}>
         <Icon size={16}/>{title}
@@ -57,6 +62,7 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
 
 export function Question({ busy, ask, answered }: Props) {
   const [text, change] = useState('')
+  const counter = usePermission('counter')
   const input = useRef<HTMLTextAreaElement>(null)
   function send(prompt: string) {
     if (busy || !prompt.trim()) return
@@ -65,10 +71,10 @@ export function Question({ busy, ask, answered }: Props) {
   }
   return <form className="ai-question" onSubmit={event => { event.preventDefault(); send(text) }}>
     <Message input={input} text={text} change={change} busy={busy}/>
-    <div className="sales-prompts">
+    {counter && <div className="sales-prompts">
       {lookups.map(([label, prompt]) =>
         <button type="button" key={label} disabled={busy} onClick={() => send(prompt)}>{label}</button>)}
-    </div>
+    </div>}
     {!answered && <Examples input={input} change={change} busy={busy}/>}
   </form>
 }

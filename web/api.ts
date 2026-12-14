@@ -4,6 +4,7 @@ import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '
 import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
 import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
 import type { BatchAllocation, StockChange } from '../shared/stock'
+import type { Directory, DirectoryInput } from '../shared/directory'
 import type { StaffSession } from '../shared/staff'
 import type { EvaluationId, EvaluationResult } from '../shared/evaluations'
 import type { BatchBook, BatchPlan, BatchInput, OutletReceiptInput } from '../shared/batches'
@@ -38,6 +39,8 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
   return data
 }
 
+export const getDirectory = () => request<Directory & { managedExternally: boolean }>('/api/staff')
+export const saveAccount = (input: DirectoryInput) => request<Directory>('/api/staff', input, 'PUT')
 export const staffSession = () => request<StaffSession>('/staff/session')
 export const staffSignIn = (username: string, password: string) =>
   request<StaffSession>('/staff/sign-in', { username, password })

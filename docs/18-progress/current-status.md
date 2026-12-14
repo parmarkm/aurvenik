@@ -1,3 +1,9 @@
+# v0.1.36 · Staff and permissions
+
+**14 December 2026 · Practice build.** Start with `pnpm dev`, then **Workspaces → Staff** to create the owner, chef and cashier. The [staff brief](../10-modules/31-staff/access.md) records the input paths, permissions and repeat checks. Existing staff files are [imported once](../00-index/staff-accounts.md). The admin controls subsequent account changes in this instance. Keep the administrator password safe. The counter remains the cashier's starting screen.
+
+The account tests cover bootstrap, role changes, disabling access, password reset, duplicate and stale submissions, signers and restricted reads. Staff prompts are local and only prepare forms. The next module is live visibility across production and sales.
+
 # v0.1.35 · Batch prompts at the counter and in the bakery
 
 **13 December 2026 · Practice build.** [Run the counter](../../README.md#find-a-workflow), then open **Workspaces** to check the version and role. The [counter walkthrough](../../README.md#follow-one-practice-batch-through-the-shift) covers the complete practice shift.

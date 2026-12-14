@@ -1,0 +1,6 @@
+{
+  "name": "@aurvenik/staff",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

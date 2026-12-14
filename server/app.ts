@@ -1,3 +1,4 @@
+import { DirectoryError } from '../shared/directory'
 import { MaterialError } from '../shared/materials'
 import { registerMaterials } from './materials'
 import { ClosingError } from '../shared/closing'
@@ -20,14 +21,12 @@ import { askAssistant, ReceiptLookupError } from './assistant'
 import { createCredentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import { registerLogos } from './logos'
-import type { LogoStore } from './store/logos'
 import { registerSettings } from './settings'
 import { registerStaff, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
 type FullStore = Awaited<ReturnType<typeof openStore>>
-type Store = Omit<FullStore, 'materials' | 'closing' | 'close' | 'logos' | 'stock' | 'replenishments' | 'waste'>
-  & { materials?: FullStore['materials']; closing?: FullStore['closing']; logos?: LogoStore; stock?: Awaited<ReturnType<typeof openStore>>['stock']; replenishments?: Awaited<ReturnType<typeof openStore>>['replenishments']; waste?: Awaited<ReturnType<typeof openStore>>['waste'] }
+type Store = Pick<FullStore, 'today' | 'checkout' | 'settings' | 'menu' | 'batches' | 'holds' | 'recipes'> & Partial<FullStore>
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -56,6 +55,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof DirectoryError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof RecipeError || error instanceof BatchError || error instanceof ClosingError || error instanceof MaterialError) return reply.code(error.statusCode).send({ message: error.message })
@@ -76,10 +76,10 @@ function registerStock(app: FastifyInstance, { stock }: Store) {
   })
 }
 
-export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions) {
+export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false) {
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
-  registerStaff(app, staff)
+  const directory = registerStaff(app, staff, store.directory, secure)
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
@@ -106,7 +106,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   if (store.waste) registerWaste(app, store.waste)
   if (store.replenishments) registerReplenishment(app, store.replenishments)
   if (store.materials) registerMaterials(app, store.materials)
-  if (store.closing) registerClosing(app, store.closing, staff)
+  if (store.closing) registerClosing(app, store.closing, directory)
   registerPrompts(app, store, currentAI, keys)
   return app
 }

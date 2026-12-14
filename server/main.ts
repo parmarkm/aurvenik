@@ -19,11 +19,14 @@ async function serve(store: Awaited<ReturnType<typeof openStore>>) {
   const host = process.env.HOST || '127.0.0.1'
   const file = process.env.AURVENIK_STAFF_FILE
   const secure = process.env.AURVENIK_SECURE_COOKIES === '1'
-  if (!['127.0.0.1', '::1'].includes(host) && (!file || !secure)) {
+  if (file && !(await store.directory.read()).accounts.length) {
+    await store.directory.seed(await readStaffAccounts(file))
+  }
+  const configured = (await store.directory.read()).accounts.length > 0
+  if (!['127.0.0.1', '::1'].includes(host) && (!configured || !secure)) {
     throw Object.assign(new Error('Staff accounts and secure cookies are required for network binding.'), { code: 'ESTAFFHOST' })
   }
-  const staff = file ? { accounts: await readStaffAccounts(file), secure } : undefined
-  const app = buildApp(store, assistantConfig(), undefined, staff)
+  const app = buildApp(store, assistantConfig(), undefined, undefined, secure)
   try {
     await app.register(fastifyStatic, { root: webRoot })
     const address = await app.listen({

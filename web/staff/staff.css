@@ -1,0 +1,54 @@
+.staff-page { --workspace-width: 1080px; }
+.staff-page :is(h1, h2, strong), .staff-summary, .staff-editor { overflow-wrap: anywhere; }
+.staff-top, .staff-person, .staff-row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.staff-top > div, .staff-roster .staff-top p { margin-right: auto; }
+.staff-page h1 { margin-bottom: 5px; }
+.staff-page h2 { font-size: 21px; }
+.staff-top .secondary { width: 44px; padding: 0; min-height: 44px; }
+.staff-page .order-ai { margin: 0; }
+.staff-page .order-ai p { font-size: 14px; margin-top: 8px; }
+.staff-layout {
+  display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start;
+}
+.staff-setup { display: flex; gap: 18px; }
+.staff-symbol {
+  display: grid; place-items: center; background: var(--mint); color: var(--green);
+  height: 50px; width: 50px; border-radius: 15px; flex: none;
+}
+.staff-setup .primary { justify-self: start; }
+.staff-roster .staff-top { margin-bottom: 14px; }
+.staff-roster .staff-top p, .staff-person span { font-size: 14px; color: var(--subtle); }
+.staff-row { border-top: 1px solid var(--line); padding: 19px 0; }
+.staff-row:last-child { padding-bottom: 0; }
+.staff-row-actions { margin-top: 12px; gap: 8px; }
+.staff-row-actions button { font-size: 14px; padding: 8px 13px; min-height: 41px; }
+.staff-page .secondary:disabled { color: var(--subtle); opacity: .7; }
+.staff-roster > p { margin-top: 16px; font-size: 14px; }
+.staff-person strong { font-size: 17px; }
+.staff-person .staff-state {
+  padding: 4px 12px; margin-left: auto; background: var(--paper);
+  border-radius: 20px; font-size: 13px; font-weight: 620;
+}
+.staff-person .staff-state[data-active="true"] { color: var(--green); background: var(--mint); }
+.staff-guide dl > div { padding-block: 12px; }
+.staff-guide dl > div + div { border-top: 1px solid var(--line); }
+.staff-guide dl > div:last-child { padding-bottom: 0; }
+.staff-guide dt { font-weight: 650; margin-bottom: 3px; }
+.staff-guide dd, .staff-role p { font-size: 14px; color: var(--subtle); }
+.staff-role p { margin-top: 6px; }
+.staff-editor label + p { margin-top: -10px; font-size: 13px; }
+.staff-editor .workspace-control { font-size: 16px; font-weight: 460; }
+.staff-summary { border-radius: 14px; background: var(--paper); padding: 16px; gap: 12px; }
+.staff-actions { flex-wrap: wrap; }
+.staff-actions .primary { white-space: nowrap; }
+@media (max-width: 860px) {
+  .staff-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 580px) {
+  .staff-page h1 { font-size: 26px; }
+  .staff-page > .staff-top > div { flex-basis: calc(100% - 60px); }
+  .staff-page .order-toggle, .staff-roster .staff-top button { width: 100%; }
+  .staff-setup { flex-direction: column; gap: 12px; }
+  .staff-row-actions button { flex: 1 0 auto; min-height: 44px; padding-inline: 9px; }
+  .staff-actions button { padding-inline: 11px; }
+}

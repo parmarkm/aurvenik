@@ -1,3 +1,4 @@
+import { staffPrompt, privatePrompt } from '../../shared/staffPrompt'
 import { batchAction } from '../../shared/batchAction'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { requestedRecipeYield } from '../../shared/recipeYield'
@@ -141,6 +142,8 @@ export async function askAssistant(
   config: ModelConfig,
   key?: string,
 ): Promise<AssistantAnswer> {
+  if (staffPrompt(prompt)) return { task: 'staff' }
+  if (privatePrompt(prompt)) throw unsupported()
   if (materialReceiptPrompt(prompt)) return { task: 'materials' }
   if (requestedRecipeYield(prompt)) return { task: 'recipe' }
   if (productionSchedulePrompt(prompt) || batchAction(prompt)) return { task: 'batch' }

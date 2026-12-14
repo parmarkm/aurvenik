@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.35 counter demo
+# Aurvenik · v0.1.36 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -23,6 +23,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | --- | --- |
 | Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
+| Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Record ingredient or packaging deliveries | **Workspaces → Materials** |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
@@ -103,7 +104,7 @@ On a fresh practice database, use the sample bread above. Each confirmation chan
 
 With AI enabled, try “Dispatch 7 units from batch 1” as chef and “Receive 7 units from batch 1” as cashier, using the actual batch number. Each [prompt](docs/07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number) opens the corresponding form. Confirm once per movement, whether you started by typing or tapping.
 
-Stock checks apply to products with saved batch plans. Products without plans can still be sold directly. The local demo has no separation of duties. Use sample data only.
+Stock checks apply to products with saved batch plans. Products without plans can still be sold directly. Choose **Workspaces → Staff → Set up admin** to enable separate accounts. Keep your administrator credentials safe. The local demo has no separation of duties. Use sample data only.
 
 ## Check sales by product
 

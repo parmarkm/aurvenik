@@ -27,6 +27,14 @@ export async function readClosingSettings(tx: Read) {
   const [row] = await tx.select().from(config).where(eq(config.id, 'store'))
   return row?.value ?? defaultClosingSettings
 }
+export async function requiresClosingAccess(tx: Read, username: string) {
+  if ((await readClosingSettings(tx)).secondSigner === username) return true
+  const [pending] = await tx.select({ day: closes.day }).from(closes)
+    .where(sql`${closes.record}->'preview'->>'secondSigner' = ${username} AND ${closes.record}->>'signature' IS NULL`)
+    .limit(1)
+  return Boolean(pending)
+}
+
 async function readRecord(tx: Read, day: string) {
   const [row] = await tx.select().from(closes).where(eq(closes.day, day))
   return row?.record

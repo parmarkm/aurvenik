@@ -14,7 +14,15 @@ The chef and helpers start in **Batches**. Cashiers and admins start at **Point 
 
 Without staff sign-in the local demo can preview night close. To submit a close, configure two different counter-capable accounts (cashier or admin). An admin opens **Workspaces → Night close → Close settings** and designates one of them as second signer. The other submits the counts. The signer opens or refreshes the submitted close and chooses **Sign off close**.
 
-## Configure accounts
+## Configure accounts in the app
+
+1. On the local server, finish or hold open orders on all devices. Choose **Workspaces → Staff → Set up admin**. Review the username and confirm. Record the password securely. This turns on sign-in for the instance and persists across restarts.
+2. Sign in as the owner. Choose **Add account** or enter “Create cashier sam” in **Staff prompt**. Enter the password in the account form only. Choose **Review changes** and **Confirm changes**. Add a chef in the same way. There are three active places including the owner.
+3. Change roles, reset passwords or deactivate accounts here. “Change sam to chef”, “Disable sam”, “Enable sam” and “Reset password for sam” prepare the same reviews. A committed change revokes the affected account’s sessions. A retry uses its original ID. Staff names remain in the audit history. An admin cannot demote or deactivate themselves. Move a designated signer and complete any outstanding reviews before removing their counter access.
+
+Use separate browser profiles for simultaneous accounts. Keep a working administrator login. No default password or anonymous reset is provided.
+
+## Optional one-time import for existing installations
 
 For each account, run the following in Bash and enter a unique password of at least 12 characters. Change the example username and role for each person.
 
@@ -25,13 +33,13 @@ printf '%s\n' "$aurvenik_staff_password" | node scripts/staff-account.mjs owner 
 unset aurvenik_staff_password
 ```
 
-Store the generated JSON objects in an array in a private file outside the repository. Include at least one admin and use unique usernames. On macOS or Linux use file permissions `600`. The file holds salted password verifiers. Keep it private and restart the server after changing accounts.
+Store the generated JSON objects in an array in a private file outside the repository. Include at least one admin and use unique usernames. On macOS or Linux use file permissions `600`. The file holds salted password verifiers. Keep it private. The first launch with an empty directory imports up to three accounts. Later edits to the file have no effect once accounts exist in the database.
 
 ```bash
 AURVENIK_STAFF_FILE=/absolute/path/to/staff.json pnpm dev
 ```
 
-Browser sessions last eight hours or until sign-out or server restart. Unconfirmed operations in a tab are scoped to the signed-in account. Use separate browser profiles to try two roles on one device. Without an accounts file, loopback starts the trusted local demo. For network binding, configuration requires a staff file and `AURVENIK_SECURE_COOKIES=1`. Place the service behind HTTPS before giving staff network access. A local HTTP practice session can use the default cookie setting. Account edits use the server file in this version.
+Browser sessions last eight hours or until sign-out or server restart. Unconfirmed operations in a tab are scoped to the signed-in account. Use separate browser profiles to try two roles on one device. Without any stored accounts, loopback starts the trusted local demo. Network binding requires stored accounts and `AURVENIK_SECURE_COOKIES=1`. Place the service behind HTTPS before giving staff network access. A local HTTP practice session can use the default cookie setting. Account edits are saved in the local database.
 
 ## Practice check
 

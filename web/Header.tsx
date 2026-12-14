@@ -2,7 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import {
   BookOpen, ChartNoAxesCombined, ChefHat, ChevronRight, ClipboardCheck,
-  LayoutGrid, Package, Settings, Sparkles, Store, Warehouse, X,
+  LayoutGrid, Package, Settings, Sparkles, Store, Users, Warehouse, X,
 } from 'lucide-react'
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
@@ -18,6 +18,7 @@ const workspaces = [
   ['Materials', Warehouse, 'Ingredient and packaging deliveries'],
   ['Recipes', ChefHat, 'Ingredients, weights and recipe yield'],
   ['Menu items', BookOpen, 'Prices, availability and barcodes'],
+  ['Staff', Users, 'Accounts, roles and permissions'],
   ['general', Settings, 'Business, branding, receipts and AI'],
 ] as const
 
