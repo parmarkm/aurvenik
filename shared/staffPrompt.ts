@@ -26,6 +26,8 @@ export function staffPrompt(text: string): Change | undefined {
 
 // Account changes and secrets must stay out of inference requests, even on a partial match.
 export function privatePrompt(text: string) {
-  return /\b(?:passwords?|passphrase|passwd|api[-_ ]?keys?|bearer|secret|access token|staff|credentials?|login|username)\b/i.test(text)
-    || /^(?:create|add|enable|disable|reset|change role) (?:user|account|admin|chef|cashier|dispatch-helper|receiving-helper)\b/i.test(text.trim())
+  const prompt = text.normalize('NFKC').replace(/[_\s]+/g, ' ').trim()
+  return /\b(?:pin(?:[- ]?code)?|pass[- ]?(?:word|code|phrase)|passwd)s?(?:\b|(?=\d))/i.test(prompt)
+    || /\b(?:api[- ]?keys?|bearer|secret|access token|staff|credentials?|login|username)\b/i.test(prompt)
+    || /^(?:create|add|enable|disable|reset|change role) (?:user|account|admin|chef|cashier|dispatch-helper|receiving-helper)\b/i.test(prompt)
 }

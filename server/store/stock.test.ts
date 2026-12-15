@@ -6,9 +6,9 @@ const day = '2026-12-13'
 const defaultItems = [{ productId: 'bread', quantity: 1 }]
 type Store = Awaited<ReturnType<typeof openStore>>
 
-async function stockBatch(store: Store, received: number) {
+async function stockBatch(store: Store, received: number, days = 7) {
   const batch = await store.batches.save({
-    productId: 'bread', operationId: randomUUID(), quantity: 10, days: 7, manufactured: day,
+    productId: 'bread', operationId: randomUUID(), quantity: 10, days, manufactured: day,
     menuRevision: 0, recipeRevision: 1,
   })
   await store.batches.complete(batch.number, 10)
@@ -80,5 +80,31 @@ test('expiry blocks new scans and a previously reserved checkout without discard
       .rejects.toThrow('expired')
     expect((await store.today()).count).toBe(0)
     expect((await store.closing.view(false)).preview.stock).toMatchObject([{ batch, bakery: 3, outlet: 7, sold: 0 }])
+  } finally { await store.close() }
+}, 30000)
+
+test('editing another product cannot move a scanned loaf to a fresh batch after midnight', async () => {
+  let now = new Date(day + 'T09:00:00Z')
+  const store = await openStore(undefined, () => now)
+  try {
+    const original = await stockBatch(store, 1, 1)
+    const fresh = await stockBatch(store, 2, 3)
+    const cart = { ...request(), scan: original }
+    const saved = await store.stock.reserve(cart)
+    now = new Date('2026-12-14T18:30:00Z')
+    const coffee = [{ productId: 'coffee', quantity: 1 }]
+    const edit = request(cart.orderId, [...cart.items, ...coffee], cart.command)
+    await expect(store.stock.reserve(edit)).rejects.toThrow('Remove the affected item')
+    await expect(store.stock.reserve(cart)).resolves.toEqual(saved)
+    const sale = { operationId: cart.orderId, service: 'Takeaway' as const, items: cart.items }
+    await expect(store.checkout(sale)).rejects.toThrow('expired')
+    expect((await store.stock.read()).bread.outlet).toBe(2)
+    const removed = await store.stock.reserve(request(cart.orderId, coffee, cart.command))
+    expect(removed.allocation).toEqual([])
+    const rescan = { ...request(cart.orderId, edit.items, removed.command), scan: fresh }
+    await store.stock.reserve(rescan)
+    const receipt = await store.checkout({ ...sale, items: edit.items })
+    expect(receipt.batches).toEqual([{ batch: fresh, productId: 'bread', quantity: 1 }])
+    expect((await store.stock.read()).bread.outlet).toBe(1)
   } finally { await store.close() }
 }, 30000)

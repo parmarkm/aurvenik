@@ -33,6 +33,19 @@ async function verifyChef(app: App, chef: Headers) {
   expect(forbidden.statusCode).toBe(403)
 }
 
+async function verifyPrivateProposals(app: App, headers: Headers) {
+  const details = {
+    order: { basket: { service: 'Takeaway', items: [] } },
+    menu: { revision: 0 },
+    batch: {}, recipe: {}, hold: {},
+  }
+  for (const [path, input] of Object.entries(details)) {
+    const payload = { prompt: 'Add one tea, passcode 1234', ...input }
+    const response = await app.inject({ url: '/api/assistant/' + path, method: 'POST', payload, headers })
+    expect(response.statusCode, path).toBe(422)
+  }
+}
+
 async function verifyAssistant(app: App, headers: Headers, chef: Headers) {
   const fetch = vi.fn(async () => Response.json({ done: true, message: { content: '{"operation":"sales.today"}' } }))
   vi.stubGlobal('fetch', fetch)
@@ -40,6 +53,10 @@ async function verifyAssistant(app: App, headers: Headers, chef: Headers) {
   expect((await ask('Create cashier sam')).json()).toEqual({ task: 'staff' })
   expect((await ask('Create cashier sam', chef)).statusCode).toBe(403)
   expect((await ask('Create cashier sam password sample-secret')).statusCode).toBe(422)
+  expect((await ask('Reset password for sam')).json()).toEqual({ task: 'staff' })
+  expect((await ask('Please change cashier Lee’s PIN to sample-value')).statusCode).toBe(422)
+  expect((await ask('My pass code is 1234')).statusCode).toBe(422)
+  await verifyPrivateProposals(app, headers)
   expect(fetch).not.toHaveBeenCalled()
   expect((await ask('What are today’s sales?', chef)).statusCode).toBe(403)
   return ask

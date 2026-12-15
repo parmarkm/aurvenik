@@ -45,6 +45,12 @@ For more examples see the [original model-backed workflows](ask-aurvenik.md), [r
 - **Repetition** — Asking twice can show another draft. No prompt records a business change by itself. The same screen handles review and retries, including exact batch reservations and signed material variances. A shortage override is bound to the inventory revision the chef saw. A change in stock requires fresh review.
 - **Stop and evidence** — Run the [registry tests](../../modules/operations/index.test.ts), [permission checks](../../server/assistant/promptAccess.test.ts) and the browser tests for prompt-library, counter-prompts, browse-prompts, stock-prompts, closing-prompts, settings-prompts and inventory. Check role filtering, retained manual drafts, stale results and no writes before confirmation.
 
+## v0.1.40 · Prompt safety checks
+
+**ASK-005 · Protect staff credentials.** “Reset password for sam” may open the local staff form. Enter credentials only in the form. Requests containing recognizable PIN or passcode details must stop before model inference, including direct proposal calls. Repeated requests must make zero model calls and leave staff records unchanged. Check the [local guard](../../shared/staffPrompt.ts) and [API tests](../../server/directory.test.ts). Phrase matching cannot identify every secret.
+
+**ASK-006 · Match the sales report.** Compare “Tell me the total sales today” with Sales and “Give me the product by sales for today” with Sales → Products. The [sales scope check](../../server/assistant/salesScope.ts) rejects a mismatched classification or a recognized unsupported period before reading today's data. The operator can rephrase or open Sales. The [routing tests](../../tests/assistant-routing.test.ts) cover correct classifications, conflicting answers, dates and time ranges. Repeating a question never changes a sale. This check does not add historical reporting.
+
 ## Limits to keep visible
 
 The global prompt box requires enabled AI. A configured system can use these shortcuts during an inference outage. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.

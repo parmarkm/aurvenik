@@ -10,6 +10,7 @@ import type { AssistantAnswer, AssistantTask } from '../../shared/tasks'
 import { complete, type Target } from './completion'
 import { kitchenRequest } from './hold'
 import { receiptAnswer, receiptReference } from './receipt'
+import { otherPeriod, salesReport } from './salesScope'
 import { ApiFailure } from './transport'
 
 export { ReceiptLookupError } from './receipt'
@@ -19,14 +20,6 @@ const intent = z.strictObject({
     'sales.today', 'sales.products.today', 'sales.receipt.today', 'order', 'menu', 'hold', 'recipe', 'batch', 'branding', 'unsupported',
   ]),
 })
-// Refuse obvious out-of-scope dates even if a model maps them to today's report.
-function otherPeriod(prompt: string) {
-  return /\b(yesterday|tomorrow|kal|parso|last night|days|weekends?|weeks?|months?|quarters?|years?)\b/i.test(prompt)
-    || /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.test(prompt)
-    || /\b(january|february|march|april|june|july|august|september|october|november|december)\b/i.test(prompt)
-    || /\b(?:for|in|on|\d+) may\b|\bmay \d+\b/i.test(prompt)
-    || /\b\d{1,4}[./-]\d{1,2}\b|\b\d{4}\b|\b\d{1,2}(st|nd|rd|th)\b/i.test(prompt)
-}
 
 // Classification can select a proposal screen, never an action or its inputs.
 // Keep obvious conflicts (such as assigning versus adding a barcode) out of the wrong screen.
@@ -44,14 +37,6 @@ function fitsTask(prompt: string, task: AssistantTask, ticket: boolean) {
   return task === 'order' || task === 'menu'
 }
 
-// A mistaken classification of a basket or menu request must not read sales.
-function asksForReport(prompt: string) {
-  return /\b(?:sales?|sell|sold|revenue|income|turnover|takings|earn(?:ed)?|totals?|bikri|order count)\b/i.test(prompt)
-    || /\b(?:number of|how many|completed|today['’]s) orders\b|\borders (?:today|completed)\b/i.test(prompt)
-    || /\bhow much did we make\b|बिक्री/i.test(prompt)
-    || (/\b(?:items?|products?)\b/i.test(prompt) && /\b(?:rank|top|best|qty|quantity|units?|pieces?)\b/i.test(prompt))
-}
-
 function changes(prompt: string) {
   return /\b(?:delete|change|update|edit|modify|remove|add|make that|set|hold|resume|discard|assign|archive)\b/i.test(prompt)
     || /\b(?:generate|clear|create|reset|restore|rename|move|mark|adjust|increase|reduce|erase)\b/i.test(prompt)
@@ -65,8 +50,7 @@ function checkPrompt(prompt: string) {
   const reference = receiptReference(prompt)
   const branding = !!requestedBranding(prompt)
   if (!branding && !reference && /\binvoices?\b/i.test(prompt.normalize('NFKC'))) throw unsupported()
-  const report = kitchen === 'none' && !reference && asksForReport(prompt)
-  // Apply date checks only to reports, preserving decimal prices and four-digit barcodes.
+  const report = kitchen === 'none' && !reference && salesReport(prompt)
   if (report && (otherPeriod(prompt) || changes(prompt))) throw unsupported()
   return { report, reference, branding, ticket: kitchen === 'ticket' }
 }
@@ -137,7 +121,7 @@ async function resolveModelAnswer(
     if (report || !fitsTask(prompt, operation, ticket)) throw unsupported()
     return { task: operation }
   }
-  if (!report) throw unsupported()
+  if (report !== operation) throw unsupported()
   return reportAnswer(await readToday(), operation)
 }
 

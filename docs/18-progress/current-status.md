@@ -1,3 +1,15 @@
+# v0.1.40 · Nu’Ark practice shift and safety checks
+
+**15 December 2026 · Development demo.** Run `pnpm install --frozen-lockfile` and `pnpm dev`. Check **Workspaces** for the version. Use practice data. The [shift and architecture audit](nuark-practice-audit.md) identifies the tested workflows, remaining business requirements, open exceptions and steps to repeat the checks.
+
+**Result** — The [three-account trial](../../tests/practice-day.spec.ts) sets up staff and the product in the app, deducts materials, receives 7 of 10 loaves, sells 5 for ₹300 and closes with 3 in the bakery, 1 at the outlet and 1 approved waste. Lost replies on receiving and checkout do not duplicate stock or money. The signed counts and material balances survive reopening the database. The trial verifies a configurable cutoff separately from midnight expiry.
+
+**Corrections** — [Cart edits](../10-modules/18-pos/counter-prompts.md#pos-012--keep-an-earlier-pick-when-the-cart-changes) preserve the actual batch. [Prompt checks](../07-ai/operation-coverage.md#v0140--prompt-safety-checks) reject recognizable PIN and passcode input before inference, common unsupported reporting periods and conflicting report types.
+
+**Verification** — Build, 1,195 Vitest checks and 136 Playwright tests passed. ESLint reported 27 length warnings and zero errors. Vite flagged the 584 kB main bundle before gzip. Tests used isolated data, offline prompts and simulated model responses. A real LAN model, physical hardware and backup restoration still need on-site verification.
+
+**Next** — Resolve the mismatch between a submitted close and sales made before sign-off. The [exceptions list](nuark-practice-audit.md#exceptions-that-block-live-use) also covers unaccounted stock, items sold before the first plan, expiry in transit and trading-day changes. Continue using the existing business process for real transactions.
+
 # v0.1.39 · Reviewed prompts by workspace
 
 **14 December 2026 · Development demo.** Run `pnpm install --frozen-lockfile` and `pnpm dev`. In the app, check the version under **Workspaces**. The cashier starts on **Point of sale**. With AI enabled, **Ask AI → Browse prompts by workspace** lists [supported examples and confirmation requirements](../07-ai/operation-coverage.md) for the current user. The model server selects the default model. Exact registered shortcuts do not need an inference call.

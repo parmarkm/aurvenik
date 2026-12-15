@@ -70,14 +70,27 @@ it.each(tasks)('protects sales from a misclassified edit for %s', async prompt =
   expect(readToday).not.toHaveBeenCalled()
 })
 
+it.each(['My PIN is 1234', 'pass_code=1234', 'PIN1234'])('keeps %s out of model requests', async prompt => {
+  const { ask, request } = model('order')
+  await expect(ask(prompt)).rejects.toMatchObject({ statusCode: 422 })
+  expect(request).not.toHaveBeenCalled()
+})
+
+const byProduct = {
+  ...day, products: [{ productId: 'private-item', name: 'Test bun', orders: 1, quantity: 2, total: 6200 }],
+}
+
 it.each([
   ['How much did we sell today?', 'sales.today', day],
   ['Aaj kitni sale hui?', 'sales.today', day],
+  ['आज की कुल बिक्री?', 'sales.today', day],
+  ['May I see today’s sales?', 'sales.today', day],
   ['How many orders did we complete today?', 'sales.today', day],
   ['Print receipt #0002', 'sales.receipt.today', { ...day, receipt: sale }],
-  ['Rank products by quantity today', 'sales.products.today', {
-    ...day, products: [{ productId: 'private-item', name: 'Test bun', orders: 1, quantity: 2, total: 6200 }],
-  }],
+  ['Rank products by quantity today', 'sales.products.today', byProduct],
+  ['Show today’s item-wise sales', 'sales.products.today', byProduct],
+  ['Give me the product by sales for today', 'sales.products.today', byProduct],
+  ['आज की आइटम वार बिक्री', 'sales.products.today', byProduct],
 ] as const)('reads %s via one classification and one local lookup', async (prompt, intent, expected) => {
   const { ask, request, readToday } = model(intent)
   await expect(ask(prompt)).resolves.toStrictEqual(expected)
@@ -91,6 +104,18 @@ it.each([
   ['Sales on 2026-01-21', 'sales.products.today'],
   ['Sales in 2025', 'sales.today'],
   ['Show sales for 12 January', 'sales.today'],
+  ['Show sales for 14 Dec', 'sales.today'],
+  ['Sales for 12Sept', 'sales.today'],
+  ['Item sales for Mon.', 'sales.products.today'],
+  ['Sales in last 24 hours?', 'sales.today'],
+  ['Show 12hr sales', 'sales.today'],
+  ['Show sales for the past 30min', 'sales.today'],
+  ['Sales since 9:15 AM', 'sales.today'],
+  ['कल की बिक्री', 'sales.today'],
+  ['Give me the product by sales for today', 'sales.today'],
+  ['Show today’s item-wise sales', 'sales.today'],
+  ['Tell me the total sales today', 'sales.products.today'],
+  ['Aaj kitni sale hui?', 'sales.products.today'],
   ['Two orders of tea please', 'sales.today'],
   ['Clear today’s sales', 'sales.today'],
   ['Pay and close the sale', 'order'],

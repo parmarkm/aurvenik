@@ -14,3 +14,9 @@
 **Scope and repetition** — These exact phrases are recognized locally when AI is enabled. Counter permissions still apply. A scan from a keyboard or reader adds one directly. A prompt prepares a proposal for one unit. The scanner and prompt resolve the same active product and validate the same limits. The existing reservation command carries the exact batch number and a retry ID. An empty or expired batch cannot silently use a different batch. A changed cart invalidates an outstanding proposal. Reopening a review creates no sale.
 
 **Evidence and stop** — Run the [shortcut tests](../../../shared/counterPrompt.test.ts) and [browser trial](../../../tests/counter-prompts.spec.ts). With two one-unit batches, reserve the later batch explicitly, retry the scan after it runs out, then clear the order. Verify the other batch was untouched. For a held order, verify an edited cart can return to the original basket. For a cash sale, verify zero sales until manual confirmation and one afterwards. Printer and scanner hardware are separate trials.
+
+## POS-012 · Keep an earlier pick when the cart changes
+
+Scan a batch or review “Add barcode P000001”. After that batch expires, add a coffee while another batch of the same loaf is fresh. The [allocator](../../../server/store/stockAllocation.ts) must reject the edit and preserve the original reservation. Display a request to remove the affected item and scan fresh stock. Clearing the cart remains possible. For a reduction, retain eligible previously reserved units. Only additional units can come from new batches.
+
+The same reservation command can be retried without reallocating. Checkout still checks availability and expiry. Run the [allocation tests](../../../server/store/stockAllocation.test.ts) and [database checks](../../../server/store/stock.test.ts). Stop when the failed edit and checkout leave the fresh stock untouched and an explicit removal and rescan record the correct batch on the receipt.

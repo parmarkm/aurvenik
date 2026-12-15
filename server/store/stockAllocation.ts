@@ -14,12 +14,30 @@ export function summarizeStock(batches: Availability[]): CounterStock {
   return summary
 }
 
+// Only newly requested units can be picked from another batch. If the cashier
+// reduces a mixed line, keep eligible units from the original reservations.
+function retain(item: OrderItem, candidates: Availability[], prior: BatchAllocation[]) {
+  const previous = prior.filter(line => line.productId === item.productId)
+  const reserved = previous.reduce((total, line) => total + line.quantity, 0)
+  const keep = Math.min(item.quantity, reserved)
+  let needed = keep
+  const result: BatchAllocation[] = []
+  for (const line of previous) {
+    const batch = candidates.find(candidate => candidate.number === line.batch)
+    const quantity = Math.min(needed, line.quantity, batch?.outlet ?? 0)
+    if (quantity > 0) result.push({ ...line, quantity })
+    needed -= quantity
+  }
+  if (needed) throw new StockError('Reserved stock expired or is unavailable. Remove the affected item and scan it again.')
+  return { result, newUnits: item.quantity - keep }
+}
+
 function allocateItem(
   item: OrderItem, batches: Availability[], prior: BatchAllocation[], scanned?: number,
 ) {
-  const result: BatchAllocation[] = []
-  let remaining = item.quantity
   const candidates = batches.filter(batch => batch.productId === item.productId)
+  const { result, newUnits } = retain(item, candidates, prior)
+  let remaining = newUnits
   function use(batch: Availability, requested: number) {
     const allocated = result.find(line => line.batch === batch.number)
     const quantity = Math.min(requested, remaining, batch.outlet - (allocated?.quantity ?? 0))
@@ -30,10 +48,6 @@ function allocateItem(
     return true
   }
 
-  for (const line of prior) {
-    const batch = candidates.find(candidate => candidate.number === line.batch)
-    if (batch) use(batch, line.quantity)
-  }
   const scannedBatch = candidates.find(batch => batch.number === scanned)
   if (scannedBatch && (!use(scannedBatch, 1) || remaining)) {
     throw new StockError('This batch has no available outlet units for this scan.')
@@ -49,5 +63,6 @@ export function allocate(items: OrderItem[], batches: Availability[], prior: Bat
     throw new StockError('This batch is unavailable for this order.')
   }
   const tracked = new Set(batches.map(batch => batch.productId))
+  for (const line of prior) tracked.add(line.productId)
   return items.filter(item => tracked.has(item.productId)).flatMap(item => allocateItem(item, batches, prior, scan))
 }
