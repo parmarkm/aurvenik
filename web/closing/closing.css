@@ -16,3 +16,20 @@
 .night-close .order-ai { min-width: 0; margin: 0; }
 .night-close .order-ai p { margin-top: 8px; font-size: 14px; }
 .night-close fieldset { min-width: 0; }
+
+.close-recount h2 { display: flex; gap: 8px; align-items: center; font-size: 19px; }
+.close-recount .workspace-error p { margin-top: 5px; color: inherit; }
+.close-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.close-comparison > div { background: var(--paper); border-radius: 10px; padding: 12px 16px; }
+.close-comparison > div:nth-child(2) { background: var(--mint); color: var(--green); }
+.close-comparison span { font-size: 14px; }
+.close-comparison strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.close-history article { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; min-width: 0; }
+.close-history h3, .close-receipts h3 { font-size: 16px; overflow-wrap: anywhere; }
+.close-receipts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px; margin-top: 8px; }
+
+@media (max-width: 660px) {
+  .close-comparison { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .close-comparison > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; padding: 8px 12px; }
+  .close-comparison strong { font-size: 18px; }
+}

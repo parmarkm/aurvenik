@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { ClosingRecord, ClosingSettings, ClosingView } from '../../shared/closing'
+import type { ClosingSettings, ClosingView } from '../../shared/closing'
 import { getClosing } from '../api'
 import { usePermission } from '../StaffGate'
 import { newId } from '../operation'
 import type { Counts } from './CloseCounts'
+import { useSignedUpdates } from './useSignedUpdates'
 
 type Period = 'current' | 'previous'
 type Query = { period: Period; day?: string }
@@ -11,14 +12,14 @@ type Draft = { version: string; id: string; counts: Counts; cash: string }
 
 function useCloseDraft(data?: ClosingView) {
   const [days, setDays] = useState<Record<string, Draft>>({})
-  const prior = data && days[data.preview.day]
+  const key = data?.record?.input.id ?? data?.preview.day
+  const prior = key ? days[key] : undefined
   const stale = !!prior && prior.version !== data?.preview.version
   const draft = stale ? undefined : prior
   const { cash = '', counts = {}, id = '' } = draft ?? {}
   function edit(amount: string, values: Counts) {
-    if (!data || data.record) return
-    const { version, day } = data.preview
-    setDays({ ...days, [day]: { version, cash: amount, counts: values, id: newId() } })
+    if (!key || !data || (data.record && !data.recount)) return
+    setDays({ ...days, [key]: { version: data.preview.version, cash: amount, counts: values, id: newId() } })
   }
   function count(batch: number, location: 'bakery' | 'outlet', value?: number) {
     if (counts[batch]?.[location] === value) return
@@ -47,10 +48,10 @@ function useLoadClose(query: Query) {
       .catch(cause => { if (active) setError(cause.message) })
     return () => { active = false }
   }, [query])
-  function done(record: ClosingRecord) {
-    setData(current => current?.preview.day === record.input.day ? { ...current, record } : current)
-  }
-  return { data, error, done }
+  const editing = data?.recount ? { ...data, preview: data.recount } : data
+  const signed = !data?.recount && data?.record?.signature ? data.record.input : undefined
+  const warning = useSignedUpdates(signed, setData)
+  return { data: editing, error: error || warning }
 }
 
 export function useCloseView() {
@@ -64,9 +65,14 @@ export function useCloseView() {
     setDay(value)
     select({ ...query, day: value })
   }
+  function reload() {
+    const submitted = loaded.data?.record
+    if (submitted) history(submitted.input.day)
+    else select({ ...query })
+  }
   return {
-    ...loaded, draft, prefs, busy, setBusy, query, day, setDay, history,
-    period: (value: Period) => select({ period: value }), reload: () => select({ ...query }),
+    ...loaded, draft, prefs, busy, setBusy, query, day, setDay, history, reload,
+    period: (value: Period) => select({ period: value }),
   }
 }
 

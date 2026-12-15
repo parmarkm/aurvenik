@@ -2,7 +2,7 @@
 
 The first trial follows one bakery batch through production, outlet receiving, sales, waste if needed, and night close. Use practice stock and payments. See the [agreed operating rules](nuark-operational-decisions.md) and [questionnaire](nuark-questionnaire.md).
 
-The table describes the target workflow. The [v0.1.40 shift audit](../18-progress/nuark-practice-audit.md) records exactly which parts ran, the observed balances and the unresolved exceptions. This build handles cash. UPI, card, advances and refunds are pending.
+The table describes the target workflow. The [v0.1.40 shift audit](../18-progress/nuark-practice-audit.md) records exactly which parts ran, the observed balances and the unresolved exceptions. Try the [v0.1.41 late-sale exercise](../10-modules/32-shifts/late-sales.md) after the normal shift. This build handles cash. UPI, card, advances and refunds are pending.
 
 | Step | Depends on | What staff should see |
 | --- | --- | --- |

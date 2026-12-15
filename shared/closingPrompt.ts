@@ -35,7 +35,7 @@ export function closingPrompt(text: string): ClosingRequest | undefined {
   const prompt = request.replace(/\.$/, '')
   if (/^(?:open|start|show) (?:the )?(?:current )?night close$/.test(prompt)) return { action: 'current' }
   if (/^(?:open|show|review) (?:the )?previous night close$/.test(prompt)) return { action: 'previous' }
-  if (/^refresh (?:the )?night close$/.test(prompt)) return { action: 'refresh' }
+  if (/^(?:refresh|recount) (?:the )?night close$/.test(prompt)) return { action: 'refresh' }
   if (/^(?:review|submit) (?:the )?night close$/.test(prompt)) return { action: 'submit' }
   if (/^sign(?: off)? (?:the )?night close$/.test(prompt)) return { action: 'sign' }
   const history = /^(?:open|show|review) (?:the )?saved (?:night )?close (?:for )?(\d{4}-\d\d-\d\d)$/.exec(prompt)

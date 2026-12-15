@@ -11,6 +11,7 @@ import { MenuError, type MenuData, type MenuProduct } from '../../shared/product
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { closingStore, createClosing, createClosingRecords, readClosingSettings } from './closing'
+import { createClosingHistory } from './closingHistory'
 import { tradingWindow } from './tradingDay'
 import { batchStore, createBatches } from './batches'
 import { settleStock, stockStore } from './stock'
@@ -132,6 +133,7 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createInventory)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
+  await db.execute(createClosingHistory)
   await db.execute(createSettings)
   await createMenu(db)
   await createHolds(db)

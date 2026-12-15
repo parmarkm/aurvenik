@@ -1,4 +1,5 @@
 import { CloseEntry, SubmittedClose } from './CloseEntry'
+import { EarlierSubmissions, RecountNotice } from './CloseRecords'
 import { ClosePrompt } from './ClosePrompt'
 import { CloseSettings } from './CloseSettings'
 import { useCloseView, type CloseView } from './useCloseView'
@@ -29,7 +30,9 @@ export function NightClose() {
     {error && <p className="workspace-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading close…</p>}
     {data && prefs.admin && !query.day && <CloseSettings {...view}/>}
-    {data?.record ? <SubmittedClose key={data.record.input.id} {...view} data={{ ...data, record: data.record }}/>
+    {data?.recount && <RecountNotice data={data}/>}
+    {data?.record && !data.recount ? <SubmittedClose key={data.record.input.id} {...view} data={{ ...data, record: data.record }}/>
       : data && <CloseEntry key={data.preview.version} {...view} data={data}/>}
+    {data && <EarlierSubmissions data={data}/>}
   </div></main>
 }

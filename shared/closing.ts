@@ -16,6 +16,7 @@ export const defaultClosingSettings: ClosingSettings = { cutoff: '00:00', second
 
 export const closingInputSchema = z.strictObject({
   id: z.uuid(),
+  replaces: z.uuid().optional(),
   version: z.string().length(64),
   day: z.iso.date(),
   cash: z.number().int().min(0).max(100_000_000),
@@ -29,10 +30,13 @@ export type ClosingStock = {
 export type ClosingPreview = {
   day: string; cutoff: string; secondSigner: string; version: string; cash: number; orders: number; stock: ClosingStock[]
 }
+export type ClosingSale = { number: number; createdAt: string; total: number }
 export type ClosingRecord = {
   input: ClosingInput; preview: ClosingPreview; submittedBy: string; submittedAt: string
+  lateSales?: ClosingSale[]
   signature?: { by: string; at: string }
 }
 export type ClosingView = {
   settings: ClosingSettings; preview: ClosingPreview; record?: ClosingRecord; accounts: string[]
+  recount?: ClosingPreview; lateSales?: ClosingSale[]; history?: ClosingRecord[]
 }

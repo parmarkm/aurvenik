@@ -4,6 +4,8 @@
 
 This review checks the [questionnaire](../00-index/nuark-questionnaire.md), [follow-up decisions](../00-index/nuark-operational-decisions.md), [practice shift](../00-index/nuark-practice-shift.md) and [architecture](../TECHNOLOGY-ARCHITECTURE.md). Earlier descriptions of planned features are requirements. The evidence here distinguishes the working slice from the remaining work.
 
+**Follow-up in v0.1.41** — [Late-sale reconciliation](../10-modules/32-shifts/late-sales.md) addresses priority 1 below. The observations in this audit describe the v0.1.40 baseline. Priorities 2–5 remain open.
+
 ## What the team could do
 
 The [automated day](../../tests/practice-day.spec.ts) uses a new PGlite database, one app and three Chromium sessions. The [owner and chef](../../tests/practice-day/setup.ts) set up accounts, a menu item, recipe, yield, packaging, deliveries and the close through the app. The [handoff](../../tests/practice-day/handoff.ts) mixes manual entry with approved prompt drafts. Times, “Practice Loaf”, recipe, quantities, prices, shelf life and signer are test choices. No business records or real credentials are used.

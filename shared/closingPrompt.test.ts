@@ -4,6 +4,7 @@ import { closingPrompt } from './closingPrompt'
 test.each([
   ['Open night close', { action: 'current' }], ['Start the night close.', { action: 'current' }],
   ['Show previous night close', { action: 'previous' }], ['Refresh night close', { action: 'refresh' }],
+  ['Recount night close', { action: 'refresh' }], ['Recount the night close.', { action: 'refresh' }],
   ['Open saved close for 2026-12-13', { action: 'saved', day: '2026-12-13' }],
   ['Set counted cash to ₹300.50', { action: 'cash', amount: '300.50' }],
   ['Set bakery count for batch #0001 to 3', { action: 'count', location: 'bakery', batch: 1, quantity: 3 }],
@@ -24,6 +25,7 @@ test.each([
   'Counted cash 1000000.01', 'Counted cash -1', 'Set bakery count for batch 0 to 5',
   'Set outlet count for batch 1 to -1', 'Set bakery count for batch 1 to 1000001',
   'Submit night close and sign', 'Set second signer to owner and sign', 'Set counted cash to 10 and submit',
+  'Recount night close and sign', 'Recount previous night close',
 ])('decline %s', text => {
   expect(closingPrompt(text)).toBeUndefined()
 })

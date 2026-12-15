@@ -29,6 +29,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Night close → Trading period | Show previous night close | Check the period before editing counts |
 | Night close → Counts and cash | Set outlet count for batch 1 to 2 | Complete the physical count and cash, then submit |
 | Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
+| Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |
 | Staff → Add account | Create cashier sam | An administrator supplies a password in the form and confirms |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |

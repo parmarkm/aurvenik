@@ -1,0 +1,43 @@
+import { createHash } from 'node:crypto'
+import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import type { ClosingPreview, ClosingRecord, ClosingSettings } from '../../shared/closing'
+import type { SalesSummary } from '../../shared/contracts'
+import { closingStock } from './closingStock'
+import { tradingWindow } from './tradingDay'
+
+type Read = Pick<PgliteDatabase, 'select'>
+type Window = ReturnType<typeof tradingWindow>
+export type ReadSales = (tx: Read, window: Window) => Promise<SalesSummary>
+
+export async function previewClose(tx: Read, window: Window, settings: ClosingSettings, report: SalesSummary) {
+  const stock = await closingStock(tx, window, new Set(report.sales.map(sale => sale.operationId)))
+  const data = { day: window.day, ...settings, stock, cash: report.total, orders: report.count }
+  return { ...data, version: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
+}
+
+// A close always covers its original IST interval, even after midnight or a settings edit.
+function savedWindow({ day, cutoff }: ClosingPreview) {
+  return tradingWindow(new Date(day + 'T' + cutoff + ':00+05:30'), cutoff)
+}
+
+export async function changedSales(tx: Read, preview: ClosingPreview, sales: ReadSales) {
+  const window = savedWindow(preview)
+  const report = await sales(tx, window)
+  if (report.count !== preview.orders || report.total !== preview.cash) return { window, report }
+}
+
+// Paid receipts are append-only, numbered in commit order and read newest first.
+// A clock timestamp alone cannot separate two sales made at the same instant.
+function additions(report: SalesSummary, priorCount: number) {
+  return report.sales.slice(0, Math.max(0, report.count - priorCount)).reverse()
+    .map(({ number, createdAt, total }) => ({ number, createdAt, total }))
+}
+
+export async function reviewClose(tx: Read, record: ClosingRecord, settings: ClosingSettings, sales: ReadSales) {
+  const change = await changedSales(tx, record.preview, sales)
+  if (!change) return {}
+  const { report, window } = change
+  const rules = { cutoff: record.preview.cutoff, secondSigner: settings.secondSigner }
+  const recount = await previewClose(tx, window, rules, report)
+  return { recount, lateSales: additions(report, record.preview.orders) }
+}

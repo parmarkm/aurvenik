@@ -24,10 +24,11 @@ function edit(view: CloseView, command: ClosingRequest) {
   const { data, draft } = view
   if (!data) return 'Refresh the close to load the trading day.'
   if (command.action === 'sign') {
+    if (data.recount) return 'Sales changed. A cashier must submit a fresh count before signing.'
     if (!data.record) return 'A cashier must submit the counts before signing. Refresh if already submitted.'
     return data.record.signature ? 'This close is already signed.' : 'Review the saved counts. Only the designated signer can sign below.'
   }
-  if (data.record) return 'This close has already been submitted. Review the saved counts below.'
+  if (data.record && !data.recount) return 'This close has already been submitted. Review the saved counts below.'
   if (command.action === 'cash') draft.setCash(command.amount)
   if (command.action === 'count') {
     if (!data.preview.stock.some(row => row.batch === command.batch)) return 'Choose a batch listed for this trading day.'

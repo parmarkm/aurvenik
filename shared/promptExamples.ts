@@ -46,7 +46,7 @@ function shiftExamples(day: (offset: number) => string) {
       'Approve packaging Bread bag', 'Reject ingredient Wheat flour',
     ],
     'Night close': [
-      'Open night close', 'Show previous night close', 'Open saved close for ' + day(-1),
+      'Open night close', 'Show previous night close', 'Open saved close for ' + day(-1), 'Recount night close',
       'Set counted cash to ₹300.50', 'Set bakery count for batch 1 to 3', 'Set outlet count for batch 1 to 2',
       'Set trading day cutoff to 02:00', 'Set second signer to owner', 'Review night close', 'Sign night close',
     ],

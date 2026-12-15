@@ -99,21 +99,21 @@ async function submitPendingRecord(db: PgliteDatabase) {
     submittedAt: clock().toISOString(), submittedBy: 'owner',
   }
   await db.execute(sql`INSERT INTO night_closes (day, record) VALUES (${day}, ${JSON.stringify(record)}::jsonb)`)
-  return day
+  return record.input
 }
 
 test('a configured or pending second signer keeps counter access until the close has been signed', async () => {
   await withDirectory(async (staff, db) => {
     await bootstrap(staff)
     await addCashier(staff, db)
-    const close = closingStore(db, clock, async () => { throw new Error('Unexpected sales lookup') })
+    const close = closingStore(db, clock, async (_, { day }) => ({ day, count: 0, total: 0, sales: [] }))
     await close.saveSettings({ cutoff: '00:00', secondSigner: 'counter' })
     await expect(staff.save(input(2, 'counter', 'chef'), 'owner')).rejects.toThrow()
-    const day = await submitPendingRecord(db)
+    const { day, id } = await submitPendingRecord(db)
     await close.saveSettings({ cutoff: '00:00', secondSigner: 'owner' })
     await expect(staff.save(input(2, 'counter', 'cashier', false), 'owner')).rejects.toThrow()
     expect((await staff.read()).revision).toBe(2)
-    await close.sign(day, 'counter')
+    await close.sign(day, 'counter', id)
     await staff.save(input(2, 'counter', 'chef'), 'owner')
     expect((await staff.account('counter'))?.role).toBe('chef')
   })

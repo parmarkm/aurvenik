@@ -25,6 +25,14 @@ test('role-specific prompt lists exclude actions outside their workspace or oper
   }
 })
 
+test('a recount only refreshes the selected close for staff with counter access', () => {
+  const text = 'Recount night close'
+  expect(localOperation(text)).toEqual(localOperation('Refresh night close'))
+  const shift = promptLibrary('cashier', now).find(group => group.group === 'Night close')
+  expect(shift?.rows).toContainEqual({ text, policy: 'read' })
+  expect(promptLibrary('chef', now).flatMap(group => group.rows.map(row => row.text))).not.toContain(text)
+})
+
 test.each<[string, StaffRole, boolean]>([
   ['Dispatch 7 units from batch 1', 'cashier', false],
   ['Dispatch 7 units from batch 1', 'dispatch-helper', true],

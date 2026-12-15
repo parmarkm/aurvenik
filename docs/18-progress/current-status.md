@@ -1,3 +1,15 @@
+# v0.1.41 · Night close after a late sale
+
+**15 December 2026 · Development demo.** Use `pnpm dev` and refresh any open tabs. Check the version in **Workspaces**. [CLOSE-001](../10-modules/32-shifts/late-sales.md) covers the first exception from the [v0.1.40 audit](nuark-practice-audit.md#exceptions-that-block-live-use). The practice build keeps checkout available and requires a correction if another sale arrives.
+
+**What to try** — Submit ₹120, take a second ₹120 and try signing the original count. The server refuses the stale approval. In **Night close** select **Refresh** or ask “Recount night close”. Check the additional receipt, enter new cash and physical counts, submit and obtain the designated second signature. A later sale after approval also requires a recount. **Earlier submissions** shows earlier counts and signatures. A refresh stays on the submitted date across the trading-day cutoff.
+
+**Recovery** — A disposable v0.1.40 database had a ₹120 signed close and ₹240 in sales. After upgrading, correcting and reopening the database, both signed records and exactly two sales remained. The browser trial also dropped the first replies to the recount and signature. Retrying each kept one correction and one signature. No business data was used.
+
+**Verification** — Build, 1,206 Vitest checks and 137 browser tests passed. After the cutoff and mobile refinements, 117 focused Vitest checks and 12 browser tests passed. ESLint reported 25 length warnings and no errors. Vite flagged the 588 kB main bundle before gzip. The prompt runs locally. Physical devices and live model inference were outside this trial.
+
+**Next** — Protect new reservations when a physical count is short, preserve the shortage for admin review and safeguard any prior customer commitment. Other open items include products sold before their first stock record, expiry in transit and changes to trading-day rules across reports. Continue using practice data.
+
 # v0.1.40 · Nu’Ark practice shift and safety checks
 
 **15 December 2026 · Development demo.** Run `pnpm install --frozen-lockfile` and `pnpm dev`. Check **Workspaces** for the version. Use practice data. The [shift and architecture audit](nuark-practice-audit.md) identifies the tested workflows, remaining business requirements, open exceptions and steps to repeat the checks.

@@ -7,9 +7,11 @@ import { staffActor } from './staff'
 import type { closingStore } from './store/closing'
 
 const query = z.strictObject({ period: z.enum(['current', 'previous']).default('current'), day: z.iso.date().optional() })
-const signature = z.strictObject({ day: z.iso.date() })
+const signature = z.strictObject({ day: z.iso.date(), id: z.uuid() })
 
-export function registerClosing(app: FastifyInstance, store: ReturnType<typeof closingStore>, staff: StaffSource) {
+type Store = ReturnType<typeof closingStore>
+
+function registerReview(app: FastifyInstance, store: Store, staff: StaffSource) {
   async function signers() {
     const { accounts } = await staff.read()
     return accounts.filter(account => account.active && hasStaffPermission(account.role, 'counter')).map(account => account.username)
@@ -18,12 +20,7 @@ export function registerClosing(app: FastifyInstance, store: ReturnType<typeof c
     const accounts = await signers()
     const input = query.safeParse(request.query)
     if (!input.success) throw new ClosingError('Choose the current or previous trading day.', 400)
-    if (input.data.day) {
-      const record = await store.saved(input.data.day)
-      if (!record) throw new ClosingError('No close was submitted for this trading day.', 404)
-      const { cutoff, secondSigner } = record.preview
-      return { record, preview: record.preview, settings: { cutoff, secondSigner }, accounts }
-    }
+    if (input.data.day) return { ...await store.review(input.data.day), accounts }
     return { ...await store.view(input.data.period === 'previous'), accounts }
   })
   app.put('/api/closing/settings', async request => {
@@ -34,6 +31,10 @@ export function registerClosing(app: FastifyInstance, store: ReturnType<typeof c
     }
     return store.saveSettings(input.data)
   })
+}
+
+export function registerClosing(app: FastifyInstance, store: Store, staff: StaffSource) {
+  registerReview(app, store, staff)
   app.put('/api/closing/submit', { bodyLimit: 512 * 1024 }, async request => {
     const input = closingInputSchema.safeParse(request.body)
     if (!input.success) throw new ClosingError('Check the count and cash fields.', 400)
@@ -41,7 +42,7 @@ export function registerClosing(app: FastifyInstance, store: ReturnType<typeof c
   })
   app.put('/api/closing/sign', async request => {
     const input = signature.safeParse(request.body)
-    if (!input.success) throw new ClosingError('Choose a trading day.', 400)
-    return store.sign(input.data.day, staffActor(request))
+    if (!input.success) throw new ClosingError('Reload and review the submitted close before signing.', 400)
+    return store.sign(input.data.day, staffActor(request), input.data.id)
   })
 }
