@@ -1,7 +1,7 @@
 import type { ProductionScheduleInput } from '../../shared/productionSchedule'
 import { createHash } from 'node:crypto'
-import { desc, eq, sql } from 'drizzle-orm'
-import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
+import { desc, eq } from 'drizzle-orm'
+import { plans } from './batchRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   availableBakery, BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
@@ -17,21 +17,7 @@ import { complete, schedule, type ProductionChange } from './production'
 type BusinessDay = () => string
 type Snapshot = Omit<BatchPlan, 'operationId' | 'number'>
 
-export const plans = pgTable('counter_batch_plans', {
-  number: serial('number').primaryKey(),
-  operationId: text('operation_id').notNull().unique(),
-  fingerprint: text('fingerprint').notNull(),
-  snapshot: jsonb('snapshot').$type<Snapshot>().notNull(),
-})
-
-export const createBatches = sql`
-  CREATE TABLE IF NOT EXISTS counter_batch_plans (
-    number serial PRIMARY KEY,
-    operation_id text NOT NULL UNIQUE,
-    fingerprint text NOT NULL,
-    snapshot jsonb NOT NULL
-  )
-`
+export { createBatches, plans } from './batchRows'
 
 function plan({ operationId, number, snapshot }: typeof plans.$inferSelect): BatchPlan {
   return { operationId, number, ...snapshot }
@@ -51,6 +37,9 @@ function productName(input: BatchInput, menu: MenuData) {
   const product = menu.products.find(item => item.id === input.productId)
   if (!product) throw new BatchError('Choose a menu item.', 400)
   if (!product.active) throw new BatchError('Restore the archived item before planning a batch.', 409)
+  if (product.stockMode && product.stockMode !== 'batch') {
+    throw new BatchError('Choose an item with the Bakery batch stock rule.', 400)
+  }
   return product.name
 }
 
@@ -101,6 +90,7 @@ async function recordProduction(db: PgliteDatabase, number: number, change: Prod
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row) throw new BatchError('Saved batch plan not found.', 400)
+    if (row.snapshot.purchase) throw new BatchError('Purchased lots cannot be produced in the bakery.', 409)
     const current = plan(row)
     const update = await change(tx, current)
     if (!update) return current
@@ -132,6 +122,7 @@ async function move(
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Record actual production before receiving stock.', 409)
+    if (row.snapshot.purchase) throw new BatchError('Purchased stock is already at the outlet.', 409)
     const snapshot = row.snapshot
     const balances = (await shortageTotals(tx, number)).get(number)
     const history = kind === 'dispatch' ? snapshot.dispatches : snapshot.receipts

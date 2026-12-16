@@ -72,14 +72,12 @@ function sampleMenu() {
 
 async function checkMenu({ prompt, config, key }: Input) {
   const result = await proposeProduct(prompt, sampleMenu().products, config, key)
-  return equal(result, { id: 'coffee', name: 'Cappuccino', category: 'Drinks', price: 13025, active: true })
+  return equal(result, { ...sampleMenu().products[0], price: 13025 })
 }
 
 async function checkBarcode({ prompt, config, key }: Input) {
   const result = await proposeProduct(prompt, sampleMenu().products, config, key)
-  return equal(result, {
-    id: 'coffee', name: 'Cappuccino', category: 'Drinks', price: 12000, active: true, barcode: '00123456',
-  })
+  return equal(result, { ...sampleMenu().products[0], barcode: '00123456' })
 }
 
 async function checkBatch({ prompt, config, key }: Input) {

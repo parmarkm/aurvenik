@@ -1,14 +1,10 @@
 import { counterFixture } from '../tests/menu-fixture'
-import { randomUUID } from 'node:crypto'
+import { practiceOrder, reservePracticeOrder } from '../tests/reservation-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { buildApp } from './app'
 import { openStore } from './store'
 
-const sale = {
-  operationId: randomUUID(),
-  service: 'Dine in',
-  items: [{ productId: 'coffee', quantity: 1 }, { productId: 'bread', quantity: 1 }],
-}
+const sale = practiceOrder('Dine in')
 const checkout = { method: 'POST', url: '/api/checkout', payload: sale } as const
 const ask = { method: 'POST', url: '/api/assistant', payload: { prompt: 'Sales today?' } } as const
 const figures = { day: '2026-12-12', count: 1, total: 18000 }
@@ -24,8 +20,11 @@ test('with no model, cash checkout succeeds, retries return one receipt and chan
   })
   expect((await app.inject('/api/status')).json()).toEqual({ assistant: false })
   expect((await app.inject(ask)).statusCode).toBe(503)
+  expect((await app.inject(checkout)).statusCode).toBe(422)
+  const { allocation } = await reservePracticeOrder(store, sale)
   const first = await app.inject(checkout)
   expect(first.statusCode).toBe(200)
+  expect(first.json().batches).toEqual(allocation)
   const retry = await app.inject(checkout)
   expect(retry.statusCode).toBe(200)
   expect(retry.json()).toEqual(first.json())

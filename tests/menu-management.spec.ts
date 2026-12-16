@@ -2,15 +2,12 @@ import { openWorkspace } from './workspace'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
-import { menuEditSchema, type MenuData, type MenuEdit } from '../shared/products'
+import { menuEditSchema, nextBarcode, type MenuData, type MenuEdit } from '../shared/products'
 import { defaultSettings } from '../shared/settings'
+import { button } from './batch-fixture'
 
-const bun = { name: 'Masala Bun', category: 'Snacks', price: 4575, active: true }
+const bun = { name: 'Masala Bun', category: 'Snacks', price: 4575, active: true, stockMode: 'made-to-order', barcode: nextBarcode(catalog) }
 const prompt = 'Set Cappuccino to ₹130.25'
-
-function button(page: Page, name: string) {
-  return page.getByRole('button', { name, exact: true })
-}
 
 function cart(page: Page) {
   return page.getByRole('complementary', { name: 'Current order' })
@@ -26,7 +23,9 @@ function apply(menu: MenuData, edit: MenuEdit) {
 }
 
 async function mockMenu(page: Page, loseReply: boolean) {
-  let menu: MenuData = { revision: 0, products: catalog.map(product => ({ ...product, active: true })) }
+  const products = catalog.map(product => ({ ...product, active: true }))
+  products.find(product => product.id === 'bread')!.stockMode = 'made-to-order'
+  let menu: MenuData = { revision: 0, products }
   const requests: MenuEdit[] = []
   await page.route('**/api/menu', route => {
     const request = route.request()
@@ -68,6 +67,9 @@ async function addBun(page: Page) {
   await editor.getByLabel('Item name').fill(bun.name)
   await editor.getByLabel('Category').fill(bun.category)
   await editor.getByLabel('Price (₹)').fill('45.75')
+  await expect(editor.getByLabel('Stock rule')).toHaveValue('batch')
+  await editor.getByLabel('Stock rule').selectOption(bun.stockMode)
+  await expect(editor.getByLabel('Barcode')).toHaveValue(bun.barcode)
   await expect(editor.getByLabel('Available for sale')).toBeChecked()
   await button(page, 'Save item').click()
 }

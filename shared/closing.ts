@@ -24,8 +24,10 @@ export const closingInputSchema = z.strictObject({
   counts: z.record(z.string().regex(/^[1-9][0-9]*$/), z.strictObject({ bakery: units, outlet: units })),
 })
 export type ClosingInput = z.infer<typeof closingInputSchema>
+export type PurchasedStock = { lot: string; received: number }
 export type ClosingStock = {
   shortages?: ShortageTotals
+  purchase?: PurchasedStock
   batch: number; name: string; produced: number; sold: number; bakery: number
   outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
 }

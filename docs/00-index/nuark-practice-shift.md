@@ -2,6 +2,8 @@
 
 The first trial follows one bakery batch through production, outlet receiving, sales, waste if needed, and night close. Use practice stock and payments. See the [agreed operating rules](nuark-operational-decisions.md) and [questionnaire](nuark-questionnaire.md).
 
+Use a fresh `pnpm dev` database for these counts. Check the [stock rule and barcode](../10-modules/14-barcodes/stock-rules.md) before starting. The `pnpm dev:demo` coffee exercise already includes 12 loaves.
+
 The table describes the target workflow. The [v0.1.40 shift audit](../18-progress/nuark-practice-audit.md) records exactly which parts ran, the observed balances and the unresolved exceptions. After the normal shift, try the [v0.1.41 late-sale exercise](../10-modules/32-shifts/late-sales.md) and the [v0.1.42 short-count exercise](../10-modules/32-shifts/stock-shortages.md) separately. This build handles cash. UPI, card, advances and refunds are pending.
 
 | Step | Depends on | What staff should see |

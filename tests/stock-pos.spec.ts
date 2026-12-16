@@ -19,7 +19,7 @@ async function stockItem(api: APIRequestContext) {
   const menu: MenuData = await (await api.get('/api/menu')).json()
   const updated = await put<MenuData>(api, '/api/menu', {
     operationId: randomUUID(), revision: menu.revision,
-    product: { name, category: 'Bakery', price: 9000, active: true },
+    product: { name, category: 'Bakery', barcode: '00340123', stockMode: 'batch', price: 9000, active: true },
   })
   const productId = updated.products.find(item => item.name === name)!.id
   await put(api, '/api/recipes', {

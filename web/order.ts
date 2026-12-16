@@ -9,7 +9,7 @@ import type { MenuState } from './products/useMenu'
 import { useClaim } from './holds/useClaim'
 import { heldDraft } from './holds/pending'
 import { newId } from './operation'
-import { getHolds, getMenu } from './api'
+import { ApiError, getHolds, getMenu } from './api'
 import { sum } from './format'
 
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
@@ -33,7 +33,8 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
 }
 
 function confirmPrice(
-  order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>, resumed?: Held,
+  order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>,
+  explain: (message: string) => void, resumed?: Held,
 ) {
   return async () => {
     change('checking')
@@ -45,7 +46,13 @@ function confirmPrice(
       if (menu.revision !== order.menuRevision) return change('stale')
       if (resumed && !await acquire()) return change('unavailable')
       change('confirm')
-    } catch { change('stale') }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 422) {
+        explain(error.message)
+        return change('stock-rejected')
+      }
+      change('stale')
+    }
   }
 }
 
@@ -53,7 +60,7 @@ function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
-  const { pay: submit, stockIssue } = useCheckoutSubmission(claim.payload, setPayment, paid => {
+  const { pay: submit, stockIssue, explain } = useCheckoutSubmission(claim.payload, setPayment, paid => {
     claim.clear()
     setReceipt(paid)
     reset()
@@ -71,7 +78,7 @@ function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
     setReceipt(null)
   }
 
-  return { payment, receipt, pay, stockIssue, confirm: confirmPrice(order, setPayment, claim.acquire, resumed), cancel }
+  return { payment, receipt, pay, stockIssue, confirm: confirmPrice(order, setPayment, claim.acquire, explain, resumed), cancel }
 }
 
 function useBasket(defaultService: Checkout['service'], menu: MenuState) {

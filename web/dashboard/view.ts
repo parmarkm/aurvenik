@@ -15,7 +15,7 @@ export const filters: { key: DashboardFilter; label: string; hint?: string }[] =
 export function inFilter(row: Batch, filter: DashboardFilter, today: string) {
   switch (filter) {
     case 'all': return true
-    case 'production': return !row.produced
+    case 'production': return !row.produced && !row.purchase
     case 'requests': return row.requested > 0
     case 'transit': return row.transit > 0
     case 'expiry': return (row.expired || row.expiry === today) && row.bakery + row.transit + row.outlet > 0
@@ -26,11 +26,14 @@ export function inFilter(row: Batch, filter: DashboardFilter, today: string) {
 export function searchBatches(batches: Batch[], input = '') {
   const term = input.trim().toLowerCase()
   if (!term) return batches
-  const shortCode = /^(?:plan )?#?(\d+)$/.exec(term)
-  const number = planNumber(term) ?? (shortCode ? Number(shortCode[1]) : undefined)
+  const number = planNumber(term)
   if (number !== undefined) return batches.filter(row => row.number === number)
+  const shortCode = /^(?:plan )?#?(\d+)$/.exec(term)
+  if (shortCode) return batches.filter(row => row.number === Number(shortCode[1]) || row.purchase?.lot === term)
+  const lot = term.replace(/^lot /, '')
   const prefix = /^p\d+$/.test(term)
   return batches.filter(row => row.name.toLowerCase().includes(term) ||
+    row.purchase?.lot.toLowerCase().includes(lot) ||
     (prefix && planCode(row.number).startsWith(term.toUpperCase())))
 }
 

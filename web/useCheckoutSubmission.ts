@@ -31,5 +31,5 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
       sending.current = false
     }
   }
-  return { pay, stockIssue }
+  return { pay, stockIssue, explain }
 }

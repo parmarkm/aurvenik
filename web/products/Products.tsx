@@ -2,30 +2,37 @@ import { AISettingsButton } from '../AISettingsButton'
 import { useComposer } from '../PromptRoute'
 import { useState } from 'react'
 import { ChevronRight, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
-import type { MenuProduct } from '../../shared/products'
+import type { MenuData, MenuProduct } from '../../shared/products'
+import type { ProductStock } from '../../shared/stock'
 import { money } from '../format'
 import { Photo } from '../Photo'
 import { ItemEditor } from './ItemEditor'
 import type { Item } from './editor'
 import { MenuPrompt } from './MenuPrompt'
 import type { MenuState } from './useMenu'
+import { itemStatus, ruleNames } from './stockRules'
 import './products.css'
 
 type Props = { menu: MenuState; enabled: boolean; settings: () => void }
 type Open = (item?: Item) => void
 
-function ProductRow({ item, open }: { item: MenuProduct; open: Open }) {
+function ProductRow({ item, stock, open }: { item: MenuProduct; stock?: ProductStock; open: Open }) {
+  const status = itemStatus(item, stock)
   return <button className="product-row" aria-label={'Edit ' + item.name} onClick={() => open(item)}>
     <Photo id={item.id} name={item.name}/>
-    <span className="product-title"><b>{item.name}</b><span>{item.category}{item.barcode && ' · ' + item.barcode}</span></span>
-    <span className="availability" data-available={item.active}>{item.active ? 'Available' : 'Archived'}</span>
+    <span className="product-title">
+      <b>{item.name}</b>
+      <span>{item.category} · {ruleNames[item.stockMode ?? 'batch']}</span>
+      {item.barcode && <span>{item.barcode}</span>}
+    </span>
+    <span className="availability" data-available={status.ready} data-warning={status.warning}>{status.label}</span>
     <strong>{money(item.price)}</strong>
     <ChevronRight size={18}/>
   </button>
 }
 
 type Filter = { query: string; filter: string }
-type ListProps = { items: MenuProduct[]; open: Open; criteria: Filter; change: (filter: Filter) => void }
+type ListProps = { data: MenuData; open: Open; criteria: Filter; change: (filter: Filter) => void }
 
 function useFilters(show: (visible: boolean) => void) {
   const [criteria, change] = useState<Filter>({ query: '', filter: 'All' })
@@ -36,11 +43,17 @@ function useFilters(show: (visible: boolean) => void) {
   return { criteria, change, lookup }
 }
 
-function ProductList({ items, open, criteria, change }: ListProps) {
+function matchingItems({ products, stock }: MenuData, { query, filter }: Filter) {
+  return products.filter(item => {
+    if (filter === 'Archived' && item.active) return false
+    if (filter === 'Available' && !itemStatus(item, stock?.[item.id]).ready) return false
+    return [item.name, item.category, item.barcode].join(' ').toLowerCase().includes(query.toLowerCase().trim())
+  })
+}
+
+function ProductList({ data, open, criteria, change }: ListProps) {
   const { query, filter } = criteria
-  const matches = items.filter(item =>
-    (filter === 'All' || item.active === (filter === 'Available'))
-    && [item.name, item.category, item.barcode].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
+  const matches = matchingItems(data, criteria)
   return <>
     <div className="product-filters">
       <div className="search-box"><Search size={18}/>
@@ -53,7 +66,7 @@ function ProductList({ items, open, criteria, change }: ListProps) {
       </div>
     </div>
     <div className="product-list">
-      {matches.map(item => <ProductRow key={item.id} item={item} open={open}/>)}
+      {matches.map(item => <ProductRow key={item.id} item={item} stock={data.stock?.[item.id]} open={open}/>)}
       {!matches.length && <p>No items match this search and availability.</p>}
     </div>
   </>
@@ -67,7 +80,7 @@ function ProductHeader({ menu, toggle, ai, open }: Actions) {
   return <div className="product-heading">
     <div>
       <h1>Menu items</h1>
-      <p>{count} available · {products.length - count} archived</p>
+      <p>{count} active · {products.length - count} archived</p>
     </div>
     <button className="secondary" onClick={menu.refresh} disabled={menu.loading} aria-label="Refresh menu">
       <RefreshCw size={17} className={menu.loading ? 'animate-spin' : ''}/>
@@ -93,12 +106,12 @@ export function Products({ menu, enabled, settings }: Props) {
   }
   return <main className="products-scroll"><div className="products-page">
     <ProductHeader menu={menu} toggle={() => { show(!ai); notify('') }} ai={ai} open={open}/>
-    {ai && (enabled ? <MenuPrompt key={menu.data.revision} revision={menu.data.revision} open={open} lookup={lookup}/> :
+    {ai && (enabled ? <MenuPrompt key={menu.data.revision} data={menu.data} open={open} lookup={lookup}/> :
       <div className="order-ai setup-ai"><p>Enable AI to describe a menu change.</p>
         <AISettingsButton open={settings}/></div>)}
     {message && <p role="status">{message}</p>}
     {menu.failed && <p role="alert">Could not refresh. Check the connection and try again.</p>}
-    <ProductList items={menu.data.products} open={open} criteria={criteria} change={change}/>
+    <ProductList data={menu.data} open={open} criteria={criteria} change={change}/>
     {editor && <ItemEditor menu={{ ...menu, data: editor.data }} initial={editor.item} close={() => setEditor(undefined)} saved={saved}/>}
   </div></main>
 }

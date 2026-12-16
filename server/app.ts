@@ -1,3 +1,4 @@
+import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
 import { DirectoryError } from '../shared/directory'
@@ -87,7 +88,9 @@ function registerCounter(app: FastifyInstance, store: Store) {
   app.put('/api/menu', async (request, reply) => {
     const input = menuEditSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
-    return store.menu.save(input.data)
+    const menu = await store.menu.save(input.data)
+    const stock = await store.stock?.read()
+    return stock ? { ...menu, stock } : menu
   })
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
@@ -110,6 +113,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   registerHolds(app, store.holds)
   registerRecipes(app, store.recipes)
   registerBatches(app, store.batches)
+  if (store.purchases) registerPurchases(app, store.purchases)
   if (store.waste) registerWaste(app, store.waste)
   if (store.replenishments) registerReplenishment(app, store.replenishments)
   if (store.inventory) registerInventory(app, store.inventory)

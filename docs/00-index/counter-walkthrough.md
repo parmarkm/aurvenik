@@ -10,10 +10,10 @@ Stop the local process with Ctrl+C. From a checkout on `main`, run the following
 
 ```sh
 git pull --ff-only
-pnpm dev
+pnpm dev:demo
 ```
 
-For a first installation, follow [Run locally](../../README.md#run-locally) first. To practice in a fresh directory on a Mac, start with `AURVENIK_DATA_DIR="$(mktemp -d)" pnpm dev` instead of `pnpm dev`. This separates sales and settings. Configure AI in that new directory before testing prompts. Keep using the same data directory to verify restarts.
+For a first installation, follow [Run locally](../../README.md#run-locally) first. The separate demo on port 3001 receives 12 loaves once, with seven days of shelf life. For a fresh run on a Mac, use `AURVENIK_PRACTICE_ROOT="$(mktemp -d)" pnpm dev:demo`. This separates sales and settings. Configure AI in that new directory before testing prompts. Keep using the same data directory to verify restarts.
 
 Open **Settings → AI → Test AI workflows**. Choose **Run all checks**. Each sample goes to the saved model endpoint. Expected results and elapsed seconds appear beside each sample. If one fails, record its name and displayed message and retry just that sample. The tests cannot amend your menu, sell items or print.
 

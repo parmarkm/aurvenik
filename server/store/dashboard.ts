@@ -24,7 +24,7 @@ function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: strin
   const available = availableBatch(row, today, sold + reserved)
   const requested = snapshot.replenishments?.reduce((sum, request) => sum + outstanding(request), 0) ?? 0
   return {
-    ...physical, number: batch, productId: snapshot.productId, planned: snapshot.quantity, requested,
+    ...physical, number: batch, productId: snapshot.productId, planned: snapshot.purchase ? 0 : snapshot.quantity, requested,
     ...(!snapshot.output && snapshot.production ? { readyAt: snapshot.production.expectedReadyAt } : {}),
     expiry: available.expiry, expired: Boolean(snapshot.output && available.expiry < today),
     availableBakery: available.bakery, availableOutlet: available.outlet,

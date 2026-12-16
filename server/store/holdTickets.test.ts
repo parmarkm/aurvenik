@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import { catalog } from '../../shared/catalog'
 import type { Held } from '../../shared/holds'
+import { reservePracticeOrder } from '../../tests/reservation-fixture'
 import { createHolds, find } from './holdRows'
 import { heldStore } from './holds'
 import { openStore } from './index'
@@ -28,11 +29,13 @@ function rename(name: string, revision: number) {
 }
 
 test('the original price-free ticket survives replay and a menu rename until payment succeeds', async () => {
-  const { holds, checkout, menu, today, close } = await openStore(undefined, clock)
-  onTestFinished(close)
+  const store = await openStore(undefined, clock)
+  onTestFinished(store.close)
+  const { holds, checkout, menu, today } = store
   const operationId = randomUUID()
   const basket = { operationId, service, items, menuRevision: 0 } as const
   const order = { ...basket, label }
+  await reservePracticeOrder(store, order)
   const saved = await holds.hold(order)
   expect(saved).toStrictEqual({ ...order, createdAt })
   await menu.save(rename('Filter Coffee', 0))

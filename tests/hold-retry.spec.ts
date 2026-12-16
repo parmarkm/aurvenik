@@ -81,3 +81,43 @@ test('retry without reloading returns a fresh basket and keeps the saved order a
     { label: 'Table 5', items: [{ productId: 'bread' }] },
   ])
 })
+
+test('a stock rejection clears a pending hold after a lost request and restores basket editing', async ({ page }) => {
+  await simulateLoss(page, false)
+  await submit(page)
+  await locked(page)
+  await page.reload()
+  await locked(page)
+  const message = 'Reserved stock has expired or is unavailable.'
+  await page.route('**/api/holds', route => route.request().method() === 'GET'
+    ? route.fallback()
+    : route.fulfill({ status: 422, json: { message } }))
+  await button(page, 'Retry hold').click()
+  await expect(page.getByRole('dialog')).toContainText(message)
+  await button(page, 'Close').click()
+  await expect(button(page, 'Remove Cappuccino')).toBeEnabled()
+  await page.reload()
+  await expect(button(page, 'Add Cappuccino')).toBeEnabled()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('unavailable held stock blocks cash confirmation and explains the rejection', async ({ page }) => {
+  const { saved } = await simulateLoss(page, true)
+  const operationId = 'c32258e3-09b3-4a65-bb32-490d685f67f1'
+  saved.set(operationId, {
+    operationId, createdAt: '2026-12-13T09:30:00Z', label: 'Table 4', service: 'Takeaway',
+    menuRevision: 0, items: [{ productId: 'coffee', quantity: 1 }],
+  })
+  const message = 'There are fewer unreserved units at the outlet.'
+  await page.route('**/api/holds/claim', route => route.fulfill({ status: 422, json: { message } }))
+  await page.route('**/api/holds/release', () => { throw new Error('No payment was reserved.') })
+  await page.goto('/')
+  await button(page, 'Held orders').click()
+  await button(page, 'Resume Table 4').click()
+  await button(page, 'Resume order').click()
+  await button(page, 'Charge').click()
+  await expect(page.getByRole('dialog', { name: 'Check outlet stock' })).toContainText(message)
+  await expect(button(page, 'Confirm cash')).toHaveCount(0)
+  await button(page, 'Review order').click()
+  await expect(button(page, 'Charge')).toBeEnabled()
+})

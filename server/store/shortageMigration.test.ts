@@ -6,6 +6,7 @@ import { expect, test } from 'vitest'
 import type { ClosingInput, ClosingRecord } from '../../shared/closing'
 import { createBatches, plans } from './batches'
 import { createClosingRecords } from './closing'
+import { createMenu } from './products'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
 import { stockStore } from './stock'
@@ -45,6 +46,7 @@ async function legacyClose(db: PgliteDatabase, day: string, counts: ClosingInput
 }
 
 async function beforeUpgrade(db: PgliteDatabase) {
+  await createMenu(db)
   await db.execute(createBatches)
   await db.execute(createClosingRecords)
   await db.execute(createStock)

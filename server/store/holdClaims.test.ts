@@ -16,7 +16,7 @@ function orders() {
   const operationId = randomUUID()
   const first = { operationId, claimId: randomUUID() }
   const second = { operationId, claimId: randomUUID() }
-  const items = [{ productId: 'bread', quantity: 2 }]
+  const items = [{ productId: 'coffee', quantity: 1 }]
   const basket = { operationId, menuRevision: 0, service: 'Dine in' as const, items }
   return { first, second, basket, hold: { ...basket, label: 'Table 4' } }
 }

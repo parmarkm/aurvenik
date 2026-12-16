@@ -5,8 +5,8 @@ import { menuEditSchema, type MenuEdit, type MenuProduct } from '../shared/produ
 import { defaultSettings } from '../shared/settings'
 
 const barcode = '00123456'
-const coffee = { ...catalog[0], active: true }
-const loaf = { ...catalog[1], active: true, barcode: '123456' }
+const coffee = { ...catalog[0], active: true, barcode: undefined }
+const loaf = { ...catalog[1], active: true, stockMode: 'made-to-order' as const, barcode: '123456' }
 const archived = { ...catalog[2], active: false, barcode: '00987654' }
 const cart = (page: Page) => page.getByRole('complementary', { name: 'Current order' })
 const search = (page: Page) => page.getByRole('textbox', { name: 'Search menu' })
@@ -42,10 +42,9 @@ async function scan(page: Page, code = barcode) {
 
 async function review(page: Page, quantity: number) {
   const prompt = 'Add ' + quantity + ' of barcode ' + barcode
-  const service = 'Dine in'
   await page.route('**/api/assistant/order', route => {
-    expect(route.request().postDataJSON()).toEqual({ revision: 0, prompt, basket: { service, items: [] } })
-    return route.fulfill({ json: { service, items: [{ productId: coffee.id, quantity }] } })
+    expect(route.request().postDataJSON()).toEqual({ revision: 0, prompt, basket: { service: 'Dine in', items: [] } })
+    return route.fulfill({ json: { service: 'Dine in', items: [{ productId: coffee.id, quantity }] } })
   })
   await button(page, 'Order with AI').click()
   await page.getByLabel('Order instructions').fill(prompt)
@@ -59,10 +58,10 @@ async function editCode(page: Page, before: string, after: string) {
   await expect(input).toHaveValue(before)
   await input.fill(after)
   await button(page, 'Save item').click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(after ? 0 : 1)
 }
 
-test('a menu edit retains leading zeros and clearing removes the barcode', async ({ page }) => {
+test('a menu edit retains leading zeros and an active item cannot lose its barcode', async ({ page }) => {
   const edits = await counter(page, { assigned: false })
   await openWorkspace(page, 'Menu items')
   await editCode(page, '', barcode)
@@ -72,11 +71,11 @@ test('a menu edit retains leading zeros and clearing removes the barcode', async
   await expect(cart(page)).toContainText('₹120')
   await openWorkspace(page, 'Menu items')
   await editCode(page, barcode, '')
-  expect(edits[1].product).not.toHaveProperty('barcode')
+  expect(edits).toHaveLength(1)
+  await button(page, 'Cancel').click()
   await button(page, 'Point of sale').click()
   await scan(page)
-  await expect(page.getByRole('alert')).toBeVisible()
-  await expect(cart(page)).toContainText('₹120')
+  await expect(cart(page)).toContainText('₹240')
 })
 
 test('a scanner can send consecutive codes without refocusing or submitting payment', async ({ page }) => {

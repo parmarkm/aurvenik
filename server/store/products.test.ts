@@ -8,7 +8,7 @@ import type { Checkout } from '../../shared/contracts'
 import { menuEditSchema, type MenuEdit } from '../../shared/products'
 import { openStore } from './index'
 
-const bun = { name: 'Masala Bun', price: 4575, category: 'Snacks', active: true }
+const bun = { barcode: '01234567', stockMode: 'made-to-order' as const, name: 'Masala Bun', price: 4575, category: 'Snacks', active: true }
 const coffee = { ...catalog[0], active: true }
 
 function edit(product: MenuEdit['product'], revision = 0): MenuEdit {
@@ -116,7 +116,7 @@ test('restart restores both the current menu and earlier command results', async
   const saved = await first.menu.save(request)
   const product = saved.products.at(-1)!
   const updated = await first.menu.save(edit({ ...product, price: 5000 }, 1))
-  const latest = await first.menu.save(edit({ ...bun, name: 'Chilli Bun' }, 2))
+  const latest = await first.menu.save(edit({ ...bun, barcode: '01234568', name: 'Chilli Bun' }, 2))
   await first.close()
 
   const reopened = await openStore(dir)

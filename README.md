@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.42 counter demo
+# Aurvenik · v0.1.43 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -13,9 +13,13 @@ pnpm dev
 
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
 
+**Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. Review **Needs barcode** and **No outlet stock**. Scan, type or generate a unique barcode and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
+
+**Trying the coffee and bread sale** — Run `pnpm dev:demo` for a separate counter on port 3001. The first launch records a delivery of 12 sample loaves. The regular `pnpm dev` counter starts fresh installations with no finished stock.
+
 For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
 
-**Practice data only.** The [Nu’Ark shift audit](docs/18-progress/nuark-practice-audit.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Products without a batch plan can still be sold directly.
+**Practice data only.** The [Nu’Ark shift audit](docs/18-progress/nuark-practice-audit.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Only **Made to order** items can sell without received stock.
 
 ## Find a workflow
 
@@ -31,12 +35,15 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
 | Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |
-| Edit products, prices and retail barcodes | **Workspaces → Menu items** |
+| Receive bought-in products for resale | **Workspaces → Batches → Receive purchase** |
+| Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
 [Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
 ## Try the first sale
+
+Use `pnpm dev:demo` or receive bread at the outlet first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
 
 1. Add two **Cappuccinos** and one **Sourdough Loaf**. Tap minus once beside Cappuccino. On a phone, tap **View order** first.
 2. Check **₹180**, then choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
@@ -74,13 +81,25 @@ Hold the order as **Table 4**. Open **Held orders** and choose the chef hat for 
 
 ## Manage the menu
 
-Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
+Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Check the suggested internal code or replace it with a retail barcode. Choose a **Stock rule**, review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
 
 If another window edits the menu, refresh the list before taking a payment. When a price change blocks checkout, review the new total and reconcile any cash already received. A retry of a completed sale still opens the original receipt.
 
+| Stock rule | When staff can sell |
+| --- | --- |
+| Bakery batch | After the chef produces, the bakery dispatches and the outlet accepts the units |
+| Bought for resale | After the outlet receives the supplier lot |
+| Made to order | On request, as for a cappuccino. No finished units are deducted. |
+
+The first saved plan or purchase locks the item's rule. A barcode is required for every active item. The new sample menu uses **Made to order** for drinks and meals and **Bakery batch** for bakery items and desserts.
+
+## Receive stock for resale
+
+Add Lime Soda with **Bought for resale** and its product barcode. As cashier, receiving helper or admin, open **Batches → Receive purchase**. Scan the barcode or choose the item. With AI enabled, try “Receive 6 of barcode 00887766” using your actual code. Check the quantity, supplier lot, manufacture date and expiry. Choose **Review purchase → Confirm purchase**. If the reply is lost, use **Retry purchase** in the same tab. Purchased units appear separately from bakery output on the dashboard and at close.
+
 ## Scan an item
 
-Edit Cappuccino in **Menu items**, enter `00123456` in **Barcode** and choose **Save item**. Focus the POS search, or press `/` from outside a text box. Type the code and press Enter, or use a keyboard-mode scanner with an Enter suffix. Each scan adds one unit. Try “Add 2 of barcode 00123456” in **Order with AI**. See [barcode limits and device checks](docs/10-modules/14-barcodes/counter-scanning.md).
+Edit Cappuccino in **Menu items**, select **Made to order**, enter `00123456` in **Barcode** and choose **Save item**. Focus the POS search, or press `/` from outside a text box. Type the code and press Enter, or use a keyboard-mode scanner with an Enter suffix. Each scan adds one unit. Try “Add 2 of barcode 00123456” in **Order with AI**. See [barcode limits and device checks](docs/10-modules/14-barcodes/counter-scanning.md).
 
 ## Try a recipe change
 
@@ -96,7 +115,7 @@ Select a saved plan or ask “Print batch plan #0001”. Check the internal barc
 
 ### Follow one practice batch through the shift
 
-On a fresh practice database, use the sample bread above. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
+Use a fresh `pnpm dev` database for these exact balances. The separate demo already has its own bread delivery. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
 
 1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, then **Confirm output** with 10 actual units. The barcode identifies the batch.
 2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
@@ -111,7 +130,7 @@ If another sale arrives after submission or sign-off, open **Night close → Ref
 
 With AI enabled, try “Dispatch 7 units from batch 1” as chef and “Receive 7 units from batch 1” as cashier, using the actual batch number. Each [prompt](docs/07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number) opens the corresponding form. Confirm once per movement, whether you started by typing or tapping.
 
-Stock checks apply to products with saved batch plans. Products without plans can still be sold directly. Choose **Workspaces → Staff → Set up admin** to enable separate accounts. Keep your administrator credentials safe. The local demo has no separation of duties. Use sample data only.
+The POS checks the stock rule before the first plan and blocks unavailable stock during reservation, hold and payment. Choose **Workspaces → Staff → Set up admin** to enable separate accounts. Keep your administrator credentials safe. The local demo has no separation of duties. Use sample data only.
 
 ## Check sales by product
 
@@ -162,7 +181,7 @@ Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Tr
 ## Local data
 
 - Use sample data for practice. The local demo runs without sign-in. Enable separate staff accounts for role enforcement and night close. Tax invoicing and physical payment processing are outside this demo.
-- A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at the configured IST trading-day cutoff, which defaults to midnight. Set `PORT` to change ports.
+- A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at the configured IST trading-day cutoff, which defaults to midnight. The sample counter uses `.aurvenik/practice-counter` under the default root. Set `AURVENIK_PRACTICE_ROOT` to choose another parent directory. Use distinct ports for different databases so browser retries stay separate. Set `PORT` to override a port.
 
 ## Verify
 

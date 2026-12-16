@@ -74,7 +74,7 @@ export function WasteDetails({ plan, refresh, target }: Props) {
   const { waste: initial, review, pendingOnly, location } = target
   const bakery = usePermission('dispatch')
   const outlet = usePermission('receive')
-  const locations = [...(outlet ? ['outlet' as const] : []), ...(bakery ? ['bakery' as const] : [])]
+  const locations = [...(outlet ? ['outlet' as const] : []), ...(bakery && !plan.purchase ? ['bakery' as const] : [])]
   const approved = approvedWaste(plan, 'bakery') + approvedWaste(plan, 'outlet')
   const pending = blockedWaste(plan, 'bakery') + blockedWaste(plan, 'outlet') - approved
   const [open, show] = useState(initial !== undefined)

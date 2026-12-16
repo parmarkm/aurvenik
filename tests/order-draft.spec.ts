@@ -126,8 +126,22 @@ for (const [status, message] of [[422, 'Which cake?'], [503, 'The model timed ou
     await expect(page.getByText(message)).toBeVisible()
     await expect(button(page, 'Apply to order')).toHaveCount(0)
     await expect(cart(page)).toContainText('₹120')
-    await button(page, 'Add Pineapple Cake').click()
+    await expect(button(page, 'Add Pineapple Cake')).toBeDisabled()
+    await button(page, 'Add Iced Latte').click()
     await button(page, 'Charge').click()
-    await expect(page.getByRole('dialog')).toContainText('₹260')
+    await expect(page.getByRole('dialog')).toContainText('₹270')
   })
 }
+
+test('a reviewed AI suggestion cannot reserve an item before its first receipt', async ({ page }) => {
+  await expect(button(page, 'Add Pineapple Cake')).toBeDisabled()
+  await page.route(endpoint, route => route.fulfill({
+    json: { service: 'Dine in', items: [{ productId: 'pineapple', quantity: 1 }] },
+  }))
+  await button(page, 'Order with AI').click()
+  await review(page, 'One Pineapple Cake')
+  await button(page, 'Apply to order').click()
+  await expect(page.getByRole('alert')).toContainText('fewer unreserved units')
+  await expect(cart(page)).not.toContainText('Pineapple Cake')
+  await expect(button(page, 'Charge')).toBeDisabled()
+})

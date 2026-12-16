@@ -83,3 +83,16 @@
 .waste-entry img { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; }
 .waste-queue { scroll-margin-block: 18px; padding-block: 12px; }
 .waste-queue:focus { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 10px; }
+
+.batch-recovery > div, .batches-page > [role=status] { overflow-wrap: anywhere; }
+.purchase-fields > .purchase-lot { grid-template-columns: minmax(0, 1fr) 105px; }
+.purchase-fields select:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 785px) {
+  .batch-heading .purchase-button { flex: 1 0 auto; font-size: 14px; }
+}
+@media (max-width: 440px) {
+  .batch-heading:has(.purchase-button) { gap: 9px; }
+  .batch-heading:has(.purchase-button):has(.primary) button:not([aria-label]) { padding-inline: 6px; white-space: nowrap; }
+  .batch-heading:has(.purchase-button):has(.primary) button:not([aria-label]) svg { display: none; }
+  .purchase-fields > div { grid-template-columns: minmax(0, 1fr); }
+}

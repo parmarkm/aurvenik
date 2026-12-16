@@ -11,7 +11,7 @@ export const stockChangeSchema = z.strictObject({
 })
 export type StockChange = z.infer<typeof stockChangeSchema>
 export type BatchAllocation = { batch: number; productId: string; quantity: number }
-export type ProductStock = { bakery: number; outlet: number; batches: { number: number; outlet: number; bakery: number }[] }
+export type ProductStock = { ruleLocked?: boolean; bakery: number; outlet: number; batches: { number: number; outlet: number; bakery: number }[] }
 export type CounterStock = Record<string, ProductStock>
 
 export class StockError extends Error {}

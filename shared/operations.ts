@@ -6,6 +6,8 @@ import { counterPrompt } from './counterPrompt'
 import { dashboardPrompt } from './dashboard'
 import { inventoryPrompt } from './inventory'
 import { materialReceiptPrompt } from './materials'
+import { menuStockPrompt } from './menuStockPrompt'
+import { purchasePrompt } from './purchasePrompt'
 import { packagingPrompt } from './packaging'
 import { productionSchedulePrompt } from './productionSchedule'
 import { requestedRecipeYield } from './recipeYield'
@@ -31,6 +33,7 @@ const counter = [
 ]
 
 const production = [
+  register('purchase', purchasePrompt, () => route('batch', 'review', 'receive')),
   register('dashboard', dashboardPrompt, () => route('dashboard', 'read')),
   register('transfer', batchAction, ({ action }) => route('batch', 'review', movement[action])),
   register('stock', stockPrompt, intent =>
@@ -46,6 +49,7 @@ const production = [
 ]
 
 const configuration = [
+  register('menuStock', menuStockPrompt, () => route('menu', 'review')),
   register('settings', settingsPrompt, ({ task, action }) => {
     if (action === 'uploadLogo' || task === 'ai') return route(task, 'manual')
     return route(task, action === 'open' || action === 'preview' ? 'read' : 'review')
@@ -63,6 +67,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return privatePrompt(text) || sensitiveSettingsPrompt(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
+    || /\b(?:stock rule|edit barcode|receive purchase|receive\b.*\bbarcode)\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)
     || /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)
 }

@@ -10,7 +10,7 @@ type Controls = { query: DashboardQuery; apply: (query: DashboardQuery) => void 
 type Row = { batch: DashboardBatch; data: DashboardData }
 
 function Stage({ batch, data }: Row) {
-  if (batch.produced) {
+  if (batch.produced || batch.purchase) {
     const alert = inFilter(batch, 'expiry', data.today)
     const label = batch.expired ? 'Expired' : alert ? 'Expires today' : 'Expiry'
     return <span className={alert ? 'dashboard-alert' : undefined}>
@@ -26,10 +26,12 @@ function Stage({ batch, data }: Row) {
 }
 
 function Quantities({ batch }: { batch: DashboardBatch }) {
-  return <dl className="dashboard-quantities">
-    <div><dt>Produced</dt><dd>{batch.produced}<small>{batch.planned} planned</small></dd></div>
-    <div><dt>Bakery{batch.shortages?.bakery.pending ? ' expected' : ''}</dt><dd>{batch.bakery}<small>{batch.availableBakery} available</small></dd></div>
-    <div><dt>In transit</dt><dd>{batch.transit}</dd></div>
+  return <dl className="dashboard-quantities" data-purchased={!!batch.purchase}>
+    {batch.purchase ? <div><dt>Received</dt><dd>{batch.purchase.received}<small>from supplier</small></dd></div> : <>
+      <div><dt>Produced</dt><dd>{batch.produced}<small>{batch.planned} planned</small></dd></div>
+      <div><dt>Bakery{batch.shortages?.bakery.pending ? ' expected' : ''}</dt><dd>{batch.bakery}<small>{batch.availableBakery} available</small></dd></div>
+      <div><dt>In transit</dt><dd>{batch.transit}</dd></div>
+    </>}
     <div><dt>Outlet{batch.shortages?.outlet.pending ? ' expected' : ''}</dt><dd>{batch.outlet}<small>{batch.availableOutlet} sellable</small></dd></div>
     <div><dt>Sold</dt><dd>{batch.sold}</dd></div>
     <div><dt>Waste</dt><dd>{batch.waste}<small>approved</small></dd></div>
@@ -44,11 +46,13 @@ function Batch({ batch, data }: Row) {
       <Photo id={batch.productId} name={batch.name}/>
       <div>
         <h3>{batch.name}</h3>
-        <p><span>{code}</span>{batch.produced > 0 && ' · Completed'}</p>
+        <p className="wrap-anywhere"><span>{code}</span>
+          {batch.purchase ? ' · Supplier lot ' + batch.purchase.lot : batch.produced > 0 && ' · Completed'}
+        </p>
         <p><Stage batch={batch} data={data}/></p>
       </div>
     </div>
-    {batch.produced > 0 && <Quantities batch={batch}/>}
+    {(batch.produced > 0 || batch.purchase) && <Quantities batch={batch}/>}
     {batch.reserved + batch.requested + batch.pendingWaste + shortages.length > 0 && <div className="dashboard-flags">
       {batch.reserved > 0 && <span>{batch.reserved} reserved</span>}
       {batch.requested > 0 && <span>{batch.requested} requested</span>}
@@ -60,7 +64,7 @@ function Batch({ batch, data }: Row) {
 
 function SearchBox({ query, apply }: Controls) {
   return <label className="search-box"><Search size={17}/>
-    <input aria-label="Search by product or batch code" type="search" placeholder="Product or batch code"
+    <input aria-label="Search by product, batch code or supplier lot" type="search" placeholder="Product, batch or lot"
       value={query.search ?? ''} onChange={event => apply({ ...query, search: event.target.value })}/>
   </label>
 }
@@ -98,7 +102,7 @@ export function BatchStock({ data, query, apply }: Controls & { data: DashboardD
       <PackageOpen size={32}/>
       <h3>{data.batches.length ? 'No matching batches' : 'No active batches'}</h3>
       <p>{data.batches.length ? 'Change the search or filter to see other batches.'
-        : 'Plans and stock will appear here when the chef starts a batch.'}</p>
+        : 'Start a batch or receive a supplier lot to show stock here.'}</p>
     </div>}
   </section>
 }

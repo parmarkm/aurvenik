@@ -15,9 +15,11 @@ The server owns stock and reservations. Each business action validates and saves
 
 Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
-## Current practice build through v0.1.42
+## Current practice build through v0.1.43
 
 The [practice audit](../18-progress/nuark-practice-audit.md) checks the sequence below against the original operating decisions. This build also protects the [original batch when a cashier edits a cart](../10-modules/18-pos/counter-prompts.md#pos-012--keep-an-earlier-pick-when-the-cart-changes).
+
+The [stock rule](../10-modules/14-barcodes/stock-rules.md) now applies from item creation. Every sale needs a product barcode. Bakery batches and bought-in lots start at zero until outlet receipt. Made-to-order items skip finished stock.
 
 The original steps below are a record of delivery order. The current build adds [individual staff access](staff-accounts.md), a [shared live dashboard](../10-modules/34-dashboard/DASH-001.md), [production material accounting](../10-modules/08-inventory/production-inputs.md) and [reviewed prompts by role](../07-ai/operation-coverage.md). Both terminals must connect to the same Aurvenik instance. Start from **Point of sale** for a cashier or **Batches** for a chef.
 

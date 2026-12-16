@@ -1,10 +1,10 @@
 # v0.1.5 · Counter menu
 
-**MENU-001** — One trusted demo operator can create, correct, archive or restore one sellable item. Open **Menu items**. Each **Edit with AI** request opens the same editable form used by the manual path. Check every field and select **Save item**. Cancel leaves the stored menu alone.
+**MENU-001** — One trusted demo operator can create, correct, archive or restore one sellable item. Open **Menu items**. As of v0.1.43 an administrator checks the [barcode and stock rule](../14-barcodes/stock-rules.md) before enabling an item. Each **Edit with AI** request opens the same editable form used by the manual path. Check every field and select **Save item**. Cancel leaves the stored menu alone.
 
 | Screen action | Prompt | Result after approval |
 | --- | --- | --- |
-| Add item, enter name, category and price | Add Mango Tart in Desserts for ₹95.50 | Mango Tart appears at the counter. Try “One Mango Tart” with Order with AI. |
+| Add item, enter name, category and price | Add Mango Tart in Desserts for ₹95.50 | Mango Tart appears at the counter. Receive stock for a bakery item before trying “One Mango Tart” with Order with AI. |
 | Select Mango Tart and change its price | Set Mango Tart to ₹97 | Current baskets on this counter show ₹97. Completed receipts keep the old price. |
 | Replace the category with a new or existing name | Move Mango Tart to Bakery | Bakery includes this item. Empty categories disappear. |
 | Edit the name | Rename Mango Tart to Mango Slice | A single product keeps its ID and sales history. |

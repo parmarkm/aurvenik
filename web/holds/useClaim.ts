@@ -26,6 +26,7 @@ async function reserve(operationId: string): Promise<Reservation | undefined> {
     const result = { input, until: start + windowMs, monotonic: monotonic + windowMs }
     if (remaining(result) > 0) return result
   } catch (error) {
+    if (error instanceof ApiError && error.status === 422) throw error
     if (error instanceof ApiError && [400, 409, 503].includes(error.status)) return
     // A dropped response might have hidden a successful acquisition.
   }

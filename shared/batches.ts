@@ -63,6 +63,7 @@ export function availableOutlet(plan: StockSource, committed: number) {
 }
 
 export type BatchPlan = BatchInput & {
+  purchase?: { lot: string; receivedBy: string; receivedAt: string; barcode: string }
   shortages?: ShortageTotals
   number: number
   name: string

@@ -1,3 +1,19 @@
+# v0.1.43 · Barcodes and stock before the first sale
+
+**16 December 2026 · Development demo.** [Stock rules and receiving](../10-modules/14-barcodes/stock-rules.md) address priority 3 in the [practice shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). The earlier build accepted a ₹60 loaf on an empty database. The same direct attempt now fails. Tapping, scanning or applying a model suggestion goes through the same outlet checks.
+
+**Update** — Start `pnpm dev` and check the version in **Workspaces**. Review **Menu items** as admin. Assign missing codes, keeping leading zeros, and select the correct rule. Older items default to **Bakery batch**. Existing plans and purchases lock their rule. Mark products prepared on demand as **Made to order** before creating any batches for them. The regular database receives no automatic stock.
+
+**Try it** — Add Lime Soda with **Bought for resale** and a unique product code. Use **Batches → Receive purchase** or ask “Receive 2 of barcode 00123456” with the actual code. Enter the supplier lot and dates, review and confirm. Both browser trials dropped the first successful reply and retried after a reload. Each recorded one delivery. Selling the two bottles for ₹100 left zero sellable. The dashboard and Night close distinguish a supplier receipt from bakery output. See the [desktop editor](../05-ux-design/counter/stock-rule.png) and [mobile confirmation](../05-ux-design/counter/purchase-review-mobile.png).
+
+**Practice** — The separate `pnpm dev:demo` counter on port 3001 starts with 12 received loaves. A side-by-side launch on disposable directories left the regular counter on port 3000 at zero. Restarts do not replenish sold or expired units. Use a fresh regular practice database for the three-account shift and the sample counter for the ₹180 checkout.
+
+**Upgrade trial** — A disposable v0.1.42 database had one ₹60 receipt and a two-loaf hold. The original receipt replayed unchanged. The hold stayed intact with a missing code, zero units or stock in transit. After accepting three units, concurrent payment claims reserved two once. Retrying after a restart left one unit and exactly the two expected receipts of ₹60 and ₹120.
+
+**Verification** — The build and all 1,312 Vitest checks passed. The full Playwright run passed 147 checks. A final focused run passed all 24 checkout, hold and receiving checks, including the added AI rejection case. Desktop and phone layouts were checked at 1,160 and 375 pixels. ESLint reported 23 length warnings and no errors. Vite flagged the 613 kB main bundle before gzip. The checks used simulated scanner input, local prompt matching and simulated model responses. The owner's live LAN model, scanner and physical printer remain unverified.
+
+**Next** — Resolve the physical arrival or return of goods expiring in transit, with evidence and an admin decision. Keep those goods off sale throughout. After that, preserve historical reporting when trading-day settings change. Continue using practice data.
+
 # v0.1.42 · Keep missing stock off sale
 
 **16 December 2026 · Development demo.** Start with `pnpm dev` and refresh open tabs. Check the version in **Workspaces**. [CLOSE-002](../10-modules/32-shifts/stock-shortages.md) addresses the second exception in the [practice shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). Use separate cashier and admin accounts with practice data.

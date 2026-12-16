@@ -59,6 +59,7 @@
 .dashboard-item .photo { width: 56px; height: 52px; flex: none; border-radius: 11px; }
 .dashboard-item .photo span { width: 130%; }
 .dashboard-quantities { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1.2fr .7fr 1fr; gap: 7px; }
+.dashboard-quantities[data-purchased=true] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .dashboard-quantities dt { font-size: 13px; }
 .dashboard-quantities dd { font-size: 19px; font-weight: 680; }
 .dashboard-quantities small { display: block; font-size: 13px; color: var(--subtle); font-weight: 460; }
@@ -76,6 +77,7 @@
   .dashboard-heading > div { flex-basis: calc(100% - 60px); }
   .dashboard-heading :is(.order-toggle, .primary) { flex: auto; }
   .dashboard-quantities { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 6px; }
+  .dashboard-quantities[data-purchased=true] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .dashboard h1 { font-size: 26px; }

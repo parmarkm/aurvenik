@@ -1,4 +1,6 @@
 import type { BatchPlan } from '../../shared/batches'
+import { purchasePrompt } from '../../shared/purchasePrompt'
+import type { PurchaseState } from './usePurchase'
 import { stockPrompt } from '../../shared/stockPrompt'
 import { stockTarget } from './stockTarget'
 import { batchAction, type BatchAction } from '../../shared/batchAction'
@@ -16,6 +18,7 @@ type Props = {
   plans: BatchPlan[]
   showQueue: () => void
   data: Basis
+  purchase: PurchaseState
   open?: (suggestion: Suggestion) => void
 }
 
@@ -36,6 +39,15 @@ function actionTarget({ action, quantity, number }: BatchAction): TicketTarget {
     case 'request': return { number, section: 'Requests', replenish: quantity }
     case 'waste': return { number, section: 'Waste', waste: quantity }
   }
+}
+
+function lookupPurchase(text: string, state: PurchaseState, access: Access, warn: (message: string) => void) {
+  const request = purchasePrompt(text)
+  if (!request) return false
+  if (!access.receive) warn('Only outlet receiving staff can receive purchases.')
+  else if (state.pending || state.busy) warn('Finish the unconfirmed purchase before receiving another lot.')
+  else state.open(request)
+  return true
 }
 
 function lookupStock(text: string, props: Props, access: Access, warn: (message: string) => void) {
@@ -90,6 +102,7 @@ function useSuggestion(props: Props) {
   async function submit(instructions: string) {
     const id = ++current.current
     warn('')
+    if (lookupPurchase(instructions, props.purchase, access, warn)) return
     if (lookupStock(instructions, props, access, warn) || lookupPlan(instructions, props, access, warn)) return
     if (!props.open) return warn('Open an existing batch by number to review receiving.')
     wait(true)
@@ -109,7 +122,7 @@ export function BatchPrompt(props: Props) {
   return <div className="order-ai">
     <Prompt task="batch" label="Batch instructions" value={text} busy={busy} change={change}
       submit={submit} placeholder={props.open ? 'Plan 10 bread packets, mfg today, exp +7 days' : example} action="Review suggestion"/>
-    <p>Try “{example}” or “Show batch plan #0001”. Review before confirming.</p>
+    <p>Try “{example}” or “{access.receive ? 'Receive purchase' : 'Show batch plan #0001'}”. Review before confirming.</p>
     {error && <p role="alert">{error}</p>}
   </div>
 }

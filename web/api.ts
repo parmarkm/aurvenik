@@ -1,3 +1,4 @@
+import type { PurchaseInput } from '../shared/purchases'
 import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
 import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
@@ -42,6 +43,7 @@ async function request<T>(url: string, body?: unknown, method = 'POST', timeout 
   return data
 }
 
+export const receivePurchase = (input: PurchaseInput) => request<BatchPlan>('/api/purchases', input, 'PUT')
 export const getInventory = () => request<InventoryView>('/api/inventory')
 export async function saveInventory(input: InventoryInput) {
   await request<InventoryReview>('/api/inventory', input, 'PUT')

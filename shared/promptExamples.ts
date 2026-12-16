@@ -3,6 +3,7 @@ import { localOperation, permits } from './operations'
 
 const management = {
   Management: [
+    'Edit barcode 200000000002', 'Set stock rule for barcode 00123456 to bought for resale',
     'Show menu items', 'Show archived menu items', 'Show staff', 'Create cashier sam',
     'Change role of sam to chef', 'Disable staff sam', 'Reset password for sam',
   ],
@@ -33,6 +34,7 @@ function counterExamples(day: (offset: number) => string) {
 function shiftExamples(day: (offset: number) => string) {
   return {
     Transfers: [
+      'Receive purchase', 'Receive 6 of barcode 00123456',
       'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
       'Cancel remaining request #1 for batch 1',
     ],

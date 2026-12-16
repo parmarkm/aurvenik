@@ -1,3 +1,4 @@
+import type { PurchasedStock } from '../../shared/closing'
 import type { ShortageTotals } from '../../shared/shortages'
 
 export type DashboardBatch = {
@@ -8,6 +9,7 @@ export type DashboardBatch = {
   readyAt?: string
   expiry: string
   produced: number
+  purchase?: PurchasedStock
   sold: number
   bakery: number
   outlet: number

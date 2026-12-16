@@ -37,7 +37,7 @@ test('duplicate uploads share immutable bytes and old receipts keep the logo aft
     const responses = await Promise.all([app.inject(upload), app.inject(upload)])
     for (const response of responses) expect(response.json()).toEqual({ id })
     expect((await app.inject({ ...settings, payload: branding })).json().branding).toEqual(branding)
-    const payload = { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'bread', quantity: 1 }] }
+    const payload = { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] }
     const paid = await app.inject({ method: 'POST', url: '/api/checkout', payload })
     expect(paid.json().receiptInfo.branding).toEqual(branding)
     expect((await app.inject({ ...settings, payload: defaultBranding })).statusCode).toBe(200)

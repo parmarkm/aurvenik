@@ -1,23 +1,14 @@
-import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { expect, onTestFinished, test } from 'vitest'
-import type { Checkout } from '../../shared/contracts'
 import { nuArkBranding } from '../../shared/branding'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { payPracticeOrder, practiceOrder, reservePracticeOrder } from '../../tests/reservation-fixture'
 import { openStore } from './index'
 
 type Store = Awaited<ReturnType<typeof openStore>>
-
-function order(): Checkout {
-  return {
-    operationId: randomUUID(),
-    service: 'Takeaway',
-    items: [{ productId: 'coffee', quantity: 1 }, { productId: 'bread', quantity: 1 }],
-  }
-}
 
 async function withStore<T>(work: (store: Store) => Promise<T>, ...options: Parameters<typeof openStore>) {
   const store = await openStore(...options)
@@ -31,9 +22,9 @@ async function withStore<T>(work: (store: Store) => Promise<T>, ...options: Para
 test('a lost reply replays the same ₹180 receipt after restart, then a new order brings sales to ₹360', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'aurvenik-store-'))
   const fixedTime = () => new Date('2026-12-12T10:00:00Z')
-  const first = order()
+  const first = practiceOrder()
   try {
-    const saved = await withStore((store) => store.checkout(first), dir, fixedTime)
+    const saved = await withStore(store => payPracticeOrder(store, first), dir, fixedTime)
     expect(saved.total).toBe(18000)
     expect(saved.lines).toMatchObject([
       { name: 'Cappuccino', price: 12000 },
@@ -42,8 +33,9 @@ test('a lost reply replays the same ₹180 receipt after restart, then a new ord
     await withStore(async (store) => {
       expect(await store.checkout(first)).toEqual(saved)
       expect(await store.today()).toMatchObject({ count: 1, total: 18000, sales: [saved] })
-      const second = await store.checkout(order())
+      const second = await payPracticeOrder(store, practiceOrder())
       expect(second.number).toBeGreaterThan(saved.number)
+      expect((await store.stock.read()).bread.outlet).toBe(10)
       expect(await store.today()).toMatchObject({ count: 2, total: 36000, sales: [second, saved] })
     }, dir, fixedTime)
   } finally {
@@ -53,7 +45,8 @@ test('a lost reply replays the same ₹180 receipt after restart, then a new ord
 
 test('concurrent submissions with one ID return one sale and reject a changed payload', async () => {
   await withStore(async (store) => {
-    const input = order()
+    const input = practiceOrder()
+    await reservePracticeOrder(store, input)
     const [first, retry] = await Promise.all([store.checkout(input), store.checkout(input)])
     expect(retry).toEqual(first)
     expect(await store.checkout({ ...input, items: input.items.toReversed() })).toEqual(first)
@@ -67,7 +60,7 @@ test('concurrent submissions with one ID return one sale and reject a changed pa
 
 test('an unknown item fails the whole sale and leaves the ID available for a corrected cart', async () => {
   await withStore(async (store) => {
-    const input = order()
+    const input = practiceOrder()
     const items = [...input.items, { productId: 'missing', quantity: 1 }]
     await expect(store.checkout({ ...input, items })).rejects.toMatchObject({ statusCode: 400 })
     expect(await store.today()).toMatchObject({ count: 0, total: 0, sales: [] })
@@ -79,13 +72,13 @@ test('an unknown item fails the whole sale and leaves the ID available for a cor
 test('midnight in India starts a new day and retrying yesterday’s checkout does not move it', async () => {
   let now = new Date('2026-12-12T18:29:59.999Z')
   await withStore(async (store) => {
-    const first = order()
-    const sale = await store.checkout(first)
+    const first = practiceOrder()
+    const sale = await payPracticeOrder(store, first)
     expect(await store.today()).toMatchObject({ day: '2026-12-12', count: 1 })
     now = new Date('2026-12-12T18:30:00Z')
     expect(await store.checkout(first)).toEqual(sale)
     expect(await store.today()).toEqual({ day: '2026-12-13', total: 0, count: 0, sales: [] })
-    const saleToday = await store.checkout(order())
+    const saleToday = await payPracticeOrder(store, practiceOrder())
     expect(await store.today()).toEqual({ day: '2026-12-13', total: 18000, count: 1, sales: [saleToday] })
   }, undefined, () => now)
 }, 15000)
@@ -116,23 +109,23 @@ test('only explicitly saved sections persist, and resaving one preserves the oth
 
 test('receipts retain their original details after changing settings and restarting', async () => {
   const dir = await scratchDirectory()
-  const input = order()
+  const input = practiceOrder()
   const clock = () => new Date('2026-12-12T12:00:00Z')
-  const first = await withStore(async ({ settings, checkout }) => {
-    await settings.write('general', general)
-    await settings.write('branding', nuArkBranding)
-    const sale = await checkout(input)
+  const first = await withStore(async store => {
+    await store.settings.write('general', general)
+    await store.settings.write('branding', nuArkBranding)
+    const sale = await payPracticeOrder(store, input)
     expect(sale.receiptInfo).toEqual(receiptInfo({ ...defaultSettings, general, branding: nuArkBranding }))
-    await settings.write('branding', defaultSettings.branding)
-    await settings.write('general', { ...general, businessName: 'New name' })
-    await settings.write('receipt', receipt)
-    await settings.write('ai', ai)
+    await store.settings.write('branding', defaultSettings.branding)
+    await store.settings.write('general', { ...general, businessName: 'New name' })
+    await store.settings.write('receipt', receipt)
+    await store.settings.write('ai', ai)
     return sale
   }, dir, clock)
   await withStore(async store => {
     expect(await store.checkout(input)).toEqual(first)
     expect((await store.today()).sales).toEqual([first])
-    const second = await store.checkout(order())
+    const second = await payPracticeOrder(store, practiceOrder())
     const details = { businessName: 'New name', address: '', phone: '', footer: 'Thank you!' }
     expect(second.receiptInfo).toEqual({ ...details, branding: defaultSettings.branding })
     expect(JSON.stringify(second)).not.toContain(ai.baseUrl)
@@ -142,9 +135,9 @@ test('receipts retain their original details after changing settings and restart
 
 test('reopening a legacy sale never adds current receipt settings', async () => {
   const dir = await scratchDirectory()
-  const input = order()
+  const input = practiceOrder()
   const clock = () => new Date('2026-12-12T12:00:00Z')
-  const sale = await withStore(store => store.checkout(input), dir, clock)
+  const sale = await withStore(store => payPracticeOrder(store, input), dir, clock)
   expect(sale.receiptInfo).toEqual(receiptInfo(defaultSettings))
   const client = new PGlite(dir)
   try {

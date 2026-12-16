@@ -15,6 +15,9 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Sales → Receipts | List today’s receipts | Choose a receipt or ask for a specific one |
 | Sales → Average order | Show average order value today | Review the trading day and sales |
 | Dashboard → In transit | Show stock in transit | Compare units in transit with received units |
+| Menu items → Edit item | Edit barcode 00123456 | An administrator checks the item, edits the code if needed and saves |
+| Menu items → Stock rule | Set stock rule for barcode 00123456 to bought for resale | Admin reviews the [rule](../10-modules/14-barcodes/stock-rules.md) before the first plan or purchase and saves |
+| Batches → Receive purchase | Receive 6 of barcode 00123456 | Cashier, receiving helper or admin checks the lot, quantity and dates before confirming receipt |
 | Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
 | Recipes → Saved recipe | Show recipe for Pineapple Cake | Check the current weights and yield |
 | Recipes → Packaging | Set packaging for Sourdough Loaf to 1 Bread bag per unit | Review the full list and save the revision |

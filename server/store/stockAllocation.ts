@@ -1,11 +1,37 @@
 import type { OrderItem } from '../../shared/contracts'
+import { hasBarcode, requiresStock, type MenuProduct } from '../../shared/products'
 import { StockError, type BatchAllocation, type CounterStock } from '../../shared/stock'
 
 export type Availability = { number: number; productId: string; bakery: number; outlet: number; expiry: string; held?: boolean }
 
-export function summarizeStock(batches: Availability[]): CounterStock {
+// The menu establishes the stock rule even before the first batch. Retain
+// tracking for any product with existing lots, including pre-upgrade ones.
+export function stockItems(items: OrderItem[], batches: Availability[], products: MenuProduct[]) {
+  const menu = new Map(products.map(product => [product.id, product]))
+  const planned = new Set(batches.map(batch => batch.productId))
+  return items.filter(({ productId }) => {
+    const product = menu.get(productId)
+    if (!product?.active) throw new StockError('This item is unavailable. Refresh the menu and review the order.')
+    if (!hasBarcode(product)) throw new StockError('Ask the admin to set a valid barcode for ' + product.name + ' in Menu items.')
+    return requiresStock(product) || planned.has(productId)
+  })
+}
+
+export function summarizeStock(batches: Availability[], products: MenuProduct[]): CounterStock {
   const summary: CounterStock = Object.create(null)
+  const eligible = new Set<string>()
+  for (const product of products) {
+    if (!product.active) continue
+    const coded = hasBarcode(product)
+    if (coded) eligible.add(product.id)
+    if (!coded || requiresStock(product)) summary[product.id] = { bakery: 0, outlet: 0, batches: [] }
+  }
   for (const batch of batches) {
+    if (!eligible.has(batch.productId)) {
+      // Archived and uncoded items keep their rule, without exposing usable lots.
+      summary[batch.productId] = { bakery: 0, outlet: 0, batches: [], ruleLocked: true }
+      continue
+    }
     const item = summary[batch.productId] ??= { bakery: 0, outlet: 0, batches: [] }
     item.bakery += batch.bakery
     item.outlet += batch.outlet
@@ -60,12 +86,10 @@ function allocateItem(
   return result
 }
 
-export function allocate(items: OrderItem[], batches: Availability[], prior: BatchAllocation[], scan?: number) {
+export function allocate(tracked: OrderItem[], batches: Availability[], prior: BatchAllocation[], scan?: number) {
   const product = batches.find(batch => batch.number === scan)?.productId
-  if (scan !== undefined && !items.some(item => item.productId === product)) {
+  if (scan !== undefined && !tracked.some(item => item.productId === product)) {
     throw new StockError('This batch is unavailable for this order.')
   }
-  const tracked = new Set(batches.map(batch => batch.productId))
-  for (const line of prior) tracked.add(line.productId)
-  return items.filter(item => tracked.has(item.productId)).flatMap(item => allocateItem(item, batches, prior, scan))
+  return tracked.flatMap(item => allocateItem(item, batches, prior, scan))
 }

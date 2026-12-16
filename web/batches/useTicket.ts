@@ -1,0 +1,27 @@
+import { useState } from 'react'
+import type { BatchBook } from '../../shared/batches'
+import type { TicketTarget } from './Ticket'
+
+export function useTicket({ book, refresh: reload }: { book?: BatchBook; refresh: () => void }) {
+  const [target, view] = useState<TicketTarget>()
+  const ticket = book?.plans.find(plan => plan.number === target?.number)
+  function lookup(next: TicketTarget) {
+    const plan = book?.plans.find(item => item.number === next.number)
+    if (!plan) return 'No plan with this number. Check the saved plans and refresh.'
+    if (plan.purchase && (next.readyAt || next.quantity || next.dispatching || next.receiving || next.replenish || next.location === 'bakery')) {
+      return 'This supplier lot went directly to the outlet. Open the batch to check its receipt or report outlet waste.'
+    }
+    if (!plan.output && (next.dispatching || next.receiving || next.replenish || next.waste)) {
+      return 'The chef must confirm actual output before stock can move or be reported as waste.'
+    }
+    if (plan.output && (next.quantity || next.readyAt)) return 'The chef already confirmed output for this batch.'
+    if (next.startQuantity && plan.production) return 'This batch has already started. Only its ready time can change.'
+    if (next.startQuantity && next.startQuantity > plan.quantity) return 'Start no more than the planned quantity.'
+    view(next)
+  }
+  function refresh() {
+    if (target) view({ number: target.number, section: target.section })
+    reload()
+  }
+  return { ticket, target, view, lookup, refresh }
+}

@@ -14,7 +14,8 @@ export function stockRow({ number, snapshot }: typeof plans.$inferSelect, sold: 
   const outletWaste = approvedWaste(snapshot, 'outlet')
   const pendingWaste = snapshot.waste?.reduce((sum, entry) => sum + (entry.status === 'pending' ? entry.quantity : 0), 0) ?? 0
   return {
-    batch: number, name: snapshot.name, produced: snapshot.output?.quantity ?? 0, sold, reserved, transit,
+    batch: number, name: snapshot.name, produced: snapshot.purchase ? 0 : snapshot.output?.quantity ?? 0, sold, reserved, transit,
+    ...(snapshot.purchase && { purchase: { lot: snapshot.purchase.lot, received } }),
     bakery: bakery - bakeryWaste - (snapshot.shortages?.bakery.missing ?? 0),
     outlet: received - sold - outletWaste - (snapshot.shortages?.outlet.missing ?? 0),
     waste: bakeryWaste + outletWaste, pendingWaste,
@@ -24,7 +25,8 @@ export function stockRow({ number, snapshot }: typeof plans.$inferSelect, sold: 
 
 export function hadActivity(snapshot: typeof plans.$inferSelect['snapshot'], window: ReturnType<typeof tradingWindow>) {
   const within = (timestamp?: string) => Boolean(timestamp && timestamp >= window.start && timestamp < window.end)
-  return snapshot.output?.manufactured === window.day || snapshot.dispatches?.some(row => within(row.dispatchedAt)) ||
+  const produced = !snapshot.purchase && snapshot.output?.manufactured === window.day
+  return produced || snapshot.dispatches?.some(row => within(row.dispatchedAt)) ||
     snapshot.receipts?.some(row => within(row.receivedAt)) ||
     snapshot.waste?.some(row => within(row.reportedAt) || within(row.decidedAt))
 }

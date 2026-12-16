@@ -14,7 +14,7 @@ const conflict = { statusCode: 409 }
 function order(label = 'Table 4'): HoldInput {
   return {
     operationId: randomUUID(), service: 'Dine in', label, menuRevision: 0,
-    items: [{ productId: 'coffee', quantity: 2 }, { productId: 'bread', quantity: 1 }],
+    items: [{ productId: 'coffee', quantity: 2 }, { productId: 'latte', quantity: 1 }],
   }
 }
 

@@ -1,16 +1,20 @@
 import { AISettingsButton } from '../AISettingsButton'
 import { usePermission } from '../StaffGate'
 import { useEffect, useRef, useState } from 'react'
-import { Plus, RefreshCw, Sparkles } from 'lucide-react'
+import { PackagePlus, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
+import { planCode } from '../../shared/planCode'
 import type { Recipe } from '../../shared/recipes'
 import { getBatches, getRecipes } from '../api'
 import type { MenuState } from '../products/useMenu'
 import { useComposer } from '../PromptRoute'
 import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
+import { Purchase } from './Purchase'
+import { usePurchase } from './usePurchase'
 import { Planner } from './Planner'
-import { Ticket, type TicketTarget } from './Ticket'
+import { Ticket } from './Ticket'
+import { useTicket } from './useTicket'
 import { WasteQueue } from './WasteDetails'
 import { ReplenishmentQueue } from './Replenishments'
 import { Plans } from './Plans'
@@ -40,6 +44,11 @@ function useBook(menu: MenuState) {
   return { book, data, failed: failed || menu.failed, refresh, loading: menu.loading || (!book && !failed) }
 }
 
+function savedNotice(plan: BatchPlan) {
+  return plan.purchase ? plan.name + ' · ' + plan.quantity + ' received at outlet · ' + planCode(plan.number)
+    : planNumber(plan.number) + ' saved. Open the plan to set a ready time or confirm output.'
+}
+
 function usePlanner(menu: MenuState) {
   const [ai, show] = useComposer('batch')
   const [editor, edit] = useState<{ suggestion?: Suggestion }>()
@@ -47,41 +56,42 @@ function usePlanner(menu: MenuState) {
   const state = useBook(menu)
   function done(plan?: BatchPlan) {
     edit(undefined)
-    notify(plan ? planNumber(plan.number) + ' saved. Open the plan to set a ready time or confirm output.' : '')
+    notify(plan ? savedNotice(plan) : '')
     if (plan) state.refresh()
   }
   const save = useSave(done)
-  function open(suggestion?: Suggestion) {
+  function reset() {
     show(false)
     notify('')
     save.warn('')
+  }
+  const purchase = usePurchase(state.data, done, reset)
+  function open(suggestion?: Suggestion) {
+    reset()
     edit({ suggestion })
   }
-  function reload() {
-    show(false)
-    notify('')
-    save.warn('')
-    state.refresh()
-  }
-  return { ...state, reload, message, ai, show, editor, open, close: () => edit(undefined), save }
+  return { ...state, purchase, reset, message, ai, show, editor, open, close: () => edit(undefined), save }
 }
 
 type Controls = ReturnType<typeof usePlanner>
 
 function Heading({ state }: { state: Controls }) {
-  const { data, loading, failed, save, ai, show, reload, open } = state
+  const { data, loading, failed, save, ai, show, reset, refresh, open } = state
   const produce = usePermission('production')
-  const blocked = loading || failed || !!save.pending
+  const receive = usePermission('receive')
+  const blocked = loading || failed || !!save.pending || state.purchase.busy
   const canPlan = produce && !!data && available(data).length > 0
   return <div className="batch-heading">
-    <div><h1>Batches</h1><p>Production, outlet transfers and waste</p></div>
-    <button className="secondary" onClick={reload} aria-label="Refresh batches" disabled={loading || save.busy}>
+    <div><h1>Batches</h1><p>Production, transfers, purchases and waste</p></div>
+    <button className="secondary" onClick={() => { reset(); refresh() }} aria-label="Refresh batches" disabled={loading || save.busy}>
       <RefreshCw size={17} className={loading ? 'animate-spin' : ''}/>
     </button>
     <button className="order-toggle" aria-expanded={ai} onClick={() => show(!ai)}
-      disabled={blocked || (!canPlan && !state.book?.plans.length)}>
+      disabled={blocked || (!canPlan && !receive && !state.book?.plans.length)}>
       <Sparkles size={17}/>Batch AI
     </button>
+    {receive && <button className="secondary purchase-button" disabled={blocked || !!state.purchase.pending}
+      onClick={() => state.purchase.open()}><PackagePlus size={18}/>Receive purchase</button>}
     {produce && <button className="primary" onClick={() => open()} disabled={blocked || !canPlan}><Plus size={18}/>Plan batch</button>}
   </div>
 }
@@ -98,27 +108,6 @@ function Recovery({ save }: { save: Controls['save'] }) {
   </>
 }
 
-function useTicket({ book, refresh: reload }: Controls) {
-  const [target, view] = useState<TicketTarget>()
-  const ticket = book?.plans.find(plan => plan.number === target?.number)
-  function lookup(next: TicketTarget) {
-    const plan = book?.plans.find(item => item.number === next.number)
-    if (!plan) return 'No plan with this number. Check the saved plans and refresh.'
-    if (!plan.output && (next.dispatching || next.receiving || next.replenish || next.waste)) {
-      return 'The chef must confirm actual output before stock can move or be reported as waste.'
-    }
-    if (plan.output && (next.quantity || next.readyAt)) return 'The chef already confirmed output for this batch.'
-    if (next.startQuantity && plan.production) return 'This batch has already started. Only its ready time can change.'
-    if (next.startQuantity && next.startQuantity > plan.quantity) return 'Start no more than the planned quantity.'
-    view(next)
-  }
-  function refresh() {
-    if (target) view({ number: target.number, section: target.section })
-    reload()
-  }
-  return { ticket, target, view, lookup, refresh }
-}
-
 function Content({ state, enabled, settings }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
   const produce = usePermission('production')
@@ -129,7 +118,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   return <>
     {produce && !available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
     {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
-      data={data} open={produce ? open : undefined}/> : <div className="order-ai setup-ai">
+      data={data} open={produce ? open : undefined} purchase={state.purchase}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
     </div>)}
     <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => view({ number: plan.number, section: 'Requests' })}/>
@@ -148,6 +137,7 @@ export function Batches(props: Props) {
     <Heading state={state}/>
     {state.message && !state.loading && <p role="status">{state.message}</p>}
     <Recovery save={state.save}/>
+    <Purchase state={state.purchase}/>
     <Content {...props} state={state}/>
   </div></main>
 }

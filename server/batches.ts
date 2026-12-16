@@ -62,6 +62,8 @@ export async function batchProposal(
 ): Promise<Omit<BatchInput, 'operationId'>> {
   const { today, menu, recipes } = await planningContext(store)
   const proposal = await proposeBatch(prompt, menu, config, key)
+  const product = menu.products.find(item => item.id === proposal.productId)
+  if (product?.stockMode && product.stockMode !== 'batch') throw new BatchError('Choose a bakery batch item.', 400)
   const target = (recipe: { productId: string }) => recipe.productId === proposal.productId
   const recipe = recipes.find(target)
   if (!recipe) throw new BatchError('Save a recipe for this item before planning a batch.', 400)

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { desc, eq, lte, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import { plans } from './batchRows'
 import { catalog } from '../../shared/catalog'
 import { menuEditSchema, MenuError, validateProduct, type MenuData, type MenuEdit, type MenuProduct } from '../../shared/products'
 
@@ -52,7 +53,7 @@ export async function readMenu(db: Reader, revision?: number): Promise<MenuData>
 
 function changed(a: MenuProduct | undefined, b: MenuProduct) {
   return !a || a.name !== b.name || a.price !== b.price || a.category !== b.category
-    || a.active !== b.active || a.barcode !== b.barcode
+    || a.active !== b.active || a.barcode !== b.barcode || a.stockMode !== b.stockMode
 }
 
 function nextVersion(menu: MenuData, edit: MenuEdit) {
@@ -60,10 +61,19 @@ function nextVersion(menu: MenuData, edit: MenuEdit) {
     throw new MenuError('The menu changed. Refresh it and review your changes again.', 409)
   }
   validateProduct(edit.product, menu.products)
+  if (edit.product.active && !edit.product.barcode) throw new MenuError('Assign a barcode before enabling sales.', 400)
+  if (edit.product.active && !edit.product.stockMode) throw new MenuError('Choose a stock rule before enabling sales.', 400)
   const product = { ...edit.product, id: edit.product.id ?? randomUUID() }
   const position = edit.product.id ? menu.products.findIndex(p => p.id === product.id) : menu.products.length
   const revision = changed(menu.products[position], product) ? menu.revision + 1 : menu.revision
   return { revision, position, product }
+}
+
+async function protectRule(tx: Pick<PgliteDatabase, 'select'>, prior: MenuProduct | undefined, product: MenuProduct) {
+  if (!prior || (prior.stockMode ?? 'batch') === (product.stockMode ?? 'batch')) return
+  const [plan] = await tx.select({ number: plans.number }).from(plans)
+    .where(sql`${plans.snapshot}->>'productId' = ${product.id}`).limit(1)
+  if (plan) throw new MenuError('This item has a batch or delivery. Keep its stock rule and create a separate item for a different rule.', 409)
 }
 
 async function save(db: PgliteDatabase, input: MenuEdit) {
@@ -80,7 +90,9 @@ async function save(db: PgliteDatabase, input: MenuEdit) {
       if (prior.fingerprint !== fingerprint) throw new MenuError('This change ID was already used.', 409)
       return readMenu(tx, prior.revision)
     }
-    const version = nextVersion(await readMenu(tx), edit)
+    const menu = await readMenu(tx)
+    const version = nextVersion(menu, edit)
+    await protectRule(tx, menu.products[version.position], version.product)
     await tx.insert(history).values({ operationId, fingerprint, ...version })
     return readMenu(tx)
   })

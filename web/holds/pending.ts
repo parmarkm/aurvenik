@@ -32,7 +32,7 @@ export async function commitHold(order: Order, label: string) {
   try {
     await saveHold(input)
   } catch (err) {
-    if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(storage)
+    if (err instanceof ApiError && [400, 409, 422].includes(err.status)) sessionStorage.removeItem(storage)
     throw err
   }
   sessionStorage.removeItem(storage)

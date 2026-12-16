@@ -13,7 +13,7 @@ const stale = 'The date, menu or recipe changed. Close this window and refresh b
 
 export function available({ menu, recipes }: Basis) {
   const ids = new Set(recipes.map(recipe => recipe.productId))
-  return menu.products.filter(product => product.active && ids.has(product.id))
+  return menu.products.filter(product => product.active && (product.stockMode ?? 'batch') === 'batch' && ids.has(product.id))
 }
 
 export function snapshot(data: Basis, input: Suggestion): Snapshot {

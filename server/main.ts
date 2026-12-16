@@ -5,9 +5,13 @@ import lockfile from 'proper-lockfile'
 import { buildApp } from './app'
 import { readStaffAccounts } from './staff-config'
 import { openStore } from './store'
+import { preparePracticeStock } from './store/practiceStock'
 
 const webRoot = resolve(import.meta.dirname, '../dist')
-const dataDir = resolve(process.env.AURVENIK_DATA_DIR || '.aurvenik/data')
+const practice = process.argv.includes('--practice-stock')
+const dataDir = practice
+  ? resolve(process.env.AURVENIK_PRACTICE_ROOT || '.aurvenik', 'practice-counter')
+  : resolve(process.env.AURVENIK_DATA_DIR || '.aurvenik/data')
 
 function assistantConfig() {
   const baseUrl = process.env.OLLAMA_URL?.trim()
@@ -31,7 +35,7 @@ async function serve(store: Awaited<ReturnType<typeof openStore>>) {
     await app.register(fastifyStatic, { root: webRoot })
     const address = await app.listen({
       host,
-      port: Number(process.env.PORT || '3000'),
+      port: Number(process.env.PORT || (practice ? '3001' : '3000')),
     })
     console.log(`Aurvenik demo running at ${address}`)
     await new Promise<void>(stop => {
@@ -50,6 +54,10 @@ async function run() {
   try {
     const store = await openStore(dataDir)
     try {
+      if (practice) {
+        await preparePracticeStock(store)
+        console.log('Using the separate practice counter with sample bread stock.')
+      }
       await serve(store)
     } finally {
       await store.close()

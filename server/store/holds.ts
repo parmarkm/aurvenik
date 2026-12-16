@@ -63,8 +63,9 @@ async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: Sa
     if (await sold(tx, operationId)) throw closed('completed')
     const [duplicate] = await tx.select().from(holds).where(eq(holds.activeLabel, activeLabel))
     if (duplicate) throw new HoldError('Another order is using that name. Choose a different name.', 409)
-    if (day) await checkStock(tx, operationId, data.items, day(clock()))
-    const lines = checkedLines(data, await readMenu(tx))
+    const menu = await readMenu(tx)
+    const lines = checkedLines(data, menu)
+    if (day) await checkStock(tx, operationId, data.items, day(clock()), menu)
     const held: Held = { ...data, createdAt: clock().toISOString() }
     await tx.insert(holds).values({
       operationId, fingerprint: key, state: 'active', activeLabel, held, ticketLines: lines,
@@ -119,6 +120,6 @@ export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, da
     ticket: (operationId: string) => ticket(db, operationId),
     hold: (input: HoldInput) => hold(db, input, clock, sold, day),
     discard: (operationId: string) => discard(db, operationId, clock, !!day),
-    ...claims(db, clock),
+    ...claims(db, clock, day),
   }
 }

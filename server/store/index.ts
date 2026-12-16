@@ -1,3 +1,4 @@
+import { purchaseStore } from './purchases'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
 import { createInventory, inventoryStore } from './inventory'
@@ -105,8 +106,9 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sa
 
     const now = clock()
     await completeHold(tx, operationId, now, input.claimId)
-    const receipt = makeReceipt(input, now, await readMenu(tx))
-    const batches = await settleStock(tx, input, calendar.format(now))
+    const menu = await readMenu(tx)
+    const receipt = makeReceipt(input, now, menu)
+    const batches = await settleStock(tx, input, calendar.format(now), menu)
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
@@ -170,6 +172,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
     waste: wasteStore(db, clock),
     replenishments: replenishmentStore(db, calendar, clock),
+    purchases: purchaseStore(db, clock),
     stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
     shortages: shortageStore(db, clock),
