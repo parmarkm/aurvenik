@@ -3,7 +3,7 @@ import { usePermission } from '../StaffGate'
 import { Modal } from '../Modal'
 import { newId } from '../operation'
 import { displayDate } from './model'
-import { purchaseDraft, purchasedItems, reviewPurchase, type PurchaseDraft, type PurchaseReview } from './purchaseDraft'
+import { purchaseItem, purchasedItems, reviewPurchase, type PurchaseDraft, type PurchaseReview } from './purchaseDraft'
 import { PurchaseDetails } from './PurchaseDetails'
 import type { PurchaseState } from './usePurchase'
 
@@ -16,14 +16,14 @@ type Fields = {
 }
 
 function ProductPicker({ items, draft, update, lot }: Fields & { lot: RefObject<HTMLInputElement | null> }) {
-  const match = items.find(item => item.barcode === draft.barcode)
+  const match = purchaseItem(items, draft)
   function select(id: string) {
-    update({ barcode: items.find(item => item.id === id)?.barcode ?? '' })
+    update({ productId: id, barcode: items.find(item => item.id === id)?.barcode ?? '' })
   }
   return <>
-    <label>Product barcode
+    <label>Product barcode (optional)
       <input autoFocus inputMode="numeric" placeholder="Scan or type the retail code" value={draft.barcode}
-        onFocus={event => event.currentTarget.select()} onChange={event => update({ barcode: event.target.value })}
+        onFocus={event => event.currentTarget.select()} onChange={event => update({ productId: undefined, barcode: event.target.value })}
         onKeyDown={event => { if (event.key === 'Enter' && match) lot.current?.focus() }}/>
     </label>
     <label>Purchased item
@@ -62,8 +62,8 @@ function PurchaseFields(props: Fields) {
   </div>
 }
 
-function useDraft({ basis, hint }: Editor, clear: () => void) {
-  const [draft, set] = useState(() => purchaseDraft(hint))
+function useDraft({ basis, initial }: Editor, clear: () => void) {
+  const [draft, set] = useState(initial)
   const [preview, show] = useState<PurchaseReview>()
   const [error, warn] = useState('')
   function update(change: Partial<PurchaseDraft>) {
@@ -86,7 +86,7 @@ function PurchaseEditor({ state, editor }: { state: PurchaseState; editor: Edito
   const { draft, update, preview, review, check, error, back } = useDraft(editor, () => warn(''))
   const items = purchasedItems(basis.menu)
   return <Modal title={preview ? 'Review purchase' : 'Receive purchase'} close={busy ? undefined : close}>
-    {!items.length ? <p>Ask an admin to select Bought for resale and assign a barcode to an active item in Menu items.</p>
+    {!items.length ? <p>Ask an admin to select Bought for resale for an active item in Menu items.</p>
       : preview ? <div ref={review} tabIndex={-1} className="workspace-stack">
         <PurchaseDetails {...preview}/>
         <p className="batch-note">Confirm only units physically received. This adds the lot directly to outlet stock.</p>
@@ -110,7 +110,7 @@ export function Purchase({ state }: { state: PurchaseState }) {
     {pending && <div className="batch-recovery">
       <div>
         <b>Purchase unconfirmed · {pending.name}</b>
-        <p>Lot {pending.input.lot} · {pending.input.quantity} units · {pending.barcode}</p>
+        <p>Lot {pending.input.lot} · {pending.input.quantity} units{pending.barcode && ' · ' + pending.barcode}</p>
       </div>
       <button className="primary" disabled={busy} onClick={() => void submit(pending)}>
         {busy ? 'Saving…' : 'Retry purchase'}

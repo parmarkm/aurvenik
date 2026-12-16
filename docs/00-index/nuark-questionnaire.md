@@ -32,7 +32,7 @@ This is a readable record of the completed questionnaire and follow-up discussio
 | --- | --- |
 | Who makes, packs and moves stock? | The chef records actual output. The chef or helper packages. The helper or barista can pack outlet items. The barista or helper records receipt upstairs. |
 | Can staff sell stock still downstairs? | Staff can see it and fetch it. Record what arrived at the outlet before selling it. |
-| Must both sides scan each piece? | Sales items need a barcode. Support an individual code or shared batch code with quantity. Scan, type a code or enter a quantity. Dispatch and outlet acceptance are both required. Individual and bulk tracking apply to transfers. At POS, one batch barcode scan reserves one unit. |
+| Must both sides scan each piece? | Originally required, product barcodes became optional at the owner’s request in [v0.1.45](../17-decisions/002-finished-stock.md). Support an individual code or shared batch code with quantity. Scan, type a code or enter a quantity. Dispatch and outlet acceptance are both required. Individual and bulk tracking apply to transfers. At POS, one batch barcode scan reserves one unit. |
 | What happens when two orders need the last piece? | The first successful addition reserves it until removed, cancelled or sold. |
 | How are night counts, shortages and waste handled? | Count both locations. Flag unexplained shortages for the owner or Executive Chef. Record waste with photo evidence from a phone or POS camera. An admin declares waste before disposal. |
 | Where do leftovers go and what happens at expiry? | Carry forward at the same location. Expiry follows the batch or item and blocks sale at either location. Count expired items until admin records disposal. |

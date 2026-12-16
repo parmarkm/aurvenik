@@ -26,10 +26,6 @@ export function menuKey(value: string) {
 // A barcode is a text identifier. Leading zeros distinguish different items.
 export const barcodeSchema = z.string().regex(/^[0-9]{6,18}$/, 'Use 6 to 18 digits for the barcode.')
 
-export function hasBarcode(product: Pick<MenuProduct, 'barcode'>) {
-  return barcodeSchema.safeParse(product.barcode).success
-}
-
 export function requiresStock(product: Pick<MenuProduct, 'stockMode'>) {
   return product.stockMode !== 'made-to-order'
 }

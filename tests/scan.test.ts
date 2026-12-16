@@ -78,6 +78,14 @@ it('accepts menu entries predating availability flags', async () => {
   await expect(propose(prompt, single, basket, [coffee, legacy])).resolves.toEqual(setQuantity(basket, 'bread', 1))
 })
 
+it('a cleared barcode stops matching while the item remains orderable by name', async () => {
+  const products = [coffee, { ...loaf, barcode: undefined }]
+  const edit = { operation: 'edit', changes: [{ action: 'add', name: loaf.name, quantity: 1 }] }
+  await expect(propose(prompt, single, basket, products)).rejects.toThrow('No menu item')
+  const byName = await propose('Add one Sourdough Loaf', edit, basket, products)
+  expect(byName).toEqual(setQuantity(basket, loaf.id, 1))
+})
+
 it.each([
   { ...single, barcode: '123456' }, { ...single, barcode: 123456 }, { ...single, barcode: '００１２３４５６' },
   { ...single, quantity: 0 }, { ...single, quantity: 2 }, { ...single, quantity: 1.1 },

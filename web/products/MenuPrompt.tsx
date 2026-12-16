@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { browsePrompt, type BrowsePrompt } from '../../shared/browsePrompt'
 import { menuStockPrompt } from '../../shared/menuStockPrompt'
-import type { MenuData } from '../../shared/products'
+import { menuKey, type MenuData } from '../../shared/products'
 import { ApiError, reviewItem } from '../api'
 import { Prompt } from '../Prompt'
 import type { Item } from './editor'
@@ -40,9 +40,12 @@ function useProposal({ data, open }: Pick<Props, 'data' | 'open'>) {
 
 type StockPrompt = NonNullable<ReturnType<typeof menuStockPrompt>>
 
-function reviewStock({ data, open }: Pick<Props, 'data' | 'open'>, { barcode, stockMode }: StockPrompt) {
-  const item = data.products.find(product => product.barcode === barcode)
-  if (!item) return 'No item has this barcode. Check the digits or refresh the menu.'
+function reviewStock({ data, open }: Pick<Props, 'data' | 'open'>, target: StockPrompt) {
+  const { stockMode } = target
+  const item = data.products.find(product => 'barcode' in target
+    ? product.barcode === target.barcode : menuKey(product.name) === menuKey(target.name))
+  if (!item) return 'barcode' in target ? 'No item has this barcode. Check the digits or refresh the menu.'
+    : 'No item has this name. Check the full name or refresh the menu.'
   if (stockMode && stockMode !== (item.stockMode ?? 'batch') && ruleLocked(data, item.id)) {
     return 'A batch or purchase already exists for this item. Its stock rule is locked.'
   }
@@ -56,8 +59,8 @@ export function MenuPrompt({ lookup, ...editor }: Props) {
     if (browse?.task === 'menu') return lookup(browse)
     const stock = menuStockPrompt(instructions)
     if (stock) return warn(reviewStock(editor, stock) ?? '')
-    if (/\bstock rule\b|\bedit barcode\b/i.test(instructions)) {
-      return warn('Use a single barcode. Try “Set stock rule for barcode 00123456 to bought for resale”.')
+    if (/\bstock rule\b|\bedit (?:barcode|item)\b/i.test(instructions)) {
+      return warn('Use the full item name or barcode. Try “Set stock rule for item Lime Soda to bought for resale”.')
     }
     void propose(instructions)
   }
@@ -70,7 +73,7 @@ function RequestBox({ text, busy, error, change, submit }: Request) {
   return <div className="order-ai">
     <Prompt task="menu" label="Menu instructions" placeholder="Add Mango Tart in Desserts for ₹95"
       action="Review change" value={text} busy={busy} change={change} submit={submit}/>
-    <p>Try “Edit barcode 00123456” or “Set Cappuccino to ₹130”. Review changes before saving.</p>
+    <p>Try “Edit item Cappuccino” or “Set Cappuccino to ₹130”. Review changes before saving.</p>
     {error && <p role="alert">{error}</p>}
   </div>
 }

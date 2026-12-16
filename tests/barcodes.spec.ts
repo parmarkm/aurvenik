@@ -58,10 +58,10 @@ async function editCode(page: Page, before: string, after: string) {
   await expect(input).toHaveValue(before)
   await input.fill(after)
   await button(page, 'Save item').click()
-  await expect(page.getByRole('dialog')).toHaveCount(after ? 0 : 1)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
-test('a menu edit retains leading zeros and an active item cannot lose its barcode', async ({ page }) => {
+test('a barcode retains leading zeros and clearing it keeps an active item sellable by name', async ({ page }) => {
   const edits = await counter(page, { assigned: false })
   await openWorkspace(page, 'Menu items')
   await editCode(page, '', barcode)
@@ -71,10 +71,10 @@ test('a menu edit retains leading zeros and an active item cannot lose its barco
   await expect(cart(page)).toContainText('₹120')
   await openWorkspace(page, 'Menu items')
   await editCode(page, barcode, '')
-  expect(edits).toHaveLength(1)
-  await button(page, 'Cancel').click()
+  expect(edits[1].product).toEqual(coffee)
   await button(page, 'Point of sale').click()
-  await scan(page)
+  await search(page).fill('Cappuccino')
+  await button(page, 'Add Cappuccino').click()
   await expect(cart(page)).toContainText('₹240')
 })
 

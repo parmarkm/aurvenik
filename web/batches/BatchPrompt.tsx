@@ -46,7 +46,10 @@ function lookupPurchase(text: string, state: PurchaseState, access: Access, warn
   if (!request) return false
   if (!access.receive) warn('Only outlet receiving staff can receive purchases.')
   else if (state.pending || state.busy) warn('Finish the unconfirmed purchase before receiving another lot.')
-  else state.open(request)
+  else {
+    const error = state.open(request)
+    if (error) warn(error)
+  }
   return true
 }
 

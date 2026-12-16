@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { menuProductSchema, nextBarcode, validateProduct, type MenuEdit, type MenuData, type StockMode } from '../../shared/products'
+import { menuProductSchema, validateProduct, type MenuEdit, type MenuData, type StockMode } from '../../shared/products'
 import { parsePrice } from '../../shared/rupees'
 import { ApiError, saveItem } from '../api'
 import { newId } from '../operation'
@@ -16,7 +16,7 @@ export type EditorProps = {
 function fields(menu: MenuData, item?: Item) {
   const previous = menu.products.find(product => product.id === item?.id)
   const stockMode: StockMode = item?.stockMode ?? previous?.stockMode ?? 'batch'
-  const barcode = item?.barcode ?? (item?.id ? '' : nextBarcode(menu.products, menu.revision))
+  const barcode = item?.barcode ?? ''
   return {
     name: '', category: '', active: true, ...item, stockMode, barcode, price: item ? String(item.price / 100) : '',
   }

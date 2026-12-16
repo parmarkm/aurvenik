@@ -1,4 +1,4 @@
-import { hasBarcode, requiresStock, type MenuData, type MenuProduct, type StockMode } from '../../shared/products'
+import { requiresStock, type MenuData, type MenuProduct, type StockMode } from '../../shared/products'
 import type { ProductStock } from '../../shared/stock'
 
 export const ruleNames: Record<StockMode, string> = {
@@ -20,7 +20,6 @@ export function ruleLocked(menu: MenuData, id?: string) {
 
 export function itemStatus(item: MenuProduct, stock?: ProductStock) {
   if (!item.active) return { label: 'Archived' }
-  if (!hasBarcode(item)) return { label: 'Needs barcode', warning: true }
   if (!requiresStock(item) && !stock?.batches.length) return { label: 'Active', ready: true }
   if (!stock?.outlet) return { label: 'No outlet stock', warning: true }
   return { label: stock.outlet + ' at outlet', ready: true }

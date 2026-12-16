@@ -12,10 +12,11 @@ const product: MenuProduct = {
   id: 'drink', name: 'Cold drink', category: 'Drinks', price: 9000,
   active: true, stockMode: 'purchased', barcode: '00123456',
 }
+const berry = { ...product, id: 'berry', name: 'Berry Soda', barcode: undefined }
+const lime = { ...product, id: 'lime', name: 'Lime Soda', barcode: undefined }
 const menu: MenuData = { revision: 7, products: [
-  product,
+  product, berry, lime,
   { ...product, id: 'hidden', barcode: '888999', active: false },
-  { ...product, id: 'invalid', barcode: undefined },
   { ...product, id: 'coffee', barcode: '112233', stockMode: 'made-to-order' },
   { ...product, id: 'loaf', barcode: '123456', stockMode: 'batch' },
 ] }
@@ -26,12 +27,12 @@ const draft = { barcode: '00123456', quantity: '6', ...details }
 test('purchased and made-to-order items stay outside the batch planner even with a saved recipe', () => {
   const recipes = menu.products.map(({ id }) => ({ productId: id, revision: 1, ingredients: [] }))
   expect(available({ ...basis, recipes }).map(item => item.id)).toEqual(['loaf'])
-  expect(purchasedItems(menu)).toEqual([product])
+  expect(purchasedItems(menu)).toEqual([product, berry, lime])
 })
 
 test('typed barcode and local prompt produce identical reviews and still require the pack details', () => {
   const id = randomUUID()
-  const suggestion = purchaseDraft(purchasePrompt('Receive 6 of barcode 00123456')!)
+  const suggestion = purchaseDraft(purchasePrompt('Receive 6 of barcode 00123456')!, menu)!
   expect(() => reviewPurchase(basis, suggestion, id)).toThrow('lot')
   const review = reviewPurchase(basis, { ...suggestion, ...details }, id)
   expect(review).toEqual(reviewPurchase(basis, draft, id))
@@ -41,6 +42,29 @@ test('typed barcode and local prompt produce identical reviews and still require
   expect(markup).toContain('00123456')
   expect(markup).toContain('16 Dec 2026')
   expect(markup).not.toContain('Recipe')
+})
+
+test('named and selected uncoded products resolve by ID, never by an empty scan', () => {
+  const id = randomUUID()
+  const blank = { ...draft, barcode: '' }
+  expect(() => reviewPurchase(basis, blank, id)).toThrow('Choose a purchased item')
+  expect(() => reviewPurchase(basis, { ...draft, productId: lime.id }, id)).toThrow('Choose a purchased item')
+  const suggestion = purchaseDraft(purchasePrompt('Receive 6 of item LIME   Soda')!, menu)!
+  const review = reviewPurchase(basis, { ...suggestion, ...details }, id)
+  expect(review).toEqual(reviewPurchase(basis, { ...blank, productId: lime.id }, id))
+  expect(review.input.productId).toBe(lime.id)
+  expect(reviewPurchase(basis, { ...blank, productId: berry.id }, id).input.productId).toBe(berry.id)
+  const markup = renderToStaticMarkup(createElement(PurchaseDetails, review))
+  expect(markup).toContain(lime.name)
+  expect(markup).not.toContain('Product barcode')
+})
+
+test('the purchase prompt requires exactly one eligible name', () => {
+  const prompt = purchasePrompt('Receive 6 of item Lime Soda')!
+  expect(purchaseDraft({ ...prompt, name: 'Soda' }, menu)).toBeUndefined()
+  expect(purchaseDraft(prompt, { ...menu, products: [{ ...lime, active: false }] })).toBeUndefined()
+  expect(purchaseDraft(prompt, { ...menu, products: [lime, { ...berry, name: 'LIME SODA' }] })).toBeUndefined()
+  expect(purchaseDraft({ name: product.name }, menu)?.barcode).toBe(product.barcode)
 })
 
 test.each([

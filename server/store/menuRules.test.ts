@@ -16,16 +16,18 @@ function edit(product: MenuEdit['product'], revision = 0) {
   return { product, revision, operationId: randomUUID() }
 }
 
-test('an active product requires a stock rule and barcode even on restore', async () => {
+test('a product without a barcode can be restored with a stock rule', async () => {
   const { menu } = await shop()
   const fresh = await menu.read()
   const item = fresh.products[0]
   await expect(menu.save(edit({ ...item, stockMode: undefined }))).rejects.toThrow('stock rule')
-  await expect(menu.save(edit({ ...item, barcode: undefined }))).rejects.toThrow('barcode')
   expect(await menu.read()).toEqual(fresh)
   const archived = await menu.save(edit({ ...item, active: false, barcode: undefined }))
-  await expect(menu.save(edit({ ...archived.products[0], active: true }, 1))).rejects.toThrow('barcode')
-  expect(await menu.read()).toEqual(archived)
+  const target = { ...archived.products[0], active: true }
+  await expect(menu.save(edit({ ...target, stockMode: undefined }, 1))).rejects.toThrow('stock rule')
+  const restored = await menu.save(edit(target, 1))
+  expect(restored.products[0]).toEqual(target)
+  expect(restored.products[0]).not.toHaveProperty('barcode')
 })
 
 test('a first batch locks its rule including at zero and through archival', async () => {

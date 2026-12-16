@@ -10,11 +10,10 @@ type Fields = Pick<ReturnType<typeof useEditor>, 'form' | 'change'> & { data: Me
 
 function BarcodeField({ form, change, data }: Fields) {
   const hint = useId()
-  const suggested = !form.id && form.barcode === nextBarcode(data.products, data.revision)
   return <div className="item-stock-field">
     <div className="workspace-fields">
       <label>Barcode
-        <input inputMode="numeric" required={form.active} value={form.barcode} placeholder="6–18 digits"
+        <input inputMode="numeric" value={form.barcode} placeholder="Optional"
           aria-describedby={hint} onFocus={event => event.currentTarget.select()}
           onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }}
           onChange={event => change({ barcode: event.target.value })}/>
@@ -22,8 +21,7 @@ function BarcodeField({ form, change, data }: Fields) {
       {!form.barcode && <button type="button" className="secondary"
         onClick={() => change({ barcode: nextBarcode(data.products, data.revision) })}>Generate</button>}
     </div>
-    <p id={hint}>{suggested ? 'Suggested internal code. Scan or type a retail barcode to replace it.'
-      : 'A unique code of 6–18 digits is required for sale.'}</p>
+    <p id={hint}>Leave blank to sell by name, or use a unique code of 6–18 digits.</p>
   </div>
 }
 

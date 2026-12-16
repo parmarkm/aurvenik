@@ -1,12 +1,12 @@
 # Scan a menu item
 
-**BC-001** — An admin assigns one numeric code to a menu item. The [v0.1.43 stock rules](stock-rules.md) require it for sale. The code contains 6 to 18 digits and keeps its leading zeros. Each code is unique across active and archived items. It is a lookup value only. No check digit or GS1 interpretation is performed.
+**BC-001** — An admin can assign a numeric code to a menu item. The [stock rules](stock-rules.md) apply with or without a code. The code contains 6 to 18 digits and keeps its leading zeros. Each code is unique across active and archived items. It is a lookup value only. No check digit or GS1 interpretation is performed.
 
 | On screen | AI prompt | Expected result |
 | --- | --- | --- |
 | Open Menu items, choose Cappuccino and type or scan 00123456 into Barcode | In Edit with AI, “Assign barcode 00123456 to Cappuccino” | The editor displays all eight digits. Pressing Enter in the field does not save. Review and choose Save item. |
 | In Point of sale, focus search and scan 00123456 twice with Enter after each | In Order with AI, “Add 2 of barcode 00123456” | Two cappuccinos cost ₹240 at the original sample price. Prompt proposals need approval. A scan is a deliberate add, equivalent to a tap. |
-| Clear the field on an active item | In Edit with AI, “Remove barcode from Cappuccino” | A replacement is required for an active item. Archive it first to release the code. Past receipts keep their original item and price. |
+| Clear the field on an active item | In Edit with AI, “Remove barcode from Cappuccino” | Save the change. The active item remains available by name subject to its stock rule. Past receipts keep their original item and price. |
 
 **BC-002** — A USB or Bluetooth reader in keyboard mode should type the code and send Enter. The slash key focuses the POS search from outside text fields. Successful scans clear the field for the next item. Invalid, unknown or archived codes leave the basket alone. A held key cannot exceed 99 units per item or 100 distinct products. A manual scan invalidates a pending AI proposal. No scan can take payment.
 

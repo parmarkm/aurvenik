@@ -27,6 +27,29 @@ async function sellAndReserve(store: Store, productId: string, menuRevision: num
   await store.stock.reserve({ orderId: randomUUID(), command: randomUUID(), items: [{ productId, quantity: 1 }] })
 }
 
+test('receiving uncoded products keeps separate balances and replays the selected lot once', async () => {
+  const store = await openStore(undefined, clock)
+  onTestFinished(() => store.close())
+  const product = { category: 'Drinks', active: true, price: 4000, stockMode: 'purchased' as const }
+  await store.menu.save({ operationId: randomUUID(), revision: 0, product: { ...product, name: 'Lime Soda' } })
+  const menu = await store.menu.save({ operationId: randomUUID(), revision: 1, product: { ...product, name: 'Berry Soda' } })
+  const lime = menu.products.find(item => item.name === 'Lime Soda')!
+  const berry = menu.products.find(item => item.name === 'Berry Soda')!
+  const input = {
+    operationId: randomUUID(), productId: berry.id, menuRevision: menu.revision,
+    quantity: 2, lot: 'B-25', manufactured: '2026-12-15', expiry: day,
+  }
+  const receive = () => store.purchases.receive(input, 'cashier')
+  const [original, retry] = await Promise.all([receive(), receive()])
+  expect(original.purchase).not.toHaveProperty('barcode')
+  expect(retry).toStrictEqual(original)
+  await store.purchases.receive({ ...input, operationId: randomUUID(), productId: lime.id, quantity: 3 }, 'cashier')
+  expect((await store.batches.read()).plans).toHaveLength(2)
+  const stock = await store.stock.read()
+  expect(stock[berry.id].outlet).toBe(2)
+  expect(stock[lime.id].outlet).toBe(3)
+}, 30_000)
+
 test('a supplier lot reconciles in the outlet alongside bakery output without increasing production', async () => {
   const store = await openStore(undefined, clock)
   onTestFinished(() => store.close())

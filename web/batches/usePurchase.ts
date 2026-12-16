@@ -3,12 +3,12 @@ import type { BatchPlan } from '../../shared/batches'
 import { purchaseSchema } from '../../shared/purchases'
 import { ApiError, receivePurchase } from '../api'
 import { staffStorageKey } from '../staff-storage'
-import type { PurchaseBasis, PurchaseHint, PurchaseReview } from './purchaseDraft'
+import { purchaseDraft, type PurchaseBasis, type PurchaseDraft, type PurchaseHint, type PurchaseReview } from './purchaseDraft'
 
 function pendingReceipt(key: string): PurchaseReview | undefined {
   try {
     const data = JSON.parse(sessionStorage.getItem(key) ?? 'null')
-    if (typeof data?.name !== 'string' || typeof data.barcode !== 'string') return
+    if (typeof data?.name !== 'string' || (data.barcode !== undefined && typeof data.barcode !== 'string')) return
     return { name: data.name, barcode: data.barcode, input: purchaseSchema.parse(data.input) }
   } catch { return undefined }
 }
@@ -50,13 +50,15 @@ function useReceipt(saved: (plan: BatchPlan) => void) {
 }
 
 export function usePurchase(data: PurchaseBasis | undefined, saved: (plan: BatchPlan) => void, begin: () => void) {
-  const [editor, edit] = useState<{ basis: PurchaseBasis; hint: PurchaseHint }>()
+  const [editor, edit] = useState<{ basis: PurchaseBasis; initial: PurchaseDraft }>()
   const receipt = useReceipt(plan => { edit(undefined); saved(plan) })
   function open(hint: PurchaseHint = {}) {
     if (!data || receipt.busy || receipt.pending) return
+    const initial = purchaseDraft(hint, data.menu)
+    if (!initial) return 'Use the full name of one active item marked Bought for resale.'
     begin()
     receipt.warn('')
-    edit({ basis: data, hint })
+    edit({ basis: data, initial })
   }
   function close() {
     receipt.warn('')

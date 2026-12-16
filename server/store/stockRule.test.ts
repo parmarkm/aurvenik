@@ -4,6 +4,7 @@ import type { Checkout } from '../../shared/contracts'
 import type { MenuProduct } from '../../shared/products'
 import { StockError } from '../../shared/stock'
 import { openStore } from './index'
+import { preparePracticeStock } from './practiceStock'
 import { stockItems, summarizeStock } from './stockAllocation'
 
 const day = '2026-12-16'
@@ -84,10 +85,36 @@ test('legacy products default to stock control and an existing batch always reta
   expect(summarizeStock([lot], [changed]).bread.outlet).toBe(1)
 })
 
-test.each([undefined, '', '123', 'P000001'])('a missing or invalid barcode (%s) prevents sale even with a received lot', barcode => {
-  const item = { ...product, barcode }
-  expect(summarizeStock([], [item]).bread).toEqual(blank)
-  expect(summarizeStock([lot], [item]).bread).toEqual({ ...blank, ruleLocked: true })
-  expect(() => stockItems([bread], [lot], [item])).toThrow('barcode')
-  expect(() => stockItems([bread], [], [{ ...item, stockMode: 'made-to-order' }])).toThrow('barcode')
+test('a legacy item without a barcode still uses stock unless made to order', () => {
+  expect(summarizeStock([], [product]).bread).toEqual(blank)
+  expect(summarizeStock([lot], [product]).bread.outlet).toBe(1)
+  expect(stockItems([bread], [lot], [product])).toEqual([bread])
+  const drink = { ...product, stockMode: 'made-to-order' as const }
+  expect(stockItems([bread], [], [drink])).toEqual([])
+  expect(summarizeStock([], [drink]).bread).toBeUndefined()
+  const archived = { ...product, active: false }
+  expect(summarizeStock([lot], [archived]).bread).toEqual({ ...blank, ruleLocked: true })
+  expect(() => stockItems([bread], [lot], [archived])).toThrow('unavailable')
 })
+
+test('clearing a product barcode keeps its received batches, reservation priority and expiry checks', async () => {
+  let now = new Date(day + 'T09:00:00Z')
+  const store = await openStore(undefined, () => now)
+  onTestFinished(() => store.close())
+  await preparePracticeStock(store)
+  const loaf = (await store.menu.read()).products.find(item => item.id === bread.productId)!
+  const menu = await store.menu.save({ product: { ...loaf, barcode: undefined }, operationId: randomUUID(), revision: 0 })
+  const sale = order([{ ...bread, quantity: 11 }], menu.revision)
+  await store.stock.reserve({ command: randomUUID(), orderId: sale.operationId, items: sale.items })
+  await store.holds.hold({ ...sale, label: 'First pickup' })
+  expect((await store.stock.read()).bread.outlet).toBe(1)
+  await blocked(store, order([{ ...bread, quantity: 2 }], menu.revision))
+  const claim = { operationId: sale.operationId, claimId: randomUUID() }
+  await store.holds.claim(claim)
+  const paid = await store.checkout({ ...sale, ...claim })
+  expect(paid.batches).toEqual([{ productId: loaf.id, quantity: 11, batch: 1 }])
+  expect(await store.checkout({ ...sale, ...claim })).toEqual(paid)
+  now = new Date('2026-12-24T09:00:00Z')
+  expect((await store.stock.read()).bread.outlet).toBe(0)
+  await blocked(store, order([bread], menu.revision))
+}, 30_000)

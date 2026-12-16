@@ -1,6 +1,6 @@
 # v0.1.5 · Counter menu
 
-**MENU-001** — One trusted demo operator can create, correct, archive or restore one sellable item. Open **Menu items**. As of v0.1.43 an administrator checks the [barcode and stock rule](../14-barcodes/stock-rules.md) before enabling an item. Each **Edit with AI** request opens the same editable form used by the manual path. Check every field and select **Save item**. Cancel leaves the stored menu alone.
+**MENU-001** — One trusted demo operator can create, correct, archive or restore one sellable item. Open **Menu items**. An administrator checks the [stock rule and optional barcode](../14-barcodes/stock-rules.md) before enabling an item. Each **Edit with AI** request opens the same editable form used by the manual path. Check every field and select **Save item**. Cancel leaves the stored menu alone.
 
 | Screen action | Prompt | Result after approval |
 | --- | --- | --- |

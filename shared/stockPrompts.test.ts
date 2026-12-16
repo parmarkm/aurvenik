@@ -17,6 +17,18 @@ test('supplier receiving is a local review for outlet staff, preserving all digi
   expect(() => checkRoute('', text, 'chef')).toThrow(/account/)
 })
 
+test('a full product name routes to the same manual review as a scan, including permissions', () => {
+  const rule = 'Set stock rule for item Lime Soda to bought for resale'
+  const receipt = 'Receive 6 of item Lime Soda'
+  expect(menuStockPrompt('Edit item Lime   Soda')).toEqual({ name: 'lime soda' })
+  expect(menuStockPrompt(rule)).toEqual({ name: 'lime soda', stockMode: 'purchased' })
+  expect(purchasePrompt(receipt)).toEqual({ name: 'lime soda', quantity: 6 })
+  expect(localOperation(rule)).toEqual(localOperation(rule.replace('item Lime Soda', 'barcode 00123456')))
+  expect(localOperation(receipt)).toEqual(localOperation(receipt.replace('item Lime Soda', 'barcode 00123456')))
+  expect(() => checkRoute('', rule, 'cashier')).toThrow(/account/)
+  expect(() => checkRoute('', receipt, 'chef')).toThrow(/account/)
+})
+
 test.each([
   ['bakery batch', 'batch'], ['bought for resale', 'purchased'], ['made to order', 'made-to-order'],
 ])('only an admin can propose a %s rule', (label, stockMode) => {
@@ -29,6 +41,7 @@ test.each([
 })
 
 test.each([
+  'Receive 0 of item Lime Soda', 'Edit item', 'Set stock rule for item Lime Soda to unknown',
   'Receive 0 of barcode 00123456', 'Receive 1 of barcode P000001', 'Receive 1000 of barcode 00123456',
   'Receive 2 of barcode 00123456 and charge cash', 'Receive purchase and confirm',
   'Edit barcode 123', 'Set stock rule for barcode 00123456 to free', 'Edit barcode 00123456 and archive',

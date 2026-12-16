@@ -4,12 +4,12 @@ import { displayDate } from './model'
 
 type Details = Pick<PurchaseInput, 'productId' | 'lot' | 'quantity' | 'manufactured' | 'expiry'>
 
-export function PurchaseDetails({ name, barcode, input }: { name: string; barcode: string; input: Details }) {
+export function PurchaseDetails({ name, barcode, input }: { name: string; barcode?: string; input: Details }) {
   const { productId, lot, quantity, manufactured, expiry } = input
   return <div className="batch-details">
     <div className="batch-product">
       <Photo id={productId} name={name}/>
-      <div><h3>{name}</h3><p>Product barcode · {barcode}</p></div>
+      <div><h3>{name}</h3>{barcode && <p>Product barcode · {barcode}</p>}</div>
     </div>
     <div className="batch-dates">
       <div>Manufacture<strong>{displayDate(manufactured)}</strong></div>

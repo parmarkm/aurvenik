@@ -70,7 +70,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
-    || /\b(?:stock rule|edit barcode|receive purchase|receive\b.*\bbarcode)\b/i.test(text)
+    || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)
     || /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)
 }

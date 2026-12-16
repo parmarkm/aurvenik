@@ -19,7 +19,7 @@ Record product, batch, quantity, origin, destination, event time and operation I
 
 The [practice audit](../18-progress/nuark-practice-audit.md) checks the sequence below against the original operating decisions. This build also protects the [original batch when a cashier edits a cart](../10-modules/18-pos/counter-prompts.md#pos-012--keep-an-earlier-pick-when-the-cart-changes).
 
-The [stock rule](../10-modules/14-barcodes/stock-rules.md) now applies from item creation. Every sale needs a product barcode. Bakery batches and bought-in lots start at zero until outlet receipt. Made-to-order items skip finished stock.
+The [stock rule](../10-modules/14-barcodes/stock-rules.md) now applies from item creation. Staff can select the product by name or use an optional barcode. Bakery batches and bought-in lots start at zero until outlet receipt. Made-to-order items skip finished stock.
 
 For [goods expiring in transit](../10-modules/12-batches/expired-transfers.md), staff record the physical destination, count, reason and evidence in a single report. Arrivals and returns update location counts immediately. The separate admin decision controls disposal.
 

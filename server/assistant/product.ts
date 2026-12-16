@@ -113,7 +113,6 @@ function applyEdit(edit: Change, products: MenuProduct[]) {
   const current = existing(edit.name, products)
   if (edit.operation === 'assign-barcode') return { ...current, barcode: edit.barcode }
   if (edit.operation === 'remove-barcode') {
-    if (current.active) throw new MenuError('Archive the item before removing its barcode, or assign a replacement.', 400)
     const target = { ...current }
     delete target.barcode
     return target

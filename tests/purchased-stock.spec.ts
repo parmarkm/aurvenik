@@ -13,7 +13,7 @@ const today = '2026-12-16'
 const add = (page: Page) => button(page, 'Add ' + name)
 type Store = Awaited<ReturnType<typeof openStore>>
 
-async function createProduct(page: Page) {
+async function createProduct(page: Page, coded: boolean) {
   await openWorkspace(page, 'Menu items')
   await button(page, 'Add item').click()
   const editor = page.getByRole('dialog')
@@ -22,10 +22,12 @@ async function createProduct(page: Page) {
   await editor.getByLabel('Price (₹)').fill('50')
   await editor.getByLabel('Stock rule').selectOption('purchased')
   const barcode = editor.getByLabel('Barcode')
-  await barcode.focus()
-  await page.keyboard.type(code)
-  await page.keyboard.press('Enter')
-  await expect(barcode).toHaveValue(code)
+  if (coded) {
+    await barcode.focus()
+    await page.keyboard.type(code)
+    await page.keyboard.press('Enter')
+  }
+  await expect(barcode).toHaveValue(coded ? code : '')
   await button(page, 'Save item').click()
   await expect(editor).toBeHidden()
   await button(page, 'Point of sale').click()
@@ -34,19 +36,25 @@ async function createProduct(page: Page) {
   await expect(button(page, 'Add Cappuccino')).toBeEnabled()
 }
 
-async function delivery(page: Page, prompt: boolean) {
-  if (prompt) await ask(page, 'Receive 2 of barcode ' + code)
+async function delivery(page: Page, prompt: boolean, coded: boolean) {
+  if (prompt) await ask(page, 'Receive 2 of ' + (coded ? 'barcode ' + code : 'item ' + name))
   else {
     await openWorkspace(page, 'Batches')
     await button(page, 'Receive purchase').click()
-    await page.getByLabel('Product barcode').fill(code)
-    await page.getByLabel('Product barcode').press('Enter')
-    await expect(page.getByLabel('Supplier lot')).toBeFocused()
+    if (coded) {
+      await page.getByLabel('Product barcode').fill(code)
+      await page.getByLabel('Product barcode').press('Enter')
+      await expect(page.getByLabel('Supplier lot')).toBeFocused()
+    } else await page.getByLabel('Purchased item').selectOption({ label: name })
     await page.getByLabel('Quantity', { exact: true }).fill('2')
   }
-  await expect(page.getByLabel('Purchased item')).toContainText(name)
-  await expect(page.getByLabel('Product barcode')).toHaveValue(code)
+  await expect(page.getByLabel('Purchased item').locator('option:checked')).toHaveText(name)
+  await expect(page.getByLabel('Product barcode')).toHaveValue(coded ? code : '')
   await expect(page.getByLabel('Quantity', { exact: true })).toHaveValue('2')
+  await reviewDelivery(page)
+}
+
+async function reviewDelivery(page: Page) {
   await page.getByLabel('Supplier lot').fill('SODA-07')
   await page.getByLabel('Manufacture date').fill('2026-12-10')
   await page.getByLabel('Expiry date').fill('2026-12-25')
@@ -75,12 +83,13 @@ async function retryReceipt(page: Page, store: Store) {
   expect((await store.batches.read()).plans).toHaveLength(1)
 }
 
-async function sell(page: Page, store: Store) {
+async function sell(page: Page, store: Store, coded: boolean) {
   await button(page, 'Point of sale').click()
   await expect(add(page)).toBeEnabled()
   const scan = page.getByLabel('Search menu')
-  await scan.fill(code)
-  await scan.press('Enter')
+  await scan.fill(coded ? code : name)
+  if (coded) await scan.press('Enter')
+  else await add(page).click()
   await expect(button(page, 'Clear')).toBeEnabled()
   await add(page).click()
   await expect(add(page)).toBeDisabled()
@@ -94,21 +103,22 @@ async function sell(page: Page, store: Store) {
   await expect(add(page)).toBeDisabled()
 }
 
-for (const prompt of [true, false]) {
-  test('a supplier lot goes from zero to sale and back to zero via ' + (prompt ? 'prompt' : 'manual receipt'), async ({ page }) => {
+for (const coded of [true, false]) for (const prompt of [true, false]) {
+  const scenario = (coded ? 'barcode' : 'item name') + (prompt ? ' prompt' : ' manual receipt')
+  test('a supplier lot goes from zero to sale and back to zero via ' + scenario, async ({ page }) => {
     test.setTimeout(90_000)
     const store = await openStore(undefined, () => new Date(today + 'T09:00:00Z'))
     const app = buildApp(store, prompt ? { baseUrl: 'http://127.0.0.1:1', model: 'default' } : undefined)
     try {
       await app.register(fastifyStatic, { root: resolve('dist') })
       await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
-      await createProduct(page)
+      await createProduct(page, coded)
       if (prompt) await page.setViewportSize({ width: 375, height: 812 })
-      await delivery(page, prompt)
+      await delivery(page, prompt, coded)
       expect((await store.batches.read()).plans).toEqual([])
       await retryReceipt(page, store)
       await page.setViewportSize({ width: 1280, height: 900 })
-      await sell(page, store)
+      await sell(page, store, coded)
     } finally {
       await page.goto('about:blank')
       await app.close()

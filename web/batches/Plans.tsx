@@ -16,7 +16,7 @@ function PlanRow({ plan, today, open }: { plan: BatchPlan; today: string; open: 
     <span className="batch-title"><b>{plan.name}</b>
       <small>{planNumber(plan.number)} · {plan.purchase ? 'Received from supplier'
         : plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}</small>
-      {plan.purchase && <small>Lot {plan.purchase.lot} · {plan.purchase.barcode}</small>}
+      {plan.purchase && <small>Lot {plan.purchase.lot}{plan.purchase.barcode && ' · ' + plan.purchase.barcode}</small>}
       {transit > 0 && (plan.output && plan.output.expiry < today
         ? <small className="expired-transit">{transit} expired in transit</small>
         : <small>{transit} in transit</small>)}

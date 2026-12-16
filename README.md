@@ -13,7 +13,7 @@ pnpm dev
 
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
 
-**Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. Review **Needs barcode** and **No outlet stock**. Scan, type or generate a unique barcode and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
+**Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. For **No outlet stock**, check the received quantity and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
 
 **Trying the coffee and bread sale** — Run `pnpm dev:demo` for a separate counter on port 3001. The first launch records a delivery of 12 sample loaves. The regular `pnpm dev` counter starts fresh installations with no finished stock.
 
@@ -82,7 +82,7 @@ Hold the order as **Table 4**. Open **Held orders** and choose the chef hat for 
 
 ## Manage the menu
 
-Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Check the suggested internal code or replace it with a retail barcode. Choose a **Stock rule**, review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
+Choose **Menu items → Add item** or **Edit with AI**. Try “Add Mango Tart in Desserts for ₹95.50”. Leave **Barcode** blank, scan or type a retail code, or choose **Generate**. Choose a **Stock rule**, review the form and select **Save item**. Click an existing item to change its price or category, or clear **Available for sale** to archive it. The [menu brief](docs/10-modules/17-menu-management/counter-menu.md) includes rename and restore examples. Prices in saved receipts stay unchanged.
 
 If another window edits the menu, refresh the list before taking a payment. When a price change blocks checkout, review the new total and reconcile any cash already received. A retry of a completed sale still opens the original receipt.
 
@@ -92,11 +92,11 @@ If another window edits the menu, refresh the list before taking a payment. When
 | Bought for resale | After the outlet receives the supplier lot |
 | Made to order | On request, as for a cappuccino. No finished units are deducted. |
 
-The first saved plan or purchase locks the item's rule. A barcode is required for every active item. The new sample menu uses **Made to order** for drinks and meals and **Bakery batch** for bakery items and desserts.
+The first saved plan or purchase locks the item's rule. A product barcode is optional for every stock rule. Select items by name or use a unique barcode of 6–18 digits. The new sample menu uses **Made to order** for drinks and meals and **Bakery batch** for bakery items and desserts.
 
 ## Receive stock for resale
 
-Add Lime Soda with **Bought for resale** and its product barcode. As cashier, receiving helper or admin, open **Batches → Receive purchase**. Scan the barcode or choose the item. With AI enabled, try “Receive 6 of barcode 00887766” using your actual code. Check the quantity, supplier lot, manufacture date and expiry. Choose **Review purchase → Confirm purchase**. If the reply is lost, use **Retry purchase** in the same tab. Purchased units appear separately from bakery output on the dashboard and at close.
+Add Lime Soda with **Bought for resale** and leave its barcode blank. As cashier, receiving helper or admin, open **Batches → Receive purchase**. Choose the item by name or scan a code if present. With AI enabled, try “Receive 6 of item Lime Soda”. Check the quantity, supplier lot, manufacture date and expiry. Choose **Review purchase → Confirm purchase**. If the reply is lost, use **Retry purchase** in the same tab. Purchased units appear separately from bakery output on the dashboard and at close.
 
 ## Scan an item
 

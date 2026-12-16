@@ -5,7 +5,7 @@ import { ReplenishmentPicker } from './ReplenishmentPicker'
 import { SearchBox } from './SearchBox'
 import { Photo } from './Photo'
 import type { ProductStock } from '../shared/stock'
-import { hasBarcode, type MenuProduct } from '../shared/products'
+import type { MenuProduct } from '../shared/products'
 import { OrderAssistant } from './OrderAssistant'
 import type { Order } from './order'
 import { money } from './format'
@@ -23,8 +23,7 @@ function StockLabel({ stock, purchased }: { stock: ProductStock; purchased: bool
 function Tile({ item, order }: { item: MenuProduct; order: Order }) {
   const count = order.lines.find(line => line.productId === item.id)?.quantity
   const stock = order.menu.data.stock?.[item.id]
-  const missingCode = order.menu.data.stock !== undefined && !hasBarcode(item)
-  const unavailable = missingCode || stock?.outlet === 0
+  const unavailable = stock?.outlet === 0
   return <button className="tile" aria-label={'Add ' + item.name}
     disabled={order.stockBusy || order.heldStock || unavailable || count === 99 || (!count && order.items.length >= 100)} data-selected={!!count} onClick={() => order.change(item.id, 1)}>
     <Photo id={item.id} name={item.name}/>
@@ -32,7 +31,7 @@ function Tile({ item, order }: { item: MenuProduct; order: Order }) {
     <span className="tile-caption">
       <span><strong>{item.name}</strong><span className="price">{money(item.price)}</span>{stock && <StockLabel stock={stock} purchased={item.stockMode === 'purchased'}/>}</span>
       {unavailable
-        ? <span className="stock-unavailable">{missingCode ? 'Needs barcode' : 'No outlet stock'}</span>
+        ? <span className="stock-unavailable">No outlet stock</span>
         : <span className="add"><Plus size={18} strokeWidth={2.2}/></span>}
     </span>
   </button>

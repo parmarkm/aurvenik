@@ -34,19 +34,20 @@ test.each([
   expect(menuEditSchema.safeParse({ ...edit(bun), product: { ...bun, ...fields } }).success).toBe(false)
 })
 
-test('new items keep one assigned ID across concurrent retries and can be sold by that ID', async () => {
+test('new items without barcodes keep one ID across concurrent retries and can be sold by that ID', async () => {
   const store = await scratchStore()
-  const request = edit({ ...bun, name: ' Masala   Bun ' })
+  const request = edit({ ...bun, barcode: undefined, name: ' Masala   Bun ' })
   const [first, retry] = await Promise.all([store.menu.save(request), store.menu.save(request)])
   expect(retry).toEqual(first)
   expect(first.revision).toBe(1)
   expect(first.products).toHaveLength(catalog.length + 1)
   const item = first.products.at(-1)!
-  expect(item).toEqual({ ...bun, id: expect.any(String) })
+  expect(item).toEqual({ ...bun, barcode: undefined, id: expect.any(String) })
+  expect(item).not.toHaveProperty('barcode')
   expect(await store.checkout(order(item.id, 1))).toMatchObject({
     total: 9150, lines: [{ productId: item.id, name: bun.name, price: 4575, quantity: 2 }],
   })
-  const altered = { ...request, product: { ...bun, price: 5000 } }
+  const altered = { ...request, product: { ...request.product, price: 5000 } }
   await expect(store.menu.save(altered)).rejects.toMatchObject({ statusCode: 409 })
   expect(await store.menu.read()).toEqual(first)
 })

@@ -61,7 +61,6 @@ function nextVersion(menu: MenuData, edit: MenuEdit) {
     throw new MenuError('The menu changed. Refresh it and review your changes again.', 409)
   }
   validateProduct(edit.product, menu.products)
-  if (edit.product.active && !edit.product.barcode) throw new MenuError('Assign a barcode before enabling sales.', 400)
   if (edit.product.active && !edit.product.stockMode) throw new MenuError('Choose a stock rule before enabling sales.', 400)
   const product = { ...edit.product, id: edit.product.id ?? randomUUID() }
   const position = edit.product.id ? menu.products.findIndex(p => p.id === product.id) : menu.products.length

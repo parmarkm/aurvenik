@@ -1,5 +1,5 @@
 import type { OrderItem } from '../../shared/contracts'
-import { hasBarcode, requiresStock, type MenuProduct } from '../../shared/products'
+import { requiresStock, type MenuProduct } from '../../shared/products'
 import { StockError, type BatchAllocation, type CounterStock } from '../../shared/stock'
 
 export type Availability = { number: number; productId: string; bakery: number; outlet: number; expiry: string; held?: boolean }
@@ -12,7 +12,6 @@ export function stockItems(items: OrderItem[], batches: Availability[], products
   return items.filter(({ productId }) => {
     const product = menu.get(productId)
     if (!product?.active) throw new StockError('This item is unavailable. Refresh the menu and review the order.')
-    if (!hasBarcode(product)) throw new StockError('Ask the admin to set a valid barcode for ' + product.name + ' in Menu items.')
     return requiresStock(product) || planned.has(productId)
   })
 }
@@ -22,13 +21,12 @@ export function summarizeStock(batches: Availability[], products: MenuProduct[])
   const eligible = new Set<string>()
   for (const product of products) {
     if (!product.active) continue
-    const coded = hasBarcode(product)
-    if (coded) eligible.add(product.id)
-    if (!coded || requiresStock(product)) summary[product.id] = { bakery: 0, outlet: 0, batches: [] }
+    eligible.add(product.id)
+    if (requiresStock(product)) summary[product.id] = { bakery: 0, outlet: 0, batches: [] }
   }
   for (const batch of batches) {
     if (!eligible.has(batch.productId)) {
-      // Archived and uncoded items keep their rule, without exposing usable lots.
+      // Archived items keep their rule without exposing usable lots.
       summary[batch.productId] = { bakery: 0, outlet: 0, batches: [], ruleLocked: true }
       continue
     }
@@ -57,7 +55,7 @@ function retain(item: OrderItem, candidates: Availability[], prior: BatchAllocat
   if (needed && previous.some(line => candidates.find(batch => batch.number === line.batch)?.held)) {
     throw new StockError('A stock shortage affects this reservation. Ask the owner to review it in Night close.')
   }
-  if (needed) throw new StockError('Reserved stock expired or is unavailable. Remove the affected item and scan it again.')
+  if (needed) throw new StockError('Reserved stock expired or is unavailable. Remove the affected item and add it again.')
   return { result, newUnits: item.quantity - keep }
 }
 

@@ -2,11 +2,11 @@ import { openWorkspace } from './workspace'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
-import { menuEditSchema, nextBarcode, type MenuData, type MenuEdit } from '../shared/products'
+import { menuEditSchema, type MenuData, type MenuEdit } from '../shared/products'
 import { defaultSettings } from '../shared/settings'
 import { button } from './batch-fixture'
 
-const bun = { name: 'Masala Bun', category: 'Snacks', price: 4575, active: true, stockMode: 'made-to-order', barcode: nextBarcode(catalog) }
+const bun = { name: 'Masala Bun', category: 'Snacks', price: 4575, active: true, stockMode: 'made-to-order' }
 const prompt = 'Set Cappuccino to ₹130.25'
 
 function cart(page: Page) {
@@ -25,7 +25,7 @@ function apply(menu: MenuData, edit: MenuEdit) {
 async function mockMenu(page: Page, loseReply: boolean) {
   const products = catalog.map(product => ({ ...product, active: true }))
   products.find(product => product.id === 'bread')!.stockMode = 'made-to-order'
-  let menu: MenuData = { revision: 0, products }
+  let menu: MenuData = { revision: 0, products, stock: {} }
   const requests: MenuEdit[] = []
   await page.route('**/api/menu', route => {
     const request = route.request()
@@ -69,7 +69,7 @@ async function addBun(page: Page) {
   await editor.getByLabel('Price (₹)').fill('45.75')
   await expect(editor.getByLabel('Stock rule')).toHaveValue('batch')
   await editor.getByLabel('Stock rule').selectOption(bun.stockMode)
-  await expect(editor.getByLabel('Barcode')).toHaveValue(bun.barcode)
+  await expect(editor.getByLabel('Barcode')).toHaveValue('')
   await expect(editor.getByLabel('Available for sale')).toBeChecked()
   await button(page, 'Save item').click()
 }
@@ -79,7 +79,7 @@ async function returnToCounter(page: Page) {
   await button(page, 'Point of sale').click()
 }
 
-test('mobile manual creation with AI off adds a category and a sellable item', async ({ page }) => {
+test('mobile manual creation with AI off adds a category and a sellable item without a barcode', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 })
   const requests = await openCounter(page)
   await addBun(page)

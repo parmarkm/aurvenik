@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { BatchError, type BatchPlan } from '../../shared/batches'
-import { barcodeSchema, type MenuData } from '../../shared/products'
+import type { MenuData } from '../../shared/products'
 import { purchaseSchema, type PurchaseInput } from '../../shared/purchases'
 import { plans } from './batches'
 import { readMenu } from './products'
@@ -31,9 +31,7 @@ function purchasedItem(input: PurchaseInput, menu: MenuData) {
   if (!item?.active || item.stockMode !== 'purchased') {
     throw new BatchError('Choose an active purchased item.', 409)
   }
-  const barcode = barcodeSchema.safeParse(item.barcode)
-  if (!barcode.success) throw new BatchError('Assign a valid barcode before receiving this item.', 409)
-  return { name: item.name, barcode: barcode.data }
+  return item
 }
 
 // The supplier lot arrives directly at the outlet. No bakery dispatch or recipe consumption occurs.
@@ -65,7 +63,7 @@ export function purchaseStore(db: PgliteDatabase, clock: () => Date) {
       const now = clock()
       checkDates(input, now)
       const { name, barcode } = purchasedItem(input, await readMenu(tx))
-      const purchase = { lot, barcode, receivedAt: now.toISOString(), receivedBy: actor }
+      const purchase = { lot, ...(barcode && { barcode }), receivedAt: now.toISOString(), receivedBy: actor }
       const value = snapshot(input, name, purchase)
       const [saved] = await tx.insert(plans).values({ operationId, fingerprint, snapshot: value })
         .returning({ number: plans.number })
