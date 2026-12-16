@@ -1,3 +1,4 @@
+import { expiredTransferExamples } from './stockPrompt'
 import type { StaffRole } from './staff'
 import { localOperation, permits } from './operations'
 
@@ -36,6 +37,7 @@ function shiftExamples(day: (offset: number) => string) {
     Transfers: [
       'Receive purchase', 'Receive 6 of barcode 00123456',
       'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
+      expiredTransferExamples.outlet, expiredTransferExamples.bakery,
       'Cancel remaining request #1 for batch 1',
     ],
     Waste: [

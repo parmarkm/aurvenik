@@ -22,6 +22,7 @@
 }
 .batch-row:hover { border-color: #a6bcad; }
 .batch-row small { display: block; font-size: 13px; color: var(--subtle); }
+.batch-row .expired-transit, .batch-summary .expired-transit { color: var(--warning-ink); font-weight: 650; }
 .batch-title { overflow-wrap: anywhere; }
 .batch-row strong { color: var(--green); background: var(--mint); border-radius: 16px; width: fit-content; padding: 4px 11px; font-size: 14px; }
 .batch-row svg { color: var(--subtle); }

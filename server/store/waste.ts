@@ -3,7 +3,8 @@ import { pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { availableBakery, availableOutlet, BatchError, locationBalance, type BatchPlan } from '../../shared/batches'
 import { includeShortages, shortageTotals } from './shortageRows'
-import { type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
+import { expiredDispatchLinks } from './expiredTransfer'
+import { wasteInputSchema, wasteLocation, type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
 import { plans } from './batches'
 import { stockOrders } from './stockRows'
 
@@ -31,7 +32,32 @@ async function available(tx: DatabaseReader, number: number, snapshot: Omit<Batc
   return location === 'bakery' ? availableBakery(stock) : availableOutlet(stock, await usedAtOutlet(tx, number))
 }
 
-async function report(db: PgliteDatabase, number: number, location: WasteLocation, input: WasteInput, actor: string, now: Date) {
+type Report = { number: number; location: WasteLocation; input: WasteInput; actor: string }
+
+function matches(prior: WasteRecord, photo: string | undefined, { location, input, actor }: Report) {
+  return prior.location === location && prior.quantity === input.quantity && prior.reason === input.reason &&
+    prior.expiredTransfer === input.expiredTransfer && photo === input.photo && prior.reportedBy === actor
+}
+
+async function newEntry(tx: DatabaseReader, snapshot: typeof plans.$inferSelect['snapshot'], report: Report, now: Date) {
+  const { number, input, location, actor } = report
+  const { photo: png, ...details } = input
+  const entry: WasteRecord = { ...details, location, status: 'pending', reportedAt: now.toISOString(), reportedBy: actor }
+  if (input.expiredTransfer) {
+    entry.dispatchLinks = expiredDispatchLinks(snapshot, input.quantity, now)
+  } else if (input.quantity > await available(tx, number, snapshot, location)) {
+    throw new BatchError('Only unreserved stock still at this location can be reported as waste.', 409)
+  }
+  return { entry, png }
+}
+
+async function report(db: PgliteDatabase, command: Report, clock: () => Date) {
+  const { number, location, actor } = command
+  const parsed = wasteInputSchema.safeParse(command.input)
+  if (!parsed.success || !wasteLocation.safeParse(location).success || !actor.trim()) {
+    throw new BatchError('Check the waste report and operator.', 400)
+  }
+  const input = parsed.data
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Choose a completed batch.', 409)
@@ -40,15 +66,10 @@ async function report(db: PgliteDatabase, number: number, location: WasteLocatio
     const prior = records.find(record => record.operationId === input.operationId)
     const [photo] = await tx.select().from(photos).where(eq(photos.id, input.operationId))
     if (prior || photo) {
-      if (prior?.location === location && prior.quantity === input.quantity && prior.reason === input.reason &&
-        photo?.png === input.photo && prior.reportedBy === actor) return prior
+      if (prior && matches(prior, photo?.png, { ...command, input })) return prior
       throw new BatchError('This waste report ID was already used.', 409)
     }
-    if (input.quantity > await available(tx, number, snapshot, location)) {
-      throw new BatchError('Only unreserved stock still at this location can be reported as waste.', 409)
-    }
-    const { photo: png, ...details } = input
-    const entry: WasteRecord = { ...details, location, status: 'pending', reportedAt: now.toISOString(), reportedBy: actor }
+    const { entry, png } = await newEntry(tx, snapshot, { ...command, input }, clock())
     await tx.insert(photos).values({ id: input.operationId, png })
     await tx.update(plans).set({ snapshot: { ...snapshot, waste: [...records, entry] } }).where(eq(plans.number, number))
     return entry
@@ -84,7 +105,7 @@ async function decide(db: PgliteDatabase, number: number, id: string, decision: 
 export function wasteStore(db: PgliteDatabase, clock: () => Date) {
   return {
     report: (number: number, location: WasteLocation, input: WasteInput, actor: string) =>
-      report(db, number, location, input, actor, clock()),
+      report(db, { number, location, input, actor }, clock),
     decide: (number: number, id: string, decision: WasteDecision, actor: string) =>
       decide(db, number, id, decision, actor, clock()),
     photo: async (id: string) => (await db.select().from(photos).where(eq(photos.id, id)))[0]?.png,

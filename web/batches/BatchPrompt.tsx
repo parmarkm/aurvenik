@@ -1,7 +1,7 @@
 import type { BatchPlan } from '../../shared/batches'
 import { purchasePrompt } from '../../shared/purchasePrompt'
 import type { PurchaseState } from './usePurchase'
-import { stockPrompt } from '../../shared/stockPrompt'
+import { expiredTransferExamples, mentionsExpiredTransfer, stockPrompt } from '../../shared/stockPrompt'
 import { stockTarget } from './stockTarget'
 import { batchAction, type BatchAction } from '../../shared/batchAction'
 import { usePermission } from '../StaffGate'
@@ -52,7 +52,12 @@ function lookupPurchase(text: string, state: PurchaseState, access: Access, warn
 
 function lookupStock(text: string, props: Props, access: Access, warn: (message: string) => void) {
   const intent = stockPrompt(text)
-  if (!intent) return false
+  if (!intent) {
+    if (!mentionsExpiredTransfer(text)) return false
+    const example = access.receive ? expiredTransferExamples.outlet : expiredTransferExamples.bakery
+    warn('Use one quantity, batch and destination. Try “' + example + '”.')
+    return true
+  }
   const target = stockTarget(props.plans, intent, access)
   if (typeof target === 'string') warn(target)
   else if ('queue' in target) props.showQueue()

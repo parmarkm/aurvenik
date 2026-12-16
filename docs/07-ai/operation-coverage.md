@@ -27,6 +27,8 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Materials → Pending reports | Approve packaging Bread bag | An administrator checks the reason and confirms |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Choose a future time and review any shortage |
 | Batches → Requests | Cancel remaining request #1 for batch 1 | Check the remaining quantity before cancelling |
+| Batches → Transfers → Arrived at outlet | Receive 4 expired units from batch 1 at outlet | Outlet staff verify the actual count, enter a reason, attach evidence and confirm |
+| Batches → Transfers → Returned to bakery | Return 3 expired units from batch 1 to bakery | Bakery staff check the [expired transfer](../10-modules/12-batches/expired-transfers.md), give a reason, attach a photo and confirm |
 | Batches → Waste | Report 1 unit as outlet waste from batch 1 | Supply a reason and photo before submitting |
 | Batches → Waste awaiting review | Approve waste report #1 for batch 1 | An administrator reviews the photo and decides |
 | Night close → Trading period | Show previous night close | Check the period before editing counts |

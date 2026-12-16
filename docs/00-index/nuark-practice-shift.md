@@ -15,7 +15,7 @@ The table describes the target workflow. The [v0.1.40 shift audit](../18-progres
 | Record waste if needed | Photo, reason, quantity and approval | If an admin declares one outlet unit waste, 1 remains upstairs and 1 is documented waste. An unexplained missing unit instead appears as a flagged shortage. |
 | Barista reconciles and obtains second sign-off | Physical counts by location, sale and payment records, waste and pending movements | Compare counted and expected quantities and review cash, UPI, card, advances and refunds. Carry eligible leftovers forward in their current location. |
 
-The baseline reconciles as **10 produced = 5 sold + 2 at the outlet + 3 in the bakery**. If one outlet unit is documented waste, it reconciles as **10 = 5 sold + 1 at the outlet + 3 in the bakery + 1 waste**. Try an expired piece as a separate check. It stays countable and is blocked at sale.
+The baseline reconciles as **10 produced = 5 sold + 2 at the outlet + 3 in the bakery**. If one outlet unit is documented waste, it reconciles as **10 = 5 sold + 1 at the outlet + 3 in the bakery + 1 waste**. Try a separate [expiry in transit](../10-modules/12-batches/expired-transfers.md) exercise. Send 7, record 4 expired arrivals and 3 returns. Check that all 10 stay off sale and that each location counts the goods until an admin approves disposal.
 
 The build order follows the handoffs above. Production and inventory supply the outlet stock that checkout needs. Sales, movements and waste then feed closing and the live MIS. Customer orders and campaigns can add demand context as those workflows are introduced.
 

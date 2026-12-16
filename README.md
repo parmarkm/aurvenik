@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.43 counter demo
+# Aurvenik · v0.1.44 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -34,6 +34,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
+| Account for goods that expired on the way | **Batches → open the batch → Transfers → Expired in transit** |
 | Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |
 | Receive bought-in products for resale | **Workspaces → Batches → Receive purchase** |
 | Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
@@ -131,6 +132,12 @@ If another sale arrives after submission or sign-off, open **Night close → Ref
 With AI enabled, try “Dispatch 7 units from batch 1” as chef and “Receive 7 units from batch 1” as cashier, using the actual batch number. Each [prompt](docs/07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number) opens the corresponding form. Confirm once per movement, whether you started by typing or tapping.
 
 The POS checks the stock rule before the first plan and blocks unavailable stock during reservation, hold and payment. Choose **Workspaces → Staff → Set up admin** to enable separate accounts. Keep your administrator credentials safe. The local demo has no separation of duties. Use sample data only.
+
+### If a batch expires in transit
+
+If Batches was open overnight, refresh it first. Scan or select the batch and choose **Transfers**. Record only the quantity that arrived at the outlet or returned to the bakery. For a reviewed prompt, try “Receive 4 expired units from batch 1 at outlet” or “Return 3 expired units from batch 1 to bakery”. Check the destination and quantity, add a reason and a photo, then select **Confirm expired transfer**.
+
+Set the goods aside. They remain in the physical count and off sale. The owner or Executive Chef reviews the evidence under **Waste** before disposal. If the report is rejected, correct the evidence at that location under **Waste**. The original movement remains recorded. See the [worked example and retry steps](docs/10-modules/12-batches/expired-transfers.md).
 
 ## Check sales by product
 

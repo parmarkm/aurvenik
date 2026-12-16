@@ -5,12 +5,13 @@ export type StockPrompt =
   | { action: 'pending'; number?: number }
   | { action: 'cancel' | 'approve' | 'reject'; number: number; record?: number }
   | { action: 'report'; number: number; location: WasteLocation; quantity: number }
+  | { action: 'expiredTransfer'; number: number; location: WasteLocation; quantity: number }
 
 export function stockPermission(intent: StockPrompt): StaffPermission | 'shared' {
   switch (intent.action) {
     case 'pending': return 'shared'
     case 'cancel': return 'receive'
-    case 'report': return intent.location === 'bakery' ? 'dispatch' : 'receive'
+    case 'report': case 'expiredTransfer': return intent.location === 'bakery' ? 'dispatch' : 'receive'
     case 'approve': case 'reject': return 'admin'
   }
 }
@@ -18,6 +19,25 @@ export function stockPermission(intent: StockPrompt): StaffPermission | 'shared'
 function positive(text: string) {
   const value = Number(text)
   return value > 0 && value <= 2147483647 ? value : undefined
+}
+
+export const expiredTransferExamples = {
+  outlet: 'Receive 4 expired units from batch 1 at outlet',
+  bakery: 'Return 3 expired units from batch 1 to bakery',
+}
+
+// An incomplete movement must never become a fresh receipt or a batch plan.
+export function mentionsExpiredTransfer(text: string) {
+  return /\bexpired\b/i.test(text) && /\b(?:receive|return|units?|transfer)\b/i.test(text)
+}
+
+function expiredTransfer(phrase: string): StockPrompt | undefined {
+  const outlet = /^receive (\d{1,3}) expired units? from batch #?(\d{1,10}) at (?:the )?outlet$/.exec(phrase)
+  const match = outlet ?? /^return (\d{1,3}) expired units? from batch #?(\d{1,10}) to (?:the )?bakery$/.exec(phrase)
+  if (!match) return
+  const quantity = positive(match[1])
+  const number = positive(match[2])
+  if (number && quantity) return { action: 'expiredTransfer', number, quantity, location: outlet ? 'outlet' : 'bakery' }
 }
 
 function review(intent: string, number: number): StockPrompt | undefined {
@@ -33,6 +53,7 @@ function review(intent: string, number: number): StockPrompt | undefined {
 
 export function stockPrompt(text: string): StockPrompt | undefined {
   const phrase = text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?]$/, '')
+  if (mentionsExpiredTransfer(phrase)) return expiredTransfer(phrase)
   const pending = /^(?:show|review|list|open) (?:pending waste|waste awaiting review)(?: for batch #?(\d{1,10}))?$/.exec(phrase)
   if (pending) {
     if (!pending[1]) return { action: 'pending' }

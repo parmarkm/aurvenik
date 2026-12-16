@@ -6,13 +6,16 @@ export const wasteInputSchema = z.strictObject({
   operationId: z.uuid(),
   quantity: z.int().min(1).max(999),
   reason: z.string().trim().min(1).max(240),
-  photo: z.string().min(1),
+  photo: z.string().trim().min(1),
+  expiredTransfer: z.literal(true).optional(),
 })
 export type WasteInput = z.infer<typeof wasteInputSchema>
 export const wasteDecisionSchema = z.enum(['approved', 'rejected'])
 export type WasteDecision = z.infer<typeof wasteDecisionSchema>
+export type DispatchLink = { dispatchId: string; quantity: number }
 export type WasteRecord = Omit<WasteInput, 'photo'> & {
   location: WasteLocation
+  dispatchLinks?: DispatchLink[]
   status: 'pending' | WasteDecision
   reportedAt: string
   reportedBy: string

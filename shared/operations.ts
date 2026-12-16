@@ -13,7 +13,7 @@ import { productionSchedulePrompt } from './productionSchedule'
 import { requestedRecipeYield } from './recipeYield'
 import { settingsPrompt, sensitiveSettingsPrompt } from './settingsPrompt'
 import { staffPrompt, privatePrompt } from './staffPrompt'
-import { stockPermission, stockPrompt } from './stockPrompt'
+import { mentionsExpiredTransfer, stockPermission, stockPrompt } from './stockPrompt'
 
 export { permits }
 
@@ -32,12 +32,14 @@ const counter = [
   }),
 ]
 
+const stockOperation = register('stock', stockPrompt, intent =>
+  route('batch', intent.action === 'pending' ? 'read' : 'review', stockPermission(intent)))
+
 const production = [
   register('purchase', purchasePrompt, () => route('batch', 'review', 'receive')),
   register('dashboard', dashboardPrompt, () => route('dashboard', 'read')),
   register('transfer', batchAction, ({ action }) => route('batch', 'review', movement[action])),
-  register('stock', stockPrompt, intent =>
-    route('batch', intent.action === 'pending' ? 'read' : 'review', stockPermission(intent))),
+  stockOperation,
   register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
   register('receipt', materialReceiptPrompt, () => route('materials', 'review')),
   register('inventory', inventoryPrompt, ({ action }) => {
@@ -60,12 +62,13 @@ const configuration = [
 const handlers = [...configuration, ...production, ...counter]
 
 export function localOperation(text: string) {
+  if (mentionsExpiredTransfer(text)) return stockOperation(text)
   return resolveOperation(handlers, text)
 }
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return privatePrompt(text) || sensitiveSettingsPrompt(text)
+  return privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit barcode|receive purchase|receive\b.*\bbarcode)\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)

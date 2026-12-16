@@ -22,7 +22,7 @@ export function ReplenishmentQueue({ plans, today, open }: {
   </section>
 }
 
-type Props = { plan: BatchPlan; initial?: number; cancelId?: string; saved: (plan: BatchPlan) => void }
+type Props = { plan: BatchPlan; initial?: number; cancelId?: string; saved: (plan: BatchPlan) => void; expired?: boolean }
 
 function useRequestActions({ plan, saved }: Props) {
   const [busy, wait] = useState(false)
@@ -59,7 +59,9 @@ export function ReplenishmentDetails(props: Props) {
       {canRequest && outstanding(item) > 0 && <button className="secondary" disabled={busy}
         onClick={() => void cancel(item.operationId)}>Cancel remaining request</button>}
     </div>)}
-    {canRequest && !cancelId && <ReplenishmentForm number={plan.number} limit={limit} initial={initial} onSaved={() => void reload()}/>}
+    {props.expired && <p>Expired stock cannot be requested for sale.</p>}
+    {canRequest && !cancelId && <ReplenishmentForm number={plan.number} limit={props.expired ? 0 : limit} initial={initial}
+      onSaved={() => void reload()}/>}
     {error && <p role="alert">{error}</p>}
   </section>
 }

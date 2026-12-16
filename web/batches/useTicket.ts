@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import type { BatchBook } from '../../shared/batches'
 import type { TicketTarget } from './Ticket'
+import { transferIssue } from './transferReview'
 
 export function useTicket({ book, refresh: reload }: { book?: BatchBook; refresh: () => void }) {
   const [target, view] = useState<TicketTarget>()
   const ticket = book?.plans.find(plan => plan.number === target?.number)
   function lookup(next: TicketTarget) {
     const plan = book?.plans.find(item => item.number === next.number)
-    if (!plan) return 'No plan with this number. Check the saved plans and refresh.'
+    if (!book || !plan) return 'No plan with this number. Check the saved plans and refresh.'
+    const issue = transferIssue(plan, book.today, next)
+    if (issue) return issue
     if (plan.purchase && (next.readyAt || next.quantity || next.dispatching || next.receiving || next.replenish || next.location === 'bakery')) {
       return 'This supplier lot went directly to the outlet. Open the batch to check its receipt or report outlet waste.'
     }

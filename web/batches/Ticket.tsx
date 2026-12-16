@@ -9,7 +9,7 @@ import { businessDate, time } from '../format'
 import { Modal } from '../Modal'
 import { PlanBarcode } from './PlanBarcode'
 import { BatchOutputForm } from './BatchOutputForm'
-import { OutletReceiptForm } from './OutletReceiptForm'
+import { Transfers } from './Transfers'
 import { ProductionStatus } from './ProductionStatus'
 import { WasteDetails } from './WasteDetails'
 import { ReplenishmentDetails } from './Replenishments'
@@ -23,7 +23,7 @@ const sections = ['Transfers', 'Requests', 'Waste'] as const
 type Section = typeof sections[number]
 export type TicketTarget = {
   number: number; section?: Section; readyAt?: string; startQuantity?: number
-  quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number
+  quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number; expiredTransfer?: number
   location?: WasteLocation; pendingOnly?: boolean; cancel?: string; review?: { id: string; action: 'approve' | 'reject' }
 }
 type Props = {
@@ -74,15 +74,13 @@ function StockSummary(props: Props) {
     {shortageLabels(plan.shortages).map(label => <p key={label} className="workspace-error">{label}</p>)}
     {!!plan.shortages?.bakery.pending && plan.output && plan.output.expiry >= today &&
       <strong>{availableBakery(plan)} available to send from bakery</strong>}
-    {plan.output && plan.output.expiry < today ? <strong>Expired · blocked from sale</strong>
+    {plan.output && plan.output.expiry < today ? <strong className="expired-transit">Expired · blocked from sale</strong>
       : available && <strong>{available.outlet} available to sell at outlet</strong>}
   </div>
 }
 
 function StockActions(props: Props) {
   const { plan, target, saved, select } = props
-  const dispatch = usePermission('dispatch')
-  const receive = usePermission('receive')
   if (plan.purchase) return <>
     <StockSummary {...props}/>
     <WasteDetails plan={plan} target={target} refresh={saved}/>
@@ -94,11 +92,9 @@ function StockActions(props: Props) {
       {sections.map(section => <button key={section} aria-pressed={active === section}
         onClick={() => select(section)}>{section}</button>)}
     </div>
-    {active === 'Transfers' && <>
-      {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching} dispatch/>}
-      {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}/>}
-    </>}
-    {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} cancelId={target.cancel} saved={saved}/>}
+    {active === 'Transfers' && <Transfers {...props}/>}
+    {active === 'Requests' && <ReplenishmentDetails plan={plan} initial={target.replenish} cancelId={target.cancel}
+      expired={!!plan.output && plan.output.expiry < props.today} saved={saved}/>}
     {active === 'Waste' && <WasteDetails plan={plan} target={target} refresh={saved}/>}
   </>
 }
@@ -116,7 +112,8 @@ export function Ticket(props: Props) {
         : <PlanDetails details={plan}/>}
       <div className="ticket-code">
         <PlanBarcode number={plan.number}/>
-        <p>{plan.purchase ? 'Scan at POS to reserve one unit from this lot.'
+        <p>{plan.output && plan.output.expiry < props.today ? 'Expired. Scan in Batches to check the physical stock.'
+          : plan.purchase ? 'Scan at POS to reserve one unit from this lot.'
           : 'Scan in Batches to open this plan. Scan at POS after outlet receipt.'}</p>
       </div>
     </div>

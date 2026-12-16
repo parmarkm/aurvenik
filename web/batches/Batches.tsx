@@ -123,7 +123,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     </div>)}
     <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => view({ number: plan.number, section: 'Requests' })}/>
     <WasteQueue anchor={queue} plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste', pendingOnly: true })}/>
-    <Plans plans={book.plans} open={plan => view({ number: plan.number })}/>
+    <Plans plans={book.plans} today={book.today} open={plan => view({ number: plan.number })}/>
     {ticket && target && <Ticket key={ticket.number} plan={ticket} target={target}
       stock={data.menu.stock?.[ticket.productId]} today={book.today}
       select={section => view({ number: ticket.number, section })} saved={refresh} close={() => view(undefined)}/>}

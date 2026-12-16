@@ -3,6 +3,7 @@ import type { BatchPlan } from '../../shared/batches'
 import { approvedWaste, blockedWaste, type WasteDecision, type WasteRecord } from '../../shared/waste'
 import { ApiError, decideWaste } from '../api'
 import { usePermission } from '../StaffGate'
+import { businessDate, time } from '../format'
 import { WasteForm } from './WasteForm'
 import type { TicketTarget } from './Ticket'
 import { planNumber } from './model'
@@ -21,10 +22,10 @@ export function WasteQueue({ plans, open, anchor }: {
 }
 
 type Entry = {
-  number: number; ordinal: number; record: WasteRecord; refresh: () => void; review?: TicketTarget['review']
+  plan: BatchPlan; ordinal: number; record: WasteRecord; refresh: () => void; review?: TicketTarget['review']
 }
 
-function useDecision({ number, record, refresh }: Entry) {
+function useDecision({ plan, record, refresh }: Entry) {
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const lock = useRef(false)
@@ -33,11 +34,27 @@ function useDecision({ number, record, refresh }: Entry) {
     lock.current = true
     wait(true)
     warn('')
-    try { await decideWaste(number, record.operationId, decision); refresh() }
+    try { await decideWaste(plan.number, record.operationId, decision); refresh() }
     catch (err) { warn(err instanceof ApiError ? err.message : 'Could not confirm the decision. Retry or refresh.') }
     finally { lock.current = false; wait(false) }
   }
   return { busy, error, decide }
+}
+
+function TransferEvidence({ plan, record }: Pick<Entry, 'plan' | 'record'>) {
+  const dispatches = plan.dispatches ?? []
+  return <div className="batch-note">
+    <b>{record.location === 'bakery' ? 'Returned to bakery' : 'Arrived at outlet'} after expiry</b>
+    <p>{businessDate(record.reportedAt)} · {time(record.reportedAt)} IST</p>
+    {record.dispatchLinks?.map(({ dispatchId, quantity }) => {
+      const index = dispatches.findIndex(send => send.operationId === dispatchId)
+      const send = dispatches[index]
+      if (!send) return <p key={dispatchId}>{quantity} linked to an earlier dispatch</p>
+      return <p key={dispatchId}>Dispatch #{index + 1} · {quantity} of {send.quantity}
+        {' · ' + businessDate(send.dispatchedAt) + ' · ' + time(send.dispatchedAt) + ' IST'}</p>
+    })}
+    {record.status === 'rejected' && <p>Keep expired units off sale. Report waste here with corrected evidence.</p>}
+  </div>
 }
 
 function WasteEntry(props: Entry) {
@@ -48,7 +65,8 @@ function WasteEntry(props: Entry) {
   return <div className="batch-details waste-entry">
     <strong>Report #{ordinal} · {record.quantity} · {record.location} · {record.status}</strong>
     <p>{record.reason} · {record.reportedBy}{record.decidedBy && ' · Reviewed by ' + record.decidedBy}</p>
-    {review && <img src={evidence} alt={'Waste evidence for report #' + ordinal}/>}
+    {record.expiredTransfer && <TransferEvidence plan={props.plan} record={record}/>}
+    {(review || record.expiredTransfer) && <img src={evidence} alt={'Waste evidence for report #' + ordinal}/>}
     <a href={evidence} target="_blank" rel="noreferrer">View evidence photo</a>
     {admin && record.status === 'pending' && <div className="actions">
       {review?.action !== 'approve' && <button className="secondary" disabled={busy}
@@ -82,7 +100,7 @@ export function WasteDetails({ plan, refresh, target }: Props) {
     <h3>Waste</h3>
     <p>{approved} approved · {pending} awaiting review</p>
     {review && <p className="batch-note">Check the report and photo before you {review.action} this waste.</p>}
-    {visibleReports(plan, target).map(entry => <WasteEntry key={entry.record.operationId} number={plan.number}
+    {visibleReports(plan, target).map(entry => <WasteEntry key={entry.record.operationId} plan={plan}
       {...entry} review={review} refresh={refresh}/>)}
     {!pendingOnly && !review && locations.length > 0 && <button className="secondary" onClick={() => show(!open)} aria-expanded={open}>Report waste</button>}
     {open && locations.length > 0 && <WasteForm number={plan.number} initial={initial} locations={locations} initialLocation={location} saved={refresh}/>}

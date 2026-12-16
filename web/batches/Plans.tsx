@@ -6,9 +6,9 @@ import { planCode, planNumber as scanned } from '../../shared/planCode'
 import { Photo } from '../Photo'
 import { displayDate, planNumber } from './model'
 
-type Props = { plans: BatchPlan[]; open: (plan: BatchPlan) => void }
+type Props = { plans: BatchPlan[]; today: string; open: (plan: BatchPlan) => void }
 
-function PlanRow({ plan, open }: { plan: BatchPlan; open: () => void }) {
+function PlanRow({ plan, today, open }: { plan: BatchPlan; today: string; open: () => void }) {
   const { transit } = batchLocations(plan)
   const units = plan.output?.quantity ?? plan.production?.startQuantity ?? plan.quantity
   return <button className="batch-row" onClick={open} aria-label={'View ' + planNumber(plan.number)}>
@@ -17,7 +17,9 @@ function PlanRow({ plan, open }: { plan: BatchPlan; open: () => void }) {
       <small>{planNumber(plan.number)} · {plan.purchase ? 'Received from supplier'
         : plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}</small>
       {plan.purchase && <small>Lot {plan.purchase.lot} · {plan.purchase.barcode}</small>}
-      {transit > 0 && <small>{transit} in transit</small>}
+      {transit > 0 && (plan.output && plan.output.expiry < today
+        ? <small className="expired-transit">{transit} expired in transit</small>
+        : <small>{transit} in transit</small>)}
     </span>
     <strong>{units} {plan.purchase ? 'received' : plan.output ? 'made' : units === 1 ? 'packet' : 'packets'}</strong>
     <span className="batch-day"><small>Manufacture</small>{displayDate(plan.output?.manufactured ?? plan.manufactured)}</span>
@@ -45,7 +47,7 @@ function EmptyPlans() {
   </div>
 }
 
-export function Plans({ plans, open }: Props) {
+export function Plans({ plans, open, today }: Props) {
   const [term, search] = useState('')
   if (!plans.length) return <EmptyPlans/>
   const visible = plans.filter(p => matches(p, term))
@@ -62,7 +64,7 @@ export function Plans({ plans, open }: Props) {
           }}/>
       </div>
     </div>
-    {visible.map(item => <PlanRow key={item.operationId} plan={item} open={() => open(item)}/>)}
+    {visible.map(item => <PlanRow key={item.operationId} plan={item} today={today} open={() => open(item)}/>)}
     {!visible.length && <p>No matching plans.</p>}
   </>
 }

@@ -1,3 +1,19 @@
+# v0.1.44 · Account for goods expiring in transit
+
+**16 December 2026 · Development demo.** [TRANSFER-001](../10-modules/12-batches/expired-transfers.md) addresses priority 4 of the [shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). Start `pnpm dev`, refresh open tabs and check the version under **Workspaces**. Use sample data. An existing expired dispatch can be reconciled without replacing the batch or changing its dates.
+
+**What to try** — Open **Batches → Transfers** for a batch with expired units in transit. Staff at the destination check the count, attach a photo, give a reason and confirm. With AI enabled, “Receive 4 expired units from batch 1 at outlet” and “Return 3 expired units from batch 1 to bakery” prepare the same forms. Check the operator's actual batch number. The owner or Executive Chef reviews the evidence under **Waste** and approves disposal separately. See [desktop](../05-ux-design/counter/expired-desktop.png) and [phone](../05-ux-design/counter/expired-mobile.png).
+
+**Operating choice** — Dispatches of a single batch share a barcode. The server links the confirmed counts to the [oldest outstanding dispatch first](../17-decisions/003-expired-transfers.md). Rejected disposal leaves the recorded location intact. Only a confirmed disposal reduces physical stock. All expired units stay off sale.
+
+**Upgrade and recovery** — A disposable v0.1.43 database had 10 produced, 3 in the bakery and 7 expired in transit. Recording 4 arrivals and 3 returns, approving the outlet disposal, restarting and retrying left **6 bakery + 4 approved waste = 10**. The 3 returned units awaiting review were part of the 6 in the bakery. Both reports retained their dispatch references. The outlet photo and decision survived restart. A separate browser run verified the cashier, chef and owner accounts with the model offline.
+
+**Midnight** — Refresh **Batches** if it stayed open across the change of date. After a refused receipt, **Refresh transfers** reloads the ticket. Retry a lost receipt before confirming the expired quantity. Two units accepted before midnight left five in transit. If acceptance never reached the server, all seven remained.
+
+**Verification** — The build, 1,347 Vitest checks and 152 Playwright tests passed. The original ₹180 checkout and the three-account practice shift still pass. The final refresh hint was checked with 22 focused form and prompt tests and another build. ESLint reported 22 length warnings and zero errors. Vite flagged the 618 kB main bundle before gzip. The browser runs used simulated scans and a sample evidence file. The live LAN model and physical camera, scanner and printer remain untested.
+
+**Next** — Priority 5 is preserving original trading-day boundaries when the cutoff changes. A later setting must not move sales between historical reports or make a signed close disagree with its sales. Continue using practice data.
+
 # v0.1.43 · Barcodes and stock before the first sale
 
 **16 December 2026 · Development demo.** [Stock rules and receiving](../10-modules/14-barcodes/stock-rules.md) address priority 3 in the [practice shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). The earlier build accepted a ₹60 loaf on an empty database. The same direct attempt now fails. Tapping, scanning or applying a model suggestion goes through the same outlet checks.

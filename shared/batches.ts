@@ -38,11 +38,20 @@ export function receivedUnits(plan: { receipts?: OutletReceipt[] }) {
   return plan.receipts?.reduce((total, receipt) => total + receipt.quantity, 0) ?? 0
 }
 
-export function batchLocations(plan: Pick<BatchPlan, 'output' | 'dispatches' | 'receipts'>) {
-  const received = receivedUnits(plan)
-  const sent = plan.dispatches?.reduce((total, entry) => total + entry.quantity, 0) ?? 0
+type MovementHistory = Pick<BatchPlan, 'dispatches' | 'receipts' | 'waste'>
+
+export function dispatchedUnitsAccountedFor(plan: MovementHistory) {
   const accepted = plan.receipts?.reduce((total, entry) => total + (entry.fromDispatch ? entry.quantity : 0), 0) ?? 0
-  const transit = sent - accepted
+  // A rejected disposal never reverses the physical arrival or return.
+  const expired = plan.waste?.reduce((total, entry) => total + (entry.expiredTransfer ? entry.quantity : 0), 0) ?? 0
+  return accepted + expired
+}
+
+export function batchLocations(plan: MovementHistory & Pick<BatchPlan, 'output'>) {
+  const arrived = plan.waste?.filter(entry => entry.expiredTransfer && entry.location === 'outlet') ?? []
+  const received = receivedUnits(plan) + arrived.reduce((sum, entry) => sum + entry.quantity, 0)
+  const sent = plan.dispatches?.reduce((total, entry) => total + entry.quantity, 0) ?? 0
+  const transit = sent - dispatchedUnitsAccountedFor(plan)
   return { bakery: (plan.output?.quantity ?? 0) - received - transit, transit, received }
 }
 

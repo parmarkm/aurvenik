@@ -28,7 +28,9 @@ function reviewTarget(plan: BatchPlan, { action, record }: Review): TicketTarget
 export function stockTarget(plans: BatchPlan[], intent: StockPrompt, access: Access): TicketTarget | string | { queue: true } {
   const permission = stockPermission(intent)
   if (permission === 'admin' && !access.admin) return 'Only an admin can approve or reject waste.'
-  if (permission === 'dispatch' && !access.dispatch) return 'Only bakery dispatch staff can report bakery waste.'
+  if (permission === 'dispatch' && !access.dispatch) {
+    return intent.action === 'expiredTransfer' ? 'Only bakery dispatch staff can record a return.' : 'Only bakery dispatch staff can report bakery waste.'
+  }
   if (permission === 'receive' && !access.receive) return 'Only outlet receiving staff can do this.'
   const { number } = intent
   if (number === undefined) {
@@ -38,6 +40,9 @@ export function stockTarget(plans: BatchPlan[], intent: StockPrompt, access: Acc
   const plan = plans.find(row => row.number === number)
   if (!plan) return 'No plan with this number. Check the saved plans and refresh.'
   if (!plan.output) return 'The chef must confirm actual output first.'
+  if (intent.action === 'expiredTransfer') {
+    return { number, section: 'Transfers', expiredTransfer: intent.quantity, location: intent.location }
+  }
   if (intent.action === 'pending') return { number, section: 'Waste', pendingOnly: true }
   if (intent.action === 'report') return { number, section: 'Waste', waste: intent.quantity, location: intent.location }
   return reviewTarget(plan, intent)

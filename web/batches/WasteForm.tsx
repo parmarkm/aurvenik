@@ -7,16 +7,30 @@ import { WastePhoto } from './WastePhoto'
 
 type Pending = { location: WasteLocation; input: WasteInput }
 
-function restore(key: string): Pending | undefined {
+function restore(key: string, expired: boolean): Pending | undefined {
   try {
     const data = JSON.parse(sessionStorage.getItem(key) ?? '{}')
-    return { location: wasteLocation.parse(data.location), input: wasteInputSchema.parse(data.input) }
+    const input = wasteInputSchema.parse(data.input)
+    if (!!input.expiredTransfer !== expired) return
+    return { location: wasteLocation.parse(data.location), input }
   } catch { return undefined }
 }
 
-function useReport(number: number, saved: () => void) {
-  const key = staffStorageKey('aurvenik.waste.v1.' + number)
-  const [pending, keep] = useState(() => restore(key))
+async function saveReport(key: string, number: number, data: Pending) {
+  sessionStorage.setItem(key, JSON.stringify(data))
+  try {
+    await reportWaste(number, data.location, data.input)
+    sessionStorage.removeItem(key)
+  } catch (err) {
+    if (err instanceof ApiError && [400, 409, 413].includes(err.status)) sessionStorage.removeItem(key)
+    throw err
+  }
+}
+
+function useReport(number: number, saved: () => void, expired: boolean) {
+  const prefix = expired ? 'aurvenik.expired-transfer.v1.' : 'aurvenik.waste.v1.'
+  const key = staffStorageKey(prefix + number)
+  const [pending, keep] = useState(() => restore(key, expired))
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const lock = useRef(false)
@@ -26,55 +40,84 @@ function useReport(number: number, saved: () => void) {
     wait(true)
     warn('')
     try {
-      sessionStorage.setItem(key, JSON.stringify(data))
-      await reportWaste(number, data.location, data.input)
-      sessionStorage.removeItem(key)
+      await saveReport(key, number, data)
       saved()
       return true
     } catch (err) {
-      if (err instanceof ApiError && [400, 409, 413].includes(err.status)) sessionStorage.removeItem(key)
       warn(err instanceof ApiError ? err.message : 'Could not confirm the report. Retry the same entry.')
       return false
-    } finally { keep(restore(key)); lock.current = false; wait(false) }
+    } finally { keep(restore(key, expired)); lock.current = false; wait(false) }
   }
   return { pending, busy, error, send }
 }
 
-type Props = { number: number; initial?: number; initialLocation?: WasteLocation; locations: WasteLocation[]; saved: () => void }
+type Props = {
+  number: number; initial?: number; initialLocation?: WasteLocation
+  locations: WasteLocation[]; saved: () => void; expiredLimit?: number
+}
 
-function useWasteReport({ number, locations, saved, initial, initialLocation }: Props) {
-  const { pending, busy, error, send } = useReport(number, saved)
+function useWasteReport({ number, locations, saved, initial, initialLocation, expiredLimit }: Props) {
+  const expired = expiredLimit !== undefined
+  const { pending, busy, error, send } = useReport(number, saved, expired)
   const [location, setLocation] = useState(initialLocation ?? locations[0])
   const [quantity, setQuantity] = useState(initial === undefined ? '' : String(initial))
-  const [reason, setReason] = useState('')
+  const [reason, setReason] = useState(expired ? 'Expired in transit' : '')
   const [photo, setPhoto] = useState('')
   const disabled = busy || !!pending
-  const ready = !!photo && !!reason.trim() && Number.isInteger(+quantity) && +quantity >= 1 && +quantity <= 999
+  const valid = Number.isInteger(+quantity) && +quantity >= 1 && +quantity <= (expiredLimit ?? 999)
+  const ready = !!photo && !!reason.trim() && valid && locations.includes(location)
   async function submit() {
     if (!pending && !ready) return
     const data = pending ?? { location, input: {
       operationId: newId(), quantity: +quantity, reason, photo: photo.split(',')[1],
+      ...(expired && { expiredTransfer: true as const }),
     } }
     if (await send(data)) { setQuantity(''); setReason(''); setPhoto('') }
   }
   return { pending, busy, error, disabled, ready, submit, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto }
 }
 
-export function WasteForm(props: Props) {
-  const { locations } = props
-  const { pending, busy, error, disabled, ready, submit, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto } = useWasteReport(props)
-  return <form className="batch-details" onSubmit={event => { event.preventDefault(); void submit() }}>
-    <label>Waste location<select value={pending?.location ?? location} disabled={disabled}
-      onChange={event => setLocation(wasteLocation.parse(event.target.value))}>
-      {locations.map(value => <option key={value} value={value}>{value === 'bakery' ? 'Bakery' : 'Outlet'}</option>)}
-    </select></label>
-    <label>Waste quantity<input type="number" min="1" max="999" value={pending?.input.quantity ?? quantity}
-      disabled={disabled} onChange={event => setQuantity(event.target.value)}/></label>
-    <label>Reason<textarea value={pending?.input.reason ?? reason} maxLength={240}
+function destination(location: WasteLocation, expired: boolean) {
+  if (expired) return location === 'bakery' ? 'Returned to bakery' : 'Arrived at outlet'
+  return location === 'bakery' ? 'Bakery' : 'Outlet'
+}
+
+function WasteFields({ props, state }: { props: Props; state: ReturnType<typeof useWasteReport> }) {
+  const { pending, disabled, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto } = state
+  const expired = props.expiredLimit !== undefined
+  return <>
+    <label>{expired ? 'Transfer destination' : 'Waste location'}
+      <select className="workspace-control" value={pending?.location ?? location} disabled={disabled}
+        onChange={event => setLocation(wasteLocation.parse(event.target.value))}>
+        {props.locations.map(value => <option key={value} value={value}>{destination(value, expired)}</option>)}
+      </select>
+    </label>
+    <label>{expired ? 'Expired quantity' : 'Waste quantity'}
+      <input type="number" min="1" max={pending?.input.quantity ?? props.expiredLimit ?? 999}
+        value={pending?.input.quantity ?? quantity} disabled={disabled} onChange={event => setQuantity(event.target.value)}/>
+    </label>
+    <label>Reason<textarea aria-label="Reason" className="workspace-control" value={pending?.input.reason ?? reason} maxLength={240}
       disabled={disabled} onChange={event => setReason(event.target.value)}/></label>
     <WastePhoto photo={pending ? 'data:image/png;base64,' + pending.input.photo : photo} disabled={disabled} set={setPhoto}/>
-    <button className="secondary" disabled={busy || (!pending && !ready)}>
-      {busy ? 'Saving…' : pending ? 'Retry waste report' : 'Submit waste for review'}
+  </>
+}
+
+function actionLabel(expired: boolean, retry: boolean) {
+  if (expired) return retry ? 'Retry expired transfer' : 'Confirm expired transfer'
+  return retry ? 'Retry waste report' : 'Submit waste for review'
+}
+
+export function WasteForm(props: Props) {
+  const state = useWasteReport(props)
+  const { pending, busy, error, ready, submit } = state
+  const expired = props.expiredLimit !== undefined
+  if (!pending && props.expiredLimit === 0) return error ? <p role="alert">{error}</p> : null
+  return <form className="batch-details" onSubmit={event => { event.preventDefault(); void submit() }}>
+    {expired && pending && <p className="workspace-error">Transfer unconfirmed. Retry the saved report to check it without moving the units twice.</p>}
+    <WasteFields props={props} state={state}/>
+    {expired && ready && !pending && <p className="batch-note">Hold {state.quantity} at the {state.location} and send the photo for waste review.</p>}
+    <button className={expired ? 'primary' : 'secondary'} disabled={busy || (!pending && !ready)}>
+      {busy ? 'Saving…' : actionLabel(expired, !!pending)}
     </button>
     {error && <p role="alert">{error}</p>}
   </form>
