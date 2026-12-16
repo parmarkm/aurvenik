@@ -44,6 +44,8 @@ function apply(view: CloseView, text: string) {
   switch (command.action) {
     case 'current': case 'previous': return view.period(command.action)
     case 'saved': return view.history(command.day)
+    case 'shortages': return view.reviewShortage({ action: 'shortages' })
+    case 'shortage': return view.reviewShortage(command)
     case 'refresh': return view.reload()
     case 'settings': case 'cutoff': case 'signer': return changeSettings(view, command)
     default: return edit(view, command)

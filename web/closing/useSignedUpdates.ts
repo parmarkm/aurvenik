@@ -3,13 +3,13 @@ import type { ClosingInput, ClosingView } from '../../shared/closing'
 import { getClosing } from '../api'
 import { useLiveUpdates } from '../useLiveUpdates'
 
-// Watch only the signed snapshot. Never overwrite a physical count in progress
-// or change the submission under a signer's hand.
+// Share the stream with shortage review. Only a signed close can refresh automatically,
+// so an update never replaces a draft or changes a submission under a signer's hand.
 export function useSignedUpdates(input: ClosingInput | undefined, update: (data: ClosingView) => void) {
   const [revision, check] = useState(0)
   const [failed, setFailed] = useState('')
   const refresh = useCallback(() => check(value => value + 1), [])
-  useLiveUpdates(refresh, !!input)
+  useLiveUpdates(refresh)
   useEffect(() => {
     if (!input) return
     let active = true
@@ -20,5 +20,6 @@ export function useSignedUpdates(input: ClosingInput | undefined, update: (data:
     }).catch(() => { if (active) setFailed(input.id) })
     return () => { active = false }
   }, [input, revision, update])
-  return failed === input?.id ? 'Could not check for late sales. Refresh to check this close.' : ''
+  const warning = failed === input?.id ? 'Could not check for late sales. Refresh to check this close.' : ''
+  return { warning, revision }
 }

@@ -5,6 +5,8 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   ClosingError, defaultClosingSettings, type ClosingInput, type ClosingPreview, type ClosingRecord, type ClosingSettings, type ClosingView,
 } from '../../shared/closing'
+import { reportShortages } from './reportShortages'
+import { listShortages } from './shortages'
 import { archiveClose, earlierCloses } from './closingHistory'
 import { changedSales, previewClose, reviewClose, type ReadSales } from './closingReview'
 import { tradingWindow } from './tradingDay'
@@ -78,6 +80,7 @@ async function firstSubmission(tx: Write, input: ClosingInput, actor: string, no
   validateClose(input, preview, actor)
   const record = { input, preview, submittedBy: actor, submittedAt: now.toISOString() }
   await tx.insert(closes).values({ day: input.day, record })
+  await reportShortages(tx, record)
   return record
 }
 
@@ -92,6 +95,7 @@ async function resubmit(tx: Write, prior: ClosingRecord, input: ClosingInput, ac
   const record = { input, preview: recount, lateSales, submittedBy: actor, submittedAt: now.toISOString() }
   await archiveClose(tx, prior)
   await tx.update(closes).set({ record }).where(eq(closes.day, input.day))
+  await reportShortages(tx, record)
   return record
 }
 
@@ -117,9 +121,10 @@ async function loadView(tx: Read, previous: boolean, now: Date, sales: ReadSales
   const settings = await readClosingSettings(tx)
   const window = tradingWindow(now, settings.cutoff, previous)
   const record = await readRecord(tx, day ?? window.day)
-  if (record) return review(tx, settings, sales, record)
+  const shortages = await listShortages(tx)
+  if (record) return { ...await review(tx, settings, sales, record), shortages }
   if (day) throw new ClosingError('No close was submitted for this trading day.', 404)
-  return { settings, record, preview: await previewClose(tx, window, settings, await sales(tx, window)) }
+  return { settings, record, shortages, preview: await previewClose(tx, window, settings, await sales(tx, window)) }
 }
 
 export function closingStore(db: PgliteDatabase, clock: () => Date, sales: ReadSales) {

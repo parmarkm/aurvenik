@@ -1,7 +1,6 @@
-import { blockedWaste } from '../../shared/waste'
 import { staffStorageKey } from '../staff-storage'
 import { useState } from 'react'
-import { outletReceiptSchema, batchLocations, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
+import { availableBakery, outletReceiptSchema, batchLocations, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
 import { ApiError, dispatchBatch, receiveBatch } from '../api'
 import { newId } from '../operation'
 
@@ -44,8 +43,7 @@ export function OutletReceiptForm(props: Props) {
   const { plan, initial } = props
   const [quantity, change] = useState(initial === undefined ? '' : String(initial))
   const { pending, busy, error, submit } = useReceipt(props)
-  const { bakery, transit } = batchLocations(plan)
-  const remaining = props.dispatch ? bakery - blockedWaste(plan, 'bakery') : transit
+  const remaining = props.dispatch ? availableBakery(plan) : batchLocations(plan).transit
   const units = Number(quantity)
   const valid = Number.isInteger(units) && units >= 1 && units <= remaining
   return <section className="batch-details">

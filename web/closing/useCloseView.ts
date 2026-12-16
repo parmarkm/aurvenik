@@ -4,6 +4,7 @@ import { getClosing } from '../api'
 import { usePermission } from '../StaffGate'
 import { newId } from '../operation'
 import type { Counts } from './CloseCounts'
+import type { ShortageRequest } from './ShortagePanel'
 import { useSignedUpdates } from './useSignedUpdates'
 
 type Period = 'current' | 'previous'
@@ -50,12 +51,22 @@ function useLoadClose(query: Query) {
   }, [query])
   const editing = data?.recount ? { ...data, preview: data.recount } : data
   const signed = !data?.recount && data?.record?.signature ? data.record.input : undefined
-  const warning = useSignedUpdates(signed, setData)
-  return { data: editing, error: error || warning }
+  const { warning, revision } = useSignedUpdates(signed, setData)
+  return { data: editing, error: error || warning, revision }
+}
+
+function useCloseNavigation() {
+  const [query, navigate] = useState<Query>({ period: 'current' })
+  const [shortage, reviewShortage] = useState<ShortageRequest>()
+  function select(next: Query) {
+    reviewShortage(undefined)
+    navigate(next)
+  }
+  return { query, select, shortage, reviewShortage }
 }
 
 export function useCloseView() {
-  const [query, select] = useState<Query>({ period: 'current' })
+  const { query, select, shortage, reviewShortage } = useCloseNavigation()
   const [day, setDay] = useState('')
   const [busy, setBusy] = useState(false)
   const loaded = useLoadClose(query)
@@ -71,7 +82,7 @@ export function useCloseView() {
     else select({ ...query })
   }
   return {
-    ...loaded, draft, prefs, busy, setBusy, query, day, setDay, history, reload,
+    ...loaded, draft, prefs, shortage, reviewShortage, busy, setBusy, query, day, setDay, history, reload,
     period: (value: Period) => select({ period: value }),
   }
 }

@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.41 counter demo
+# Aurvenik · v0.1.42 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -15,7 +15,7 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 
 For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
 
-**Practice data only.** The [Nu’Ark shift audit](docs/18-progress/nuark-practice-audit.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A flagged stock shortage can still be offered for sale.
+**Practice data only.** The [Nu’Ark shift audit](docs/18-progress/nuark-practice-audit.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Products without a batch plan can still be sold directly.
 
 ## Find a workflow
 
@@ -30,11 +30,11 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
-| Check counts, cash or sign a close | **Workspaces → Night close** |
+| Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |
 | Edit products, prices and retail barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
 ## Try the first sale
 
@@ -104,6 +104,8 @@ On a fresh practice database, use the sample bread above. Each confirmation chan
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
 5. **Cashier and owner** — In the completed batch, select **Waste → Report waste**, add a quantity of 1, reason and photo. An admin opens **Waste awaiting review** to check the evidence and approve or reject. After approval the expected outlet count is 1.
 6. **Night close** — In the local demo you can preview counts and cash differences. For sign-off, an admin chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
+
+To try a [missing unit](docs/10-modules/32-shifts/stock-shortages.md), skip step 5 and count 1 at the outlet against 2 expected. **Submit for second sign-off** puts 1 on hold immediately. As owner or Executive Chef with an admin account, open **Night close → Stock shortages** or ask “Show stock shortages”. Choose **Mark found** or **Confirm missing**, enter a reason and confirm. Any units still missing stay unavailable across shifts.
 
 If another sale arrives after submission or sign-off, open **Night close → Refresh** or ask “Recount night close”. Review the additional receipts, enter fresh cash and stock counts and choose **Submit recount**. The second signer reviews and signs again. **Earlier submissions** retains the original counts and any earlier signatures.
 

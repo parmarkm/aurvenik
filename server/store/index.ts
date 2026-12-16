@@ -1,3 +1,5 @@
+import { initializeShortages } from './reportShortages'
+import { shortageStore } from './shortages'
 import { createInventory, inventoryStore } from './inventory'
 import { dashboardStore } from './dashboard'
 import { createDirectory, directoryStore } from './staffDirectory'
@@ -140,6 +142,7 @@ async function initialize(db: PgliteDatabase) {
   await createRecipes(db)
   await db.execute(createBatches)
   await db.execute(createStock)
+  await initializeShortages(db)
   await db.execute(createWaste)
   await db.execute(createLogos)
 }
@@ -169,6 +172,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     replenishments: replenishmentStore(db, calendar, clock),
     stock: stockStore(db, () => calendar.format(clock()), saleExists),
     checkout: (input: Checkout) => checkout(db, input, clock),
+    shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, readSales),
     today: () => db.transaction(async tx => readSales(tx, tradingWindow(clock(), (await readClosingSettings(tx)).cutoff))),
     close: () => client.close(),

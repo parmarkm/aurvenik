@@ -24,8 +24,8 @@ const counter = [
     route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
   register('browse', browsePrompt, ({ task }) => route(task, 'read')),
   register('closing', closingPrompt, ({ action }) => {
-    const admin = ['cutoff', 'signer', 'settings'].includes(action)
-    const read = ['current', 'previous', 'saved', 'refresh', 'settings'].includes(action)
+    const admin = ['cutoff', 'signer', 'settings', 'shortage'].includes(action)
+    const read = ['current', 'previous', 'saved', 'refresh', 'settings', 'shortages'].includes(action)
     return route('closing', read ? 'read' : 'review', admin ? 'admin' : 'counter')
   }),
 ]
@@ -63,5 +63,6 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return privatePrompt(text) || sensitiveSettingsPrompt(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
+    || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)
     || /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)
 }

@@ -1,3 +1,4 @@
+import type { ShortageTotals, ShortageReport } from './shortages'
 import { z } from 'zod'
 
 export class ClosingError extends Error {
@@ -24,6 +25,7 @@ export const closingInputSchema = z.strictObject({
 })
 export type ClosingInput = z.infer<typeof closingInputSchema>
 export type ClosingStock = {
+  shortages?: ShortageTotals
   batch: number; name: string; produced: number; sold: number; bakery: number
   outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
 }
@@ -37,6 +39,7 @@ export type ClosingRecord = {
   signature?: { by: string; at: string }
 }
 export type ClosingView = {
+  shortages?: ShortageReport[]
   settings: ClosingSettings; preview: ClosingPreview; record?: ClosingRecord; accounts: string[]
   recount?: ClosingPreview; lateSales?: ClosingSale[]; history?: ClosingRecord[]
 }

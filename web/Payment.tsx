@@ -49,6 +49,14 @@ function StaleOrder({ order, close }: DialogProps) {
   </Modal>
 }
 
+function StockRejected({ order, close }: DialogProps) {
+  return <Modal title="Check outlet stock" close={close}>
+    <p>{order.stockIssue || 'Review the available quantity before trying again.'}</p>
+    <p>No sale was recorded. Check any cash already received before retrying.</p>
+    <button className="primary" onClick={close}>Review order</button>
+  </Modal>
+}
+
 export function CheckoutDialogs({ order, close }: DialogProps) {
   if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
   switch (order.payment) {
@@ -63,10 +71,7 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
         Do not collect cash again.</p>
       <button className="primary" onClick={order.pay}><RotateCw size={18}/> Retry checkout</button>
     </Modal>
-    case 'stock-rejected': return <Modal title="Check outlet stock" close={close}>
-      <p>Stock is no longer available for this order. Review its quantities before trying again.</p>
-      <button className="primary" onClick={close}>Review order</button>
-    </Modal>
+    case 'stock-rejected': return <StockRejected order={order} close={close}/>
     case 'rejected': return <Modal title="Checkout rejected" close={close}>
       <p>Check today’s sales and reconcile any cash received before trying again.</p>
       <button className="primary" onClick={close}>Dismiss</button>

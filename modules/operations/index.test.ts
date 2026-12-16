@@ -33,6 +33,18 @@ test('a recount only refreshes the selected close for staff with counter access'
   expect(promptLibrary('chef', now).flatMap(group => group.rows.map(row => row.text))).not.toContain(text)
 })
 
+test('counter staff can view shortages and only administrators can review a numbered decision', () => {
+  const rows = (role: StaffRole) => promptLibrary(role, now).find(group => group.group === 'Night close')?.rows ?? []
+  const read = { text: 'Show stock shortages', policy: 'read' }
+  expect(rows('chef')).not.toContainEqual(read)
+  expect(rows('cashier')).toContainEqual(read)
+  for (const text of ['Mark shortage #1 as found', 'Confirm shortage #1 as missing']) {
+    expect(localOperation(text)).toMatchObject({ task: 'closing', policy: 'review', access: 'admin' })
+    expect(rows('cashier').some(row => row.text === text)).toBe(false)
+    expect(rows('admin')).toContainEqual({ text, policy: 'review' })
+  }
+})
+
 test.each<[string, StaffRole, boolean]>([
   ['Dispatch 7 units from batch 1', 'cashier', false],
   ['Dispatch 7 units from batch 1', 'dispatch-helper', true],
@@ -52,7 +64,10 @@ test('ambiguous or confidential prompts do not reach inference', async () => {
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   try {
-    for (const text of ['Add 2 of barcode P000001', 'Configure AI key sample', 'Approve all waste', 'Set business phone to']) {
+    for (const text of [
+      'Add 2 of barcode P000001', 'Configure AI key sample', 'Approve all waste', 'Set business phone to',
+      'Mark shortage #1 and #2 as found', 'Confirm shortage as missing', 'Show stock shortages and sign', 'Mark shortage1 as found',
+    ]) {
       await expect(askAssistant(text, vi.fn(), config, 'test-key')).rejects.toMatchObject({ statusCode: 422 })
     }
     expect(fetch).not.toHaveBeenCalled()

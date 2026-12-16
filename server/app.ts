@@ -114,7 +114,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   if (store.replenishments) registerReplenishment(app, store.replenishments)
   if (store.inventory) registerInventory(app, store.inventory)
   if (store.materials) registerMaterials(app, store.materials)
-  if (store.closing) registerClosing(app, store.closing, directory)
+  if (store.closing) registerClosing(app, store.closing, directory, store.shortages)
   registerPrompts(app, store, currentAI, keys)
   return app
 }

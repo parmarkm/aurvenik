@@ -1,3 +1,5 @@
+import type { ShortageTotals } from '../../shared/shortages'
+
 export type DashboardBatch = {
   number: number
   productId: string
@@ -14,6 +16,7 @@ export type DashboardBatch = {
   transit: number
   reserved: number
   pendingWaste: number
+  shortages?: ShortageTotals
   waste: number
   requested: number
   expired: boolean

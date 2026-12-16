@@ -18,6 +18,16 @@ test('only the recipe service accepts local recipe edits and no other tool forwa
   expect(checkRoute('/recipe', 'Show recipe for Pineapple Cake', 'chef')).toEqual({ invalid: true })
 })
 
+test('shortage prompts stay within night close and enforce the decision permission', () => {
+  const review = 'Confirm shortage #1 as missing'
+  expect(checkRoute('', 'Show stock shortages', 'cashier')).toEqual({ destination: 'closing' })
+  expect(() => checkRoute('', 'Show stock shortages', 'chef')).toThrow(/account/)
+  expect(() => checkRoute('', review, 'cashier')).toThrow(/account/)
+  expect(checkRoute('', review, 'admin')).toEqual({ destination: 'closing' })
+  expect(checkRoute('/order', review, 'admin')).toEqual({ invalid: true })
+  expect(checkRoute('/batch', 'Mark shortage #0 as found', 'admin')).toEqual({ invalid: true })
+})
+
 test.each(['Set business phone to 123456', 'Here is my API key', 'Reset password for owner', 'Open AI settings'])(
   'private prompts cannot be passed to the order model (%s)', text => {
     expect(checkRoute('/order', text, 'admin')).toEqual({ invalid: true })

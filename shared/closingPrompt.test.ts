@@ -5,6 +5,9 @@ test.each([
   ['Open night close', { action: 'current' }], ['Start the night close.', { action: 'current' }],
   ['Show previous night close', { action: 'previous' }], ['Refresh night close', { action: 'refresh' }],
   ['Recount night close', { action: 'refresh' }], ['Recount the night close.', { action: 'refresh' }],
+  ['Show stock shortages', { action: 'shortages' }],
+  ['Mark shortage #1 as found', { action: 'shortage', number: 1, decision: 'found' }],
+  ['Confirm shortage #0002 as missing', { action: 'shortage', number: 2, decision: 'missing' }],
   ['Open saved close for 2026-12-13', { action: 'saved', day: '2026-12-13' }],
   ['Set counted cash to ₹300.50', { action: 'cash', amount: '300.50' }],
   ['Set bakery count for batch #0001 to 3', { action: 'count', location: 'bakery', batch: 1, quantity: 3 }],
@@ -26,6 +29,10 @@ test.each([
   'Set outlet count for batch 1 to -1', 'Set bakery count for batch 1 to 1000001',
   'Submit night close and sign', 'Set second signer to owner and sign', 'Set counted cash to 10 and submit',
   'Recount night close and sign', 'Recount previous night close',
+  'Mark shortage as found', 'Mark shortage #0 as found', 'Confirm shortage #-1 as missing',
+  'Confirm shortage #2147483648 as missing', 'Mark shortage #1.5 as found',
+  'Mark shortage #1 and #2 as found', 'Confirm shortage #1 as missing and sign',
+  'Show stock shortages and mark shortage #1 as found', 'Confirm shortage #1 as waste',
 ])('decline %s', text => {
   expect(closingPrompt(text)).toBeUndefined()
 })

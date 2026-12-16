@@ -1,6 +1,7 @@
 import { PackageOpen, Search } from 'lucide-react'
 import type { DashboardBatch, DashboardData, DashboardQuery } from '../../shared/dashboard'
 import { planCode } from '../../shared/planCode'
+import { shortageLabels } from '../batches/shortageLabels'
 import { businessDate, time } from '../format'
 import { Photo } from '../Photo'
 import { filters, inFilter, searchBatches } from './view'
@@ -27,9 +28,9 @@ function Stage({ batch, data }: Row) {
 function Quantities({ batch }: { batch: DashboardBatch }) {
   return <dl className="dashboard-quantities">
     <div><dt>Produced</dt><dd>{batch.produced}<small>{batch.planned} planned</small></dd></div>
-    <div><dt>Bakery</dt><dd>{batch.bakery}<small>{batch.availableBakery} available</small></dd></div>
+    <div><dt>Bakery{batch.shortages?.bakery.pending ? ' expected' : ''}</dt><dd>{batch.bakery}<small>{batch.availableBakery} available</small></dd></div>
     <div><dt>In transit</dt><dd>{batch.transit}</dd></div>
-    <div><dt>Outlet</dt><dd>{batch.outlet}<small>{batch.availableOutlet} sellable</small></dd></div>
+    <div><dt>Outlet{batch.shortages?.outlet.pending ? ' expected' : ''}</dt><dd>{batch.outlet}<small>{batch.availableOutlet} sellable</small></dd></div>
     <div><dt>Sold</dt><dd>{batch.sold}</dd></div>
     <div><dt>Waste</dt><dd>{batch.waste}<small>approved</small></dd></div>
   </dl>
@@ -37,6 +38,7 @@ function Quantities({ batch }: { batch: DashboardBatch }) {
 
 function Batch({ batch, data }: Row) {
   const code = planCode(batch.number)
+  const shortages = shortageLabels(batch.shortages)
   return <article className="dashboard-batch" aria-label={batch.name + ' · ' + code}>
     <div className="dashboard-item">
       <Photo id={batch.productId} name={batch.name}/>
@@ -47,10 +49,11 @@ function Batch({ batch, data }: Row) {
       </div>
     </div>
     {batch.produced > 0 && <Quantities batch={batch}/>}
-    {batch.reserved + batch.requested + batch.pendingWaste > 0 && <div className="dashboard-flags">
+    {batch.reserved + batch.requested + batch.pendingWaste + shortages.length > 0 && <div className="dashboard-flags">
       {batch.reserved > 0 && <span>{batch.reserved} reserved</span>}
       {batch.requested > 0 && <span>{batch.requested} requested</span>}
       {batch.pendingWaste > 0 && <span className="dashboard-alert">{batch.pendingWaste} waste pending approval</span>}
+      {shortages.map(label => <span key={label} className="dashboard-alert">{label}</span>)}
     </div>}
   </article>
 }

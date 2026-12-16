@@ -4,6 +4,7 @@ import type { SalesSummary } from '../../shared/contracts'
 import type { DashboardBatch, DashboardData } from '../../shared/dashboard'
 import { outstanding } from '../../shared/replenishment'
 import { readInventory } from './inventory'
+import { batchBalances } from './shortageRows'
 import { plans } from './batches'
 import { readClosingSettings } from './closing'
 import { batchUsage, hadActivity, stockRow } from './closingStock'
@@ -33,10 +34,12 @@ function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: strin
 async function liveBatches(tx: Read, window: Window, today: string, report: SalesSummary) {
   const usage = await batchUsage(tx, new Set(report.sales.map(sale => sale.operationId)))
   const rows = await tx.select().from(plans).orderBy(desc(plans.number))
-  return rows.flatMap(row => {
+  const balances = await batchBalances(tx, rows)
+  return balances.flatMap(row => {
     const batch = batchDetails(row, usage, today)
     const active = !row.snapshot.output || batch.bakery || batch.outlet || batch.transit || batch.requested
-    if (active || usage.soldToday.has(row.number) || hadActivity(row.snapshot, window)) return [batch]
+    const held = batch.shortages?.bakery.pending || batch.shortages?.outlet.pending
+    if (active || held || usage.soldToday.has(row.number) || hadActivity(row.snapshot, window)) return [batch]
     return []
   })
 }

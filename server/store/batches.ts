@@ -4,9 +4,9 @@ import { desc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
-  BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
+  availableBakery, BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
-import { blockedWaste } from '../../shared/waste'
+import { batchBalances, includeShortages, shortageTotals } from './shortageRows'
 import { linkDispatch } from '../../shared/replenishment'
 import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
@@ -38,8 +38,10 @@ function plan({ operationId, number, snapshot }: typeof plans.$inferSelect): Bat
 }
 
 async function read(db: PgliteDatabase, day: BusinessDay): Promise<BatchBook> {
-  const rows = await db.select().from(plans).orderBy(desc(plans.number))
-  return { today: day(), plans: rows.map(plan) }
+  return db.transaction(async tx => {
+    const rows = await tx.select().from(plans).orderBy(desc(plans.number))
+    return { today: day(), plans: (await batchBalances(tx, rows)).map(plan) }
+  })
 }
 
 function productName(input: BatchInput, menu: MenuData) {
@@ -116,6 +118,14 @@ function withDispatch(snapshot: Snapshot, input: OutletReceiptInput, dispatchedA
   }
 }
 
+function checkMovement(snapshot: Snapshot, input: OutletReceiptInput, kind: 'dispatch' | 'receive', day: string) {
+  if (snapshot.output && snapshot.output.expiry < day) throw new BatchError('This batch has expired.', 409)
+  const remaining = kind === 'dispatch' ? availableBakery(snapshot) : batchLocations(snapshot).transit
+  if (input.quantity > remaining) {
+    throw new BatchError(kind === 'dispatch' ? 'The bakery has fewer units left.' : 'Receive only units dispatched from the bakery.', 409)
+  }
+}
+
 async function move(
   db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date, kind: 'dispatch' | 'receive',
 ) {
@@ -123,24 +133,21 @@ async function move(
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Record actual production before receiving stock.', 409)
     const snapshot = row.snapshot
+    const balances = (await shortageTotals(tx, number)).get(number)
     const history = kind === 'dispatch' ? snapshot.dispatches : snapshot.receipts
     const prior = history?.find(item => item.operationId === input.operationId)
     if (prior) {
       if (prior.quantity !== input.quantity) throw new BatchError('This movement ID was already used.', 409)
-      return plan(row)
+      return includeShortages(plan(row), balances)
     }
-    if (row.snapshot.output.expiry < day()) throw new BatchError('This batch has expired.', 409)
-    const { bakery, transit } = batchLocations(snapshot)
-    if (input.quantity > (kind === 'dispatch' ? bakery - blockedWaste(snapshot, 'bakery') : transit)) {
-      throw new BatchError(kind === 'dispatch' ? 'The bakery has fewer units left.' : 'Receive only units dispatched from the bakery.', 409)
-    }
+    checkMovement(includeShortages(snapshot, balances), input, kind, day())
     const at = clock().toISOString()
     const updated: Snapshot = kind === 'dispatch'
       ? withDispatch(snapshot, input, at)
       : { ...snapshot, receipts: [...(snapshot.receipts ?? []), { ...input, receivedAt: at, fromDispatch: true }] }
     const [saved] = await tx.update(plans).set({ snapshot: updated })
       .where(eq(plans.number, number)).returning()
-    return plan(saved)
+    return includeShortages(plan(saved), balances)
   })
 }
 

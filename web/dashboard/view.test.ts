@@ -52,3 +52,10 @@ test('waste includes pending and approved reports while stock totals use supplie
   expect(stockTotals([bread, approved])).toEqual(expected)
   expect(stockTotals([bread, approved])).toEqual(expected)
 })
+
+test('shortages stay separate from waste and already reduced sellable counts', () => {
+  const shortages = { bakery: { pending: 1, missing: 0 }, outlet: { pending: 0, missing: 1 } }
+  const batch = { ...bread, shortages, pendingWaste: 0, availableBakery: 2, outlet: 3 }
+  expect(inFilter(batch, 'waste', today)).toBe(false)
+  expect(stockTotals([batch])).toEqual({ bakery: 2, outlet: 2, transit: 2, reserved: 1 })
+})

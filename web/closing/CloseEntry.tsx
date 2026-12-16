@@ -57,7 +57,7 @@ export function CloseEntry(view: Entry) {
     {blocked && <p className="workspace-status">{blocked}</p>}
     {stale && <p className="workspace-error" role="alert">Stock, sales or settings changed. Recount before submitting.</p>}
     <CloseSummary data={data} cash={cash === '' ? undefined : Math.round(Number(cash) * 100)}/>
-    <p>Count all physical stock, including reserved or expired items still on hand. Stock is captured when you submit.</p>
+    <p>Count all physical stock, including reserved, expired and damaged items awaiting disposal. Submitting a shortage puts those units on hold.</p>
     <fieldset className="workspace-stack" disabled={busy || !!(data.recount && blocked)}>
       <CloseCounts stock={data.preview.stock} counts={counts} change={count}/>
       <label className="workspace-label">Counted cash (₹)<input className="workspace-control" required type="number" min="0" max="1000000" step="0.01" value={cash}

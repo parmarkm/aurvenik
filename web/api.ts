@@ -2,6 +2,7 @@ import type { InventoryInput, InventoryReview, InventoryView } from '../shared/i
 import type { DashboardData } from '../shared/dashboard'
 import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
 import type { ProductionScheduleInput } from '../shared/productionSchedule'
+import type { ShortageDecision, ShortageReport } from '../shared/shortages'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
 import type { WasteDecision, WasteInput, WasteLocation, WasteRecord } from '../shared/waste'
 import type { Replenishment, ReplenishmentInput } from '../shared/replenishment'
@@ -121,6 +122,9 @@ export const runCheck = (id: EvaluationId) =>
 
 export const getClosing = (period: 'current' | 'previous', day?: string) =>
   request<ClosingView>('/api/closing?' + new URLSearchParams(day ? { day } : { period }))
+export const getShortages = () => request<ShortageReport[]>('/api/closing/shortages')
+export const decideShortage = (input: ShortageDecision) =>
+  request<ShortageReport>('/api/closing/shortages', input, 'PUT')
 export const submitClosing = (input: ClosingInput) => request<ClosingRecord>('/api/closing/submit', input, 'PUT')
 export const signClosing = (day: string, id: string) => request<ClosingRecord>('/api/closing/sign', { day, id }, 'PUT')
 export const putClosingSettings = (settings: ClosingSettings) =>

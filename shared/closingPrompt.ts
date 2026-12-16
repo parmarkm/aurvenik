@@ -2,9 +2,19 @@ import { closingInputSchema, closingSettingsSchema } from './closing'
 
 type Count = { action: 'count'; batch: number; location: 'bakery' | 'outlet'; quantity: number }
 type Cash = { action: 'cash'; amount: string }
+type Shortage = { action: 'shortage'; number: number; decision: 'found' | 'missing' }
 export type ClosePreference = { action: 'cutoff'; cutoff: string } | { action: 'signer'; username: string } | { action: 'settings' }
-export type ClosingRequest = Count | Cash | ClosePreference | { action: 'saved'; day: string }
-  | { action: 'current' | 'previous' | 'submit' | 'sign' | 'refresh' }
+export type ClosingRequest = Count | Cash | Shortage | ClosePreference | { action: 'saved'; day: string }
+  | { action: 'current' | 'previous' | 'submit' | 'sign' | 'refresh' | 'shortages' }
+
+function shortageDecision(text: string): Shortage | undefined {
+  const found = /^mark shortage #?(\d{1,10}) as found$/.exec(text)
+  const missing = /^confirm shortage #?(\d{1,10}) as missing$/.exec(text)
+  const number = Number(found?.[1] ?? missing?.[1])
+  if (number > 0 && number <= 2147483647) {
+    return { action: 'shortage', number, decision: found ? 'found' : 'missing' }
+  }
+}
 
 function counts(text: string): Count | Cash | undefined {
   const cash = /^(?:set )?(?:night close cash|counted cash)(?: to)? (?:₹\s*|rs\.? )?(\d+(?:\.\d{1,2})?)$/.exec(text)
@@ -36,9 +46,10 @@ export function closingPrompt(text: string): ClosingRequest | undefined {
   if (/^(?:open|start|show) (?:the )?(?:current )?night close$/.test(prompt)) return { action: 'current' }
   if (/^(?:open|show|review) (?:the )?previous night close$/.test(prompt)) return { action: 'previous' }
   if (/^(?:refresh|recount) (?:the )?night close$/.test(prompt)) return { action: 'refresh' }
+  if (prompt === 'show stock shortages') return { action: 'shortages' }
   if (/^(?:review|submit) (?:the )?night close$/.test(prompt)) return { action: 'submit' }
   if (/^sign(?: off)? (?:the )?night close$/.test(prompt)) return { action: 'sign' }
   const history = /^(?:open|show|review) (?:the )?saved (?:night )?close (?:for )?(\d{4}-\d\d-\d\d)$/.exec(prompt)
   if (history && closingInputSchema.shape.day.safeParse(history[1]).success) return { action: 'saved', day: history[1] }
-  return counts(prompt) ?? preferences(prompt)
+  return counts(prompt) ?? preferences(prompt) ?? shortageDecision(prompt)
 }

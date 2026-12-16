@@ -1,8 +1,9 @@
 import { eq, sql } from 'drizzle-orm'
 import { pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { BatchError, batchLocations, type BatchPlan } from '../../shared/batches'
-import { blockedWaste, type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
+import { availableBakery, availableOutlet, BatchError, locationBalance, type BatchPlan } from '../../shared/batches'
+import { includeShortages, shortageTotals } from './shortageRows'
+import { type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
 import { plans } from './batches'
 import { stockOrders } from './stockRows'
 
@@ -19,16 +20,15 @@ export const createWaste = sql`
 `
 
 type DatabaseReader = Pick<PgliteDatabase, 'select'>
-async function usedAtOutlet(tx: DatabaseReader, number: number) {
+async function usedAtOutlet(tx: DatabaseReader, number: number, soldOnly = false) {
   const orders = await tx.select().from(stockOrders)
-  return orders.flatMap(order => order.state === 'cancelled' ? [] : order.allocation)
+  return orders.flatMap(order => order.state === 'cancelled' || (soldOnly && order.state !== 'sold') ? [] : order.allocation)
     .reduce((total, line) => total + (line.batch === number ? line.quantity : 0), 0)
 }
 
 async function available(tx: DatabaseReader, number: number, snapshot: Omit<BatchPlan, 'number' | 'operationId'>, location: WasteLocation) {
-  const { bakery, received } = batchLocations(snapshot)
-  const physical = location === 'bakery' ? bakery : received - await usedAtOutlet(tx, number)
-  return physical - blockedWaste(snapshot, location)
+  const stock = includeShortages(snapshot, (await shortageTotals(tx, number)).get(number))
+  return location === 'bakery' ? availableBakery(stock) : availableOutlet(stock, await usedAtOutlet(tx, number))
 }
 
 async function report(db: PgliteDatabase, number: number, location: WasteLocation, input: WasteInput, actor: string, now: Date) {
@@ -55,6 +55,15 @@ async function report(db: PgliteDatabase, number: number, location: WasteLocatio
   })
 }
 
+async function checkDisposal(tx: DatabaseReader, row: typeof plans.$inferSelect, location: WasteLocation) {
+  const totals = (await shortageTotals(tx, row.number)).get(row.number)
+  if (!totals?.[location].pending) return
+  const sold = location === 'outlet' ? await usedAtOutlet(tx, row.number, true) : 0
+  if (locationBalance(includeShortages(row.snapshot, totals), location, sold) < 0) {
+    throw new BatchError('This waste overlaps a stock shortage. Check the damaged units in Night close before disposal.', 409)
+  }
+}
+
 async function decide(db: PgliteDatabase, number: number, id: string, decision: WasteDecision, actor: string, now: Date) {
   return db.transaction(async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
@@ -63,6 +72,7 @@ async function decide(db: PgliteDatabase, number: number, id: string, decision: 
     if (!prior) throw new BatchError('Waste report not found.', 400)
     if (prior.status === decision) return prior
     if (prior.status !== 'pending') throw new BatchError('This waste report has already been reviewed.', 409)
+    if (decision === 'approved') await checkDisposal(tx, row, prior.location)
     const entry = { ...prior, status: decision, decidedBy: actor, decidedAt: now.toISOString() }
     await tx.update(plans).set({ snapshot: {
       ...row.snapshot, waste: records.map(record => record.operationId === id ? entry : record),

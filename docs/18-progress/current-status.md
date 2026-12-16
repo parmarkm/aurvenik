@@ -1,3 +1,17 @@
+# v0.1.42 · Keep missing stock off sale
+
+**16 December 2026 · Development demo.** Start with `pnpm dev` and refresh open tabs. Check the version in **Workspaces**. [CLOSE-002](../10-modules/32-shifts/stock-shortages.md) addresses the second exception in the [practice shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). Use separate cashier and admin accounts with practice data.
+
+**What to try** — Produce 10, deliver and accept 7, then sell 5 for ₹300. Count 3 in the bakery and only 1 of the expected 2 at the outlet. Submitting the count immediately holds the missing unit. The POS shows 1 available at the outlet. Sign-off and the next trading day leave the hold in place. The owner or Executive Chef can use **Night close → Stock shortages** or ask “Show stock shortages”. Review the [desktop example](../05-ux-design/counter/stock-shortage.png) and [partial recovery on a phone](../05-ux-design/counter/stock-recovery-mobile.png).
+
+**Operating choices** — A shortage reduces availability as soon as the cashier submits the count. The earliest reservation keeps priority. A customer whose order cannot be filled keeps the reservation and cannot be charged. Pre-upgrade carts have no recorded sequence, so conflicting older reservations require review. The admin can release just the units found or confirm a loss, with a reason. A confirmed loss lowers the next expected count. Waste still needs separate evidence and approval.
+
+**Recovery** — The first startup checks the latest submitted count for each batch. On a disposable v0.1.41 database the signed count survived the upgrade, the missing loaf stayed off sale and the owner’s decision survived restart and retry. The result was **10 produced = 5 sold + 3 bakery + 1 outlet + 1 missing** with zero waste. A second upgrade trial protected two competing older carts until the missing loaf was found. Both then paid and their retries after restart left exactly two receipts. Review imported differences against later movements.
+
+**Verification** — The build, 1,241 Vitest checks and 141 Playwright tests passed. Focused runs also passed 60 stock and prompt checks and 49 web checks. ESLint reported 24 length warnings and no errors. Vite flagged the 598 kB main bundle before gzip. The browser tests used isolated Chromium sessions, simulated scans and local prompt shortcuts with inference unavailable. The owner’s actual LAN model and physical devices remain untested.
+
+**Next** — Give each stocked product an explicit stock rule and require a barcode before enabling sales. Cover the period before its first plan or receipt, in-transit stock, bought-in products and zero stock. Expiry during transfer and historical reporting after a cutoff change remain open.
+
 # v0.1.41 · Night close after a late sale
 
 **15 December 2026 · Development demo.** Use `pnpm dev` and refresh any open tabs. Check the version in **Workspaces**. [CLOSE-001](../10-modules/32-shifts/late-sales.md) covers the first exception from the [v0.1.40 audit](nuark-practice-audit.md#exceptions-that-block-live-use). The practice build keeps checkout available and requires a correction if another sale arrives.

@@ -65,6 +65,17 @@ function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
   </div>
 }
 
+function ShortageAlert({ data, go }: Navigation & { data: DashboardData }) {
+  const role = useStaff().user?.role
+  const pending = data.batches.reduce((total, { shortages }) =>
+    total + (shortages ? shortages.bakery.pending + shortages.outlet.pending : 0), 0)
+  if (!pending || !staffPage(role, 'Night close')) return null
+  return <div className="workspace-card dashboard-result">
+    <p><strong>Stock shortages</strong> · {pending} {pending === 1 ? 'unit' : 'units'} awaiting admin review</p>
+    <button onClick={() => go('Night close')}>Open night close <ArrowUpRight size={15}/></button>
+  </div>
+}
+
 function Overview({ data, go }: Navigation & { data: DashboardData }) {
   const role = useStaff().user?.role
   const stock = stockTotals(data.batches)
@@ -104,6 +115,7 @@ export function Dashboard({ go }: Navigation) {
     </p>}
     {feed.data && <>
       <Overview data={feed.data} go={go}/>
+      <ShortageAlert data={feed.data} go={go}/>
       <MaterialAlerts data={feed.data} go={go}/>
       <BatchStock data={feed.data} query={query} apply={apply}/>
     </>}

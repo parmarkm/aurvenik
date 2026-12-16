@@ -1,6 +1,5 @@
-import { blockedWaste } from '../../shared/waste'
 import { useState } from 'react'
-import { batchLocations, type BatchPlan } from '../../shared/batches'
+import { availableBakery, type BatchPlan } from '../../shared/batches'
 import { outstanding } from '../../shared/replenishment'
 import { cancelReplenishment, getBatches } from '../api'
 import { usePermission } from '../StaffGate'
@@ -29,7 +28,7 @@ function useRequestActions({ plan, saved }: Props) {
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
   const requests = plan.replenishments ?? []
-  const limit = Math.max(0, batchLocations(plan).bakery - blockedWaste(plan, 'bakery') - requests.reduce((total, item) => total + outstanding(item), 0))
+  const limit = Math.max(0, availableBakery(plan) - requests.reduce((total, item) => total + outstanding(item), 0))
   async function reload() {
     try {
       const current = (await getBatches()).plans.find(item => item.number === plan.number)

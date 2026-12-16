@@ -1,5 +1,7 @@
 import { CloseEntry, SubmittedClose } from './CloseEntry'
 import { EarlierSubmissions, RecountNotice } from './CloseRecords'
+import { useStaff } from '../StaffGate'
+import { ShortagePanel } from './ShortagePanel'
 import { ClosePrompt } from './ClosePrompt'
 import { CloseSettings } from './CloseSettings'
 import { useCloseView, type CloseView } from './useCloseView'
@@ -22,6 +24,7 @@ function PeriodControls({ query, period, reload, day, setDay, history, busy }: C
 
 export function NightClose() {
   const view = useCloseView()
+  const admin = useStaff().user?.role === 'admin'
   const { query, data, error, prefs } = view
   return <main className="workspace-scroll"><div className="workspace-page workspace-stack night-close">
     <ClosePrompt {...view}/>
@@ -30,6 +33,8 @@ export function NightClose() {
     {error && <p className="workspace-error" role="alert">{error}</p>}
     {!data && !error && <p role="status">Loading close…</p>}
     {data && prefs.admin && !query.day && <CloseSettings {...view}/>}
+    {data && <ShortagePanel revision={view.revision} reports={data.shortages ?? []} admin={admin} request={view.shortage}
+      busy={view.busy} setBusy={view.setBusy} reload={view.reload}/>}
     {data?.recount && <RecountNotice data={data}/>}
     {data?.record && !data.recount ? <SubmittedClose key={data.record.input.id} {...view} data={{ ...data, record: data.record }}/>
       : data && <CloseEntry key={data.preview.version} {...view} data={data}/>}

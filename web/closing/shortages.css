@@ -1,0 +1,32 @@
+.shortage-panel { overflow-wrap: anywhere; }
+.shortage-panel:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.shortage-panel > header, .shortage-line, .shortage-summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+}
+.shortage-panel > header { margin-bottom: 6px; gap: 8px 12px; }
+.shortage-panel > header span, .shortage-count strong {
+  padding: 4px 10px; border-radius: 30px; color: var(--warning-ink); background: var(--warning-paper);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.shortage-panel article, .shortage-history {
+  border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px;
+}
+.shortage-panel article h3 { font-size: 17px; margin-bottom: 4px; }
+.shortage-panel article p { font-size: 14px; }
+.shortage-line > div:first-child, .shortage-summary > div:first-child { flex: 1 1 240px; min-width: 0; }
+.shortage-count { display: grid; justify-items: start; gap: 3px; min-width: 166px; font-variant-numeric: tabular-nums; }
+.shortage-count strong[data-state="found"] { background: var(--mint); color: var(--green); }
+.shortage-origin { margin-top: 4px; }
+.shortage-panel .workspace-error, .shortage-reason { margin-top: 10px; }
+.shortage-panel .secondary:disabled { color: var(--subtle); background: var(--paper); }
+.shortage-review, .shortage-reason { padding: 14px; border-radius: 10px; background: var(--paper); }
+.shortage-review { display: grid; gap: 12px; margin-top: 12px; }
+.shortage-panel .shortage-reason, .shortage-review > p:first-child { color: var(--ink); }
+.shortage-review textarea { resize: vertical; font-size: 16px; font-weight: 450; }
+
+@media (max-width: 660px) {
+  .shortage-actions, .shortage-count { width: 100%; }
+  .shortage-count { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .shortage-panel .workspace-fields { gap: 8px; }
+  .shortage-panel .workspace-fields button { flex: 1 1 auto; padding-inline: 12px; }
+}

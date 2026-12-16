@@ -15,7 +15,7 @@ The server owns stock and reservations. Each business action validates and saves
 
 Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
-## Current practice build through v0.1.41
+## Current practice build through v0.1.42
 
 The [practice audit](../18-progress/nuark-practice-audit.md) checks the sequence below against the original operating decisions. This build also protects the [original batch when a cashier edits a cart](../10-modules/18-pos/counter-prompts.md#pos-012--keep-an-earlier-pick-when-the-cart-changes).
 
@@ -77,9 +77,11 @@ A report sets aside the affected quantity so it cannot be sold or dispatched whi
 
 In v0.1.29, an admin sets the IST trading-day cutoff and selects a second signer under **Night close → Close settings**. A cashier opens **Night close** or asks AI “Open night close,” selects the trading day, enters physical counts for both locations and enters counted cash. Review shortages, overages and cash differences before submitting. The designated signer reviews the same snapshot from a separate account and selects **Sign off close**. Repeat submissions and signatures return the saved result.
 
-The expected counts include reserved, expired and pending-waste stock still on hand. Approved waste has already been deducted. In-transit quantity appears separately. The close leaves stock balances intact and records discrepancies for review. Cash uses paid counter sales within the selected trading day. For a previous trading day, the report combines that day’s cash with stock at the actual time of count. Staff can submit a close for the current or previous trading day and reopen any saved close by date. This release records cash only.
+The expected counts include reserved, expired and pending-waste stock still on hand. Approved waste has already been deducted. In-transit quantity appears separately. The close preserves the physical count and records discrepancies for review. Cash uses paid counter sales within the selected trading day. For a previous trading day, the report combines that day’s cash with stock at the actual time of count. Staff can submit a close for the current or previous trading day and reopen any saved close by date. This release records cash only.
 
 In v0.1.41 [late sales](../10-modules/32-shifts/late-sales.md) require a fresh count and second sign-off. The previous counts and signatures stay available for review. Use **Refresh** or “Recount night close” on the selected trading day.
+
+In v0.1.42 [stock shortages](../10-modules/32-shifts/stock-shortages.md) reduce availability at the affected location when the count is submitted. The first cart retains priority for the units still present. The owner or Executive Chef reviews missing quantities under **Night close** and records a reason for any recovery or confirmed loss. Each confirmed loss lowers the next expected count. Waste retains its own evidence and approval.
 
 ### Production readiness
 

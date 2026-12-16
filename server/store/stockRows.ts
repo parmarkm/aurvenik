@@ -2,10 +2,12 @@ import { sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { BatchAllocation, StockChange } from '../../shared/stock'
 
+export type StockClaim = { batch: number; quantity: number; position: number }
+
 export const stockOrders = pgTable('counter_stock_orders', {
   orderId: text('order_id').primaryKey(),
   state: text('state').$type<'open' | 'sold' | 'cancelled'>().notNull(),
-  change: jsonb('change').$type<StockChange>().notNull(),
+  change: jsonb('change').$type<StockChange & { claims?: StockClaim[] }>().notNull(),
   allocation: jsonb('allocation').$type<BatchAllocation[]>().notNull(),
 })
 

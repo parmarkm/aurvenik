@@ -1,5 +1,6 @@
 import { pairedShortage, shortageFields, type ProductionSchedule } from './productionSchedule'
-import type { WasteRecord } from './waste'
+import { unavailableShortage, type ShortageTotals } from './shortages'
+import { blockedWaste, type WasteRecord } from './waste'
 import type { Replenishment, ReplenishmentLink } from './replenishment'
 import { z } from 'zod'
 import { recipeEditSchema, type Recipe } from './recipes'
@@ -45,7 +46,24 @@ export function batchLocations(plan: Pick<BatchPlan, 'output' | 'dispatches' | '
   return { bakery: (plan.output?.quantity ?? 0) - received - transit, transit, received }
 }
 
+type StockSource = Pick<BatchPlan, 'output' | 'dispatches' | 'receipts' | 'waste' | 'shortages'>
+
+export function locationBalance(plan: StockSource, location: 'bakery' | 'outlet', committed: number) {
+  const { bakery, received } = batchLocations(plan)
+  const physical = location === 'bakery' ? bakery : received - committed
+  return physical - blockedWaste(plan, location) - unavailableShortage(plan.shortages, location)
+}
+
+export function availableBakery(plan: StockSource) {
+  return Math.max(0, locationBalance(plan, 'bakery', 0))
+}
+
+export function availableOutlet(plan: StockSource, committed: number) {
+  return Math.max(0, locationBalance(plan, 'outlet', committed))
+}
+
 export type BatchPlan = BatchInput & {
+  shortages?: ShortageTotals
   number: number
   name: string
   ingredients: Recipe['ingredients']

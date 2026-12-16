@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Printer } from 'lucide-react'
-import { batchLocations, type BatchPlan } from '../../shared/batches'
+import { availableBakery, batchLocations, type BatchPlan } from '../../shared/batches'
 import type { ProductStock } from '../../shared/stock'
 import { approvedWaste, type WasteLocation } from '../../shared/waste'
 import { IngredientCheck } from '../materials/IngredientCheck'
@@ -14,6 +14,7 @@ import { WasteDetails } from './WasteDetails'
 import { ReplenishmentDetails } from './Replenishments'
 import { PlanDetails } from './PlanDetails'
 import { planNumber } from './model'
+import { shortageLabels } from './shortageLabels'
 import './ticket.css'
 
 const sections = ['Transfers', 'Requests', 'Waste'] as const
@@ -49,10 +50,14 @@ function Production({ plan, target, saved }: Props) {
 
 function StockSummary({ plan, stock, today, saved }: Props) {
   const { bakery, transit, received } = batchLocations(plan)
+  const expected = bakery - approvedWaste(plan, 'bakery') - (plan.shortages?.bakery.missing ?? 0)
   const available = stock?.batches.find(batch => batch.number === plan.number)
   return <div className="batch-summary">
     <BatchOutputForm plan={plan} saved={saved}/>
-    <p>{bakery - approvedWaste(plan, 'bakery')} in bakery · {transit} in transit · {received} received at outlet</p>
+    <p>{expected}{plan.shortages?.bakery.pending ? ' expected' : ''} in bakery · {transit} in transit · {received} received at outlet</p>
+    {shortageLabels(plan.shortages).map(label => <p key={label} className="workspace-error">{label}</p>)}
+    {!!plan.shortages?.bakery.pending && plan.output && plan.output.expiry >= today &&
+      <strong>{availableBakery(plan)} available to send from bakery</strong>}
     {plan.output && plan.output.expiry < today ? <strong>Expired · blocked from sale</strong>
       : available && <strong>{available.outlet} available to sell at outlet</strong>}
   </div>

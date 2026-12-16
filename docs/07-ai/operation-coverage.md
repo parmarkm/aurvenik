@@ -31,6 +31,9 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
 | Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |
+| Night close → Stock shortages | Show stock shortages | Check the original count, location and any reservation conflict |
+| Night close → Mark found | Mark shortage #1 as found | Admin verifies the units located, enters a reason and confirms. Any remainder stays on hold. |
+| Night close → Confirm missing | Confirm shortage #1 as missing | Admin checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
 | Staff → Add account | Create cashier sam | An administrator supplies a password in the form and confirms |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |

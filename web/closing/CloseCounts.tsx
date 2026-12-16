@@ -15,6 +15,8 @@ export function CloseCounts({ stock, counts, change }: Props) {
         const count = counts[row.batch]?.[location]
         return <td key={location}>
           <span>Expected {row[location]}</span>
+          {!!row.shortages?.[location].pending && <span>{row.shortages[location].pending} on hold</span>}
+          {!!row.shortages?.[location].missing && <span>{row.shortages[location].missing} confirmed missing</span>}
           {change ? <input className="workspace-control" aria-label={location + ' count for batch ' + row.batch} type="number" min="0" max="1000000" step="1"
             required value={count ?? ''} onChange={event => change(row.batch, location, event.target.value === '' ? undefined : event.target.valueAsNumber)}/>
             : <span>Counted {count}</span>}

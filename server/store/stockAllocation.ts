@@ -1,7 +1,7 @@
 import type { OrderItem } from '../../shared/contracts'
 import { StockError, type BatchAllocation, type CounterStock } from '../../shared/stock'
 
-export type Availability = { number: number; productId: string; bakery: number; outlet: number; expiry: string }
+export type Availability = { number: number; productId: string; bakery: number; outlet: number; expiry: string; held?: boolean }
 
 export function summarizeStock(batches: Availability[]): CounterStock {
   const summary: CounterStock = Object.create(null)
@@ -27,6 +27,9 @@ function retain(item: OrderItem, candidates: Availability[], prior: BatchAllocat
     const quantity = Math.min(needed, line.quantity, batch?.outlet ?? 0)
     if (quantity > 0) result.push({ ...line, quantity })
     needed -= quantity
+  }
+  if (needed && previous.some(line => candidates.find(batch => batch.number === line.batch)?.held)) {
+    throw new StockError('A stock shortage affects this reservation. Ask the owner to review it in Night close.')
   }
   if (needed) throw new StockError('Reserved stock expired or is unavailable. Remove the affected item and scan it again.')
   return { result, newUnits: item.quantity - keep }
