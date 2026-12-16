@@ -8,6 +8,7 @@ test('close reconciles 10 produced, 5 sold, 3 in bakery and 2 at outlet', async 
   let now = new Date('2026-12-13T20:00:00Z') // 01:30 IST the following date
   const store = await openStore(undefined, () => now)
   try {
+    await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
     const { number } = await store.batches.save({
       productId: 'bread', operationId: randomUUID(), menuRevision: 0, recipeRevision: 1,
       quantity: 10, days: 7, manufactured: '2026-12-14',
@@ -19,7 +20,6 @@ test('close reconciles 10 produced, 5 sold, 3 in bakery and 2 at outlet', async 
     const items = [{ productId: 'bread', quantity: 5 }]
     await store.stock.reserve({ orderId: operationId, command: randomUUID(), items })
     const sale = await store.checkout({ operationId, service: 'Dine in', items })
-    await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
     const { preview } = await store.closing.view(false)
     expect(preview).toMatchObject({
       day: '2026-12-13', cash: sale.total, orders: 1,

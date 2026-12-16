@@ -1,3 +1,19 @@
+# v0.1.45 · Optional product barcodes and dated trading cutoffs
+
+**16 December 2026 · Development demo.** Stop the running counter, pull main, run `pnpm dev` and refresh the browser. If another app uses port 3000, use `PORT=3100 pnpm dev` in zsh and open the printed address. One server owns the data directory. Check **Workspaces** for v0.1.45.
+
+**Sell by name** — Under **Workspaces → Menu items**, leave **Barcode** blank, choose a stock rule and save. Clear a code on an existing active product without archiving it. [BC-003](../10-modules/14-barcodes/stock-rules.md) keeps optional codes unique, including archived items, and retains the product ID, lots, reservations and expiry checks. Older items without a rule still default to **Bakery batch**. Review those products before the shift.
+
+**Receipt trial** — Add Lime Soda at ₹50 with **Bought for resale**. It starts at zero. Select it by name in **Batches → Receive purchase** or ask “Receive 2 of item Lime Soda”. Review the lot and dates before confirmation. Retrying a lost response credited two units once. Selling both produced a ₹100 receipt and blocked another sale. The same checks passed with a supplied barcode.
+
+**Trading day** — [CLOSE-002](../10-modules/32-shifts/trading-cutoff.md) addresses priority 5 of the [shift audit](nuark-practice-audit.md). Before the first sale or submitted close, set the time immediately. Afterwards, saving a new cutoff leaves the current day intact and changes the end of the following day. Try “Set trading day cutoff to 02:00” or use **Night close → Close settings**. Review the scheduled date after saving.
+
+**Upgrade trial** — A disposable v0.1.44 database reproduced the audit case. After the upgrade, both 01:30 receipts appeared on 13 December. The original ₹120 signature was intact and the late ₹120 appeared for recount. The signed ₹240 correction, history and next day's ₹120 receipt survived restart. At midnight on 15 December, the new day opened at ₹0. Old releases lack complete settings history. Check any inconsistent older closes against the original receipts as described in the [decision](../17-decisions/004-trading-cutoffs.md).
+
+**Verification** — Build, 1,363 Vitest checks and 158 Playwright tests passed, including the three-account practice shift and original checkout. ESLint reported 22 length warnings and zero errors. Vite flagged the 619 kB main bundle before gzip. The local API was verified on port 3100. Prompt checks used offline shortcuts and simulated model responses. The live LAN model, physical scanner, camera and printer remain untested.
+
+**Recommended next trial** — Interrupt a counter holding the last outlet unit. Verify how staff identify and resume the original cart. Agree who can cancel an abandoned reservation while protecting the customer's claim. Keep the current business records authoritative during practice.
+
 # v0.1.44 · Account for goods expiring in transit
 
 **16 December 2026 · Development demo.** [TRANSFER-001](../10-modules/12-batches/expired-transfers.md) addresses priority 4 of the [shift audit](nuark-practice-audit.md#exceptions-that-block-live-use). Start `pnpm dev`, refresh open tabs and check the version under **Workspaces**. Use sample data. An existing expired dispatch can be reconciled without replacing the batch or changing its dates.

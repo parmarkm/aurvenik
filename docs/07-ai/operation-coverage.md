@@ -33,6 +33,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Batches → Waste awaiting review | Approve waste report #1 for batch 1 | An administrator reviews the photo and decides |
 | Night close → Trading period | Show previous night close | Check the period before editing counts |
 | Night close → Counts and cash | Set outlet count for batch 1 to 2 | Complete the physical count and cash, then submit |
+| Night close → Close settings | Set trading day cutoff to 02:00 | Admin reviews the time, saves and checks the [effective date](../10-modules/32-shifts/trading-cutoff.md) |
 | Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
 | Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |

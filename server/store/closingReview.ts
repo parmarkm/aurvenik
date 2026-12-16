@@ -3,7 +3,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { ClosingPreview, ClosingRecord, ClosingSettings } from '../../shared/closing'
 import type { SalesSummary } from '../../shared/contracts'
 import { closingStock } from './closingStock'
-import { tradingWindow } from './tradingDay'
+import { dayWindow, type tradingWindow } from './tradingDay'
 
 type Read = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
@@ -11,13 +11,17 @@ export type ReadSales = (tx: Read, window: Window) => Promise<SalesSummary>
 
 export async function previewClose(tx: Read, window: Window, settings: ClosingSettings, report: SalesSummary) {
   const stock = await closingStock(tx, window, new Set(report.sales.map(sale => sale.operationId)))
-  const data = { day: window.day, ...settings, stock, cash: report.total, orders: report.count }
+  const { day, cutoff, endCutoff } = window
+  const data = {
+    day, cutoff, ...(endCutoff && { endCutoff }), secondSigner: settings.secondSigner,
+    stock, cash: report.total, orders: report.count,
+  }
   return { ...data, version: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
 
 // A close always covers its original IST interval, even after midnight or a settings edit.
-function savedWindow({ day, cutoff }: ClosingPreview) {
-  return tradingWindow(new Date(day + 'T' + cutoff + ':00+05:30'), cutoff)
+function savedWindow({ day, cutoff, endCutoff }: ClosingPreview) {
+  return dayWindow(day, cutoff, endCutoff)
 }
 
 export async function changedSales(tx: Read, preview: ClosingPreview, sales: ReadSales) {
@@ -37,7 +41,6 @@ export async function reviewClose(tx: Read, record: ClosingRecord, settings: Clo
   const change = await changedSales(tx, record.preview, sales)
   if (!change) return {}
   const { report, window } = change
-  const rules = { cutoff: record.preview.cutoff, secondSigner: settings.secondSigner }
-  const recount = await previewClose(tx, window, rules, report)
+  const recount = await previewClose(tx, window, settings, report)
   return { recount, lateSales: additions(report, record.preview.orders) }
 }

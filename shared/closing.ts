@@ -32,6 +32,7 @@ export type ClosingStock = {
   outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
 }
 export type ClosingPreview = {
+  endCutoff?: string
   day: string; cutoff: string; secondSigner: string; version: string; cash: number; orders: number; stock: ClosingStock[]
 }
 export type ClosingSale = { number: number; createdAt: string; total: number }
@@ -41,6 +42,7 @@ export type ClosingRecord = {
   signature?: { by: string; at: string }
 }
 export type ClosingView = {
+  cutoffEffectiveDay?: string
   shortages?: ShortageReport[]
   settings: ClosingSettings; preview: ClosingPreview; record?: ClosingRecord; accounts: string[]
   recount?: ClosingPreview; lateSales?: ClosingSale[]; history?: ClosingRecord[]

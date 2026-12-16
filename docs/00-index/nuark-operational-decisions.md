@@ -65,7 +65,7 @@ When a revised batch ready time falls after a promised pickup, flag the affected
 
 ## Configurable operating settings
 
-- Configure how the trading day is defined and its cutoff. Use the configured trading day consistently for sales, reporting and reconciliation.
+- Configure how the trading day is defined and its cutoff. Use the configured trading day consistently for sales, reporting and reconciliation. The [practice rule](../17-decisions/004-trading-cutoffs.md) schedules future changes once sales or submissions exist.
 - Configure who can provide the required second sign-off at closing. The barista submits the count and a second authorized person signs off.
 - Configure when the advance is due and when the remaining balance is due. Staff see the applicable terms when taking the order.
 

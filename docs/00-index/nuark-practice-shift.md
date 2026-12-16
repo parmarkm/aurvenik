@@ -2,7 +2,7 @@
 
 The first trial follows one bakery batch through production, outlet receiving, sales, waste if needed, and night close. Use practice stock and payments. See the [agreed operating rules](nuark-operational-decisions.md) and [questionnaire](nuark-questionnaire.md).
 
-Use a fresh `pnpm dev` database for these counts. Check the [stock rule and barcode](../10-modules/14-barcodes/stock-rules.md) before starting. The `pnpm dev:demo` coffee exercise already includes 12 loaves.
+Use a fresh `pnpm dev` database for these counts. Check the [stock rule and optional barcode](../10-modules/14-barcodes/stock-rules.md) before starting. The `pnpm dev:demo` coffee exercise already includes 12 loaves.
 
 The table describes the target workflow. The [v0.1.40 shift audit](../18-progress/nuark-practice-audit.md) records exactly which parts ran, the observed balances and the unresolved exceptions. After the normal shift, try the [v0.1.41 late-sale exercise](../10-modules/32-shifts/late-sales.md) and the [v0.1.42 short-count exercise](../10-modules/32-shifts/stock-shortages.md) separately. This build handles cash. UPI, card, advances and refunds are pending.
 
@@ -19,7 +19,7 @@ The baseline reconciles as **10 produced = 5 sold + 2 at the outlet + 3 in the b
 
 The build order follows the handoffs above. Production and inventory supply the outlet stock that checkout needs. Sales, movements and waste then feed closing and the live MIS. Customer orders and campaigns can add demand context as those workflows are introduced.
 
-Use settings for the trial trading day, cutoff and second signer. If the trial includes a pre-order, use settings to specify when the advance and balance are due. Check that sales and reconciliation use the configured cutoff and closing requires the configured second signer.
+Set the trial trading-day cutoff and second signer before taking the first payment. Try the [cutoff change](../10-modules/32-shifts/trading-cutoff.md) separately after sign-off. If the trial includes a pre-order, use settings to specify when the advance and balance are due. Check that sales and reconciliation use the configured cutoff and closing requires the configured second signer.
 
 See the [Production to POS build brief](production-pos-build.md) for the implementation sequence and acceptance checks.
 

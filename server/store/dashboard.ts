@@ -6,7 +6,7 @@ import { outstanding } from '../../shared/replenishment'
 import { readInventory } from './inventory'
 import { batchBalances } from './shortageRows'
 import { plans } from './batches'
-import { readClosingSettings } from './closing'
+import { tradingSchedule } from './closingSettings'
 import { batchUsage, hadActivity, stockRow } from './closingStock'
 import { availableBatch } from './stock'
 import { tradingWindow } from './tradingDay'
@@ -61,8 +61,8 @@ export function dashboardStore(db: PgliteDatabase, clock: () => Date, readSales:
   return {
     read: (includeSales: boolean, includeMaterials = false): Promise<DashboardData> => db.transaction(async tx => {
       const now = clock()
-      const { cutoff } = await readClosingSettings(tx)
-      const window = tradingWindow(now, cutoff)
+      const { current: window } = await tradingSchedule(tx, now)
+      const cutoff = window.endCutoff ?? window.cutoff
       // Expiry follows the outlet calendar even before the trading day rolls over.
       const today = tradingWindow(now, '00:00').day
       const report = await readSales(tx, window)

@@ -13,9 +13,10 @@ import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
-import { closingStore, createClosing, createClosingRecords, readClosingSettings } from './closing'
+import { closingStore, createClosing, createClosingRecords } from './closing'
 import { createClosingHistory } from './closingHistory'
-import { tradingWindow } from './tradingDay'
+import type { tradingWindow } from './tradingDay'
+import { initializeCutoffs, tradingSchedule } from './closingSettings'
 import { batchStore, createBatches } from './batches'
 import { settleStock, stockStore } from './stock'
 import { createWaste, wasteStore } from './waste'
@@ -138,6 +139,7 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
   await db.execute(createClosingHistory)
+  await initializeCutoffs(db)
   await db.execute(createSettings)
   await createMenu(db)
   await createHolds(db)
@@ -177,7 +179,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     checkout: (input: Checkout) => checkout(db, input, clock),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, readSales),
-    today: () => db.transaction(async tx => readSales(tx, tradingWindow(clock(), (await readClosingSettings(tx)).cutoff))),
+    today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),
     close: () => client.close(),
   }
 }

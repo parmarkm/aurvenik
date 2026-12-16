@@ -1,13 +1,27 @@
 const ist = 330 * 60_000
-const day = 86_400_000
+const dayLength = 86_400_000
 
-export function tradingWindow(now: Date, cutoff: string, previous = false) {
-  const [hours, minutes] = cutoff.split(':').map(Number)
-  const offset = ist - (hours * 60 + minutes) * 60_000
-  const start = Math.floor((now.getTime() + offset) / day) * day - (previous ? day : 0)
+export function shiftDay(day: string, offset: number) {
+  return new Date(Date.parse(day) + offset * dayLength).toISOString().slice(0, 10)
+}
+
+function boundary(day: string, cutoff: string) {
+  return new Date(day + 'T' + cutoff + ':00+05:30').toISOString()
+}
+
+export function dayWindow(day: string, cutoff: string, endCutoff = cutoff) {
   return {
-    day: new Date(start).toISOString().slice(0, 10),
-    start: new Date(start - offset).toISOString(),
-    end: new Date(start - offset + day).toISOString(),
+    day, cutoff, ...(endCutoff !== cutoff && { endCutoff }),
+    start: boundary(day, cutoff),
+    end: boundary(shiftDay(day, 1), endCutoff),
   }
+}
+
+// Resolve each end independently. A change of cutoff can shorten or lengthen one trading day.
+export function tradingWindow(now: Date, rule: string | ((date: string) => string), previous = false) {
+  const cutoff = typeof rule === 'string' ? () => rule : rule
+  const date = new Date(now.getTime() + ist).toISOString().slice(0, 10)
+  const before = now.toISOString() < boundary(date, cutoff(date))
+  const day = shiftDay(date, (before ? -1 : 0) - (previous ? 1 : 0))
+  return dayWindow(day, cutoff(day), cutoff(shiftDay(day, 1)))
 }

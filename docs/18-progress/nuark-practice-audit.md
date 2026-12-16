@@ -4,7 +4,7 @@
 
 This review checks the [questionnaire](../00-index/nuark-questionnaire.md), [follow-up decisions](../00-index/nuark-operational-decisions.md), [practice shift](../00-index/nuark-practice-shift.md) and [architecture](../TECHNOLOGY-ARCHITECTURE.md). Earlier descriptions of planned features are requirements. The evidence here distinguishes the working slice from the remaining work.
 
-**Follow-up** — [Late-sale reconciliation](../10-modules/32-shifts/late-sales.md) in v0.1.41 addresses priority 1. [Stock shortage review](../10-modules/32-shifts/stock-shortages.md) in v0.1.42 addresses priority 2. [Barcodes and stock rules](../10-modules/14-barcodes/stock-rules.md) in v0.1.43 address priority 3. [Expired transfer handling](../10-modules/12-batches/expired-transfers.md) in v0.1.44 addresses priority 4. The observations in this audit describe the v0.1.40 baseline. Priority 5 remains open.
+**Follow-up** — [Late-sale reconciliation](../10-modules/32-shifts/late-sales.md) in v0.1.41 addresses priority 1. [Stock shortage review](../10-modules/32-shifts/stock-shortages.md) in v0.1.42 addresses priority 2. [Barcodes and stock rules](../10-modules/14-barcodes/stock-rules.md) in v0.1.43 address priority 3. [Expired transfer handling](../10-modules/12-batches/expired-transfers.md) in v0.1.44 addresses priority 4. [Dated trading cutoffs](../10-modules/32-shifts/trading-cutoff.md) in v0.1.45 address priority 5. The owner also revised priority 3. A [product barcode is optional](../17-decisions/002-finished-stock.md) and received stock is still required for stocked products. The observations below describe the v0.1.40 baseline.
 
 ## What the team could do
 

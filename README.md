@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.44 counter demo
+# Aurvenik · v0.1.45 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -126,6 +126,8 @@ Use a fresh `pnpm dev` database for these exact balances. The separate demo alre
 6. **Night close** — In the local demo you can preview counts and cash differences. For sign-off, an admin chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
 
 To try a [missing unit](docs/10-modules/32-shifts/stock-shortages.md), skip step 5 and count 1 at the outlet against 2 expected. **Submit for second sign-off** puts 1 on hold immediately. As owner or Executive Chef with an admin account, open **Night close → Stock shortages** or ask “Show stock shortages”. Choose **Mark found** or **Confirm missing**, enter a reason and confirm. Any units still missing stay unavailable across shifts.
+
+**Changing closing time** — An admin can open **Night close → Close settings** or ask “Set trading day cutoff to 02:00”. Review and save. Until the first sale or submitted close the time applies immediately. After that, the current trading day keeps its original boundaries and the [new cutoff](docs/10-modules/32-shifts/trading-cutoff.md) applies at the end of the next trading day. Check the scheduled date in settings. Expiry still follows midnight IST.
 
 If another sale arrives after submission or sign-off, open **Night close → Refresh** or ask “Recount night close”. Review the additional receipts, enter fresh cash and stock counts and choose **Submit recount**. The second signer reviews and signs again. **Earlier submissions** retains the original counts and any earlier signatures.
 
