@@ -3,7 +3,8 @@ import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { availableBakery, availableOutlet } from '../../shared/batches'
 import { batchBalances } from './shortageRows'
-import type { Checkout, OrderItem } from '../../shared/contracts'
+import { byProduct, checkCartEdit, checkCartVersion, staleCart } from './cartChecks'
+import type { Checkout } from '../../shared/contracts'
 import type { Held } from '../../shared/holds'
 import { requiresStock, type MenuData } from '../../shared/products'
 import { StockError, type BatchAllocation, type StockChange } from '../../shared/stock'
@@ -45,14 +46,12 @@ async function existing(tx: Pick<Transaction, 'select'>, id: string) {
   return record
 }
 
-function byProduct(items: OrderItem[]) {
-  return Object.fromEntries(items.map(({ productId, quantity }) => [productId, quantity]))
-}
-
-export async function checkStock(tx: Transaction, orderId: string, items: OrderItem[], day: string, menu: MenuData) {
+export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string) {
+  const { operationId: orderId, items } = order
+  const prior = await existing(tx, orderId)
+  checkCartVersion(prior, order, actor)
   const { batches } = await availability(tx, day, orderId)
   const wanted = byProduct(stockItems(items, batches, menu.products))
-  const prior = await existing(tx, orderId)
   const reserved: Record<string, number> = Object.create(null)
   for (const line of prior?.allocation ?? []) {
     const batch = batches.find(item => item.number === line.batch)
@@ -68,8 +67,8 @@ export async function checkStock(tx: Transaction, orderId: string, items: OrderI
   return prior
 }
 
-export async function settleStock(tx: Transaction, order: Checkout, day: string, menu: MenuData) {
-  const prior = await checkStock(tx, order.operationId, order.items, day, menu)
+export async function settleStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string) {
+  const prior = await checkStock(tx, order, day, menu, actor)
   if (prior) await tx.update(stockOrders).set({ state: 'sold' }).where(eq(stockOrders.orderId, order.operationId))
   return prior?.allocation
 }
@@ -79,14 +78,15 @@ export async function cancelStock(tx: Pick<Transaction, 'update'>, orderId: stri
 }
 
 function sameChange(a: StockChange, b: StockChange) {
-  return a.previous === b.previous && a.scan === b.scan && isDeepStrictEqual(byProduct(a.items), byProduct(b.items))
+  return a.service === b.service && a.previous === b.previous && a.scan === b.scan && isDeepStrictEqual(byProduct(a.items), byProduct(b.items))
 }
 
 async function saveReservation(
   tx: Transaction, input: StockChange, prior: Prior, allocation: BatchAllocation[], next: number,
+  stamp?: { owner: string; updatedAt: string },
 ) {
   const claims = reserveClaims(prior, allocation, next)
-  const value = { change: { ...input, claims }, allocation }
+  const value = { change: { ...input, ...stamp, claims }, allocation }
   await tx.insert(stockOrders).values({ orderId: input.orderId, state: 'open', ...value })
     .onConflictDoUpdate({ target: stockOrders.orderId, set: value })
   return { command: input.command, allocation }
@@ -114,9 +114,11 @@ export async function reserveHeldStock(tx: Transaction, held: Held, command: str
   await saveReservation(tx, input, prior, allocation, next)
 }
 
-async function reserve(tx: Transaction, input: StockChange, day: string, sold: Closed) {
+async function reserve(tx: Transaction, input: StockChange, day: string, sold: Closed, actor: string, now: Date) {
   const prior = await existing(tx, input.orderId)
+  checkCartEdit(prior, input, actor)
   if (await find(tx, input.orderId) || await sold(tx, input.orderId) || (prior && prior.state !== 'open')) {
+    if (input.service) throw staleCart()
     throw new StockError('This order is already held or closed.')
   }
   if (prior?.change.command === input.command) {
@@ -127,15 +129,15 @@ async function reserve(tx: Transaction, input: StockChange, day: string, sold: C
   const { batches, next } = await availability(tx, day, input.orderId)
   const tracked = stockItems(input.items, batches, (await readMenu(tx)).products)
   const allocation = allocate(tracked, batches, prior?.allocation ?? [], input.scan)
-  return saveReservation(tx, input, prior, allocation, next)
+  return saveReservation(tx, input, prior, allocation, next, { owner: actor, updatedAt: now.toISOString() })
 }
 
-export function stockStore(db: PgliteDatabase, day: () => string, sold: Closed) {
+export function stockStore(db: PgliteDatabase, day: () => string, sold: Closed, clock = () => new Date()) {
   return {
     read: () => db.transaction(async tx => {
       const { products } = await readMenu(tx)
       return summarizeStock((await availability(tx, day())).batches, products)
     }),
-    reserve: (input: StockChange) => db.transaction(tx => reserve(tx, input, day(), sold)),
+    reserve: (input: StockChange, actor = 'local-demo') => db.transaction(tx => reserve(tx, input, day(), sold, actor, clock())),
   }
 }

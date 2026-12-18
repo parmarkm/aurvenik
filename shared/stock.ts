@@ -4,6 +4,7 @@ import { checkoutSchema } from './contracts'
 export const stockChangeSchema = z.strictObject({
   orderId: z.uuid(),
   command: z.uuid(),
+  service: checkoutSchema.shape.service.optional(),
   previous: z.uuid().optional(),
   items: z.array(checkoutSchema.shape.items.element).max(100)
     .refine(items => new Set(items.map(item => item.productId)).size === items.length),

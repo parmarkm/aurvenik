@@ -6,6 +6,7 @@ import type { MenuData } from '../../shared/products'
 import { checkClaim, claims, cleared } from './holdClaims'
 import { find, holds, type Terminal } from './holdRows'
 import { kitchenTicket, ticketLines } from './holdTickets'
+import { staleCart } from './cartChecks'
 import { cancelStock, checkStock } from './stock'
 import { readMenu } from './products'
 
@@ -49,7 +50,7 @@ function checkedLines(input: HoldInput, menu: MenuData) {
   return lines
 }
 
-async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
+async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   const parsed = holdInputSchema.safeParse(input)
   if (!parsed.success) throw new HoldError('Check the order name, items and quantities.', 400)
   const data = parsed.data
@@ -59,13 +60,14 @@ async function hold(db: PgliteDatabase, input: HoldInput, clock: Clock, sold: Sa
   // One serialized PGlite transaction checks both the sales and hold ledgers.
   return db.transaction(async tx => {
     const prior = await find(tx, operationId)
+    if (prior && prior.held?.cartCommand !== data.cartCommand) throw staleCart()
     if (prior) return replay(prior, key)
     if (await sold(tx, operationId)) throw closed('completed')
     const [duplicate] = await tx.select().from(holds).where(eq(holds.activeLabel, activeLabel))
     if (duplicate) throw new HoldError('Another order is using that name. Choose a different name.', 409)
     const menu = await readMenu(tx)
     const lines = checkedLines(data, menu)
-    if (day) await checkStock(tx, operationId, data.items, day(clock()), menu)
+    if (day) await checkStock(tx, data, day(clock()), menu, actor)
     const held: Held = { ...data, createdAt: clock().toISOString() }
     await tx.insert(holds).values({
       operationId, fingerprint: key, state: 'active', activeLabel, held, ticketLines: lines,
@@ -85,6 +87,7 @@ async function closeHold(tx: Transaction, operationId: string, state: Terminal, 
   }
   if (prior.state === 'discarded' && state === 'discarded') return
   if (prior.state !== 'active') throw closed(prior.state)
+  if (state === 'completed' && prior.held?.cartCommand && !claimId) throw staleCart()
   checkClaim(prior, now, claimId)
   await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
     .where(eq(holds.operationId, operationId))
@@ -118,7 +121,7 @@ export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, da
   return {
     list: () => list(db),
     ticket: (operationId: string) => ticket(db, operationId),
-    hold: (input: HoldInput) => hold(db, input, clock, sold, day),
+    hold: (input: HoldInput, actor = 'local-demo') => hold(db, input, actor, clock, sold, day),
     discard: (operationId: string) => discard(db, operationId, clock, !!day),
     ...claims(db, clock, day),
   }

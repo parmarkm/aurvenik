@@ -1,3 +1,13 @@
+# v0.1.46 · Interrupted orders
+
+**18 December 2026 · Operational foundation, milestone 1 of 5.** Start `pnpm dev` and check the version under **Workspaces**. [Open carts](../10-modules/18-pos/cart-recovery.md) sits under **Held orders**. With staff enabled, a cashier sees their own open carts, and an admin sees all. Check any cash already collected before recovery or release. Existing named holds retain their own payment claim process.
+
+**Trial** — Two browser sessions checked a takeaway coffee and the last outlet loaf. Manual and offline prompt recovery preserved both lines and the original batch. Retrying after a lost response gave one ₹180 sale. Admin release restored the unit and produced no receipt. The stale terminal could neither edit nor charge. Recovery starts at the last server-confirmed change. An old unowned reservation needs admin review.
+
+**Verification** — Build, focused Vitest checks and 26 browser scenarios passed. The original counter sale, holds, checkout retries and two-terminal stock competition remain covered. Hardware and real LAN inference are outside this simulated run.
+
+**Release sequence** — The next checkpoints add an operator activity log, complete production and batch labelling, then reconcile individual and bulk transfers. One three-account trial across all features will close the phase in v0.1.50.
+
 # v0.1.45 · Optional product barcodes and dated trading cutoffs
 
 **16 December 2026 · Development demo.** Stop the running counter, pull main, run `pnpm dev` and refresh the browser. If another app uses port 3000, use `PORT=3100 pnpm dev` in zsh and open the printed address. One server owns the data directory. Check **Workspaces** for v0.1.45.

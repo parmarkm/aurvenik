@@ -1,3 +1,5 @@
+import { CartError } from '../shared/carts'
+import { registerCarts } from './carts'
 import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
@@ -25,7 +27,7 @@ import { createCredentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import { registerLogos } from './logos'
 import { registerSettings } from './settings'
-import { registerStaff, type StaffOptions } from './staff'
+import { registerStaff, staffActor, type StaffOptions } from './staff'
 import type { openStore } from './store'
 
 type FullStore = Awaited<ReturnType<typeof openStore>>
@@ -58,7 +60,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
-    if (error instanceof DirectoryError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof DirectoryError || error instanceof CartError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof RecipeError || error instanceof BatchError || error instanceof ClosingError || error instanceof MaterialError) return reply.code(error.statusCode).send({ message: error.message })
@@ -75,7 +77,7 @@ function registerStock(app: FastifyInstance, { stock }: Store) {
   app.put('/api/stock/reservation', async request => {
     const input = stockChangeSchema.safeParse(request.body)
     if (!input.success) throw new StockError('Check the reservation and quantities.')
-    return stock.reserve(input.data)
+    return stock.reserve(input.data, staffActor(request))
   })
 }
 
@@ -83,20 +85,20 @@ function registerCounter(app: FastifyInstance, store: Store) {
   app.get('/api/menu', async () => {
     const menu = await store.menu.read()
     const stock = await store.stock?.read()
-    return stock ? { ...menu, stock } : menu
+    return stock ? { ...menu, stock, ...(store.carts && { cartRecovery: true }) } : menu
   })
   app.put('/api/menu', async (request, reply) => {
     const input = menuEditSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     const menu = await store.menu.save(input.data)
     const stock = await store.stock?.read()
-    return stock ? { ...menu, stock } : menu
+    return stock ? { ...menu, stock, ...(store.carts && { cartRecovery: true }) } : menu
   })
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
     const input = checkoutSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
-    return store.checkout(input.data)
+    return store.checkout(input.data, staffActor(request))
   })
 }
 
@@ -108,6 +110,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
+  if (store.carts) registerCarts(app, store.carts)
   registerStock(app, store)
   registerCounter(app, store)
   registerHolds(app, store.holds)

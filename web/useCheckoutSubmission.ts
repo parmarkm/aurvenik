@@ -24,7 +24,7 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
     } catch (err) {
       if (err instanceof ApiError && [400, 409, 412, 422].includes(err.status)) {
         sessionStorage.removeItem(storage)
-        if (err.status === 422) explain(err.message)
+        if (err.status === 422 || err.status === 409) explain(err.message)
         setPayment(err.status === 422 ? 'stock-rejected' : err.status === 412 && !order.claimId ? 'stale' : 'rejected')
       } else setPayment('retry')
     } finally {

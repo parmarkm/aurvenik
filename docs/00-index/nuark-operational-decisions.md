@@ -25,7 +25,7 @@ Produce 10, receive 7 upstairs and sell 5. Before any other activity, closing sh
 
 ## Batch sales and permissions
 
-Individual-unit or bulk tracking applies to the bakery-to-outlet transfer. On receipt, POS uses the shared barcode and quantity balance for each batch. Each scan adds one unit and reserves it immediately for that cart or bill. A completed sale deducts one unit per scan from the batch. The first order to reserve two available outlet units gets both. A later order can still see three in the bakery and request replenishment.
+Individual-unit or bulk tracking applies to the bakery-to-outlet transfer. On receipt, POS uses the shared barcode and quantity balance for each batch. Each scan adds one unit and reserves it immediately for that cart or bill. A completed sale deducts one unit per scan from the batch. The first order to reserve two available outlet units gets both. [Cart recovery](../10-modules/18-pos/cart-recovery.md) preserves that priority. No automatic expiry applies to carts. A signed-in admin can release an abandoned reservation with a recorded reason. Product expiry always applies. A later order can still see three in the bakery and request replenishment.
 
 If two batches of ten each send eight each, the cashier can see both complete batch records. The outlet starts with eight available per batch and the bakery has two remaining per batch.
 

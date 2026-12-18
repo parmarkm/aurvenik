@@ -1,3 +1,5 @@
+import { cartStore, createCartActions } from './carts'
+import { staleCart } from './cartChecks'
 import { purchaseStore } from './purchases'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
@@ -52,14 +54,15 @@ const createSales = sql`
 
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items, claimId }: Checkout): string {
+function fingerprint({ service, items, claimId, cartCommand }: Checkout): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
     .sort(([a], [b]) => a.localeCompare(b, 'en'))
   // Preserve the fingerprint of earlier payments with no reservation.
   const payload = claimId === undefined ? [service, cart] : [service, cart, claimId]
-  return createHash('sha256').update(JSON.stringify(payload)).digest('hex')
+  const target = cartCommand ? [...payload, { cartCommand }] : payload
+  return createHash('sha256').update(JSON.stringify(target)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -96,20 +99,21 @@ async function saleExists(tx: Pick<PgliteDatabase, 'select'>, operationId: strin
   return Boolean(row)
 }
 
-function checkout(db: PgliteDatabase, input: Checkout, clock: Clock): Promise<Sale> {
+function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input)
   // PGlite serializes transactions on its single connection. Replay the snapshot
   // before looking at today's prices, even when a product is no longer sold.
   return db.transaction(async (tx) => {
     const [prior] = await tx.select().from(sales).where(eq(sales.operationId, operationId))
+    if (prior && input.cartCommand && prior.fingerprint !== key) throw staleCart()
     if (prior) return replay(prior, key)
 
     const now = clock()
     await completeHold(tx, operationId, now, input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
-    const batches = await settleStock(tx, input, calendar.format(now), menu)
+    const batches = await settleStock(tx, input, calendar.format(now), menu, actor)
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
@@ -146,6 +150,7 @@ async function initialize(db: PgliteDatabase) {
   await createRecipes(db)
   await db.execute(createBatches)
   await db.execute(createStock)
+  await db.execute(createCartActions)
   await initializeShortages(db)
   await db.execute(createWaste)
   await db.execute(createLogos)
@@ -175,8 +180,9 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     waste: wasteStore(db, clock),
     replenishments: replenishmentStore(db, calendar, clock),
     purchases: purchaseStore(db, clock),
-    stock: stockStore(db, () => calendar.format(clock()), saleExists),
-    checkout: (input: Checkout) => checkout(db, input, clock),
+    carts: cartStore(db, clock),
+    stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
+    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, readSales),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),

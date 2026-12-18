@@ -1,3 +1,4 @@
+import { OpenCarts } from './OpenCarts'
 import { useState } from 'react'
 import { pendingHold } from './pending'
 import { useComposer } from '../PromptRoute'
@@ -76,6 +77,10 @@ function Inbox({ order, holds, enabled }: Control & Props) {
     {prompt.error && <p role="alert">{prompt.error}</p>}
     {canHold && <Holding order={order} holds={holds}/>}
     {order.unavailable && <p>Remove archived items before holding this order.</p>}
+    {order.menu.data.cartRecovery && <button className="secondary" type="button" onClick={() => {
+      prompt.change('')
+      prompt.openCarts({ action: 'list' })
+    }}>Open carts</button>}
     <h3>Saved orders ({entries.length})</h3>
     {!!entries.length && !canResume && <p>Finish or put aside the current order before resuming another.</p>}
     {!entries.length && <p>Hold an unpaid order to serve another customer and return to it later.</p>}
@@ -100,10 +105,16 @@ function RetryHold({ holds }: { holds: Holds }) {
 
 export function HeldManager({ order, enabled, close }: Props & { close: () => void }) {
   const holds = useHolds(order, close)
+  const [cartBusy, setCartBusy] = useState(false)
+  const { carts, openCarts } = holds.prompt
   if (holds.pending) return <RetryHold holds={holds}/>
   if (holds.selected?.action === 'ticket') {
     return <KitchenPreview operationId={holds.selected.held.operationId} close={close}/>
   }
+  if (carts) return <Modal title="Held orders" close={cartBusy ? undefined : close}>
+    <button className="secondary" disabled={cartBusy} onClick={() => openCarts(undefined)}>Back to held orders</button>
+    <OpenCarts key={carts.action + ':' + carts.code} order={order} close={close} request={carts} onBusy={setCartBusy}/>
+  </Modal>
   return <Modal title="Held orders" close={holds.busy ? undefined : close}>
     {holds.selected ? <Review holds={holds} order={order}/> :
       <Inbox order={order} holds={holds} enabled={enabled}/>}

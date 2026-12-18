@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.45 counter demo
+# Aurvenik · v0.1.46 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -73,6 +73,8 @@ Once the AI API is enabled, select **Order with AI** next to the menu search. Tr
 Open **Held orders**, enter a label or ask “Hold this order as Table 4”, then choose **Hold order**. Serve the next customer. Back at an empty basket, select the saved entry or ask “Resume Table 4” and confirm. Review current prices before charging. **Put back** retains the original hold and drops local edits after confirmation. See [held order checks](docs/10-modules/19-orders/held-orders.md) for retries and discard.
 
 **Charge** reserves a resumed order while you confirm cash. If you see **Payment unavailable**, check the original window and any cash already received before trying again.
+
+**Recover after an interruption** — From an empty order, choose **Held orders → Open carts** or ask “Show open carts”. Review the operator, service and items before moving a cart here. A signed-in admin can release an abandoned cart after checking for a waiting customer and recording a reason. See [cart recovery](docs/10-modules/18-pos/cart-recovery.md).
 
 If the reply to **Hold order** is lost, choose **Retry hold** before serving the next customer. A reload in the same tab keeps the approved request. If you close the tab, check **Held orders** and **Sales** before entering the order again.
 

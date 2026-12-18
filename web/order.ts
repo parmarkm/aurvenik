@@ -1,15 +1,15 @@
 import { forgetStockCart, reservedCart, useStockReservation } from './useStockReservation'
-import { pendingCashKey, useCheckoutSubmission, type Payment } from './useCheckoutSubmission'
-import { useEffect, useState } from 'react'
-import { checkoutSchema, type Checkout, type OrderItem, type Sale } from '../shared/contracts'
+import { pendingCashKey, type Payment } from './useCheckoutSubmission'
+import { usePayment } from './usePayment'
+import type { RecoverableCart } from '../shared/carts'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { checkoutSchema, type Checkout, type OrderItem } from '../shared/contracts'
 import { setQuantity, type Basket } from '../shared/basket'
 import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
-import { useClaim } from './holds/useClaim'
 import { heldDraft } from './holds/pending'
 import { newId } from './operation'
-import { ApiError, getHolds, getMenu } from './api'
 import { sum } from './format'
 
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
@@ -32,53 +32,19 @@ function orderedLine(item: OrderItem, products: MenuProduct[]) {
   return { ...item, name, price, active }
 }
 
-function confirmPrice(
-  order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>,
-  explain: (message: string) => void, resumed?: Held,
+function useBasketDefaults(
+  defaultService: Checkout['service'], revision: number, payment: Payment,
+  setOrder: Dispatch<SetStateAction<Checkout>>,
 ) {
-  return async () => {
-    change('checking')
-    try {
-      if (resumed && !(await getHolds()).some(item => item.operationId === resumed.operationId)) {
-        return change('rejected')
-      }
-      const menu = await getMenu()
-      if (menu.revision !== order.menuRevision) return change('stale')
-      if (resumed && !await acquire()) return change('unavailable')
-      change('confirm')
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
-        explain(error.message)
-        return change('stock-rejected')
-      }
-      change('stale')
-    }
-  }
-}
-
-function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
-  const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
-  const [receipt, setReceipt] = useState<Sale | null>(null)
-  const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
-  const { pay: submit, stockIssue, explain } = useCheckoutSubmission(claim.payload, setPayment, paid => {
-    claim.clear()
-    setReceipt(paid)
-    reset()
-    setPayment('editing')
-  })
-
-  function pay() {
-    if (payment === 'retry' || (payment === 'confirm' && claim.ready())) return submit()
-  }
-
-  function cancel() {
-    claim.cancel()
-    if (payment === 'rejected') reset()
-    setPayment('editing')
-    setReceipt(null)
-  }
-
-  return { payment, receipt, pay, stockIssue, confirm: confirmPrice(order, setPayment, claim.acquire, explain, resumed), cancel }
+  useEffect(() => {
+    setOrder(previous => previous.items.length || previous.service === defaultService
+      ? previous : { ...previous, service: defaultService })
+  }, [defaultService, setOrder])
+  useEffect(() => {
+    if (payment !== 'editing') return
+    setOrder(previous => previous.menuRevision === revision
+      ? previous : { ...previous, menuRevision: revision })
+  }, [revision, payment, setOrder])
 }
 
 function useBasket(defaultService: Checkout['service'], menu: MenuState) {
@@ -97,30 +63,20 @@ function useBasket(defaultService: Checkout['service'], menu: MenuState) {
     setHeld(item)
     setOrder({ operationId, items, service, menuRevision: menu.data.revision })
   }
-  useEffect(() => {
-    setOrder(previous => previous.items.length || previous.service === defaultService
-      ? previous : { ...previous, service: defaultService })
-  }, [defaultService])
-  useEffect(() => {
-    if (payment.payment !== 'editing') return
-    setOrder(previous => previous.menuRevision === menu.data.revision
-      ? previous : { ...previous, menuRevision: menu.data.revision })
-  }, [menu.data.revision, payment.payment])
+  useBasketDefaults(defaultService, menu.data.revision, payment.payment, setOrder)
   return { order, setOrder, payment, resume, resumed, release }
 }
 
-export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
-  const { order, setOrder, payment, ...holds } = useBasket(defaultService, menu)
-  const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
-  const lines = order.items.map(priceLine)
-  const stock = useStockReservation(target => { setOrder(target); menu.refreshStock() }, menu.refreshStock)
-  const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
-  const heldStock = !!holds.resumed && tracks(holds.resumed.items)
+function cartEdits(
+  { order, setOrder, payment, resumed }: ReturnType<typeof useBasket>,
+  menu: MenuState, stock: ReturnType<typeof useStockReservation>, heldStock: boolean,
+) {
+  const saveCart = menu.data.cartRecovery && !resumed
   const stockBusy = stock.busy || !!stock.pending
-  const checkoutBlocked = stockBusy
+  const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
   function change(productId: string, by: number, scan?: number) {
     if (stockBusy || heldStock) return
-    if (tracks(order.items) || menu.data.stock?.[productId]) {
+    if (saveCart || tracks(order.items) || menu.data.stock?.[productId]) {
       stock.apply(adjust(order, productId, by), scan)
       return
     }
@@ -128,16 +84,34 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   }
   const apply = (base: Checkout, target: Basket, batch?: number) => {
     if (payment.payment !== 'editing' || stockBusy || heldStock || base !== order) return
-    if (batch || tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }, batch); return }
+    if (saveCart || batch || tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }, batch); return }
     setOrder(previous => previous === base ? { ...previous, ...target } : previous)
   }
-  const setService = (service: Checkout['service']) => setOrder({ ...order, service })
+  function setService(service: Checkout['service']) {
+    if (stockBusy || service === order.service) return
+    if (saveCart && order.items.length) return stock.apply({ ...order, service })
+    setOrder({ ...order, service })
+  }
+  return { change, setService, apply, clear: () => apply(order, { items: [], service: order.service }) }
+}
+
+export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
+  const basket = useBasket(defaultService, menu)
+  const { order, setOrder, payment, ...holds } = basket
+  const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
+  const lines = order.items.map(priceLine)
+  const stock = useStockReservation(setOrder, menu.refreshStock, holds.release)
+  const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
+  const heldStock = !!holds.resumed && tracks(holds.resumed.items)
+  const stockBusy = stock.busy || !!stock.pending
+  const edits = cartEdits(basket, menu, stock, heldStock)
+  const recover = (cart: RecoverableCart) => stock.recover(cart, menu.data.revision)
 
   return {
-    ...order, ...payment, ...holds, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
-    amount: sum(lines), change, setService,
+    ...order, ...payment, ...holds, recover, resetCart: holds.release, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
+    amount: sum(lines), ...edits,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    draft: order, apply, stock, stockBusy, heldStock, checkoutBlocked, clear: () => apply(order, { items: [], service: order.service }),
+    draft: order, stock, stockBusy, heldStock, checkoutBlocked: stockBusy,
   }
 }
 

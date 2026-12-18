@@ -10,6 +10,9 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | --- | --- | --- |
 | Point of sale → Add a product | Add barcode P000001 | Check the proposed batch and quantity, then apply |
 | Current order → Clear | Clear current order | Confirm discarding the cart or cancel |
+| Held orders → Open carts | Show open carts | Check for an existing cart before starting over |
+| Open carts → Recover | Recover cart AB12CD34 | Check the matching code, operator, reserved batches and total before confirming |
+| Open carts → Release | Release cart AB12CD34 | A signed-in admin checks for outstanding promises, enters a reason and confirms |
 | Held orders → Put back | Put back resumed order | Confirm restoring the original hold |
 | Point of sale → Charge | Review cash checkout | Charge, check prices and confirm the physical cash |
 | Sales → Receipts | List today’s receipts | Choose a receipt or ask for a specific one |

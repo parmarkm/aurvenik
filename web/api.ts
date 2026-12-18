@@ -1,3 +1,4 @@
+import type { RecoverableCart, RecoverCart, ReleaseCart } from '../shared/carts'
 import type { PurchaseInput } from '../shared/purchases'
 import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
@@ -57,6 +58,9 @@ export const staffSignIn = (username: string, password: string) =>
   request<StaffSession>('/staff/sign-in', { username, password })
 export const staffSignOut = () => request<StaffSession>('/staff/sign-out', {})
 
+export const getCarts = () => request<RecoverableCart[]>('/api/carts')
+export const recoverCart = (input: RecoverCart) => request<RecoverableCart>('/api/carts/recover', input)
+export const releaseCart = (input: ReleaseCart) => request<{ orderId: string; command: string }>('/api/carts/release', input)
 export const reserveStock = (input: StockChange) =>
   request<{ command: string; allocation: BatchAllocation[] }>('/api/stock/reservation', input, 'PUT')
 export const checkout = (input: Checkout) => request<Sale>('/api/checkout', input)

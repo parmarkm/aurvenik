@@ -73,6 +73,7 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
     </Modal>
     case 'stock-rejected': return <StockRejected order={order} close={close}/>
     case 'rejected': return <Modal title="Checkout rejected" close={close}>
+      {order.stockIssue && <p role="alert">{order.stockIssue}</p>}
       <p>Check today’s sales and reconcile any cash received before trying again.</p>
       <button className="primary" onClick={close}>Dismiss</button>
     </Modal>

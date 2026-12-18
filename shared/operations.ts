@@ -2,6 +2,7 @@ import { permits, register, resolveOperation, route, type Access } from '../modu
 import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
+import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { dashboardPrompt } from './dashboard'
 import { inventoryPrompt } from './inventory'
@@ -22,6 +23,8 @@ const movement: Record<BatchAction['action'], Access> = {
 }
 
 const counter = [
+  register('cart', cartPrompt, ({ action }) =>
+    route('hold', action === 'list' ? 'read' : 'review', action === 'release' ? 'admin' : 'counter')),
   register('counter', counterPrompt, ({ task, action }) =>
     route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
   register('browse', browsePrompt, ({ task }) => route(task, 'read')),
@@ -68,7 +71,7 @@ export function localOperation(text: string) {
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+  return mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)

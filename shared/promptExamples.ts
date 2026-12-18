@@ -20,6 +20,7 @@ function counterExamples(day: (offset: number) => string) {
   return {
     Counter: [
       'Show current order', 'Add barcode P000001', 'Show held orders', 'Put back resumed order',
+      'Show open carts', 'Recover cart AB12CD34', 'Release cart AB12CD34',
       'Clear current order', 'Review cash checkout', 'List today’s receipts', 'Show average order value today',
     ],
     Dashboard: [

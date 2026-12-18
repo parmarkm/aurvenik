@@ -4,10 +4,12 @@ import type { BatchAllocation, StockChange } from '../../shared/stock'
 
 export type StockClaim = { batch: number; quantity: number; position: number }
 
+type Snapshot = StockChange & { claims?: StockClaim[]; owner?: string; updatedAt?: string }
+
 export const stockOrders = pgTable('counter_stock_orders', {
   orderId: text('order_id').primaryKey(),
   state: text('state').$type<'open' | 'sold' | 'cancelled'>().notNull(),
-  change: jsonb('change').$type<StockChange & { claims?: StockClaim[] }>().notNull(),
+  change: jsonb('change').$type<Snapshot>().notNull(),
   allocation: jsonb('allocation').$type<BatchAllocation[]>().notNull(),
 })
 

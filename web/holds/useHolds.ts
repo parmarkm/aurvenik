@@ -1,3 +1,4 @@
+import { cartPrompt, mentionsCartPrompt, type CartPrompt } from '../../shared/cartPrompt'
 import { counterPrompt } from '../../shared/counterPrompt'
 import { useEffect, useRef, useState } from 'react'
 import { holdKey, type Held } from '../../shared/holds'
@@ -16,7 +17,22 @@ function useInbox() {
   return { entries, error, warn }
 }
 
-function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard' | 'ticket', label: string) => void) {
+type Suggest = (action: 'hold' | 'resume' | 'discard' | 'ticket', label: string) => void
+
+function useLocalCarts(change: (text: string) => void, warn: (message: string) => void) {
+  const [carts, openCarts] = useState<CartPrompt>()
+  function local(instructions: string) {
+    const cart = cartPrompt(instructions)
+    if (!cart && !mentionsCartPrompt(instructions) && counterPrompt(instructions)?.action !== 'list') return false
+    change('')
+    if (cart) openCarts(cart)
+    else if (mentionsCartPrompt(instructions)) warn('Use the eight characters shown under Open carts.')
+    return true
+  }
+  return { carts, openCarts, local }
+}
+
+function useSuggestion(suggest: Suggest) {
   const [value, write] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -27,9 +43,10 @@ function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard' | 'ticket
     wait(false)
     warn('')
   }
+  const { local, carts, openCarts } = useLocalCarts(change, warn)
   async function submit(instructions: string) {
     const id = ++current.current
-    if (counterPrompt(instructions)?.action === 'list') return change('')
+    if (local(instructions)) return
     wait(true)
     try {
       const result = await reviewHold(instructions)
@@ -38,7 +55,7 @@ function useSuggestion(suggest: (action: 'hold' | 'resume' | 'discard' | 'ticket
       if (id === current.current) warn(e instanceof ApiError ? e.message : 'AI unavailable. Select manually.')
     } finally { if (id === current.current) wait(false) }
   }
-  return { value, busy, error, change, submit }
+  return { value, busy, error, change, submit, carts, openCarts }
 }
 
 function usePick(entries: Held[] | undefined, order: Order) {

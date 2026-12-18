@@ -13,8 +13,8 @@ export function pendingHold() {
 export function heldDraft() {
   const pending = pendingHold()
   if (!pending) return
-  const { operationId, menuRevision, items, service } = pending
-  return { operationId, menuRevision, items, service }
+  const { operationId, menuRevision, items, service, cartCommand } = pending
+  return { operationId, menuRevision, items, service, cartCommand }
 }
 
 function prepare(order: Order, label: string): HoldInput {

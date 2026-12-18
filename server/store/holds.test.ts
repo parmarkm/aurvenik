@@ -55,7 +55,7 @@ test('concurrent retries keep one named basket, preserving the first result with
 test('labels are unique across active orders and become available after discard', async () => {
   const { holds } = await scratchStore()
   const sameName = [order('TABLE ４'), order('table 4')]
-  const results = await Promise.allSettled(sameName.map(holds.hold))
+  const results = await Promise.allSettled(sameName.map(input => holds.hold(input)))
   expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1)
   expect(results.find(result => result.status === 'rejected')?.reason).toMatchObject(conflict)
   const [first] = await holds.list()

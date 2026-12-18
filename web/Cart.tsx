@@ -10,10 +10,10 @@ import { canClear, Charge, ClearReview, ReturnReview } from './CounterReview'
 
 function Service({order}: {order: Order}) {
   return <div className="service" role="group" aria-label="Order type">
-    <button aria-pressed={order.service === 'Dine in'} onClick={() => order.setService('Dine in')}>
+    <button disabled={order.stockBusy} aria-pressed={order.service === 'Dine in'} onClick={() => order.setService('Dine in')}>
       <Utensils/>Dine in
     </button>
-    <button aria-pressed={order.service === 'Takeaway'} onClick={() => order.setService('Takeaway')}>
+    <button disabled={order.stockBusy} aria-pressed={order.service === 'Takeaway'} onClick={() => order.setService('Takeaway')}>
       <ShoppingBag/>Takeaway
     </button>
   </div>

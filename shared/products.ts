@@ -5,7 +5,7 @@ import type { Product } from './contracts'
 export const stockModes = ['batch', 'purchased', 'made-to-order'] as const
 export type StockMode = typeof stockModes[number]
 export type MenuProduct = Product & { active: boolean; barcode?: string; stockMode?: StockMode }
-export type MenuData = { revision: number; products: MenuProduct[]; stock?: CounterStock }
+export type MenuData = { cartRecovery?: boolean; revision: number; products: MenuProduct[]; stock?: CounterStock }
 
 export class MenuError extends Error {
   constructor(message: string, readonly statusCode: 400 | 409 | 412) {
