@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Checkout, OrderItem } from './contracts'
+import { checkoutSchema, type Checkout, type OrderItem } from './contracts'
 import type { BatchAllocation } from './stock'
 
 export type RecoverableCart = {
@@ -11,6 +11,9 @@ export type RecoverableCart = {
   owner?: string
   updatedAt?: string
 }
+
+export const cartClaimSchema = checkoutSchema.required({ cartCommand: true, claimId: true, menuRevision: true })
+export type CartClaim = z.infer<typeof cartClaimSchema>
 
 const target = z.strictObject({ orderId: z.uuid(), previous: z.uuid(), command: z.uuid() })
 const newCommand = ({ command, previous }: z.infer<typeof target>) => command !== previous

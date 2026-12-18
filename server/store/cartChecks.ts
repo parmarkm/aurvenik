@@ -21,9 +21,7 @@ export function checkCartEdit(prior: Order | undefined, input: StockChange, acto
   if (input.command !== change.command && input.previous !== change.command) throw staleCart()
 }
 
-// A named hold has its own claim. The caller has already validated that claim in this transaction.
 export function checkCartVersion(prior: Order | undefined, order: Checkout, actor: string) {
-  if (order.claimId) return
   const change = prior?.change
   if (!change?.service && !order.cartCommand) return
   if (!change || prior?.state !== 'open' || change.owner !== actor || change.command !== order.cartCommand) throw staleCart()

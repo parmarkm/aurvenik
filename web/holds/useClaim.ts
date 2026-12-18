@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react'
+import type { CartClaim } from '../../shared/carts'
 import type { Checkout } from '../../shared/contracts'
 import type { HoldClaim } from '../../shared/holds'
 import { ApiError, claimPayment, releasePayment } from '../api'
 import { newId } from '../operation'
 
-type Reservation = { input: HoldClaim; until: number; monotonic: number }
+type Reservation = { input: HoldClaim | CartClaim; until: number; monotonic: number }
 
 function remaining(reservation: Reservation) {
   return Math.min(reservation.until - Date.now(), reservation.monotonic - performance.now())
 }
 
-function release(input: HoldClaim) {
+function release(input: HoldClaim | CartClaim) {
   // The server also expires abandoned reservations when a tab disconnects.
   void releasePayment(input).catch(() => undefined)
 }
 
-async function reserve(operationId: string): Promise<Reservation | undefined> {
-  const input = { operationId, claimId: newId() }
+async function reserve(order: Checkout): Promise<Reservation | undefined> {
+  const { operationId, cartCommand, menuRevision = 0 } = order
+  const claimId = newId()
+  const input = cartCommand ? { ...order, claimId, cartCommand, menuRevision } : { operationId, claimId }
   const start = Date.now()
   const monotonic = performance.now()
   try {
@@ -26,7 +29,7 @@ async function reserve(operationId: string): Promise<Reservation | undefined> {
     const result = { input, until: start + windowMs, monotonic: monotonic + windowMs }
     if (remaining(result) > 0) return result
   } catch (error) {
-    if (error instanceof ApiError && error.status === 422) throw error
+    if (error instanceof ApiError && [412, 422].includes(error.status)) throw error
     if (error instanceof ApiError && [400, 409, 503].includes(error.status)) return
     // A dropped response might have hidden a successful acquisition.
   }
@@ -60,7 +63,7 @@ export function useClaim(order: Checkout, confirming: boolean, unavailable: () =
   }
   useExpiry(confirming ? reservation : undefined, expire)
   async function acquire() {
-    const result = await reserve(order.operationId)
+    const result = await reserve(order)
     save(result)
     return !!result
   }

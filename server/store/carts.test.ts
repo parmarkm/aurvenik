@@ -3,49 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
-import type { RecoverCart } from '../../shared/carts'
+import {
+  admin, bread, cashier, clock, coffee, conflict, loaf, payment, recover, request, service, setup, type Cart, type Store,
+} from './cartFixture'
 import { openStore } from './index'
-
-const cashier = { username: 'sam', admin: false }
-const admin = { username: 'owner', admin: true }
-const coffee = { productId: 'coffee', quantity: 2 }
-const bread = { productId: 'bread', quantity: 1 }
-const service = 'Takeaway' as const
-const conflict = { statusCode: 409, message: expect.stringMatching(/^This cart/) }
-const clock = () => new Date('2026-12-18T09:00:00Z')
-type Store = Awaited<ReturnType<typeof openStore>>
-type Cart = { orderId: string; command: string; items: typeof coffee[] }
-
-function request(items = [coffee]) {
-  return { orderId: randomUUID(), command: randomUUID(), service, items }
-}
-
-function recover(cart: Pick<Cart, 'orderId' | 'command'>): RecoverCart {
-  return { orderId: cart.orderId, previous: cart.command, command: randomUUID() }
-}
-
-function payment(cart: Cart) {
-  return { operationId: cart.orderId, items: cart.items, cartCommand: cart.command, menuRevision: 0, service }
-}
-
-async function setup(time = clock) {
-  const store = await openStore(undefined, time)
-  onTestFinished(() => store.close())
-  return store
-}
-
-async function loaf(store: Store) {
-  const movement = () => ({ operationId: randomUUID(), quantity: 1 })
-  const batch = await store.batches.save({
-    ...movement(), productId: 'bread', menuRevision: 0, recipeRevision: 1, manufactured: '2026-12-18', days: 1,
-  })
-  await store.batches.complete(batch.number, 1)
-  await store.batches.dispatch(batch.number, movement())
-  await store.batches.receive(batch.number, movement())
-  const cart = { ...request([bread, coffee]), scan: batch.number }
-  const { allocation } = await store.stock.reserve(cart, cashier.username)
-  return { cart, allocation }
-}
 
 test('recovery preserves the last piece, rejects a stale tab and keeps the original receipt on retry', async () => {
   const store = await setup()
@@ -122,9 +83,75 @@ test('restart retains the recorded action and no timeout releases a reservation 
   expect(await store.carts.list(cashier)).toEqual([recovered])
   expect(await store.carts.recover(action, cashier)).toEqual(recovered)
   const current = await store.carts.recover(recover(recovered), cashier)
+  await expect(store.carts.claim({ ...payment(current), claimId: randomUUID() }, cashier.username)).rejects.toThrow('expired')
   await expect(store.checkout(payment(current), cashier.username)).rejects.toThrow('expired')
   const release = { ...recover(current), reason: 'Order cancelled' }
   await store.carts.release(release, admin)
   expect((await store.stock.read()).bread.outlet).toBe(0)
   expect((await store.closing.view(false)).preview.stock[0]).toMatchObject({ outlet: 1, reserved: 0 })
+}, 30_000)
+
+type Claim = ReturnType<typeof payment> & { claimId: string }
+
+async function verifiesClaim(store: Store, claim: Claim, actor: string) {
+  await expect(store.carts.claim(claim, admin.username)).rejects.toMatchObject(conflict)
+  await expect(store.carts.claim({ ...claim, items: [coffee] }, actor)).rejects.toMatchObject(conflict)
+  await expect(store.carts.claim({ ...claim, menuRevision: 7 }, actor)).rejects.toMatchObject({ statusCode: 412 })
+}
+
+async function blocksCompetingChanges(store: Store, cart: Cart, claim: Claim, actor: string) {
+  const order = payment(cart)
+  const busy = { statusCode: 409 }
+  await expect(store.carts.unclaim(claim, admin.username)).rejects.toMatchObject(conflict)
+  await expect(store.carts.unclaim({ ...claim, claimId: randomUUID() }, actor)).rejects.toMatchObject(conflict)
+  await expect(store.stock.reserve({ ...recover(cart), items: [], service }, actor)).rejects.toMatchObject(busy)
+  await expect(store.carts.recover(recover(cart), admin)).rejects.toMatchObject(busy)
+  await expect(store.carts.release({ ...recover(cart), reason: 'Customer left' }, admin)).rejects.toMatchObject(busy)
+  await expect(store.holds.hold({ ...order, label: 'Pickup' }, actor)).rejects.toMatchObject(busy)
+  await expect(store.checkout(order, actor)).rejects.toMatchObject(busy)
+  await expect(store.checkout(claim, admin.username)).rejects.toMatchObject(conflict)
+  await expect(store.checkout({ ...claim, cartCommand: undefined }, actor)).rejects.toMatchObject(busy)
+  expect(await store.carts.unclaim(claim, actor)).toEqual({ released: true })
+  expect(await store.carts.unclaim(claim, actor)).toEqual({ released: true })
+  await expect(store.carts.claim(claim, actor)).rejects.toMatchObject(busy)
+  await expect(store.checkout(claim, actor)).rejects.toMatchObject(busy)
+}
+
+test('cash review checks the current cart and excludes edits, holds, takeover and competing payments', async () => {
+  let time = clock().getTime()
+  const store = await setup(() => new Date(time))
+  const { cart } = await loaf(store)
+  const order = payment(cart)
+  const claim = { ...order, claimId: randomUUID() }
+  const actor = cashier.username
+  const busy = { statusCode: 409 }
+  await verifiesClaim(store, claim, actor)
+  expect(await store.carts.claim(claim, actor)).toEqual({ seconds: 120 })
+  time += 5000
+  expect(await store.carts.claim(claim, actor)).toEqual({ seconds: 115 })
+  await expect(store.carts.claim({ ...claim, claimId: randomUUID() }, actor)).rejects.toMatchObject(busy)
+  await blocksCompetingChanges(store, cart, claim, actor)
+  const next = { ...claim, claimId: randomUUID() }
+  await store.carts.claim(next, actor)
+  const receipt = await store.checkout(next, actor)
+  expect(await store.checkout(next, actor)).toEqual(receipt)
+  expect((await store.today()).count).toBe(1)
+  const events = (await store.activity.read({ search: cart.orderId })).events.map(event => event.action)
+  expect(events).toEqual(['Cash sale', 'Payment claimed', 'Payment claim released', 'Payment claimed', 'Cart opened'])
+}, 30_000)
+
+test('an abandoned payment claim expires without releasing any stock or allowing late cash', async () => {
+  let time = clock().getTime()
+  const store = await setup(() => new Date(time))
+  const { cart, allocation } = await loaf(store)
+  const claim = { ...payment(cart), claimId: randomUUID() }
+  await store.carts.claim(claim, cashier.username)
+  time += 120_000
+  await expect(store.checkout(claim, cashier.username)).rejects.toMatchObject({ statusCode: 409 })
+  await expect(store.carts.claim(claim, cashier.username)).rejects.toMatchObject({ statusCode: 409 })
+  await expect(store.stock.reserve(request([bread]), admin.username)).rejects.toThrow('unreserved')
+  const recovered = await store.carts.recover(recover(cart), admin)
+  expect(recovered.allocation).toEqual(allocation)
+  await expect(store.checkout(claim, cashier.username)).rejects.toMatchObject(conflict)
+  expect((await store.today()).count).toBe(0)
 }, 30_000)

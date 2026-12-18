@@ -74,6 +74,14 @@ test('stale dates or invalid expiry cannot create output, even with direct entry
   expect(fresh.output).toMatchObject({ manufactured: dates.manufactured, expiry: dates.expiry, quantity: 7 })
 })
 
+async function checkLabelHistory(request: { operationId: string }, reprint: { operationId: string }) {
+  const { events } = await store.activity.read({ search: 'Batch #1' })
+  const requests = events.filter(row => row.action === 'Label print requested')
+  expect(requests.map(row => row.actor)).toEqual(['helper', 'helper'])
+  expect(requests.map(row => row.links.at(-1))).toEqual([reprint.operationId, request.operationId])
+  expect(events.filter(row => row.action === 'Output confirmed')).toHaveLength(1)
+}
+
 test('the same label job handles concurrent requests, stale reprints and retries without producing more stock', async () => {
   const planId = (await store.batches.read()).plans[0].operationId
   const request = { planId, operationId: randomUUID(), revision: 0 }
@@ -94,10 +102,6 @@ test('the same label job handles concurrent requests, stale reprints and retries
   expect(second.labelJob?.id).toBe(first.labelJob?.id)
   expect(second.labelJob?.attempts).toHaveLength(2)
   expect((await print()).labelJob).toEqual(second.labelJob)
-  const { events } = await store.activity.read({ search: 'Batch #1' })
-  const requests = events.filter(row => row.action === 'Label print requested')
-  expect(requests.map(row => row.actor)).toEqual(['helper', 'helper'])
-  expect(requests.map(row => row.links.at(-1))).toEqual([reprint.operationId, request.operationId])
-  expect(events.filter(row => row.action === 'Output confirmed')).toHaveLength(1)
+  await checkLabelHistory(request, reprint)
   expect((await store.stock.read()).bread).toMatchObject({ bakery: 7, outlet: 0 })
 })

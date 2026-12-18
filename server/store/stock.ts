@@ -10,6 +10,7 @@ import type { Held } from '../../shared/holds'
 import { requiresStock, type MenuData } from '../../shared/products'
 import { StockError, type BatchAllocation, type StockChange } from '../../shared/stock'
 import { plans } from './batches'
+import { checkClaim, cleared } from './paymentClaim'
 import { find } from './holdRows'
 import { readMenu } from './products'
 import { allocate, stockItems, summarizeStock } from './stockAllocation'
@@ -47,10 +48,10 @@ async function existing(tx: Pick<Transaction, 'select'>, id: string) {
   return record
 }
 
-export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string) {
+export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string, claimedHold = false) {
   const { operationId: orderId, items } = order
   const prior = await existing(tx, orderId)
-  checkCartVersion(prior, order, actor)
+  if (!claimedHold) checkCartVersion(prior, order, actor)
   const { batches } = await availability(tx, day, orderId)
   const wanted = byProduct(stockItems(items, batches, menu.products))
   const reserved: Record<string, number> = Object.create(null)
@@ -68,8 +69,11 @@ export async function checkStock(tx: Transaction, order: Checkout, day: string, 
   return prior
 }
 
-export async function settleStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string) {
-  const prior = await checkStock(tx, order, day, menu, actor)
+export async function settleStock(
+  tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string, now: Date, claimedHold: boolean,
+) {
+  const prior = await checkStock(tx, order, day, menu, actor, claimedHold)
+  if (!claimedHold) checkClaim(prior?.change.payment ?? cleared, now, order.claimId)
   if (prior) await tx.update(stockOrders).set({ state: 'sold' }).where(eq(stockOrders.orderId, order.operationId))
   return prior?.allocation
 }
@@ -126,6 +130,7 @@ async function reserve(tx: Transaction, input: StockChange, day: string, sold: C
     if (!sameChange(prior.change, input)) throw new StockError('This stock update ID was already used.')
     return { command: input.command, allocation: prior.allocation }
   }
+  checkClaim(prior?.change.payment ?? cleared, now)
   if (prior?.change.command !== input.previous) throw new StockError('The reservation changed. Reopen the order.')
   const { batches, next } = await availability(tx, day, input.orderId)
   const tracked = stockItems(input.items, batches, (await readMenu(tx)).products)

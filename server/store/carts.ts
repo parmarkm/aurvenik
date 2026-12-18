@@ -5,6 +5,8 @@ import {
   CartError, recoverCartSchema, releaseCartSchema, type RecoverCart, type RecoverableCart,
 } from '../../shared/carts'
 import { write } from './activity/context'
+import { cartClaims } from './cartClaims'
+import { checkClaim, cleared } from './paymentClaim'
 import { staleCart } from './cartChecks'
 import { holds } from './holdRows'
 import { stockOrders } from './stockRows'
@@ -59,18 +61,21 @@ async function act(tx: Write, input: RecoverCart, user: Actor, clock: Clock, rea
   }
   const [row] = await openCarts(tx, user, orderId)
   if (!row || row.cart.change.command !== previous) throw staleCart()
-  const actedAt = clock().toISOString()
+  const now = clock()
+  checkClaim(row.cart.change.payment ?? cleared, now)
+  const actedAt = now.toISOString()
   const state = reason ? 'cancelled' : 'open'
   const result = { ...snapshot(row.cart), owner: actor, command, updatedAt: actedAt }
-  const change = { ...row.cart.change, service: result.service, owner: actor, command, previous, updatedAt: actedAt }
+  const change = { ...row.cart.change, payment: undefined, service: result.service, owner: actor, command, previous, updatedAt: actedAt }
   await tx.insert(actions).values({ orderId, previous, command, actor, actedAt, reason, result })
   // Rotate only the edit token. Never rebuild the selected batches or their place in the queue.
   await tx.update(stockOrders).set({ state, change }).where(eq(stockOrders.orderId, orderId))
   return result
 }
 
-export function cartStore(db: PgliteDatabase, clock: Clock) {
+export function cartStore(db: PgliteDatabase, clock: Clock, day: (date: Date) => string) {
   return {
+    ...cartClaims(db, clock, day),
     list: async (user: Actor) => (await openCarts(db, user)).map(({ cart }) => snapshot(cart)),
     recover: async (input: unknown, user: Actor) => {
       const parsed = recoverCartSchema.safeParse(input)

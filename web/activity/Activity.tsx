@@ -17,6 +17,12 @@ function SearchActivity({ text, setText, busy, search, query }: View) {
   </form>
 }
 
+function linkLabel(entry: ActivityEntry, link: string) {
+  if (link === entry.transactionId) return 'Same transaction'
+  if (!/^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(link)) return link
+  return 'Reference ' + link.slice(0, 8).toUpperCase()
+}
+
 function Event({ entry, search }: { entry: ActivityEntry; search: View['search'] }) {
   return <li>
     <div>
@@ -28,7 +34,9 @@ function Event({ entry, search }: { entry: ActivityEntry; search: View['search']
       <summary className="workspace-disclosure">Related records</summary>
       <div className="activity-links">
         {[...new Set([...entry.links, entry.transactionId])].map(link =>
-          <button key={link} className="secondary" onClick={() => search(link)}>{link}</button>)}
+          <button key={link} title={link} className="secondary" onClick={() => search(link)}>
+            {linkLabel(entry, link)}
+          </button>)}
       </div>
     </details>
   </li>

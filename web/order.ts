@@ -67,11 +67,22 @@ function useBasket(defaultService: Checkout['service'], menu: MenuState) {
   return { order, setOrder, payment, resume, resumed, release }
 }
 
+function serviceEditor(
+  { order, setOrder }: ReturnType<typeof useBasket>, stock: ReturnType<typeof useStockReservation>, saveCart: boolean,
+) {
+  return (service: Checkout['service']) => {
+    if (stock.busy || stock.pending || service === order.service) return
+    if (saveCart && order.items.length) return stock.apply({ ...order, service })
+    setOrder({ ...order, service })
+  }
+}
+
 function cartEdits(
-  { order, setOrder, payment, resumed }: ReturnType<typeof useBasket>,
+  basket: ReturnType<typeof useBasket>,
   menu: MenuState, stock: ReturnType<typeof useStockReservation>, heldStock: boolean,
 ) {
-  const saveCart = menu.data.cartRecovery && !resumed
+  const { order, setOrder, payment, resumed } = basket
+  const saveCart = !!menu.data.cartRecovery && !resumed
   const stockBusy = stock.busy || !!stock.pending
   const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
   function change(productId: string, by: number, scan?: number) {
@@ -87,12 +98,8 @@ function cartEdits(
     if (saveCart || batch || tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }, batch); return }
     setOrder(previous => previous === base ? { ...previous, ...target } : previous)
   }
-  function setService(service: Checkout['service']) {
-    if (stockBusy || service === order.service) return
-    if (saveCart && order.items.length) return stock.apply({ ...order, service })
-    setOrder({ ...order, service })
-  }
-  return { change, setService, apply, clear: () => apply(order, { items: [], service: order.service }) }
+  const setService = serviceEditor(basket, stock, saveCart)
+  return { change, apply, setService, clear: () => apply(order, { items: [], service: order.service }) }
 }
 
 export function useOrder(defaultService: Checkout['service'], menu: MenuState) {

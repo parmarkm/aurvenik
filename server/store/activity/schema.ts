@@ -29,7 +29,8 @@ export const install = [
 const closing = `
   PERFORM record_activity(CASE WHEN NEW.record ? 'signature' THEN 'Close signed'
     WHEN TG_OP = 'INSERT' THEN 'Close submitted' ELSE 'Recount submitted' END,
-    format('%s · %s orders · ₹%s counted · ₹%s expected', NEW.day, NEW.record#>>'{preview,orders}',
+    format('%s · %s %s · ₹%s counted · ₹%s expected', NEW.day, NEW.record#>>'{preview,orders}',
+      CASE WHEN NEW.record#>>'{preview,orders}' = '1' THEN 'order' ELSE 'orders' END,
       ((NEW.record#>>'{input,cash}')::numeric / 100)::numeric(20,2),
       ((NEW.record#>>'{preview,cash}')::numeric / 100)::numeric(20,2)),
     ARRAY[NEW.record#>>'{input,id}', NEW.record#>>'{input,replaces}'] ||

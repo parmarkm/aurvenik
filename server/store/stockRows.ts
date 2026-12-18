@@ -4,7 +4,8 @@ import type { BatchAllocation, StockChange } from '../../shared/stock'
 
 export type StockClaim = { batch: number; quantity: number; position: number }
 
-type Snapshot = StockChange & { claims?: StockClaim[]; owner?: string; updatedAt?: string }
+type Payment = { claimId: string; claimUntil: number }
+type Snapshot = StockChange & { payment?: Payment; claims?: StockClaim[]; owner?: string; updatedAt?: string }
 
 export const stockOrders = pgTable('counter_stock_orders', {
   orderId: text('order_id').primaryKey(),

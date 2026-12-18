@@ -25,7 +25,7 @@ function confirmPrice(
       }
       const menu = await getMenu()
       if (menu.revision !== order.menuRevision) return change('stale')
-      if (resumed && !await acquire()) return change('unavailable')
+      if ((resumed || order.cartCommand) && !await acquire()) return change('unavailable')
       change('confirm')
     } catch (error) {
       if (error instanceof ApiError && error.status === 422) {

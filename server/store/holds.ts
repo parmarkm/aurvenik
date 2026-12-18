@@ -4,7 +4,8 @@ import { desc, eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '../../shared/holds'
 import type { MenuData } from '../../shared/products'
-import { checkClaim, claims, cleared } from './holdClaims'
+import { claims } from './holdClaims'
+import { checkClaim, cleared } from './paymentClaim'
 import { find, holds, type Terminal } from './holdRows'
 import { kitchenTicket, ticketLines } from './holdTickets'
 import { staleCart } from './cartChecks'
@@ -51,6 +52,14 @@ function checkedLines(input: HoldInput, menu: MenuData) {
   return lines
 }
 
+async function checkAvailableForHold(
+  tx: Parameters<typeof checkStock>[0], order: HoldInput, menu: MenuData,
+  actor: string, day: (date: Date) => string, now: Date,
+) {
+  const cart = await checkStock(tx, order, day(now), menu, actor)
+  checkClaim(cart?.change.payment ?? cleared, now)
+}
+
 async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   const parsed = holdInputSchema.safeParse(input)
   if (!parsed.success) throw new HoldError('Check the order name, items and quantities.', 400)
@@ -68,7 +77,7 @@ async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: 
     if (duplicate) throw new HoldError('Another order is using that name. Choose a different name.', 409)
     const menu = await readMenu(tx)
     const lines = checkedLines(data, menu)
-    if (day) await checkStock(tx, data, day(clock()), menu, actor)
+    if (day) await checkAvailableForHold(tx, data, menu, actor, day, clock())
     const held: Held = { ...data, createdAt: clock().toISOString() }
     await tx.insert(holds).values({
       operationId, fingerprint: key, state: 'active', activeLabel, held, ticketLines: lines,
@@ -92,6 +101,7 @@ async function closeHold(tx: Transaction, operationId: string, state: Terminal, 
   checkClaim(prior, now, claimId)
   await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
     .where(eq(holds.operationId, operationId))
+  return !!claimId
 }
 
 export function completeHold(tx: Transaction, operationId: string, now: Date, claimId?: string) {

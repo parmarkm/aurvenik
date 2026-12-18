@@ -15,7 +15,9 @@ The server owns stock and reservations. Each business action validates and saves
 
 Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
-## Current practice build through v0.1.45
+## Current practice build through v0.1.50
+
+The [operational foundation trial](../18-progress/operational-foundation.md) combines role-based production, actual expiry and labels, partial deliveries, cart recovery, one sale, approved waste and a signed close. The [admin history](../10-modules/33-reports/activity-log.md) follows the batch from plan to close. Individual pieces are tracked only during delivery. Counter staff sell from the received batch by name or code.
 
 The [practice audit](../18-progress/nuark-practice-audit.md) checks the sequence below against the original operating decisions. This build also protects the [original batch when a cashier edits a cart](../10-modules/18-pos/counter-prompts.md#pos-012--keep-an-earlier-pick-when-the-cart-changes).
 
@@ -65,7 +67,7 @@ v0.1.26 tracks POS stock for products with saved batch plans. Unrelated menu pro
 
 Test two POS tabs against one outlet unit. The first successful add removes that unit from availability. Clear the winning cart to release it, then scan and sell from the other cart. A repeated checkout returns the original receipt. A held order retains reserved units until checkout or discard. To change a held order backed by reserved stock, discard it and create a new order.
 
-Unconfirmed cart changes recover in the same browser tab under the same account. Clear an order before abandoning the tab. The app does not automatically expire stock reservations or offer recovery for a lost tab in this increment. Individual unit transfer tracking remains pending.
+A cashier can [recover an interrupted cart](../10-modules/18-pos/cart-recovery.md) from another tab or device at the last server-confirmed change. Stock reservations have no automatic timeout. The temporary cash review lock expires independently. A [piece or bulk receipt](../10-modules/12-batches/dispatch-matching.md) is tied to its dispatch.
 
 ## Outlet replenishment
 

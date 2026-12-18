@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { pendingHold } from './pending'
 import { useComposer } from '../PromptRoute'
 import { KitchenPreview } from './KitchenTicket'
-import { Bookmark, ChefHat, ChevronRight, Trash2 } from 'lucide-react'
+import { Bookmark, ChefHat, ChevronRight, History, Trash2 } from 'lucide-react'
 import type { Held } from '../../shared/holds'
 import { Modal } from '../Modal'
 import { Prompt } from '../Prompt'
@@ -77,10 +77,14 @@ function Inbox({ order, holds, enabled }: Control & Props) {
     {prompt.error && <p role="alert">{prompt.error}</p>}
     {canHold && <Holding order={order} holds={holds}/>}
     {order.unavailable && <p>Remove archived items before holding this order.</p>}
-    {order.menu.data.cartRecovery && <button className="secondary" type="button" onClick={() => {
-      prompt.change('')
-      prompt.openCarts({ action: 'list' })
-    }}>Open carts</button>}
+    {order.menu.data.cartRecovery && <button className="secondary cart-history" type="button"
+      aria-label="Open carts" onClick={() => {
+        prompt.change('')
+        prompt.openCarts({ action: 'list' })
+      }}>
+      <History size={19}/><span>Open carts<small>Recover an interrupted order</small></span>
+      <ChevronRight size={17}/>
+    </button>}
     <h3>Saved orders ({entries.length})</h3>
     {!!entries.length && !canResume && <p>Finish or put aside the current order before resuming another.</p>}
     {!entries.length && <p>Hold an unpaid order to serve another customer and return to it later.</p>}

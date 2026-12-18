@@ -46,14 +46,14 @@ export async function staff(owner: Page) {
   return { chef, cashier }
 }
 
-export async function addLoaf(owner: Page) {
+export async function addLoaf(owner: Page, barcode = '00123456') {
   await openWorkspace(owner, 'Menu items')
   await button(owner, 'Add item').click()
   const editor = owner.getByRole('dialog')
   await editor.getByLabel('Item name').fill('Practice Loaf')
   await editor.getByLabel('Category').fill('Bakery')
   await editor.getByLabel('Price (₹)').fill('60')
-  await editor.getByLabel('Barcode').fill('00123456')
+  await editor.getByLabel('Barcode').fill(barcode)
   await button(owner, 'Save item').click()
   await expect(editor).toBeHidden()
 }

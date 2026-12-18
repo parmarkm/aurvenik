@@ -113,10 +113,10 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: stri
     if (prior) return replay(prior, key)
 
     const now = clock()
-    await completeHold(tx, operationId, now, input.claimId)
+    const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
-    const batches = await settleStock(tx, input, calendar.format(now), menu, actor)
+    const batches = await settleStock(tx, input, calendar.format(now), menu, actor, now, !!claimedHold)
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
     const [row] = await tx.insert(sales).values({
@@ -186,7 +186,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     waste: wasteStore(db, clock),
     replenishments: replenishmentStore(db, calendar, clock),
     purchases: purchaseStore(db, clock),
-    carts: cartStore(db, clock),
+    carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
     checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor),
     shortages: shortageStore(db, clock),

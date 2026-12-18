@@ -26,7 +26,7 @@ type DialogProps = { order: Order; close: Close }
 function Confirm({ order, close }: DialogProps) {
   const saving = order.payment === 'sending'
   return <Modal title="Cash payment" close={saving ? undefined : close}>
-    {order.resumed && <p>Cash review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
+    {(order.resumed || order.cartCommand) && <p>Cash review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
     <p>Confirm the cash received for this {order.service.toLowerCase()} order.</p>
     <Breakdown lines={order.lines} total={order.amount}/>
     <div className="actions">

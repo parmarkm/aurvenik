@@ -1,3 +1,15 @@
+# v0.1.50 · Operational foundation
+
+**18 December 2026 · Milestone 5 of 5.** Use [the Nu’Ark shift guide](operational-foundation.md) for screen paths, AI prompts, screenshots, upgrade checks and device limits. Use **Workspaces** to check the installed version. To start a separate sample counter on a free port, run `PORT=3100 pnpm dev:demo`. Stop any instance already using that practice database before starting another.
+
+**Result** — The chef produced 10 units from a product with no menu barcode. The barista received 7 across two dispatches, recovered an interrupted cart holding five, and took one ₹300 payment. After the owner approved one disposal, 3 remained in the bakery and 1 at the outlet. The signed close and activity survived restart. Expiry stopped all four from being sold.
+
+**Counter** — The app checks price, expiry, availability and reservation priority before requesting cash. While cash is being collected, other terminals cannot claim or release the same cart. The payment window is temporary. The original unit reservation stays with the first cart.
+
+**Scope** — One Fastify application, the existing React interface, Drizzle and PGlite. No dependency, model or external service change. Exact local prompts open the same role-checked operations as the screens. The trial used simulated time, keyboard scans and an unavailable AI endpoint. Confirm the hardware, live model, backup restore and multi-device setup before operating with real stock.
+
+**Checks** — All 1,445 Vitest checks passed. The first browser run passed 167 of 169 cases. It surfaced a shared label prompt grouped with production and an earlier test expecting cash confirmation before a stock warning. After the changes, all 23 focused browser checks and the three prompt-library and shortage cases passed. A separate launch on port 3100 verified the served version and menu. The build warns about the size of the main bundle. ESLint reports 19 length warnings and no errors.
+
 # v0.1.49 · Match deliveries to their dispatch
 
 **18 December 2026 · Operational foundation, milestone 4 of 5.** Under [Batches → Transfers](../10-modules/12-batches/dispatch-matching.md), send a quantity or identify individual pieces. Accept each arrival against its dispatch. No scan is required. The outlet sells the shared batch stock, one unit per batch scan. Staff can follow the remaining pieces, including a short delivery that arrives later.

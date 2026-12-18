@@ -34,6 +34,7 @@ async function prompted(page: Page) {
   await expect(page.getByText(/Receipt #1 · ₹120.00/)).toBeVisible()
   await page.getByText('Related records').click()
   await expect(button(page, 'Receipt #1')).toBeVisible()
+  await expect(button(page, 'Same transaction')).toBeVisible()
   expect(await page.locator('.activity').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await button(page, 'Receipt #1').click()
   await expect(page.getByLabel('Search activity')).toHaveValue('Receipt #1')

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
+import type { RecoverableCart } from '../../shared/carts'
 import { openStore } from './index'
 import { reserveClaims, stockPriority } from './stockPriority'
 
@@ -87,5 +88,26 @@ test('the first cart keeps its covered pick after an edit and the later cart wai
     await store.shortages.decide({ number, operationId: randomUUID(), decision: 'found', reason: 'Located' }, 'owner')
     await expect(pay(b)).resolves.toMatchObject({ batches: pick(1) })
     expect((await store.today()).count).toBe(2)
+  } finally { await store.close() }
+}, 30_000)
+
+test('Charge checks shortages on the original queue after another operator recovers the first cart', async () => {
+  const store = await openStore(undefined, () => new Date('2026-12-15T22:30:00+05:30'))
+  const service = 'Takeaway' as const
+  const claim = ({ orderId, command, items }: Pick<RecoverableCart, 'orderId' | 'command' | 'items'>, actor: string) =>
+    store.carts.claim({ operationId: orderId, items, service, cartCommand: command, menuRevision: 0, claimId: randomUUID() }, actor)
+  try {
+    const batch = await setup(store)
+    const first = { ...cart(1), service }
+    const second = { ...cart(1), service }
+    await store.stock.reserve(first, 'cashier')
+    await store.stock.reserve(second, 'cashier')
+    await countOne(store, batch)
+    const recovered = await store.carts.recover({
+      orderId: first.orderId, previous: first.command, command: randomUUID(),
+    }, { username: 'owner', admin: true })
+    await expect(claim(second, 'cashier')).rejects.toThrow('stock shortage')
+    await expect(claim(recovered, 'owner')).resolves.toMatchObject({ seconds: 120 })
+    expect((await store.today()).count).toBe(0)
   } finally { await store.close() }
 }, 30_000)

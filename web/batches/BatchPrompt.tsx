@@ -1,4 +1,4 @@
-import { transferPermission, transferPrompt } from '../../shared/transferPrompt'
+import { lookupTransfer } from './lookupTransfer'
 import type { BatchPlan } from '../../shared/batches'
 import { purchasePrompt } from '../../shared/purchasePrompt'
 import type { PurchaseState } from './usePurchase'
@@ -50,19 +50,6 @@ function lookupPurchase(text: string, state: PurchaseState, access: Access, warn
   else if (state.pending || state.busy) warn('Finish the unconfirmed purchase before receiving another lot.')
   else {
     const error = state.open(request)
-    if (error) warn(error)
-  }
-  return true
-}
-
-function lookupTransfer(text: string, props: Props, access: Access, warn: (message: string) => void) {
-  const intent = transferPrompt(text)
-  if (!intent) return false
-  const permission = transferPermission(intent)
-  if (permission === 'dispatch' && !access.dispatch) warn('Only bakery dispatch staff can confirm this movement.')
-  else if (permission === 'receive' && !access.receive) warn('Only outlet receiving staff can confirm this movement.')
-  else {
-    const error = props.lookup({ ...intent, history: intent.action === 'history', section: 'Transfers' })
     if (error) warn(error)
   }
   return true

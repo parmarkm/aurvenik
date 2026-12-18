@@ -53,10 +53,10 @@ type Cache = ReturnType<typeof useCartCache>
 
 function handleFailure(err: unknown, cache: Cache, refresh: () => void, reset: () => void) {
   if (!(err instanceof ApiError)) return 'Could not confirm the reservation. Retry before changing the order.'
-  if (err.status === 409) {
+  if (err.status === 409 && err.message.startsWith('This cart')) {
     cache.persist({})
     reset()
-  } else if ([400, 403, 422].includes(err.status)) {
+  } else if ([400, 403, 409, 422].includes(err.status)) {
     cache.persist({ saved: cache.recovery.saved })
     refresh()
   }

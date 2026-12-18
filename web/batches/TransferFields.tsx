@@ -16,7 +16,7 @@ function ChooseDispatch({ state: { open, row, select }, disabled }: Props) {
   return <label>Original dispatch
     <select className="workspace-control" disabled={disabled} value={row?.ordinal ?? 0}
       onChange={event => select(+event.target.value)}>
-      <option value="0" disabled>Choose the delivery</option>
+      {!row && <option value="0" disabled>Choose the delivery</option>}
       {open.map(({ ordinal, send, remaining }) => <option key={send.operationId} value={ordinal}>
         #{ordinal} · {time(send.dispatchedAt)} · {remaining} of {send.quantity} left{send.pieces && ' · Pieces'}
       </option>)}

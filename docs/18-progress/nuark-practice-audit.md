@@ -1,5 +1,7 @@
 # Nu’Ark practice shift and architecture review · v0.1.40
 
+> **Historical findings from 15 December.** See the [v0.1.50 trial](operational-foundation.md) for current coverage. [Recounts](../10-modules/32-shifts/late-sales.md) and [stock shortage controls](../10-modules/32-shifts/stock-shortages.md) address the two risks described below.
+
 **15 December 2026 · Development demo.** The normal cash shift balances across three accounts. Keep the current business records authoritative. A cashier can still promise a missing item, and the owner can sign a close that omits a sale. Resolve the exceptions below before using Aurvenik to control real stock or cash.
 
 This review checks the [questionnaire](../00-index/nuark-questionnaire.md), [follow-up decisions](../00-index/nuark-operational-decisions.md), [practice shift](../00-index/nuark-practice-shift.md) and [architecture](../TECHNOLOGY-ARCHITECTURE.md). Earlier descriptions of planned features are requirements. The evidence here distinguishes the working slice from the remaining work.

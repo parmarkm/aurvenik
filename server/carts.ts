@@ -7,6 +7,8 @@ function operator(request: FastifyRequest) {
 }
 
 export function registerCarts(app: FastifyInstance, carts: ReturnType<typeof cartStore>) {
+  app.post('/api/carts/claim', request => carts.claim(request.body, staffActor(request)))
+  app.post('/api/carts/unclaim', request => carts.unclaim(request.body, staffActor(request)))
   app.get('/api/carts', request => carts.list(operator(request)))
   app.post('/api/carts/recover', request => carts.recover(request.body, operator(request)))
   app.post('/api/carts/release', request => carts.release(request.body, operator(request)))

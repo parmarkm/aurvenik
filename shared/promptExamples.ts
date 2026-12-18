@@ -30,7 +30,7 @@ function counterExamples(day: (offset: number) => string) {
     Production: [
       'Show recipe for Pineapple Cake', 'Set recipe yield for Sourdough Loaf to 10 units',
       'Set packaging for Sourdough Loaf to 1 Bread bag per unit', 'Remove Bread bag from packaging for Sourdough Loaf',
-      'Set batch #1 stage to proofing', 'Record 8 units completed for batch #1, expiry +3 days', 'Print batch label #1',
+      'Set batch #1 stage to proofing', 'Record 8 units completed for batch #1, expiry +3 days',
       'Start batch #1 for 8 units, ready ' + day(1) + ' 16:30 IST', 'Record 8 units completed for batch 1',
     ],
   }
@@ -39,7 +39,7 @@ function counterExamples(day: (offset: number) => string) {
 const transferExamples = [
   'Receive purchase', 'Receive 6 of item Lime Soda', 'Receive 6 of barcode 00123456',
   'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
-  'Show dispatches for batch 1', 'Dispatch pieces 1, 2, 3 from batch 1', 'Print piece labels for dispatch 1 of batch 1',
+  'Print batch label #1', 'Show dispatches for batch 1', 'Dispatch pieces 1, 2, 3 from batch 1', 'Print piece labels for dispatch 1 of batch 1',
   'Receive pieces 1, 3 from dispatch 1 of batch 1', 'Receive 2 units from dispatch 2 of batch 1',
   'Receive expired piece 2 from dispatch 1 of batch 1', 'Return expired piece 2 from dispatch 1 of batch 1',
   expiredTransferExamples.outlet, expiredTransferExamples.bakery,

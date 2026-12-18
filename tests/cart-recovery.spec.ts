@@ -74,6 +74,11 @@ async function recover(page: Page, old: Page, store: Store, cart: RecoverableCar
   await expect(button(page, 'Takeaway')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('complementary')).toContainText('P000001')
   await button(page, 'Charge').click()
+  await expect(page.getByRole('dialog')).toContainText('Cash review is reserved')
+  const admin = { username: 'owner', admin: true }
+  const [current] = await store.carts.list(admin)
+  const takeover = { orderId: cart.orderId, previous: current.command, command: randomUUID() }
+  await expect(store.carts.recover(takeover, admin)).rejects.toMatchObject({ statusCode: 409 })
   await button(page, 'Confirm cash').click()
   await expect(page.getByRole('dialog')).toContainText('Payment complete')
   expect((await store.today()).sales).toMatchObject([{ operationId: cart.orderId, total: 18000, batches: cart.allocation }])
@@ -119,3 +124,18 @@ for (const ai of [true, false]) for (const action of ['Recover', 'Release'] as c
     } finally { await other.close(); await app.close(); await store.close() }
   })
 }
+
+test('expired reserved stock prevents the cash dialog before payment', async ({ page }) => {
+  let now = new Date('2026-12-18T09:00:00Z')
+  const store = await openStore(undefined, () => now)
+  const app = await setup(store, false)
+  try {
+    const url = await app.listen({ host: '127.0.0.1', port: 0 })
+    await reserve(page, url)
+    now = new Date('2026-12-21T09:00:00Z')
+    await button(page, 'Charge').click()
+    await expect(page.getByRole('dialog')).toContainText('expired')
+    await expect(button(page, 'Confirm cash')).toHaveCount(0)
+    expect((await store.today()).count).toBe(0)
+  } finally { await app.close(); await store.close() }
+})

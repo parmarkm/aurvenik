@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.49 counter demo
+# Aurvenik · v0.1.50 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -19,7 +19,7 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 
 For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
 
-**Practice data only.** The [Nu’Ark shift audit](docs/18-progress/nuark-practice-audit.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Only **Made to order** items can sell without received stock.
+**Practice data only.** The [v0.1.50 Nu’Ark shift trial](docs/18-progress/operational-foundation.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Only **Made to order** items can sell without received stock.
 
 ## Find a workflow
 
@@ -28,6 +28,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Task | Where to go |
 | --- | --- |
 | Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
+| Recover an interrupted order | **Point of sale → Held orders → Open carts** |
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
 | See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
 | Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
@@ -123,7 +124,7 @@ Select a saved plan or ask “Print batch plan #0001”. Check the internal barc
 
 Use a fresh `pnpm dev` database for these exact balances. The separate demo already has its own bread delivery. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
 
-1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, then **Confirm output** with 10 actual units. The barcode identifies the batch.
+1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, update the stage as work progresses, then check the actual expiry and **Confirm output** with 10 good units. The finished label carries the batch code.
 2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
 3. **Cashier or receiving helper** — Open the batch in **Batches**, refreshing if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.

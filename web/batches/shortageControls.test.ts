@@ -26,6 +26,8 @@ test('a bakery shortage limits dispatch and requests while the unit in transit c
   expect(send).toContain('max="4"')
   expect(send).toMatch(/<button[^>]*disabled/)
   expect(receive).toContain('max="1"')
+  expect(receive).toMatch(/<option value="1" selected/)
+  expect(receive).toContain('Confirm outlet receipt')
   expect(receive).not.toContain('disabled')
   expect(request).toContain('max="3"')
   expect(request).toMatch(/<button[^>]*disabled[^>]*>Send replenishment request/)

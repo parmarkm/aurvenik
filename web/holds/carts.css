@@ -20,3 +20,7 @@
 .cart-check input { width: 18px; height: 18px; flex: none; accent-color: var(--green); }
 .open-carts button.discard-hold:disabled { color: var(--subtle); background: var(--paper); }
 .open-carts > h3:focus { outline: none; }
+
+.hold-inbox .cart-history { justify-content: flex-start; gap: 12px; text-align: left; padding: 12px 14px; }
+.cart-history span { display: grid; gap: 2px; flex: 1; }
+.cart-history small { font-size: 13px; color: var(--subtle); font-weight: 500; }

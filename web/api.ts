@@ -1,4 +1,4 @@
-import type { RecoverableCart, RecoverCart, ReleaseCart } from '../shared/carts'
+import type { CartClaim, RecoverableCart, RecoverCart, ReleaseCart } from '../shared/carts'
 import type { ActivityPage, ActivityQuery } from '../shared/activity'
 import type { BatchLabelJob, LabelRequest } from '../shared/batchLabel'
 import type { PurchaseInput } from '../shared/purchases'
@@ -94,8 +94,10 @@ export const checkApi = (input: ApiProbe) =>
 export const testModel = (input: ApiProbe) =>
   request<ModelCheck>('/api/settings/ai/test-model', input, 'POST', inferenceTimeout)
 
-export const claimPayment = (input: HoldClaim) => request<{ seconds: number }>('/api/holds/claim', input)
-export const releasePayment = (input: HoldClaim) => request<{ released: true }>('/api/holds/release', input)
+export const claimPayment = (input: HoldClaim | CartClaim) =>
+  request<{ seconds: number }>('cartCommand' in input ? '/api/carts/claim' : '/api/holds/claim', input)
+export const releasePayment = (input: HoldClaim | CartClaim) =>
+  request<{ released: true }>('cartCommand' in input ? '/api/carts/unclaim' : '/api/holds/release', input)
 export const getTicket = (operationId: string) =>
   request<KitchenTicket>('/api/holds/' + encodeURIComponent(operationId) + '/ticket')
 export const getHolds = () => request<Held[]>('/api/holds')

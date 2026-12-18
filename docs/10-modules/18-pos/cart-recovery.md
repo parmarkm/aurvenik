@@ -19,3 +19,11 @@
 - [Cart operations](../../../server/store/carts.ts) use the same transaction rules for direct entry and [prompt review](../../../shared/cartPrompt.ts). The model never selects an order ID. Ambiguous short codes require manual selection.
 
 Run `pnpm build` and `pnpm exec playwright test tests/cart-recovery.spec.ts tests/stock-pos.spec.ts tests/checkout.spec.ts`. The [two-terminal exercise](../../../tests/cart-recovery.spec.ts) includes a lost reply, a stale terminal, mobile release, AI offline and manual checkout. Confirm device behavior with a separate practice database before real service.
+
+## v0.1.50 · Cash review after recovery
+
+Select **Charge** or ask “Review cash checkout” and select **Charge**. Before the cash dialog opens, the server checks the cart version, operator, prices, outlet picks, expiry and shortage priority. Only collect cash when that dialog is open. A second terminal cannot edit, hold, take over, release or collect the same cart during review.
+
+**Cancel** ends the payment claim. A disconnected terminal has up to 120 seconds of server protection, including a 30-second margin after the 90-second review window. Only the cash claim expires. The cart and its place in the stock queue stay intact. The server checks the order again at checkout. If a payment response is lost, retry that checkout and reconcile any cash already taken before continuing.
+
+Verify with `pnpm exec vitest run server/store/carts.test.ts server/store/stockPriority.test.ts` and the two-terminal exercise above.

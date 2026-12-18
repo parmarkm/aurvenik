@@ -30,7 +30,10 @@ const reservation = `
       AND action = 'Cart recovered'
   ) THEN
     PERFORM record_activity(CASE WHEN jsonb_array_length(NEW.change->'items') = 0 THEN 'Cart cleared'
-      WHEN TG_OP = 'INSERT' THEN 'Cart opened' ELSE 'Cart updated' END,
+      WHEN TG_OP = 'INSERT' THEN 'Cart opened'
+      WHEN NEW.change->>'command' = OLD.change->>'command' AND NEW.change#>>'{payment,claimUntil}' <> '0' THEN 'Payment claimed'
+      WHEN NEW.change->>'command' = OLD.change->>'command' THEN 'Payment claim released'
+      ELSE 'Cart updated' END,
       concat_ws(' · ', 'Order ' || left(NEW.order_id, 8),
         (SELECT string_agg(format('%s × %s', line->>'quantity', line->>'productId'), ', ')
            FROM jsonb_array_elements(NEW.change->'items') line)),

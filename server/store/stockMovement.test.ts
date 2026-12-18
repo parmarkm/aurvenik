@@ -26,6 +26,14 @@ beforeEach(async () => {
 }, 30_000)
 afterEach(() => store.close())
 
+async function checkHistory(second: { operationId: string }) {
+  const { events } = await store.activity.read({ search: second.operationId })
+  expect(events).toMatchObject([
+    { action: 'Received at outlet', actor: 'barista', details: expect.stringContaining('pieces [10, 1]') },
+    { action: 'Dispatched from bakery', actor: 'helper' },
+  ])
+}
+
 test('distinct dispatches can arrive out of order, with exact pieces then consolidated stock at POS', async () => {
   const first = move(3)
   const second = move(4, [4, 1, 2, 10])
@@ -40,11 +48,7 @@ test('distinct dispatches can arrive out of order, with exact pieces then consol
   const [saved, replay] = await Promise.all([accept(), accept()])
   expect(replay).toEqual(saved)
   expect(saved.receipts).toMatchObject([{ ...input, receivedBy: 'barista' }])
-  const { events } = await store.activity.read({ search: second.operationId })
-  expect(events).toMatchObject([
-    { action: 'Received at outlet', actor: 'barista', details: expect.stringContaining('pieces [10, 1]') },
-    { action: 'Dispatched from bakery', actor: 'helper' },
-  ])
+  await checkHistory(second)
   expect(dispatchBalances(saved)).toMatchObject([{ remaining: 3 }, { remaining: 2, waiting: [4, 2] }])
   await expect(store.batches.receive(1, input, 'other')).rejects.toMatchObject(conflict)
   await expect(store.batches.receive(1, { ...input, pieces: [4, 2] }, 'barista')).rejects.toMatchObject(conflict)

@@ -2,7 +2,7 @@ import type { StaffPermission } from '../shared/staff'
 
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
   if (url === '/api/carts/release') return 'admin'
-  if (url === '/api/carts' || url === '/api/carts/recover') return 'counter'
+  if (url === '/api/carts' || url === '/api/carts/recover' || url === '/api/carts/claim' || url === '/api/carts/unclaim') return 'counter'
   if (url === '/api/activity') return 'admin'
   if (url === '/api/closing/shortages') return method === 'GET' || method === 'HEAD' ? 'counter' : 'admin'
   if (url === '/api/staff' || url === '/api/assistant/menu' || url === '/api/closing/settings') return 'admin'
@@ -13,17 +13,20 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/closing' || url === '/api/closing/submit' || url === '/api/closing/sign') return 'counter'
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && url === '/api/assistant') return 'read'
-  if (method === 'PUT') {
-    if (/^\/api\/batches\/[^/]+\/label$/.test(url)) return 'label'
-    if (url === '/api/purchases') return 'receive'
-    if (/^\/api\/batches\/[^/]+\/waste\/outlet$/.test(url)) return 'receive'
-    if (/^\/api\/batches\/[^/]+\/waste\/bakery$/.test(url)) return 'dispatch'
-    if (/^\/api\/batches\/[^/]+\/replenishments(?:\/cancel)?$/.test(url)) return 'receive'
-    if (url === '/api/stock/reservation') return 'counter'
-    if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/(?:output|production)$/.test(url)) return 'production'
-    if (/^\/api\/batches\/[^/]+\/dispatches$/.test(url)) return 'dispatch'
-    if (/^\/api\/batches\/[^/]+\/receipts$/.test(url)) return 'receive'
-  }
+  if (method === 'PUT') return putPermission(url)
   if (method === 'POST' && url === '/api/checkout') return 'counter'
+  return 'admin'
+}
+
+function putPermission(url: string): StaffPermission {
+  if (/^\/api\/batches\/[^/]+\/label$/.test(url)) return 'label'
+  if (url === '/api/purchases') return 'receive'
+  if (/^\/api\/batches\/[^/]+\/waste\/outlet$/.test(url)) return 'receive'
+  if (/^\/api\/batches\/[^/]+\/waste\/bakery$/.test(url)) return 'dispatch'
+  if (/^\/api\/batches\/[^/]+\/replenishments(?:\/cancel)?$/.test(url)) return 'receive'
+  if (url === '/api/stock/reservation') return 'counter'
+  if (url === '/api/batches' || url === '/api/recipes' || /^\/api\/batches\/[^/]+\/(?:output|production)$/.test(url)) return 'production'
+  if (/^\/api\/batches\/[^/]+\/dispatches$/.test(url)) return 'dispatch'
+  if (/^\/api\/batches\/[^/]+\/receipts$/.test(url)) return 'receive'
   return 'admin'
 }
