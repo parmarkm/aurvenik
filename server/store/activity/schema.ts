@@ -73,10 +73,24 @@ export const projections = {
   production_material_catalog: `
     PERFORM record_activity('Material added', format('%s · %s · %s', NEW.code, NEW.item->>'name', NEW.item->>'category'),
       ARRAY[NEW.operation_id, NEW.code], NEW.actor);`,
+  procurement_events: `
+    PERFORM record_activity(
+      CASE NEW.input->>'action'
+        WHEN 'supplier' THEN CASE WHEN (NEW.input->>'active')::boolean THEN 'Supplier saved' ELSE 'Supplier deactivated' END
+        WHEN 'order' THEN 'Purchase order issued'
+        WHEN 'indent' THEN 'Indent raised'
+        WHEN 'quote' THEN 'Quotation recorded'
+        ELSE 'Purchase record closed' END,
+      concat_ws(' · ', (CASE NEW.input->>'action' WHEN 'order' THEN 'PO-' WHEN 'indent' THEN 'IND-'
+        WHEN 'quote' THEN 'Q-' ELSE '#' END) || NEW.number, NEW.input->>'supplier',
+        NEW.input->>'reference', NEW.input->>'reason'),
+      ARRAY[NEW.operation_id, NEW.input->>'indentId', NEW.input->>'quoteId', NEW.input->>'previousId',
+        NEW.input->>'targetId'] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.input->'lines') item), NEW.actor);`,
   production_material_bills: `
     PERFORM record_activity('Purchase bill posted',
-      format('%s · %s · ₹%s', NEW.bill->>'supplier', NEW.bill->>'invoiceNumber', ((NEW.bill->>'total')::numeric / 100)::numeric(20,2)),
-      ARRAY[NEW.id] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
+      format('%s · %s · ₹%s', NEW.bill->>'supplier', NEW.bill->>'invoiceNumber', ((NEW.bill->>'total')::numeric / 100)::numeric(20,2))
+        || CASE WHEN NEW.bill ? 'varianceAccepted' THEN ' · PO variance acknowledged' ELSE '' END,
+      ARRAY[NEW.id, NEW.bill->>'orderId'] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
   production_material_settlements: `
     PERFORM record_activity('Supplier ' || (NEW.settlement->>'action'),
       format('%s · %s · %s · ₹%s', NEW.settlement->>'supplier', NEW.settlement->>'invoiceNumber',

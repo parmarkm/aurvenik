@@ -1,0 +1,76 @@
+.price-history { font-variant-numeric: tabular-nums; }
+.price-history header p { margin-top: 4px; }
+.price-filters {
+  display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) repeat(2, minmax(155px, 1fr));
+}
+.price-filters .workspace-control { width: 100%; }
+.price-empty { display: grid; justify-items: center; gap: 10px; padding-block: 45px; text-align: center; }
+.price-empty svg { color: var(--green); }
+.price-summary {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 18px;
+  background: var(--paper); border-radius: 12px;
+}
+.price-summary > div + div { border-left: 1px solid var(--line); padding-left: 7%; }
+.price-summary dt, .price-summary small, .price-history figure p { color: var(--subtle); font-size: 14px; }
+.price-summary dd { color: var(--green); font-weight: 700; font-size: clamp(20px,2.4vw,28px); }
+.price-cursor {
+  display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--paper); font-size: 14px;
+}
+.price-cursor b { color: var(--green); }
+.price-cursor button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 10px; }
+.price-cursor button:hover:not(:disabled) { background: var(--mint); }
+.price-cursor button:disabled { opacity: .35; }
+.price-plot {
+  display: grid; grid-template-columns: fit-content(28%) minmax(0, 1fr); grid-template-rows: 180px auto;
+  gap: 14px; margin: 10px 8px 0 0; color: var(--subtle); font-size: 13px;
+}
+.price-scale, .price-dates { display: flex; justify-content: space-between; }
+.price-dates { grid-column: 2; }
+.price-dates > :only-child { margin: auto; }
+.price-scale { flex-direction: column; align-items: end; margin-block: -.75em; }
+.price-line { position: relative; border-block: 1px dashed var(--line); cursor: crosshair; touch-action: pan-y; }
+.price-line::before { content: ''; position: absolute; top: 50%; width: 100%; border-top: 1px dashed var(--line); }
+.price-line svg { position: absolute; width: 100%; height: 100%; }
+.price-line > div { position: absolute; height: 100%; border-left: 1px dashed var(--focus); }
+.price-line i {
+  position: absolute; width: 9px; height: 9px; background: var(--green);
+  border: 1px solid white; border-radius: 50%; transform: translate(-50%, -50%);
+}
+.price-line > div i { width: 13px; height: 13px; border-width: 2px; box-shadow: 0 0 0 4px #6aae9136; }
+.price-table small { display: block; font-size: 13px; color: var(--subtle); font-weight: 450; }
+.price-table .stock-link { max-width: 100%; font-size: inherit; }
+.price-table .stock-link svg { flex: none; }
+.price-table tbody th { width: 30%; font-weight: 650; }
+.price-table tr > :nth-child(n+3) { text-align: right; }
+.price-table .price-mobile { display: none; }
+@media (max-width: 830px) {
+  .price-filters { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 660px) {
+  .price-table .price-wide { display: none; }
+  .price-table .price-mobile { display: block; }
+  .price-table .workspace-table :is(td,th) { padding: 10px 5px; }
+  .price-table tbody th { width: 42%; }
+  .price-summary { gap: 6px; padding: 12px; }
+  .price-summary dt, .price-summary small { font-size: 12px; }
+  .price-summary dd { font-size: 17px; }
+  .price-plot { gap: 10px; font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .price-cursor, .price-filters > :nth-child(-n+2) { width: 100%; grid-column: 1/-1; }
+  .price-filters .workspace-control { padding-inline: 7px; }
+  .price-filters { gap: 8px; }
+  .price-summary { padding: 10px 8px; }
+  .price-table .workspace-table, .price-table small { font-size: 12px; }
+}
+@media (max-width: 410px) {
+  .price-summary { grid-template-columns: minmax(0,1fr); gap: 0; padding: 4px 12px; }
+  .price-summary > div {
+    display: grid; grid-template-columns: 1fr minmax(0, 1fr); align-items: center; padding-block: 7px;
+  }
+  .price-summary > div + div { border: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .price-summary dt { font-size: 14px; font-weight: 620; color: var(--ink); }
+  .price-summary dd { grid-area: 1 / 2 / 3; text-align: right; font-size: 19px; }
+}

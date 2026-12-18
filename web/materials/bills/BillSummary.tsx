@@ -41,6 +41,7 @@ export function BillSummary({ bill, items }: { bill: BillInput | MaterialBill; i
       <div className="bill-flex"><dt>Tax</dt><dd>{money(tax)}</dd></div>
       <div className="bill-flex"><dt>Invoice total</dt><dd>{money(total)}</dd></div>
     </dl>
+    {posted && bill.varianceAccepted && <p>PO price or tax variance verified · {bill.receivedBy}</p>}
     {posted && <small>Goods received · Internal purchase record</small>}
   </section>
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownToLine, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowDownToLine, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import type { Page, Workspace } from './useStockWorkspace'
@@ -9,12 +9,13 @@ function Instructions({ submit }: Pick<Workspace, 'submit'>) {
   return <div className="order-ai">
     <Prompt task="inventory" label="Inventory instructions" placeholder="Show stock of Wheat flour"
       value={text} change={change} busy={false} submit={submit} action="Review request"/>
-    <p>Try “Add ingredient Malted flour”, “New purchase bill from City Mill” or “Count 500 g of Flour because shift check”.</p>
+    <p>Try “Create indent for 2 kg of Wheat flour”, “Read invoice” or “Show prices for Wheat flour”.</p>
   </div>
 }
 
 const sections = [
-  ['stock', 'Material stock', Layers3], ['bills', 'Purchase bills', ReceiptText], ['history', 'History', History],
+  ['stock', 'Material stock', Layers3], ['purchasing', 'Purchasing', ClipboardList], ['bills', 'Purchase bills', ReceiptText],
+  ['suppliers', 'Suppliers', Building2], ['prices', 'Price movement', ChartSpline], ['history', 'History', History],
 ] as const
 
 function Tabs({ page, go }: { page: Page; go: (page: Page) => void }) {

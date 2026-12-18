@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.52",
+  "version": "0.1.53",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -19,12 +19,15 @@
     "@fastify/static": "^11.0.0",
     "@fontsource-variable/dm-sans": "^5.2.0",
     "@radix-ui/react-dialog": "^1.1.15",
+    "@tesseract.js-data/eng": "1.0.0",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.9",
     "lucide-react": "^0.577.0",
+    "pdfjs-dist": "6.5.438",
     "proper-lockfile": "^4.1.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "tesseract-wasm": "0.11.0",
     "zod": "^4.3.0"
   },
   "devDependencies": {

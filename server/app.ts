@@ -1,6 +1,7 @@
 import { CartError } from '../shared/carts'
 import { registerCarts } from './carts'
 import { registerActivity } from './activity'
+import { registerProcurement } from './procurement'
 import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
@@ -110,6 +111,7 @@ function registerProduction(app: FastifyInstance, store: Store) {
   if (store.waste) registerWaste(app, store.waste)
   if (store.replenishments) registerReplenishment(app, store.replenishments)
   if (store.inventory) registerInventory(app, store.inventory)
+  if (store.procurement) registerProcurement(app, store.procurement)
   if (store.materials) registerMaterials(app, store.materials)
   registerMaterialBook(app, store)
 }

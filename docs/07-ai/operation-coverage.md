@@ -29,6 +29,11 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
 | Recipes → Saved recipe | Show recipe for Pineapple Cake | Check the current weights and yield |
 | Recipes → Packaging | Set packaging for Sourdough Loaf to 1 Bread bag per unit | Review the full list and save the revision |
+| Materials → Suppliers | Add supplier City Mill · Edit supplier City Mill · Show suppliers | Owner or Executive Chef confirms profile changes |
+| Materials → Purchasing | Create indent for low stock · Show indents · New quotation from City Mill for IND-2 · Create PO from Q-3 · Show PO-4 · Print PO-4 · Close PO-4 | Review quantities and offers. Owner or Executive Chef confirms issue or closure. Print manually. |
+| Materials → Read document | Read quotation · Read indent · Read purchase order · Read invoice | Pick a file, take a photo or paste text. Confirm every extracted field in the regular editor. |
+| Materials → Purchase bills | Receive invoice for PO-4 | Check received quantities and lots, acknowledge differences, then post once |
+| Materials → Price movement | Show prices for Wheat flour from City Mill between 2025-01-01 and 2025-03-31 | Check invoice dates, units and net prices |
 | Materials → Material stock | Show material catalogue · Show ingredients · Show low stock materials · Show expired materials | Check the filter and choose an item |
 | Materials → Add material | Add ingredient Malted flour · Add packaging Pastry sleeve | Choose a category, check the optional item code, reorder level and supplier details, then confirm |
 | Materials → Edit material | Edit material ING-0001 | Check HSN, supplier GTIN and reorder level. Confirm changes. |

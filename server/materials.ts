@@ -65,7 +65,7 @@ export function registerMaterialBook(app: FastifyInstance, store: Book) {
   if (materialCatalog) registerCatalog(app, materialCatalog)
   if (materialBills) {
     app.get('/api/materials/bills', () => materialBills.read())
-    app.put('/api/materials/bills', async request => {
+    app.put('/api/materials/bills', { bodyLimit: 64 * 1024 }, async request => {
       const data = billInputSchema.safeParse(request.body)
       if (!data.success) throw new MaterialError('Check the bill, amounts, dates and material lines.', 400)
       return materialBills.receive(data.data, staffActor(request))

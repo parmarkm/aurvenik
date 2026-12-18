@@ -10,7 +10,7 @@ import { SettleBill } from './SettleBill'
 import { blocked, titles, type Action, type Context } from './settlementDraft'
 import { pendingSettlement } from './settlementRecovery'
 
-type Props = Context & { initial?: Action; close: () => void; refresh: () => void }
+type Props = Context & { order?: { number: number; open: () => void }; initial?: Action; close: () => void; refresh: () => void }
 type Access = { admin: boolean; reviewStock: boolean }
 
 function restriction(action: Action, access: Access, context: Context) {
@@ -68,6 +68,7 @@ export function BillAccountDialog(props: Props) {
     saved={entry => { preview(entry); start(undefined); refresh() }}/>
   return <BillDetail bill={account.bill} close={close}>
     <section className="bill-account workspace-stack" aria-label="Invoice balance">
+      {props.order && <button className="secondary" onClick={props.order.open}>View purchase order PO-{props.order.number}</button>}
       <Balances {...account}/>
       <Actions {...access} start={start} account={account}/>
       {reason && <p role="alert" className="workspace-error">{reason}</p>}

@@ -101,3 +101,13 @@ button.stock-grid:hover { background: var(--paper); border-radius: 9px; }
   .stock-tabs button { font-size: 13px; }
   .material-editor fieldset { grid-template-columns: minmax(0,1fr); }
 }
+
+.stock-navigation > .stock-tabs { flex-wrap: wrap; gap: 4px clamp(12px, 1.5vw, 24px); }
+@media (max-width: 1050px) {
+  .stock-navigation > .stock-tabs { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stock-navigation > .stock-tabs button { justify-content: center; line-height: 1.2; }
+  .stock-navigation > .material-tools { margin-left: auto; }
+}
+@media (max-width: 490px) {
+  .stock-navigation > .stock-tabs { column-gap: 6px; }
+}

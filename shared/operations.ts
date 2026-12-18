@@ -7,6 +7,8 @@ import { closingPrompt } from './closingPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { dashboardPrompt } from './dashboard'
+import { pricePrompt } from './materialPrices'
+import { procurementAccess, procurementPrompt } from './procurementPrompt'
 import { materialPrompt, mentionsMaterialRequest } from './materialPrompt'
 import { inventoryPrompt } from './inventory'
 import { materialReceiptPrompt } from './materials'
@@ -50,6 +52,12 @@ const production = [
   register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
   register('production', productionPrompt, ({ action }) =>
     action === 'label' ? route('batch', 'manual') : route('batch', 'review', 'production')),
+  register('prices', pricePrompt, () => route('inventory', 'read')),
+  register('procurement', procurementPrompt, intent => {
+    const read = ['suppliers', 'show', 'purchasing'].includes(intent.action)
+    const manual = intent.action === 'document' || intent.action === 'print'
+    return route('inventory', read ? 'read' : manual ? 'manual' : 'review', procurementAccess(intent))
+  }),
   register('materials', materialPrompt, intent => {
     const review = intent.action === 'issue' || intent.action === 'add' || intent.action === 'edit'
     if (intent.action !== 'bills') return route('inventory', review ? 'review' : 'read')
@@ -87,7 +95,9 @@ export function localOperation(text: string) {
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+  return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
+    || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
+    || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)

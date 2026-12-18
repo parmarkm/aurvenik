@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.52 counter demo
+# Aurvenik · v0.1.53 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -16,6 +16,8 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
 
 **Materials** — Open **Workspaces → Materials** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+
+**Purchasing** — Try the [two-delivery exercise](docs/10-modules/09-purchasing/material-purchases.md) under **Materials**. Register suppliers, raise a low-stock indent, compare quotations and issue a printable PO. Accept invoices against outstanding quantities. Local PDF and photo reading fills editable drafts. The price chart links back to supplier invoices.
 
 **Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. For **No outlet stock**, check the received quantity and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
 
@@ -39,6 +41,10 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Add staff and manage roles | Sign in as Owner → **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Materials** |
+| Register a supplier and review bills, balances and quotations | **Materials → Suppliers** |
+| Raise an indent, compare quotations or issue an order | **Materials → Purchasing** |
+| Read a PDF, PNG or JPEG into an editable purchase draft | **Materials → Purchasing → Read document** |
+| Compare daily prices and check the original invoice | **Materials → Price movement** |
 | Post or reprint an invoice, check supplier balances, record a payment, credit or return | **Materials → Purchase bills** |
 | Record stock used outside production and sales | **Materials → Material stock → select item → Issue stock** |
 | See lots, count stock, review disposal and trace production to sale | **Materials → Material stock** → select an item |

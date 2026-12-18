@@ -27,7 +27,7 @@ export function recoverable<Input, Result>(key: string, parse: (raw: unknown) =>
       clear()
       return result
     } catch (error) {
-      if (error instanceof ApiError && [400, 409].includes(error.status)) clear()
+      if (error instanceof ApiError && [400, 403, 409, 413].includes(error.status)) clear()
       throw error
     }
   }

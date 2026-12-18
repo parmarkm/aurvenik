@@ -14,6 +14,8 @@ import { write } from './activity/context'
 import { readMaterialCatalog } from './materialCatalog'
 import { receipts } from './materials'
 import { tradingWindow } from './tradingDay'
+import { checkPurchaseOrder } from './procurement/acceptance'
+import { lockProcurement } from './procurement/rows'
 
 export { createMaterialBills, readMaterialBills } from './materialBillsRows'
 
@@ -32,8 +34,8 @@ function checkDates(input: BillInput, now: Date) {
 }
 
 // Compare the operator's original command, excluding all server-assigned values.
-function intent({ supplier, invoiceNumber, invoiceDate, lines }: BillInput) {
-  return [supplier, invoiceNumber, invoiceDate, lines.map(({ code, quantity, amount, tax, lot, expiry }) =>
+function intent({ orderId, varianceAccepted, supplier, invoiceNumber, invoiceDate, lines }: BillInput) {
+  return [orderId, varianceAccepted, supplier, invoiceNumber, invoiceDate, lines.map(({ code, quantity, amount, tax, lot, expiry }) =>
     [code, quantity, amount, tax, lot, expiry])]
 }
 
@@ -76,10 +78,12 @@ export function materialBillsStore(db: PgliteDatabase, clock: () => Date) {
   async function receive(command: BillInput, actor: string) {
     const input = validate(command, actor)
     return write(db, async tx => {
+      await tx.execute(lockProcurement)
       const [prior] = await tx.select().from(bills).where(eq(bills.id, input.operationId))
       if (prior) return replay(prior.bill, input, actor)
       const now = clock()
       checkDates(input, now)
+      await checkPurchaseOrder(tx, input)
       const bill = snapshot(input, actor, now, await readMaterialCatalog(tx))
       const { balances } = await readInventory(tx, now)
       return post(tx, { ...bill, lines: offsetDeficits(bill.lines, balances) })

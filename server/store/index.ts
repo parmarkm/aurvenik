@@ -1,5 +1,6 @@
 import { prepareSaleMaterials } from './saleMaterials'
 import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
+import { createProcurement, procurementStore } from './procurement'
 import { materialBook } from './materialBook'
 import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
 import { createMaterialBills, materialBillsStore } from './materialBills'
@@ -152,15 +153,20 @@ async function readSales(db: Pick<PgliteDatabase, 'select'>, { day, start, end }
   return { day, count: rows.length, total, sales: rows.map(readSale) }
 }
 
-async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
-  await db.execute(createSales)
-  await db.execute(createDirectory)
+async function initializeMaterials(db: PgliteDatabase) {
   await db.execute(createMaterials)
   await db.execute(createMaterialCatalog)
   await db.execute(createMaterialProfiles)
   await db.execute(createMaterialBills)
+  await db.execute(createProcurement)
   await db.execute(createMaterialSettlements)
   await db.execute(createInventory)
+}
+
+async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
+  await db.execute(createSales)
+  await db.execute(createDirectory)
+  await initializeMaterials(db)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
   await db.execute(createClosingHistory)
@@ -198,6 +204,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materials: materialsStore(db, clock),
     materialCatalog: materialCatalogStore(db, clock),
     materialBook: materialBook(db, clock),
+    procurement: procurementStore(db, clock),
     materialSettlements: materialSettlementStore(db, clock),
     materialBills: materialBillsStore(db, clock),
     materialIssues: materialIssueStore(db, clock),

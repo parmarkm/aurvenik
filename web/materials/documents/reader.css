@@ -1,0 +1,10 @@
+.modal:has(.document-reader) { width: min(660px, 94vw); }
+.document-reader { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.document-reader .workspace-control { width: 100%; }
+.document-reader textarea.workspace-control { height: auto; resize: vertical; line-height: 1.5; }
+.document-reader p, .document-preview li { font-size: 14px; line-height: 1.5; }
+.document-preview { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.document-preview ul { max-height: 180px; overflow: auto; }
+.document-preview li { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 8px 0; }
+.document-preview li:first-child, .document-preview .workspace-error { margin-top: 10px; }
+.document-reader .actions { flex-wrap: wrap; }

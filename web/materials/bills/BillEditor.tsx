@@ -2,20 +2,23 @@ import { memo, useId, useState, type FormEvent } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import type { MaterialItem } from '../../../shared/materialCatalog'
 import type { BillInput } from '../../../shared/materialBills'
+import { OrderPicker, SupplierChoices } from './InvoiceCheck'
+import type { ProcurementContext } from './orderMatch'
 import { newId } from '../../operation'
 import { DraftAmount } from './DraftAmount'
 import { blankLine, lineUnit, parseLine, rate, review, selected, type Draft, type Line } from './billDraft'
 
 type Props = {
-  items: MaterialItem[]; draft: Draft; edit: (draft: Draft) => void; check: (input: BillInput) => void; cancel: () => void
+  context: ProcurementContext; items: MaterialItem[]; draft: Draft; edit: (draft: Draft) => void; check: (input: BillInput) => void; cancel: () => void
 }
 
 type Fields = { number: number; line: Line; update: (part: Partial<Line>) => void; item?: MaterialItem }
 
-function Reference({ draft, edit }: Pick<Props, 'draft' | 'edit'>) {
+function Reference({ draft, edit, context }: Pick<Props, 'draft' | 'edit' | 'context'>) {
   return <div className="bill-reference">
+    <SupplierChoices context={context}/>
     <label className="workspace-label">Supplier
-      <input className="workspace-control" required maxLength={120} autoComplete="off"
+      <input className="workspace-control" required readOnly={!!draft.orderId} list="invoice-suppliers" maxLength={120} autoComplete="off"
         value={draft.supplier} onChange={e => edit({ ...draft, supplier: e.target.value })}/>
     </label>
     <label className="workspace-label">Invoice number
@@ -119,7 +122,7 @@ function BillLines({ draft, edit, items }: Pick<Props, 'draft' | 'edit' | 'items
   </>
 }
 
-export function BillEditor({ draft, items, edit, check, cancel }: Props) {
+export function BillEditor({ draft, items, edit, check, cancel, context }: Props) {
   const [error, warn] = useState('')
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -128,7 +131,8 @@ export function BillEditor({ draft, items, edit, check, cancel }: Props) {
     check(result)
   }
   return <form className="bill-editor workspace-stack" onSubmit={submit}>
-    <Reference draft={draft} edit={edit}/>
+    <OrderPicker draft={draft} edit={edit} context={context}/>
+    <Reference context={context} draft={draft} edit={edit}/>
     <p>Enter each line amount before tax. For liquids use the actual net weight in grams.</p>
     <BillLines draft={draft} edit={edit} items={items}/>
     <button type="button" className="secondary" disabled={draft.lines.length === 100}

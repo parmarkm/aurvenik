@@ -1,9 +1,9 @@
 import { billInputSchema, billLineSchema, type BillInput } from '../../../shared/materialBills'
 import { findMaterial, type MaterialItem } from '../../../shared/materialCatalog'
-import type { BillTarget as Target } from '../../../shared/materialPrompt'
+import type { InvoiceTarget as Target } from '../purchasing'
 import { money } from '../../format'
 
-export type { BillTarget as Target } from '../../../shared/materialPrompt'
+export type { InvoiceTarget as Target } from '../purchasing'
 
 export function invoiceDay(now: number) {
   return new Date(now + 330 * 60_000).toISOString().slice(0, 10)
@@ -23,9 +23,9 @@ export function startDraft(today: string, target?: Target): Draft {
   }
 }
 
-export function restoredDraft({ supplier, invoiceNumber, invoiceDate, lines }: BillInput): Draft {
+export function restoredDraft({ supplier, invoiceNumber, invoiceDate, lines, orderId }: BillInput): Draft {
   return {
-    supplier, invoiceNumber, invoiceDate,
+    supplier, invoiceNumber, invoiceDate, ...(orderId && { orderId }),
     lines: lines.map(line => ({
       ...blankLine(line.code), lot: line.lot ?? '', expiry: line.expiry ?? '',
       amount: (line.amount / 100).toFixed(2), tax: (line.tax / 100).toFixed(2), quantity: String(line.quantity),

@@ -30,12 +30,14 @@ const lines = z.array(billLineSchema).min(1).max(100).refine(items => {
 }, 'Combine quantities for the same item and lot.')
 
 export const billInputSchema = z.strictObject({
+  orderId: z.uuid().optional(),
+  varianceAccepted: z.literal(true).optional(),
   operationId: z.uuid(),
   supplier: label(120),
   invoiceNumber: label(64),
   invoiceDate: z.iso.date(),
   lines,
-})
+}).refine(input => !input.varianceAccepted || !!input.orderId, 'A price variance requires a purchase order.')
 
 export type BillInput = z.infer<typeof billInputSchema>
 export type BillLine = BillInput['lines'][number] & {

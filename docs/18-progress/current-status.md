@@ -1,3 +1,15 @@
+# v0.1.53 · Purchasing inside Materials
+
+**18 December 2026** — Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`, then open **Workspaces → Materials**. Try the [purchase exercise and four practice PDFs](../10-modules/09-purchasing/material-purchases.md). Existing accounts and invoices carry forward. The POS remains the default for counter staff.
+
+**Workflow** — Register a supplier, raise an indent, compare quotations and issue a PO. The stock ledger and the supplier balance update together on **Post bill and receive stock**. A 2 kg test order received as 750 g and 1,250 g ended with 2,000 g in Materials. A price difference on the second delivery required acknowledgement. Retrying an accepted invoice after a lost reply preserved the acknowledgement and produced one receipt. Use **Price movement** to open the supporting invoice and trace its order.
+
+**Upgrade check** — A disposable v0.1.52 database with a named owner and one bill opened in v0.1.53. Retrying the historic invoice added no stock. A subsequent restart preserved the supplier profiles, two quotations, the partial PO and all seven bills in the trial, with 3,750 g of wheat flour available. Desktop and phone checks covered purchasing, suppliers, prices and bills.
+
+**Limits** — English OCR, local prompt patterns and explicit review. No document retention, automatic supplier dispatch, live payment transfer or live model call. Check representative supplier formats, real phone capture and printed output with the staff before rollout. A linked indent authorizes one PO. Split deliveries use separate invoice numbers, and returns leave a received order closed.
+
+**Checks** — A clean frozen install and the TypeScript and Vite build passed. All 1,687 unit and integration tests passed. The full Chromium run passed 178 of 179 cases. The account-switch test timed out and passed unchanged in the six-case rerun, which included all four final purchasing and document tests. The four also passed on a clean install. ESLint reported 18 existing length warnings and no errors. Vite warned about the main bundle size.
+
 # v0.1.52 · Café stock and staff access
 
 **18 December 2026** — Start with [owner setup](../00-index/staff-accounts.md). An empty installation requires a named local owner before anyone can open a business workspace. Existing accounts sign in as usual. Add the people working this shift in **Workspaces → Staff**. Up to three accounts may be active. [Switch account](../05-ux-design/counter/switch-account.png) verifies the incoming user and replaces the previous session across browser tabs. Finish or hold the current order before switching.

@@ -72,7 +72,7 @@ function Session({ menu }: { menu: MenuState }) {
       page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
       page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
-      page === 'Materials' ? <Suspense fallback={<p role="status">Loading materials…</p>}><Materials/></Suspense> :
+      page === 'Materials' ? <Suspense fallback={<p role="status">Loading materials…</p>}><Materials settings={prefs.current}/></Suspense> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
       Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}

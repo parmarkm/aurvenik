@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { inventoryPrompt } from '../../shared/inventory'
 import { findMaterial, type MaterialItem } from '../../shared/materialCatalog'
-import { materialPrompt, type BillTarget } from '../../shared/materialPrompt'
+import { materialPrompt } from '../../shared/materialPrompt'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { selected } from './bills/billDraft'
-import { pendingSettlement } from './bills/settlementRecovery'
-import { pendingPurchaseBill } from './bills/pending'
+import { pricePrompt } from '../../shared/materialPrices'
+import { procurementAccess, procurementPrompt } from '../../shared/procurementPrompt'
+import { usePermission } from '../StaffGate'
+import type { MaterialBook } from '../api'
+import { routePurchase } from './routePurchase'
+import { useMaterialLocation, type Location } from './useMaterialLocation'
 import { pendingMaterial } from './catalogRecovery'
 import type { EditorDraft } from './MaterialEditor'
 import { pendingIssue } from './issueRecovery'
@@ -14,33 +18,14 @@ import { useDelivery } from './MaterialReceiptForm'
 import type { OpenDraft } from './stockAction'
 import { initialSearch } from './StockTable'
 
+export type { Page } from './useMaterialLocation'
+
 function restore(): EditorDraft | undefined {
   const pending = pendingMaterial()
   if (pending) return { pending }
 }
 
-export type Page = 'stock' | 'bills' | 'history'
-
-function useLocation() {
-  const [page, setPage] = useState<Page>(() => pendingPurchaseBill() || pendingSettlement() ? 'bills' : 'stock')
-  const [code, select] = useState('')
-  const [query, update] = useState(initialSearch)
-  const [bill, setBill] = useState<{ key: number; target?: BillTarget }>({ key: 0 })
-  const [message, notify] = useState('')
-  function go(next: Page, target?: BillTarget) {
-    notify('')
-    select('')
-    setPage(next)
-    if (next === 'bills') setBill(prev => ({ key: prev.key + 1, target }))
-  }
-  function view(item: MaterialItem) {
-    go('stock')
-    select(item.code)
-  }
-  return { page, go, view, code, query, update, bill, message, notify }
-}
-
-function useStockIssues(items: MaterialItem[], refresh: () => void, nav: ReturnType<typeof useLocation>) {
+function useStockIssues(items: MaterialItem[], refresh: () => void, nav: Location) {
   const [issue, setIssue] = useState<IssueDraft | undefined>(() => {
     const retry = pendingIssue()
     return retry && { ...retry, retry }
@@ -61,7 +46,7 @@ function useStockIssues(items: MaterialItem[], refresh: () => void, nav: ReturnT
   return { issue, startIssue, issued, closeIssue: () => setIssue(undefined) }
 }
 
-function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: ReturnType<typeof useLocation>) {
+function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: Location) {
   const issues = useStockIssues(items, refresh, nav)
   const [editor, edit] = useState(restore)
   function saved(item: MaterialItem) {
@@ -83,7 +68,7 @@ function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: Retur
   return { editor, edit, saved, delivery, ...issues }
 }
 
-function routeMaterial(text: string, items: MaterialItem[], nav: ReturnType<typeof useLocation>, forms: ReturnType<typeof useMaterialForms>) {
+function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms: ReturnType<typeof useMaterialForms>) {
   const command = materialPrompt(text)
   if (!command) return nav.notify('Check the request, material name and unit.')
   if (command.action === 'bills') return nav.go('bills', command.target)
@@ -99,10 +84,19 @@ function routeMaterial(text: string, items: MaterialItem[], nav: ReturnType<type
   nav.update({ ...initialSearch, kind: command.kind ?? '', filter: command.action === 'catalog' ? 'all' : command.action })
 }
 
-export function useStockWorkspace(items: MaterialItem[], refresh: () => void, open: OpenDraft) {
-  const nav = useLocation()
+export function useStockWorkspace(book: MaterialBook, refresh: () => void, open: OpenDraft) {
+  const { items } = book
+  const nav = useMaterialLocation()
+  const review = usePermission('reviewStock')
   const forms = useMaterialForms(items, refresh, nav)
   function submit(text: string) {
+    const price = pricePrompt(text)
+    if (price) return nav.prices(price)
+    const command = procurementPrompt(text)
+    if (command) {
+      if (procurementAccess(command) === 'reviewStock' && !review) return nav.notify('Ask an Owner or Executive Chef for this action.')
+      return routePurchase(command, book, nav)
+    }
     const intent = inventoryPrompt(text)
     if (intent?.action === 'show') {
       nav.update(initialSearch)

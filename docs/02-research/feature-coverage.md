@@ -16,6 +16,9 @@
 | Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
 | --- | --- | --- | --- |
 | Identify ingredients and packaging | [Starter catalogue](../10-modules/08-inventory/starter-list.md) includes source details for the IFCT and Codex transcriptions. Supplier assignments and Petpooja parity remain unverified. | Practice shift | [Catalogue trial](../../tests/material-catalog.spec.ts) checks a new item, receipt by GTIN, reorder level and disposal. |
+| Manage suppliers and compare offers | Nu’Ark purchasing request. Vendor comparison pending. | Practice shift | [Purchasing exercise](../10-modules/09-purchasing/material-purchases.md) compares eligible offers and checks supplier balances. |
+| Match partial deliveries to a PO | Nu’Ark purchasing request. Vendor comparison pending. | Practice shift | [Browser test](../../tests/procurement.spec.ts) checks two receipts and invoice prices. |
+| Read PDF and image documents | Nu’Ark purchasing request. Real supplier samples pending. | Device trial | [Upload test](../../tests/document-reader.spec.ts) checks a PDF and a PNG with external traffic blocked. |
 | Post a purchase bill | Nu’Ark requested supplier billing and inward stock. Vendor comparison pending. | Practice shift | [Browser test](../../tests/material-bills.spec.ts) posts two lines, retries a lost reply and prints without another receipt. |
 | Trace a material to the outlet | Nu’Ark’s [production and stock rules](../17-decisions/005-material-stock.md). Vendor comparison pending. | Practice shift | [Ten-loaf test](../../tests/material-ledger.spec.ts) connects flour and bag usage to dispatch, outlet acceptance and two sold units. |
 

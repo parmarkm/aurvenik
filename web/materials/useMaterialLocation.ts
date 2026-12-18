@@ -1,0 +1,59 @@
+import { useState } from 'react'
+import type { MaterialItem } from '../../shared/materialCatalog'
+import type { PriceRequest } from '../../shared/materialPrices'
+import type { DocumentKind } from '../../shared/purchaseDocument'
+import { pendingSettlement } from './bills/settlementRecovery'
+import { pendingPurchaseBill } from './bills/pending'
+import type { InvoiceTarget, PurchaseOrder, PurchaseView } from './purchasing'
+import { initialSearch } from './StockTable'
+
+export type Page = 'stock' | 'bills' | 'history' | 'purchasing' | 'suppliers' | 'prices'
+
+type Destination = {
+  bill?: InvoiceTarget
+  purchase?: PurchaseView
+  supplier?: string
+  price?: PriceRequest
+}
+
+function useDialogs() {
+  const [supplier, editSupplier] = useState<string>()
+  const [document, readDocument] = useState<DocumentKind>()
+  return { supplier, editSupplier, document, readDocument }
+}
+
+function useDestination() {
+  const [page, setPage] = useState<Page>(() => pendingPurchaseBill() || pendingSettlement() ? 'bills' : 'stock')
+  const [code, select] = useState('')
+  const [target, change] = useState<Destination & { key: number }>({ key: 0 })
+  const [message, notify] = useState('')
+  function visit(next: Page, destination: Destination) {
+    notify('')
+    select('')
+    setPage(next)
+    change(current => ({ key: current.key + 1, ...destination }))
+  }
+  return { visit, page, code, select, message, notify, target }
+}
+
+export function useMaterialLocation() {
+  const { visit, select, ...location } = useDestination()
+  const dialogs = useDialogs()
+  const [query, update] = useState(initialSearch)
+  function go(next: Page, bill?: InvoiceTarget) {
+    visit(next, { bill })
+  }
+  function view(item: MaterialItem) {
+    go('stock')
+    select(item.code)
+  }
+  return {
+    ...location, ...dialogs, go, view, query, update,
+    purchasing: (purchase: PurchaseView) => visit('purchasing', { purchase }),
+    suppliers: (supplier: string) => visit('suppliers', { supplier }),
+    prices: (price: PriceRequest) => visit('prices', { price }),
+    receive: (order: PurchaseOrder) => go('bills', { action: 'new', supplier: order.supplier, orderId: order.operationId }),
+  }
+}
+
+export type Location = ReturnType<typeof useMaterialLocation>
