@@ -5,7 +5,7 @@ import type { Page } from './Header'
 export type Request = { task: AssistantTask; text: string }
 export const destination: Record<AssistantTask, Page> = {
   order: 'Point of sale', hold: 'Point of sale', menu: 'Menu items', recipe: 'Recipes', batch: 'Batches',
-  branding: 'branding', closing: 'Night close', materials: 'Materials', staff: 'Staff', dashboard: 'Dashboard', inventory: 'Materials',
+  branding: 'branding', closing: 'Night close', materials: 'Inventory management', staff: 'Staff', dashboard: 'Dashboard', inventory: 'Inventory management',
   activity: 'Activity log', general: 'general', receipt: 'receipt', ai: 'ai', sales: 'Sales',
 }
 

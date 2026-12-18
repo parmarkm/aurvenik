@@ -25,31 +25,32 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Dashboard → In transit | Show stock in transit | Compare units in transit with received units |
 | Menu items → Edit item | Edit item Cappuccino or Edit barcode 00123456 | An administrator checks the item, edits the code if needed and saves |
 | Menu items → Stock rule | Set stock rule for item Lime Soda to bought for resale | Admin reviews the [rule](../10-modules/14-barcodes/stock-rules.md) before the first plan or purchase and saves |
-| Batches → Receive purchase | Receive 6 of item Lime Soda or Receive 6 of barcode 00123456 | Cashier, receiving helper or admin checks the lot, quantity and dates before confirming receipt |
+| Receive products | Receive products · Receive 7 units from batch 1 | Outlet staff check dispatched quantities and confirm the amount received. The owner uses Batches. |
+| Receive products → Receive resale product | Receive resale product · Receive 6 of item Lime Soda or Receive 6 of barcode 00123456 | Cashier, receiving helper or admin checks the lot, quantity and dates before confirming receipt |
 | Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
 | Recipes → Saved recipe | Show recipe for Pineapple Cake | Check the current weights and yield |
 | Recipes → Packaging | Set packaging for Sourdough Loaf to 1 Bread bag per unit | Review the full list and save the revision |
-| Materials → Suppliers | Add supplier City Mill · Edit supplier City Mill · Show suppliers | Owner or Executive Chef confirms profile changes |
-| Materials → Purchasing | Create indent for low stock · Show indents · New quotation from City Mill for IND-2 · Create PO from Q-3 · Show PO-4 · Print PO-4 · Close PO-4 | Review quantities and offers. Owner or Executive Chef confirms issue or closure. Print manually. |
-| Materials → Read document | Read quotation · Read indent · Read purchase order · Read invoice | Pick a file, take a photo or paste text. Confirm every extracted field in the regular editor. |
-| Materials → Purchase bills | Receive invoice for PO-4 | Check received quantities and lots, acknowledge differences, then post once |
-| Materials → Price movement | Show prices for Wheat flour from City Mill between 2025-01-01 and 2025-03-31 | Check invoice dates, units and net prices |
-| Materials → Material stock | Show material catalogue · Show ingredients · Show low stock materials · Show expired materials | Check the filter and choose an item |
-| Materials → Add material | Add ingredient Malted flour · Add packaging Pastry sleeve | Choose a category, check the optional item code, reorder level and supplier details, then confirm |
-| Materials → Edit material | Edit material ING-0001 | Check HSN, supplier GTIN and reorder level. Confirm changes. |
-| Materials → Item details | Show stock of Wheat flour · Trace material ING-0001 | Review balances and expand a batch to see outlet stock and sales |
-| Materials → Purchase bills | New purchase bill from City Mill invoice CM-01 | Check the date, enter the delivery lines, review and post once |
-| Materials → Search purchase bills | Show purchase bills from City Mill · Print purchase bill CM-01 | Choose an exact invoice, inspect the saved copy and press Print bill |
-| Materials → Receive stock | Receive 10 units of Bread bag · Receive 2 kg of ING-0001 | Confirm the unpriced delivery only if it was not posted by bill |
-| Materials → Issue stock | Issue 5 g of Coffee beans because grinder calibration | Production staff verify quantity and reason, then confirm |
-| Materials → Purchase bills → Supplier balances | Show supplier balances | Inspect amounts due and credits |
+| Inventory management → Suppliers | Add supplier City Mill · Edit supplier City Mill · Show suppliers | Owner or Executive Chef confirms profile changes |
+| Inventory management → Purchasing | Create indent for low stock · Show indents · New quotation from City Mill for IND-2 · Create PO from Q-3 · Show PO-4 · Print PO-4 · Close PO-4 | Review quantities and offers. Owner or Executive Chef confirms issue or closure. Print manually. |
+| Inventory management → Read document | Read quotation · Read indent · Read purchase order · Read invoice | Pick a file, take a photo or paste text. Confirm every extracted field in the regular editor. |
+| Inventory management → Purchase bills | Receive invoice for PO-4 | Check received quantities and lots, acknowledge differences, then post once |
+| Inventory management → Price movement | Show prices for Wheat flour from City Mill between 2025-01-01 and 2025-03-31 | Check invoice dates, units and net prices |
+| Inventory management → Material stock | Open inventory management · Show material catalogue · Show ingredients · Show low stock materials · Show expired materials | Check the filter and choose an item |
+| Inventory management → Add material | Add ingredient Malted flour · Add packaging Pastry sleeve | Choose a category, check the optional item code, reorder level and supplier details, then confirm |
+| Inventory management → Edit material | Edit material ING-0001 | Check HSN, supplier GTIN and reorder level. Confirm changes. |
+| Inventory management → Item details | Show stock of Wheat flour · Trace material ING-0001 | Review balances and expand a batch to see outlet stock and sales |
+| Inventory management → Purchase bills | New purchase bill from City Mill invoice CM-01 | Check the date, enter the delivery lines, review and post once |
+| Inventory management → Search purchase bills | Show purchase bills from City Mill · Print purchase bill CM-01 | Choose an exact invoice, inspect the saved copy and press Print bill |
+| Inventory management → Receive materials | Receive materials · Receive 10 units of Bread bag · Receive 2 kg of ING-0001 | Confirm the unpriced delivery only if it was not posted by bill |
+| Inventory management → Issue stock | Issue 5 g of Coffee beans because grinder calibration | Production staff verify quantity and reason, then confirm |
+| Inventory management → Purchase bills → Supplier balances | Show supplier balances | Inspect amounts due and credits |
 | Purchase bills → Record payment | Record payment for purchase bill CM-01 | Owner enters the payment reference, date and amount, reviews and confirms |
 | Purchase bills → Add credit note | Record credit note for purchase bill CM-01 | Owner reviews a price credit that leaves quantity unchanged |
 | Purchase bills → Return stock | Return stock for purchase bill CM-01 | Owner or Executive Chef checks the lot and credit, then confirms |
-| Materials → History | Show material history | Check movements, allocations and reviewed reports |
-| Materials → Count stock | Count 500 g of Wheat flour because shift check | Check the variance and submit it for review |
-| Materials → Report disposal | Dispose 1 unit of Bread bag because torn | Choose a supplier lot if applicable, set aside the stock and submit the report |
-| Materials → Pending reports | Approve packaging Bread bag | Owner or Executive Chef checks the reason and confirms |
+| Inventory management → History | Show material history | Check movements, allocations and reviewed reports |
+| Inventory management → Count stock | Count 500 g of Wheat flour because shift check | Check the variance and submit it for review |
+| Inventory management → Report disposal | Dispose 1 unit of Bread bag because torn | Choose a supplier lot if applicable, set aside the stock and submit the report |
+| Inventory management → Pending reports | Approve packaging Bread bag | Owner or Executive Chef checks the reason and confirms |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Choose a future time and review any shortage |
 | Batches → Requests | Cancel remaining request #1 for batch 1 | Check the remaining quantity before cancelling |
 | Batches → Transfers → Arrived at outlet | Receive 4 expired units from batch 1 at outlet | Outlet staff verify the actual count, enter a reason, attach evidence and confirm |

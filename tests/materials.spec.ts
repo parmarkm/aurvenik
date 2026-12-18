@@ -36,7 +36,7 @@ test('a prompt receipt recovers after reload and the batch shows the ingredient 
     await button(page, 'Confirm receipt').click()
     await expect(button(page, 'Retry receipt')).toBeVisible()
     await page.reload()
-    await openWorkspace(page, 'Materials')
+    await openWorkspace(page, 'Inventory management')
     await button(page, 'Retry receipt').click()
     await expect(page.getByText('Wheat flour receipt recorded.')).toBeVisible()
     expect(await store.materials.totals()).toMatchObject([{ quantity: 500 }])

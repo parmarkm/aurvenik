@@ -47,8 +47,8 @@ test('typed barcode and local prompt produce identical reviews and still require
 test('named and selected uncoded products resolve by ID, never by an empty scan', () => {
   const id = randomUUID()
   const blank = { ...draft, barcode: '' }
-  expect(() => reviewPurchase(basis, blank, id)).toThrow('Choose a purchased item')
-  expect(() => reviewPurchase(basis, { ...draft, productId: lime.id }, id)).toThrow('Choose a purchased item')
+  expect(() => reviewPurchase(basis, blank, id)).toThrow('Choose a resale product')
+  expect(() => reviewPurchase(basis, { ...draft, productId: lime.id }, id)).toThrow('Choose a resale product')
   const suggestion = purchaseDraft(purchasePrompt('Receive 6 of item LIME   Soda')!, menu)!
   const review = reviewPurchase(basis, { ...suggestion, ...details }, id)
   expect(review).toEqual(reviewPurchase(basis, { ...blank, productId: lime.id }, id))

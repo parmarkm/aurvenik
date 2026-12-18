@@ -5,9 +5,9 @@ import type { staffPrompt } from '../../shared/staffPrompt'
 export { staffRoleLabels as roles } from '../../shared/staff'
 
 const duties = {
-  production: 'Manage recipes, production, material receipts and issues, supplier bills and counts.',
+  production: 'Manage recipes and production. Enter materials, bills, issues and counts in Inventory management.',
   dispatch: 'Dispatch stock and report bakery waste.',
-  receive: 'Receive and request stock and report outlet waste.',
+  receive: 'Receive finished products only. Request bakery stock and report outlet waste.',
   counter: 'Take orders, view sales and close the day.',
   reviewStock: 'Review waste and stock reports and record supplier returns.',
 } satisfies Record<Exclude<StaffPermission, 'admin' | 'label'>, string>

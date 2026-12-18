@@ -6,6 +6,7 @@ import { staffPage, type Page } from '../Header'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import { useStaff } from '../StaffGate'
+import { batchWorkspace } from '../batches/workspace'
 import { BatchStock } from './BatchStock'
 import { useDashboard } from './useDashboard'
 import { stockTotals } from './view'
@@ -34,7 +35,7 @@ function Heading({ feed, visible, toggle, go }: HeadingProps) {
       <Sparkles size={17}/>Dashboard prompt
     </button>
     {staffPage(role, 'Batches') && <button className="primary" onClick={() => go('Batches')}>
-      <Package size={18}/>Open batches
+      <Package size={18}/>{batchWorkspace(role).outlet ? 'Receive products' : 'Open batches'}
     </button>}
   </header>
 }
@@ -58,10 +59,10 @@ function DashboardPrompt({ apply }: { apply: (query: DashboardQuery) => void }) 
 function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
   const role = useStaff().user?.role
   const alerts = data.materials
-  if (!staffPage(role, 'Materials') || !alerts || !(alerts.pending || alerts.shortages)) return null
+  if (!staffPage(role, 'Inventory management') || !alerts || !(alerts.pending || alerts.shortages)) return null
   return <div className="workspace-card dashboard-result">
     <p><strong>Materials</strong> · {alerts.shortages} below zero · {alerts.pending} awaiting review</p>
-    <button onClick={() => go('Materials')}>Review materials <ArrowUpRight size={15}/></button>
+    <button onClick={() => go('Inventory management')}>Review materials <ArrowUpRight size={15}/></button>
   </div>
 }
 

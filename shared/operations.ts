@@ -13,7 +13,7 @@ import { materialPrompt, mentionsMaterialRequest } from './materialPrompt'
 import { inventoryPrompt } from './inventory'
 import { materialReceiptPrompt } from './materials'
 import { menuStockPrompt } from './menuStockPrompt'
-import { purchasePrompt } from './purchasePrompt'
+import { productReceivingPrompt, purchasePrompt } from './purchasePrompt'
 import { packagingPrompt } from './packaging'
 import { productionSchedulePrompt } from './productionSchedule'
 import { mentionsProductionReview, productionPrompt } from './productionPrompt'
@@ -45,6 +45,7 @@ const stockOperation = register('stock', stockPrompt, intent =>
   route('batch', intent.action === 'pending' ? 'read' : 'review', stockPermission(intent)))
 
 const production = [
+  register('receiving', productReceivingPrompt, () => route('batch', 'read', 'receive')),
   register('purchase', purchasePrompt, () => route('batch', 'review', 'receive')),
   register('dashboard', dashboardPrompt, () => route('dashboard', 'read')),
   register('transfer', batchAction, ({ action }) => route('batch', 'review', movement[action])),
@@ -59,7 +60,7 @@ const production = [
     return route('inventory', read ? 'read' : manual ? 'manual' : 'review', procurementAccess(intent))
   }),
   register('materials', materialPrompt, intent => {
-    const review = intent.action === 'issue' || intent.action === 'add' || intent.action === 'edit'
+    const review = intent.action === 'receive' || intent.action === 'issue' || intent.action === 'add' || intent.action === 'edit'
     if (intent.action !== 'bills') return route('inventory', review ? 'review' : 'read')
     if (intent.target.action === 'return') return route('inventory', 'review', 'reviewStock')
     if (intent.target.action === 'payment' || intent.target.action === 'credit') return route('inventory', 'review', 'admin')
@@ -100,7 +101,7 @@ export function localOnly(text: string) {
     || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
-    || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)
+    || /\b(?:stock rule|edit (?:barcode|item)|receive (?:purchase|(?:resale )?products?)|receive\b.*\b(?:barcode|of item))\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)
     || /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)
 }

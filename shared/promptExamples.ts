@@ -37,7 +37,7 @@ function counterExamples(day: (offset: number) => string) {
 }
 
 const transferExamples = [
-  'Receive purchase', 'Receive 6 of item Lime Soda', 'Receive 6 of barcode 00123456',
+  'Receive products', 'Receive resale product', 'Receive 6 of item Lime Soda', 'Receive 6 of barcode 00123456',
   'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
   'Print batch label #1', 'Show dispatches for batch 1', 'Dispatch pieces 1, 2, 3 from batch 1', 'Print piece labels for dispatch 1 of batch 1',
   'Receive pieces 1, 3 from dispatch 1 of batch 1', 'Receive 2 units from dispatch 2 of batch 1',
@@ -47,7 +47,7 @@ const transferExamples = [
 ]
 
 const materialExamples = [
-  'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
+  'Open inventory management', 'Receive materials', 'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
   'Show stock of Wheat flour', 'Trace material ING-0001', 'Edit material ING-0001',
   'Show low stock materials', 'Show expired materials', 'New purchase bill from City Mill invoice CM-01',
   'Show purchase bills', 'Print purchase bill CM-01', 'Receive 2 kg of Wheat flour',
@@ -69,7 +69,7 @@ function shiftExamples(day: (offset: number) => string) {
       'Report 1 unit as bakery waste from batch 1', 'Report 1 unit as outlet waste from batch 1',
       'Show pending waste', 'Approve waste report #1 for batch 1', 'Reject waste report #1 for batch 1',
     ],
-    Materials: materialExamples,
+    'Inventory management': materialExamples,
     'Night close': [
       'Open night close', 'Show previous night close', 'Open saved close for ' + day(-1), 'Recount night close',
       'Show stock shortages', 'Mark shortage #1 as found', 'Confirm shortage #1 as missing',

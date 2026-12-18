@@ -81,7 +81,7 @@ export function review(draft: Draft, items: MaterialItem[], operationId: string)
     const item = selected(items, line.material)
     const entry = parseLine(line, item)
     const number = index + 1
-    if (!item) return 'Line ' + number + ' needs a unique material name, code or GTIN. Add missing items in Materials.'
+    if (!item) return 'Line ' + number + ' needs a unique material name, code or GTIN. Add missing items in Inventory management.'
     if (!entry) return 'Check line ' + number + '. Use whole grams or units, a positive amount and up to two decimal places for ₹.'
     lines.push(entry)
   }

@@ -39,7 +39,7 @@ function useReceipt(saved: (plan: BatchPlan) => void) {
     warn('')
     try { saved(await receive(key, pending ?? review)) }
     catch (cause) {
-      warn(cause instanceof ApiError ? cause.message : 'Could not confirm this purchase. Retry the same receipt.')
+      warn(cause instanceof ApiError ? cause.message : 'Could not confirm this product receipt. Retry the same receipt.')
     } finally {
       remember(pendingReceipt(key))
       lock.current = false

@@ -7,6 +7,7 @@ export type BillTarget = {
   action: 'new' | 'list' | 'print' | 'payment' | 'credit' | 'return' | 'payables'; search?: string; item?: string; supplier?: string; invoiceNumber?: string
 }
 export type MaterialAction =
+  | { action: 'receive' }
   | { action: 'issue'; kind: MaterialKind; name: string; quantity: number; reason: string }
   | { action: 'add'; kind: MaterialKind; name: string }
   | { action: 'view' | 'edit'; item: string }
@@ -44,6 +45,7 @@ function issueRequest(query: string): MaterialAction | undefined {
 export function materialPrompt(text: string): MaterialAction | undefined {
   const query = text.trim().replace(/\s+/g, ' ')
   if (/^(?:show|view|open) material (?:stock|history)$/i.test(query)) return
+  if (/^receive materials?$/i.test(query)) return { action: 'receive' }
   if (/^issue /i.test(query)) return issueRequest(query)
   const target = billRequest(query)
   if (target) return { action: 'bills', target }

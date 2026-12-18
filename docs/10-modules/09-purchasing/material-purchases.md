@@ -1,6 +1,6 @@
 # PUR-001 · From a request to stock
 
-Open **Workspaces → Materials**. A purchase indent is an internal request. A quotation records an offer. An issued purchase order (PO) records what the business agreed to buy. Stock and the supplier balance change together only when someone checks and posts a delivery against an invoice.
+Open **Workspaces → Inventory management**. A purchase indent is an internal request. A quotation records an offer. An issued purchase order (PO) records what the business agreed to buy. Stock and the supplier balance change together only when someone checks and posts a delivery against an invoice.
 
 [Purchasing on desktop](../../05-ux-design/counter/purchasing.png) · [Purchasing on a phone](../../05-ux-design/counter/purchasing-mobile.png) · [Price movement chart](../../05-ux-design/counter/price-movement.png)
 
@@ -32,7 +32,7 @@ Use `pnpm dev:demo` with a practice account. Keep live supplier paperwork and re
 | Investigate costs | Price movement → Wheat flour | Show prices for Wheat flour from City Mill | Compare ₹100/kg and ₹120/kg on the two invoices. Use different dates to see two chart points. Open an invoice from the table and follow its PO. |
 | Check the supplier | Suppliers → City Mill | Show supplier City Mill | See both deliveries, ₹236.25 due before payments and credits, and the PO marked received. |
 
-The two deliveries add 2,000 g in all. Use **Material stock → Wheat flour** to verify the lots and subsequent [production or recipe usage](../08-inventory/materials-workspace.md). The same flow supports packaging in whole units. A purchased finished item for direct resale still uses **Batches → Receive purchase**.
+The two deliveries add 2,000 g in all. Use **Material stock → Wheat flour** to verify the lots and subsequent [production or recipe usage](../08-inventory/materials-workspace.md). The same flow supports packaging in whole units. For a finished item bought for resale, use **Receive products → Receive resale product** at the outlet. The owner can use **Batches → Receive resale product**.
 
 ## Day-to-day rules
 

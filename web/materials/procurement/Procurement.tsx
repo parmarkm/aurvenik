@@ -32,7 +32,7 @@ function initialDialog(data: Props): Dialog | undefined {
   const id = data.closeTargetId ?? data.showTargetId
   if (!id) return
   const doc = linked(data, id)
-  return doc ? { doc, closing: !!data.closeTargetId } : { message: 'Document not found. Refresh Materials and check the number.' }
+  return doc ? { doc, closing: !!data.closeTargetId } : { message: 'Document not found. Refresh Inventory management and check the number.' }
 }
 
 type Interaction = {

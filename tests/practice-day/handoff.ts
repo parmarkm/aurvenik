@@ -23,6 +23,9 @@ async function loseReply(page: Page, path: string) {
 export async function receive(page: Page) {
   const loaf = button(page, 'Add Practice Loaf')
   await expect(loaf).toBeDisabled()
+  await ask(page, 'Receive products')
+  await expect(page.getByRole('heading', { name: 'Receive products' })).toBeVisible()
+  await expect(button(page, 'View Plan #0001').locator('strong')).toHaveText('7 in transit')
   await ask(page, 'Receive 7 units from batch 1')
   await loseReply(page, 'batches/1/receipts')
   await button(page, 'Confirm outlet receipt').click()

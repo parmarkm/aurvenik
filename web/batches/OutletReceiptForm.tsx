@@ -82,7 +82,7 @@ export function OutletReceiptForm(props: Props) {
   return <section className="batch-details">
     <h3>{dispatch ? 'Bakery dispatch' : 'Outlet receiving'}</h3>
     {!pending && limit <= 0 && <p>{dispatch
-      ? 'No bakery units available to send.' : 'No units in transit. Receive stock after a bakery dispatch.'}</p>}
+      ? 'No bakery units available to send.' : 'No units in transit. The bakery must dispatch products first.'}</p>}
     {(limit > 0 || pending) && <form onSubmit={event => { event.preventDefault(); if (ready) void submit({ ...state.input, expectedRemaining: state.limit }) }}>
       <TransferFields dispatch={dispatch} state={state} pending={pending} disabled={busy}
         label={dispatch ? 'Units sent to outlet' : 'Units received at outlet'}/>

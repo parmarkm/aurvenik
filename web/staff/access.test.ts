@@ -48,7 +48,7 @@ test('existing helpers keep their role without adding helper options to new acco
 })
 
 const common: Page[] = ['Dashboard', 'Batches']
-const production: Page[] = [...common, 'Recipes', 'Materials']
+const production: Page[] = [...common, 'Recipes', 'Inventory management']
 const counter: Page[] = [...common, 'Point of sale', 'Sales', 'Night close']
 const all: Page[] = [...production, ...counter.slice(2), 'Staff', 'Activity log', 'Menu items', 'ai', 'general', 'branding', 'receipt']
 

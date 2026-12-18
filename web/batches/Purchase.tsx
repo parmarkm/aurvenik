@@ -21,18 +21,19 @@ function ProductPicker({ items, draft, update, lot }: Fields & { lot: RefObject<
     update({ productId: id, barcode: items.find(item => item.id === id)?.barcode ?? '' })
   }
   return <>
+    <p className="batch-note">For finished products bought for resale. To accept a bakery delivery, open its dispatched batch.</p>
     <label>Product barcode (optional)
       <input autoFocus inputMode="numeric" placeholder="Scan or type the retail code" value={draft.barcode}
         onFocus={event => event.currentTarget.select()} onChange={event => update({ productId: undefined, barcode: event.target.value })}
         onKeyDown={event => { if (event.key === 'Enter' && match) lot.current?.focus() }}/>
     </label>
-    <label>Purchased item
-      <select aria-label="Purchased item" value={match?.id ?? ''} onChange={event => select(event.target.value)}>
-        <option value="">Choose an item</option>
+    <label>Resale product
+      <select aria-label="Resale product" value={match?.id ?? ''} onChange={event => select(event.target.value)}>
+        <option value="">Choose a resale product</option>
         {items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
     </label>
-    {draft.barcode && !match && <p role="status">No purchased item matches this barcode.</p>}
+    {draft.barcode && !match && <p role="status">No resale product matches this barcode.</p>}
   </>
 }
 
@@ -85,8 +86,8 @@ function PurchaseEditor({ state, editor }: { state: PurchaseState; editor: Edito
   const { busy, close, submit, warn } = state
   const { draft, update, preview, review, check, error, back } = useDraft(editor, () => warn(''))
   const items = purchasedItems(basis.menu)
-  return <Modal title={preview ? 'Review purchase' : 'Receive purchase'} close={busy ? undefined : close}>
-    {!items.length ? <p>Ask an admin to select Bought for resale for an active item in Menu items.</p>
+  return <Modal title={preview ? 'Review product receipt' : 'Receive resale product'} close={busy ? undefined : close}>
+    {!items.length ? <p>No resale products are set up. Ask the owner to mark a finished menu item as Bought for resale.</p>
       : preview ? <div ref={review} tabIndex={-1} className="workspace-stack">
         <PurchaseDetails {...preview}/>
         <p className="batch-note">Confirm only units physically received. This adds the lot directly to outlet stock.</p>
@@ -95,8 +96,8 @@ function PurchaseEditor({ state, editor }: { state: PurchaseState; editor: Edito
     <div className="actions">
       <button className="secondary" disabled={busy} onClick={preview ? back : close}>{preview ? 'Back' : 'Cancel'}</button>
       {preview ? <button key="confirm" className="primary" disabled={busy} onClick={() => void submit(preview)}>
-        {busy ? 'Saving…' : 'Confirm purchase'}
-      </button> : !!items.length && <button key="review" className="primary" onClick={check}>Review purchase</button>}
+        {busy ? 'Saving…' : 'Confirm product receipt'}
+      </button> : !!items.length && <button key="review" className="primary" onClick={check}>Review product receipt</button>}
     </div>
   </Modal>
 }
@@ -109,11 +110,11 @@ export function Purchase({ state }: { state: PurchaseState }) {
     {error && <p className="batch-error" role="alert">{error}</p>}
     {pending && <div className="batch-recovery">
       <div>
-        <b>Purchase unconfirmed · {pending.name}</b>
+        <b>Product receipt unconfirmed · {pending.name}</b>
         <p>Lot {pending.input.lot} · {pending.input.quantity} units{pending.barcode && ' · ' + pending.barcode}</p>
       </div>
       <button className="primary" disabled={busy} onClick={() => void submit(pending)}>
-        {busy ? 'Saving…' : 'Retry purchase'}
+        {busy ? 'Saving…' : 'Retry product receipt'}
       </button>
     </div>}
   </>

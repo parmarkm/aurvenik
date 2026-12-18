@@ -84,7 +84,7 @@ async function viewLedger(page: Page) {
   }
   await checkTrace(page, '500 g used')
   await page.reload()
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await expect(button(page, 'View Bread bag PKG-0001')).toBeVisible()
   await page.getByLabel('Search materials').fill('PKG-0001')
   await button(page, 'View Bread bag PKG-0001').click()

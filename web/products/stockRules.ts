@@ -9,7 +9,7 @@ export const ruleNames: Record<StockMode, string> = {
 
 export const ruleHelp: Record<StockMode, string> = {
   batch: 'Send from the bakery and receive at the outlet before selling.',
-  purchased: 'Use Receive purchase in Batches to add outlet stock before selling.',
+  purchased: 'Use Receive resale product to add finished goods to outlet stock.',
   'made-to-order': 'Prepare on request. Sales do not deduct finished stock.',
 }
 

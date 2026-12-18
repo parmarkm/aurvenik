@@ -27,10 +27,19 @@ test('cashier can preview prompts by workspace without asking or seeing admin ac
   expect(await page.getByRole('dialog').evaluate(node => node.scrollWidth <= node.clientWidth)).toBeTruthy()
 })
 
-test('the Materials prompt prepares a delivery with AI disabled', async ({ page }) => {
+test('inventory staff can start a material receipt by hand or local prompt with AI disabled', async ({ page }) => {
   await page.goto('/')
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
+  await expect(page.getByRole('heading', { name: 'Inventory management' })).toBeVisible()
+  await expect(button(page, 'Receive resale product')).toHaveCount(0)
+  await button(page, 'Receive materials').click()
+  await expect(page.getByLabel('Material type')).toHaveValue('ingredient')
+  await button(page, 'Cancel').click()
   await button(page, 'Inventory prompt').click()
+  await page.getByLabel('Inventory instructions').fill('Receive materials')
+  await button(page, 'Review request').click()
+  await expect(page.getByRole('dialog', { name: 'Receive materials' })).toBeVisible()
+  await button(page, 'Cancel').click()
   await page.getByLabel('Inventory instructions').fill('Receive 500 g of Wheat flour')
   await button(page, 'Review request').click()
   await expect(page.getByLabel('Material name')).toHaveValue('Wheat flour')

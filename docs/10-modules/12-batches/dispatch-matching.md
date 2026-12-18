@@ -4,7 +4,7 @@
 
 ## Run the handoff
 
-Open **Workspaces → Batches**, select a completed batch and open **Transfers**. A helper with the relevant permission can stand in for the chef or cashier. The same actions are available as local prompts when the model is unavailable. A prompt opens the review for the signed-in operator. It cannot confirm a count, supply evidence, start a print or approve disposal.
+Open **Workspaces → Batches** for production and owner accounts or **Workspaces → Receive products** at the outlet. Select a completed batch and open **Transfers**. A helper with the relevant permission can stand in for the chef or cashier. The same actions are available as local prompts when the model is unavailable. A prompt opens the review for the signed-in operator. It cannot confirm a count, supply evidence, start a print or approve disposal.
 
 | Operator and action | Example prompt | Bakery / transit / outlet |
 | --- | --- | --- |

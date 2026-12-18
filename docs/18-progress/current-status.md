@@ -1,3 +1,13 @@
+# v0.1.54 · Material entry and outlet receiving
+
+**18 December 2026** — Start with `pnpm dev:demo` and the [staff guide](../00-index/staff-accounts.md#where-to-record-a-delivery). Existing accounts and stock carry over. The counter still opens on Point of sale.
+
+**Materials** — Owner, Executive Chef and Bakery use **Workspaces → [Inventory management](../05-ux-design/counter/materials.png)**. Choose **Add material**, **Receive materials** for unpriced stock or **Purchase bills** for invoiced stock. “Receive 2 kg of Wheat flour” opens the same material receipt. Post each delivery once.
+
+**Finished products** — Barista, Café and Receiving helper use **Workspaces → [Receive products](../05-ux-design/counter/receive-products.png)**. The [phone view](../05-ux-design/counter/receive-products-mobile.png) highlights 7 in transit when the bakery produces 10 and sends 7. “Receive 7 units from batch 1” opens a review. Expired transfers stay outside the incoming group. **Receive resale product** accepts only active menu items configured as bought for resale. The owner retains product receiving under **Batches**.
+
+**Checks** — TypeScript and Vite passed. All 607 focused unit and integration checks and 33 Chromium tests passed. They covered role restrictions, receipt retries, the practice shift through sign-off, invoice entry and checkout. Verified layouts at 320, 375 and 1,366 pixels. The existing 18 lint length warnings and Vite bundle size warning remain. This run used local prompt routing and simulated scanner input. A live AI provider and physical devices were outside the test.
+
 # v0.1.53 · Purchasing inside Materials
 
 **18 December 2026** — Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`, then open **Workspaces → Materials**. Try the [purchase exercise and four practice PDFs](../10-modules/09-purchasing/material-purchases.md). Existing accounts and invoices carry forward. The POS remains the default for counter staff.

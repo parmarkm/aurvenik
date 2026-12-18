@@ -72,6 +72,7 @@ function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms
   const command = materialPrompt(text)
   if (!command) return nav.notify('Check the request, material name and unit.')
   if (command.action === 'bills') return nav.go('bills', command.target)
+  if (command.action === 'receive') return forms.delivery.open()
   if (command.action === 'issue') return forms.startIssue(command)
   if (command.action === 'add') return forms.edit(command)
   nav.go('stock')

@@ -21,7 +21,7 @@ export type InventoryInput = z.infer<typeof inventorySchema>
 
 export function inventoryPrompt(text: string): InventoryPrompt | undefined {
   const request = text.trim()
-  if (/^(?:show|view|open) (?:material stock|materials inventory|inventory|material history)$/i.test(request)) return { action: 'show' }
+  if (/^(?:show|view|open) (?:material stock|materials inventory|inventory(?: management)?|material history)$/i.test(request)) return { action: 'show' }
   const decision = /^(approve|reject) (ingredient|packaging) (.+)$/iu.exec(request)
   if (decision) {
     const name = materialReceiptSchema.shape.name.safeParse(decision[3])

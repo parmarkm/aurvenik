@@ -13,7 +13,7 @@ const field = (page: Page, name: string) => page.getByRole('dialog').getByLabel(
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 async function create(page: Page, store: Store) {
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Add material').click()
   await field(page, 'Material name').fill('NuArk blend')
   await field(page, 'Category').fill('Coffee')
@@ -28,7 +28,7 @@ async function create(page: Page, store: Store) {
   await button(page, 'Confirm material').click()
   await expect(button(page, 'Retry save')).toBeVisible()
   await page.reload()
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Retry save').click()
   await expect(page.getByRole('heading', { name: 'NuArk blend' })).toBeVisible()
   expect((await store.materialCatalog.read()).filter(item => item.name === 'NuArk blend')).toMatchObject([{ code: 'MAT-0001' }])

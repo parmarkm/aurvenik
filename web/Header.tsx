@@ -7,6 +7,7 @@ import {
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
 import { hasStaffPermission, staffRoleLabels, type StaffRole } from '../shared/staff'
+import { batchWorkspace } from './batches/workspace'
 import { logoUrl } from './branding/logos'
 import { useStaff } from './StaffGate'
 import './navigation.css'
@@ -15,8 +16,8 @@ const workspaces = [
   ['Dashboard', LayoutDashboard, 'Live production, stock and outlet activity'],
   ['Sales', ChartNoAxesCombined, 'Receipts and sales by product'],
   ['Night close', ClipboardCheck, 'Stock counts, cash and sign-off'],
-  ['Batches', Package, 'Production, transfers, requests and waste'],
-  ['Materials', Warehouse, 'Ingredients, packaging, counts and usage'],
+  ['Batches', Package, ''],
+  ['Inventory management', Warehouse, 'Materials, purchasing, suppliers and stock'],
   ['Recipes', ChefHat, 'Ingredients, yield and packaging'],
   ['Menu items', BookOpen, 'Prices, availability and barcodes'],
   ['Activity log', History, 'Sales, stock and staff changes'],
@@ -34,7 +35,7 @@ export function isSettings(page: Page): page is Section {
 export function staffPage(role: StaffRole | undefined, page: Page) {
   if (!role) return false
   if (hasStaffPermission(role, 'admin') || page === 'Batches' || page === 'Dashboard') return true
-  if (page === 'Recipes' || page === 'Materials') return hasStaffPermission(role, 'production')
+  if (page === 'Recipes' || page === 'Inventory management') return hasStaffPermission(role, 'production')
   if (page === 'Point of sale' || page === 'Sales' || page === 'Night close') return hasStaffPermission(role, 'counter')
   return false
 }
@@ -43,11 +44,12 @@ function WorkspaceList({ page, go }: Navigation) {
   const { user } = useStaff()
   return <nav className="workspace-list" aria-label="Main">
     {workspaces.filter(([key]) => staffPage(user?.role, key)).map(([key, Icon, description]) => {
-      const name = key === 'general' ? 'Settings' : key
+      const batch = key === 'Batches' ? batchWorkspace(user?.role) : undefined
+      const name = batch?.title ?? (key === 'general' ? 'Settings' : key)
       const active = key === 'general' ? isSettings(page) : page === key
       return <button key={key} aria-label={name} aria-pressed={active} onClick={() => go(active ? page : key)}>
         <Icon size={21}/>
-        <span>{name}<small>{description}</small></span>
+        <span>{name}<small>{batch?.description ?? description}</small></span>
         <ChevronRight size={17}/>
       </button>
     })}

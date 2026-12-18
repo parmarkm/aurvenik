@@ -32,7 +32,7 @@ export function purchaseDraft(hint: PurchaseHint, menu: MenuData): PurchaseDraft
 export function reviewPurchase({ menu, today }: PurchaseBasis, draft: PurchaseDraft, operationId: string): PurchaseReview {
   const { lot, quantity, manufactured, expiry } = draft
   const product = purchaseItem(purchasedItems(menu), draft)
-  if (!product) throw new Error('Choose a purchased item from the list or scan its barcode.')
+  if (!product) throw new Error('Choose a resale product from the list or scan its barcode.')
   if (!lot.trim()) throw new Error('Enter the supplier lot printed on the pack.')
   if (!/^\d{1,3}$/.test(quantity) || Number(quantity) < 1) throw new Error('Enter a whole quantity from 1 to 999.')
   if (!manufactured || !expiry) throw new Error('Enter both dates printed on the pack.')

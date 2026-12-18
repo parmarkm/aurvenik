@@ -14,7 +14,7 @@ const quantity = (page: Page) => field(page, 'Quantity 1')
 const amount = (page: Page) => field(page, 'Amount before tax 1 (₹)')
 
 async function addSupplier(page: Page) {
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await click(page, 'Suppliers')
   await click(page, 'Add supplier')
   await field(page, 'Supplier name').fill('City Mill')

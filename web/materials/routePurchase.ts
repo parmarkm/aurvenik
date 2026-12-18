@@ -21,7 +21,7 @@ function linked(command: Command, book: MaterialBook, nav: Location) {
   const records = book.procurement ?? []
   const ref = 'source' in command ? command.source : undefined
   const source = ref && records.find(row => row.number === ref.number && row.action === ref.kind)
-  if (ref && !source) return nav.notify('Check the document number and refresh Materials.')
+  if (ref && !source) return nav.notify('Check the document number and refresh Inventory management.')
   const status = source && procurementStatus(source, records, book.bills)
   if (command.action === 'order' || command.action === 'quote') {
     if (source && status !== 'open') return nav.notify('Choose an open document.')

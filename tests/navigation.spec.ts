@@ -12,7 +12,7 @@ test('the counter leads with sales and a keyboard-accessible workspace drawer', 
   const drawer = page.getByRole('dialog', { name: 'Workspaces' })
   await expect(drawer).toContainText('fixture-owner · Owner')
   await expect(drawer).toContainText(/Aurvenik v[0-9]+[.][0-9]+[.][0-9]+/)
-  for (const name of ['Dashboard', 'Sales', 'Night close', 'Batches', 'Materials', 'Recipes', 'Menu items', 'Staff', 'Settings']) {
+  for (const name of ['Dashboard', 'Sales', 'Night close', 'Batches', 'Inventory management', 'Recipes', 'Menu items', 'Staff', 'Settings']) {
     await expect(button(page, name)).toBeVisible()
   }
   await page.keyboard.press('Escape')
@@ -35,7 +35,7 @@ test('a phone returns to the same cart, order type and filtered menu', async ({ 
   await button(page, 'Add Cappuccino').click()
   await page.getByRole('button', { name: /View order/ }).click()
   await button(page, 'Takeaway').click()
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await expect(button(page, 'Point of sale')).toContainText('1')
   await expect(page.locator('.app-header')).toBeInViewport()
   await button(page, 'Point of sale').click()

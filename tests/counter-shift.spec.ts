@@ -39,7 +39,10 @@ async function receive(page: Page) {
   const tile = button(page, 'Add Sourdough Loaf')
   await expect(tile).toBeDisabled()
   await expect(tile).toContainText('No outlet stock')
-  await openWorkspace(page, 'Batches')
+  await openWorkspace(page, 'Receive products')
+  await expect(page.getByRole('heading', { name: 'Incoming from bakery' })).toBeVisible()
+  await expect(button(page, 'View Plan #0001')).toContainText('7 in transit')
+  await expect(button(page, 'Receive materials')).toHaveCount(0)
   await expect(button(page, 'Plan batch')).toHaveCount(0)
   await button(page, 'View Plan #0001').click()
   await expect(page.getByLabel('Units sent to outlet')).toHaveCount(0)
@@ -68,7 +71,8 @@ async function sell(page: Page) {
 }
 
 async function reportDamage(page: Page) {
-  await openWorkspace(page, 'Batches')
+  await openWorkspace(page, 'Receive products')
+  await expect(page.getByRole('heading', { name: 'Incoming from bakery' })).toHaveCount(0)
   await button(page, 'View Plan #0001').click()
   await button(page, 'Waste').click()
   await button(page, 'Report waste').click()

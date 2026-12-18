@@ -30,7 +30,7 @@ test('a real PDF and photo stay on the device and prefill an editable invoice wi
   test.setTimeout(60_000)
   const { pdf, png } = await example(page)
   await page.goto('/')
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Purchase bills').click()
   await button(page, 'Read invoice').click()
   const uploads = await monitorRequests(page)
@@ -52,7 +52,7 @@ test('a real PDF and photo stay on the device and prefill an editable invoice wi
 test('all four practice PDFs match the catalogue and offer the same quantities for review', async ({ page }) => {
   test.setTimeout(60_000)
   await page.goto('/')
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Purchasing').click()
   await button(page, 'Read document').click()
   const uploads = await monitorRequests(page)

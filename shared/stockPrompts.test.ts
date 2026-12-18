@@ -8,6 +8,7 @@ import { nextBarcode } from './products'
 test('supplier receiving is a local review for outlet staff, preserving all digits', () => {
   const text = 'Receive 6 of barcode 00123456'
   expect(purchasePrompt('Receive purchase')).toEqual({})
+  expect(purchasePrompt('Receive resale product')).toEqual(purchasePrompt('Receive purchase'))
   expect(purchasePrompt(text)).toEqual({ barcode: '00123456', quantity: 6 })
   expect(localOperation(text)).toEqual({ task: 'batch', id: 'purchase', policy: 'review', access: 'receive' })
   for (const role of ['cashier', 'receiving-helper', 'admin'] as const) {
@@ -41,6 +42,7 @@ test.each([
 })
 
 test.each([
+  'Receive products and confirm', 'Receive resale product and charge cash',
   'Receive 0 of item Lime Soda', 'Edit item', 'Set stock rule for item Lime Soda to unknown',
   'Receive 0 of barcode 00123456', 'Receive 1 of barcode P000001', 'Receive 1000 of barcode 00123456',
   'Receive 2 of barcode 00123456 and charge cash', 'Receive purchase and confirm',

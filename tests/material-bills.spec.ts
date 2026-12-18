@@ -12,7 +12,7 @@ const dialog = (page: Page) => page.getByRole('dialog')
 const field = (page: Page, label: string) => dialog(page).getByLabel(label, { exact: true })
 
 async function enter(page: Page) {
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Purchase bills').click()
   await button(page, 'New purchase bill').click()
   await field(page, 'Supplier').fill('City Mill')
@@ -59,7 +59,7 @@ async function retry(page: Page) {
   await button(page, 'Post bill and receive stock').click()
   await expect(button(page, 'Retry bill')).toBeVisible()
   await page.reload()
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Retry bill').click()
   await expect(button(page, 'Print bill')).toBeVisible()
   expect(posts).toHaveLength(2)

@@ -1,8 +1,14 @@
-# Materials · v0.1.52
+# Inventory management · Materials · v0.1.54
 
-Bakery, Executive Chef or Owner opens **Workspaces → Materials**. The stock list shows items with movements first. Search for a name, item code or supplier GTIN. Select a row to see the balance, bills, linked recipes, production, transfers and sales. Use **Refresh inventory** after another terminal makes a change.
+Bakery, Executive Chef or Owner opens **Workspaces → Inventory management**. The stock list shows items with movements first. Search for a name, item code or supplier GTIN. Select a row to see the balance, bills, linked recipes, production, transfers and sales. Use **Refresh inventory** after another terminal makes a change.
 
 [Stock list](../../05-ux-design/counter/materials.png) · [Phone](../../05-ux-design/counter/materials-mobile.png) · [Wheat flour from purchase to sale](../../05-ux-design/counter/material-trace.png)
+
+## INV-008 · Separate materials from outlet products
+
+Use **Add material** for a new ingredient or packaging item and **Receive materials** for an unpriced delivery. “Open inventory management” and “Receive materials” open the same screens. Only the Owner, Executive Chef and Bakery can make these entries. The [outlet workflow](../../00-index/staff-accounts.md#where-to-record-a-delivery) accepts dispatched products and finished resale lots. Confirming a product receipt never adds ingredient stock. Selling a made-to-order product still deducts its recipe automatically.
+
+[Role and audit tests](../../../server/outletReceiving.test.ts) exercise denied material and invoice attempts, an undelivered batch and replay after dispatch. The [shift test](../../../tests/counter-shift.spec.ts) checks separate staff on screen. Confirmed entries retain their original operation IDs on retry. No stock migration or new account is required.
 
 ## Receive a delivery once
 
@@ -10,7 +16,7 @@ Bakery, Executive Chef or Owner opens **Workspaces → Materials**. The stock li
 2. For a supplier invoice, choose **Purchase bills → New purchase bill**. Enter the supplier, invoice number and date. Enter a line for each material and lot. Select a material by name, code or GTIN. For ingredients, record grams, kilograms or packs with the grams per pack. For packaging, record units or packs with the pieces per pack. Weigh liquids or use verified weights.
 3. Enter each line’s full amount before tax and its tax in rupees. Check the supplier lot and expiry against the delivery. Leave an expiry blank only if it is genuinely unknown or inapplicable. Aurvenik cannot enforce a missing expiry.
 4. Choose **Review bill**, check each quantity and the invoice total, then **Post bill and receive stock**. This posts all lines together. A failed line leaves the whole bill unposted. A posted bill can be searched, opened and printed. Always review before posting. Posted bills stay immutable. Track credits and returns against the original bill.
-5. For an unpriced delivery without a bill, use **Receive stock** or the item's **Quick receipt**. Enter grams or units. A new free-text name creates a distinct balance. Check spelling first. Do not enter the same delivery again under Purchase bills. A quick receipt has no supplier, cost, lot or expiry.
+5. For an unpriced delivery without a bill, use **Receive materials** or the item's **Quick receipt**. Enter grams or units. A new free-text name creates a distinct balance. Check spelling first. Do not enter the same delivery again under Purchase bills. A quick receipt has no supplier, cost, lot or expiry.
 
 Use the same supplier spelling and invoice number for duplicate protection. The same supplier cannot reuse an invoice number in another year in this version. Leading zeros and punctuation matter. If a connection drops, use **Retry** in the same tab, even after reload. Closing the tab can lose the saved request. Check the bill register or history before re-entering any delivery.
 
@@ -52,7 +58,7 @@ These are practice quantities. Use future dates and set the Sourdough Loaf stock
 | Record output and transfer | Record 10 produced. Dispatch seven from the bakery. Accept seven at the outlet. | Three remain in the bakery and seven are available at the outlet |
 | Sell two | Add two from that batch and confirm cash. Open Wheat flour and expand the batch under **Production to sale**. | Three in the bakery, five at the outlet, two sold. The flour and bags stay at 350 g and five. |
 
-[Production accounting](production-inputs.md) describes yield, direct output and shortage decisions. Set the yield **before** planning to track ingredient use. Each plan retains its recipe version. Packaging is per unit started. A finished batch sale does not deduct ingredients again. Bought-in finished goods use **Batches → Receive purchase**. The materials ledger covers the production stock pool. Locations apply to finished goods.
+[Production accounting](production-inputs.md) describes yield, direct output and shortage decisions. Set the yield **before** planning to track ingredient use. Each plan retains its recipe version. Packaging is per unit started. A finished batch sale does not deduct ingredients again. Bought-in finished goods use **Receive products → Receive resale product** at the outlet. The materials ledger covers the production stock pool. Locations apply to finished goods.
 
 ## Reconcile quantities and costs
 

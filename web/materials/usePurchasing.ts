@@ -7,7 +7,7 @@ const recovery = recoverable('aurvenik.procurement.v1', raw => procurementSchema
 
 function postingError(error: unknown) {
   if (error instanceof ApiError) return error
-  return new Error(recovery.pending() ? 'Save unconfirmed. Retry the pending purchase in Materials.' :
+  return new Error(recovery.pending() ? 'Save unconfirmed. Retry the pending purchase in Inventory management.' :
     'Allow browser storage before saving a purchase.')
 }
 

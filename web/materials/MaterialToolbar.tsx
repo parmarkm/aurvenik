@@ -19,7 +19,7 @@ const sections = [
 ] as const
 
 function Tabs({ page, go }: { page: Page; go: (page: Page) => void }) {
-  return <nav className="stock-tabs" aria-label="Materials">
+  return <nav className="stock-tabs" aria-label="Inventory management">
     {sections.map(([id, label, Icon]) =>
       <button key={id} aria-pressed={id === page} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
   </nav>
@@ -29,10 +29,10 @@ export function MaterialToolbar({ nav, refresh }: { nav: Workspace; refresh: () 
   const [visible, show] = useComposer('inventory')
   return <>
     <header className="material-line stock-heading">
-      <div><h1>Materials</h1><p>Ingredients, packaging and supplies</p></div>
+      <div><h1>Inventory management</h1><p>Ingredients, packaging and supplier purchases</p></div>
       <div className="material-tools">
         <button className="secondary" onClick={() => nav.edit({ kind: 'ingredient', name: '' })}><Plus size={17}/>Add material</button>
-        <button className="primary" onClick={() => nav.delivery.open()}><ArrowDownToLine size={17}/>Receive stock</button>
+        <button className="primary" onClick={() => nav.delivery.open()}><ArrowDownToLine size={17}/>Receive materials</button>
       </div>
     </header>
     <div className="material-line stock-navigation">

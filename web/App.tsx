@@ -5,6 +5,7 @@ import { useStaff, useSwitchGuard } from './StaffGate'
 import { useEffect, useState } from 'react'
 import { destination, PromptRoute, type Request } from './PromptRoute'
 import { Header, isSettings, staffPage, type Page } from './Header'
+import { batchWorkspace } from './batches/workspace'
 import { Batches } from './batches/Batches'
 import { Recipes } from './recipes/Recipes'
 import { useSettings, type Preferences } from './settings/useSettings'
@@ -28,7 +29,8 @@ function useNavigation(prefs: Preferences) {
   const role = useStaff().user?.role
   const [page, setPage] = useState<Page>(staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
   const [mobileCart, setMobileCart] = useState(false)
-  useEffect(() => { document.title = 'Aurvenik · ' + (isSettings(page) ? 'Settings' : page) }, [page])
+  const title = page === 'Batches' ? batchWorkspace(role).title : isSettings(page) ? 'Settings' : page
+  useEffect(() => { document.title = 'Aurvenik · ' + title }, [title])
   function go(next: Page, request?: Request) {
     if (!staffPage(role, next)) return
     const sameEditor = page === next && isSettings(page)
@@ -72,11 +74,11 @@ function Session({ menu }: { menu: MenuState }) {
       page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
       page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
-      page === 'Materials' ? <Suspense fallback={<p role="status">Loading materials…</p>}><Materials settings={prefs.current}/></Suspense> :
+      page === 'Inventory management' ? <Suspense fallback={<p role="status">Loading inventory…</p>}><Materials settings={prefs.current}/></Suspense> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
       Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}
-        openMaterial={(code: string) => go('Materials', { task: 'inventory', text: 'Show material ' + code })}/> :
+        openMaterial={(code: string) => go('Inventory management', { task: 'inventory', text: 'Show material ' + code })}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
         <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>

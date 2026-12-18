@@ -4,7 +4,7 @@
 
 ## Operating example
 
-The chef produces 10 loaves and dispatches 7. The 7 expire before acceptance. All 10 stay off sale. In **Workspaces → Batches**, open the batch and choose **Transfers**.
+The chef produces 10 loaves and dispatches 7. The 7 expire before acceptance. All 10 stay off sale. Open **Receive products** for outlet staff or **Batches** for bakery staff and the owner. Find the expired batch by code and choose **Transfers**.
 
 | Physical count | Prompt or screen action | After confirmation |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The cashier or receiving helper confirms arrivals. The chef or dispatch helper c
 ## Recovery
 
 - **Lost report reply** — Use **Retry expired transfer** in the same tab. After a reload, open the original batch under **Transfers**. A retry remains available even at zero in transit. Closing the tab can lose the pending request. Check the saved report and photo under **Waste** before starting a new entry.
-- **A window left open at midnight** — Refresh **Batches** to load the server date. A normal receipt attempted after expiry fails. Use **Refresh transfers** on the ticket. Resolve any earlier unconfirmed movement first. If two units were accepted before expiry, only five of the original seven can still be in transit.
+- **A window left open at midnight** — Refresh the workspace to load the server date. A normal receipt attempted after expiry fails. Use **Refresh transfers** on the ticket. Resolve any earlier unconfirmed movement first. If two units were accepted before expiry, only five of the original seven can still be in transit.
 - **Short count** — If reported waste overlaps a missing unit, the owner checks the shortage before approving disposal. An expired unit found later remains off sale.
 
 ## Contract

@@ -30,7 +30,7 @@ export function OrderPicker(props: Props) {
         </option>)}
       </select>
     </label>
-    {!order && draft.orderId && <p role="alert" className="workspace-error">This PO is unavailable. Close and refresh Materials.</p>}
+    {!order && draft.orderId && <p role="alert" className="workspace-error">This PO is unavailable. Close and refresh Inventory management.</p>}
     {order && <p>Check actual quantities, amounts and tax. Remove undelivered lines for a partial receipt.</p>}
     {!order && !draft.orderId && draft.supplier && orders.some(row => !mismatch(row.supplier)) &&
       <p className="workspace-status">This supplier has an open PO. Select it above to apply this delivery.</p>}
@@ -44,7 +44,7 @@ export function SupplierChoices({ context }: Pick<Props, 'context'>) {
 
 export function checkInvoice(input: BillInput, context: ProcurementContext, total?: number) {
   const order = openOrders(context).find(row => row.operationId === input.orderId)
-  if (input.orderId && !order) return 'PO is no longer open. Refresh Materials.'
+  if (input.orderId && !order) return 'PO is no longer open. Refresh Inventory management.'
   const changes = order ? compareInvoice(order, context.bills, input) : []
   if (typeof changes === 'string') return changes
   const difference = total !== undefined && billTotals(input.lines).total !== total

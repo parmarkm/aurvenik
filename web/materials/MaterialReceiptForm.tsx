@@ -103,9 +103,9 @@ function ReceiptNotice({ pending, draft, item, wrongKind, unknownCode }: Deliver
 export function MaterialReceiptForm({ form }: { form: Delivery }) {
   const { visible, confirm, close, pending, busy, error, wrongKind } = form
   if (!visible) return null
-  return <Modal title="Quick receipt" close={busy ? undefined : close}>
+  return <Modal title="Receive materials" close={busy ? undefined : close}>
     <form className="workspace-stack material-receipt" onSubmit={confirm}>
-      <p>Receive stock without a price. For cost and lot details, use Purchase bills instead. Record each delivery only once.</p>
+      <p>Use this quick receipt for unpriced ingredients or packaging. For invoices, costs and lots, use Purchase bills. Record each delivery once.</p>
       <ReceiptFields {...form}/>
       <ReceiptNotice {...form}/>
       {error && <p className="workspace-error" role="alert">{error}</p>}

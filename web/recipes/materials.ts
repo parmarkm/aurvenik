@@ -12,7 +12,7 @@ function resolve(items: Catalog, kind: Kind, name: string) {
   const other = materialByCode(items, name)
   if (other) throw new Error(other.code + ' is for ' + other.kind + ' stock. Check the material type.')
   if (looksLikeMaterialCode(name)) {
-    throw new Error('Check the material code or use the full name from Materials.')
+    throw new Error('Check the material code or use the full name from Inventory management.')
   }
   // A new recipe can introduce a previously unlisted material by name.
   return name

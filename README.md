@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.53 counter demo
+# Aurvenik · v0.1.54 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -15,9 +15,11 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
 
-**Materials** — Open **Workspaces → Materials** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+**Materials** — Open **Workspaces → Inventory management** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
 
-**Purchasing** — Try the [two-delivery exercise](docs/10-modules/09-purchasing/material-purchases.md) under **Materials**. Register suppliers, raise a low-stock indent, compare quotations and issue a printable PO. Accept invoices against outstanding quantities. Local PDF and photo reading fills editable drafts. The price chart links back to supplier invoices.
+**Outlet deliveries** — As Barista, Café or Receiving helper, open **Workspaces → [Receive products](docs/05-ux-design/counter/receive-products.png)**. Open a dispatched batch and enter the quantity that arrived. The owner can receive finished products in **Batches**. Enter ingredients and packaging separately in **Inventory management**.
+
+**Purchasing** — Try the [two-delivery exercise](docs/10-modules/09-purchasing/material-purchases.md) under **Inventory management**. Register suppliers, raise a low-stock indent, compare quotations and issue a printable PO. Accept invoices against outstanding quantities. Local PDF and photo reading fills editable drafts. The price chart links back to supplier invoices.
 
 **Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. For **No outlet stock**, check the received quantity and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
 
@@ -40,28 +42,28 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
 | Add staff and manage roles | Sign in as Owner → **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
-| Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Materials** |
-| Register a supplier and review bills, balances and quotations | **Materials → Suppliers** |
-| Raise an indent, compare quotations or issue an order | **Materials → Purchasing** |
-| Read a PDF, PNG or JPEG into an editable purchase draft | **Materials → Purchasing → Read document** |
-| Compare daily prices and check the original invoice | **Materials → Price movement** |
-| Post or reprint an invoice, check supplier balances, record a payment, credit or return | **Materials → Purchase bills** |
-| Record stock used outside production and sales | **Materials → Material stock → select item → Issue stock** |
-| See lots, count stock, review disposal and trace production to sale | **Materials → Material stock** → select an item |
+| Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Inventory management** |
+| Register a supplier and review bills, balances and quotations | **Inventory management → Suppliers** |
+| Raise an indent, compare quotations or issue an order | **Inventory management → Purchasing** |
+| Read a PDF, PNG or JPEG into an editable purchase draft | **Inventory management → Purchasing → Read document** |
+| Compare daily prices and check the original invoice | **Inventory management → Price movement** |
+| Post or reprint an invoice, check supplier balances, record a payment, credit or return | **Inventory management → Purchase bills** |
+| Record stock used outside production and sales | **Inventory management → Material stock → select item → Issue stock** |
+| See lots, count stock, review disposal and trace production to sale | **Inventory management → Material stock** → select an item |
 | Update the production stage, enter expiry or preview a [finished batch label](docs/10-modules/12-batches/production-lifecycle.md) | **Workspaces → Batches** → open a plan and check actual output before printing |
-| Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
-| Match a [bulk or individual delivery](docs/10-modules/12-batches/dispatch-matching.md) | **Batches → open a completed batch → Transfers** → select the dispatch and confirm what arrived |
-| Account for goods that expired on the way | **Batches → open the batch → Transfers → Expired in transit** |
+| Plan production, dispatch or report bakery damage | **Workspaces → Batches** → open a saved plan |
+| Match a [bulk or individual delivery](docs/10-modules/12-batches/dispatch-matching.md) | **Receive products → open a completed batch → Transfers** → select the dispatch and confirm what arrived |
+| Account for goods that expired on the way | **Receive products → open the batch → Transfers → Expired in transit** |
 | Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |
-| Receive bought-in products for resale | **Workspaces → Batches → Receive purchase** |
+| Receive bought-in products for resale | **Workspaces → Receive products → Receive resale product** |
 | Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Owner setup](docs/05-ux-design/counter/owner-setup.png) · [Staff permissions](docs/05-ux-design/counter/staff-roles.png) · [Coffee stock after checkout](docs/05-ux-design/counter/coffee-stock.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Owner setup](docs/05-ux-design/counter/owner-setup.png) · [Staff permissions](docs/05-ux-design/counter/staff-roles.png) · [Coffee stock after checkout](docs/05-ux-design/counter/coffee-stock.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Inventory management](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
 ## Try the first sale
 
-Use `pnpm dev:demo` or receive bread at the outlet and ingredients in Materials first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
+Use `pnpm dev:demo` or receive bread at the outlet and ingredients in Inventory management first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
 
 1. Add two **Cappuccinos** and one **Sourdough Loaf**. Tap minus once beside Cappuccino. On a phone, tap **View order** first.
 2. Check **₹180**, then choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
@@ -115,7 +117,7 @@ The first saved plan or purchase locks the item's rule. A product barcode is opt
 
 ## Receive stock for resale
 
-Add Lime Soda with **Bought for resale** and leave its barcode blank. As cashier, receiving helper or admin, open **Batches → Receive purchase**. Choose the item by name or scan a code if present. With AI enabled, try “Receive 6 of item Lime Soda”. Check the quantity, supplier lot, manufacture date and expiry. Choose **Review purchase → Confirm purchase**. If the reply is lost, use **Retry purchase** in the same tab. Purchased units appear separately from bakery output on the dashboard and at close.
+Add Lime Soda with **Bought for resale** and leave its barcode blank. Open **Receive products → Receive resale product** as outlet staff, or **Batches → Receive resale product** as owner. Choose the item by name or scan a code if present. With AI enabled, try “Receive 6 of item Lime Soda”. Check the quantity, supplier lot, manufacture date and expiry. Choose **Review product receipt → Confirm product receipt**. If the reply is lost, use **Retry product receipt** in the same tab. Purchased units appear separately from bakery output on the dashboard and at close.
 
 ## Scan an item
 
@@ -127,7 +129,7 @@ Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **R
 
 ## Plan a batch of bread
 
-For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield the plan shows one recipe and flags that ingredient usage is untracked. Packaging is specified per finished item. **Materials** tracks deliveries, use, counts and disposal. See [material accounting](docs/10-modules/08-inventory/production-inputs.md) for a trial with weighed ingredients and bags.
+For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield the plan shows one recipe and flags that ingredient usage is untracked. Packaging is specified per finished item. **Inventory management** tracks deliveries, use, counts and disposal. See [material accounting](docs/10-modules/08-inventory/production-inputs.md) for a trial with weighed ingredients and bags.
 
 Open **Workspaces → Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits.
 
@@ -139,7 +141,7 @@ Use a fresh `pnpm dev` database for these exact balances. The separate demo alre
 
 1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, update the stage as work progresses, then check the actual expiry and **Confirm output** with 10 good units. The finished label carries the batch code.
 2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
-3. **Cashier or receiving helper** — Open the batch in **Batches**, refreshing if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
+3. **Cashier or receiving helper** — Open **Workspaces → Receive products** and select the batch under **Incoming from bakery**. Refresh if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
 5. **Cashier and owner** — In the completed batch, select **Waste → Report waste**, add a quantity of 1, reason and photo. An admin opens **Waste awaiting review** to check the evidence and approve or reject. After approval the expected outlet count is 1.
 6. **Night close** — For sign-off, the owner chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
@@ -156,7 +158,7 @@ The POS checks the stock rule before the first plan and blocks unavailable stock
 
 ### If a batch expires in transit
 
-If Batches was open overnight, refresh it first. Scan or select the batch and choose **Transfers**. Record only the quantity that arrived at the outlet or returned to the bakery. For a reviewed prompt, try “Receive 4 expired units from batch 1 at outlet” or “Return 3 expired units from batch 1 to bakery”. Check the destination and quantity, add a reason and a photo, then select **Confirm expired transfer**.
+If the receiving screen was open overnight, refresh it first. Scan or select the batch and choose **Transfers**. Record only the quantity that arrived at the outlet or returned to the bakery. For a reviewed prompt, try “Receive 4 expired units from batch 1 at outlet” or “Return 3 expired units from batch 1 to bakery”. Check the destination and quantity, add a reason and a photo, then select **Confirm expired transfer**.
 
 Set the goods aside. They remain in the physical count and off sale. The owner or Executive Chef reviews the evidence under **Waste** before disposal. If the report is rejected, correct the evidence at that location under **Waste**. The original movement remains recorded. See the [worked example and retry steps](docs/10-modules/12-batches/expired-transfers.md).
 

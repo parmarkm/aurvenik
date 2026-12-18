@@ -1,5 +1,6 @@
 import { AISettingsButton } from '../AISettingsButton'
-import { usePermission } from '../StaffGate'
+import { batchWorkspace } from './workspace'
+import { usePermission, useStaff } from '../StaffGate'
 import { useEffect, useRef, useState } from 'react'
 import { PackagePlus, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
@@ -83,10 +84,11 @@ function Heading({ state }: { state: Controls }) {
   const { data, loading, failed, save, ai, show, reset, refresh, open } = state
   const produce = usePermission('production')
   const receive = usePermission('receive')
+  const { title, description } = batchWorkspace(useStaff().user?.role)
   const blocked = loading || failed || !!save.pending || state.purchase.busy
   const canPlan = produce && !!data && available(data).length > 0
   return <div className="batch-heading">
-    <div><h1>Batches</h1><p>Production, transfers, purchases and waste</p></div>
+    <div><h1>{title}</h1><p>{description}</p></div>
     <button className="secondary" onClick={() => { reset(); refresh() }} aria-label="Refresh batches" disabled={loading || save.busy}>
       <RefreshCw size={17} className={loading ? 'animate-spin' : ''}/>
     </button>
@@ -95,7 +97,7 @@ function Heading({ state }: { state: Controls }) {
       <Sparkles size={17}/>Batch AI
     </button>
     {receive && <button className="secondary purchase-button" disabled={blocked || !!state.purchase.pending}
-      onClick={() => state.purchase.open()}><PackagePlus size={18}/>Receive purchase</button>}
+      onClick={() => state.purchase.open()}><PackagePlus size={18}/>Receive resale product</button>}
     {produce && <button className="primary" onClick={() => open()} disabled={blocked || !canPlan}><Plus size={18}/>Plan batch</button>}
   </div>
 }
@@ -121,7 +123,8 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
     {produce && !available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
-    {ai && !save.pending && (enabled ? <BatchPrompt lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
+    {ai && !save.pending && (enabled ? <BatchPrompt showProducts={() => { state.reset(); state.refresh() }}
+      lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
       data={data} open={produce ? open : undefined} purchase={state.purchase}/> : <div className="order-ai setup-ai">
       <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
     </div>)}

@@ -120,11 +120,14 @@ async function checkAccess(page: Page, member: Page) {
 async function checkCounterAccess(member: Page, url: string) {
   await button(member, 'Workspaces').click()
   await expect(button(member, 'Staff')).toHaveCount(0)
+  await expect(button(member, 'Inventory management')).toHaveCount(0)
   for (const path of ['/api/staff', '/api/recipes']) {
     expect((await member.request.get(url + path)).status()).toBe(403)
   }
-  await button(member, 'Batches').click()
-  await expect(button(member, 'Receive purchase')).toBeEnabled()
+  await button(member, 'Receive products').click()
+  await expect(button(member, 'Receive resale product')).toBeEnabled()
+  await expect(button(member, 'Receive materials')).toHaveCount(0)
+  await expect(button(member, 'Add material')).toHaveCount(0)
   await expect(button(member, 'Plan batch')).toHaveCount(0)
 }
 

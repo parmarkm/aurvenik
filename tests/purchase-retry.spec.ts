@@ -35,7 +35,7 @@ async function interruptPosting(page: Page) {
 }
 
 async function reviewDifferentPrice(page: Page, id: string) {
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Purchase bills').click()
   await button(page, 'New purchase bill').click()
   await page.getByRole('combobox', { name: 'Match purchase order' }).selectOption(id)

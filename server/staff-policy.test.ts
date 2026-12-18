@@ -7,14 +7,18 @@ const owner: StaffRole[] = ['admin']
 const reviewers: StaffRole[] = [...owner, 'executive-chef']
 const production: StaffRole[] = [...reviewers, 'chef']
 const counter: StaffRole[] = [...owner, 'cafe', 'cashier']
+const receiving: StaffRole[] = [...counter, 'receiving-helper']
 
 test.each<[string, string, StaffRole[]]>([
   ['GET', '/api/materials/settlements', production], ['GET', '/api/materials/book', production],
+  ['PUT', '/api/materials/receipts', production], ['PUT', '/api/materials/bills', production],
+  ['PUT', '/api/materials/catalog', production], ['PUT', '/api/materials/procurement', production],
+  ['PUT', '/api/batches/:number/receipts', receiving], ['PUT', '/api/purchases', receiving],
   ['GET', '/api/recipes', production], ['HEAD', '/api/recipes', production],
   ['PUT', '/api/inventory', production], ['PUT', '/api/materials/settlements', reviewers],
   ['PUT', '/api/batches/:number/waste/:id/decision', reviewers],
   ['PUT', '/api/batches/:number/waste/bakery', [...production, 'dispatch-helper']],
-  ['PUT', '/api/batches/:number/waste/outlet', [...counter, 'receiving-helper']],
+  ['PUT', '/api/batches/:number/waste/outlet', receiving],
   ['PUT', '/api/staff', owner], ['GET', '/api/activity', owner], ['PUT', '/api/closing/shortages', owner],
   ['GET', '/api/closing', counter], ['PUT', '/api/closing/sign', counter], ['PUT', '/api/closing/submit', counter],
   ['POST', '/api/checkout', counter], ['GET', '/api/sales/today', counter],
@@ -27,6 +31,9 @@ test.each<[string, StaffRole[]]>([
   ['Approve ingredient flour', reviewers], ['Reject packaging Bread bag', reviewers],
   ['Approve waste report #1 for batch 1', reviewers], ['Reject waste report #1 for batch 1', reviewers],
   ['Show supplier balances', production], ['Show purchase bills', production],
+  ['Receive 2 kg of Wheat flour', production], ['Receive 20 units of Bread bag', production],
+  ['Open inventory management', production], ['Receive materials', production],
+  ['Receive products', receiving], ['Receive resale product', receiving], ['Receive 7 units from batch 1', receiving],
   ['Count 30 g of Beans because shift check', production],
   ['Return stock for purchase bill 123', reviewers], ['Record payment for purchase bill 123', owner],
   ['Record credit note for supplier invoice 123', owner], ['Show staff', owner],

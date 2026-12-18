@@ -4,11 +4,11 @@ See [Materials in v0.1.51](materials-workspace.md) for supplier bills, lot alloc
 
 ## INV-001 · Deduct the materials for one run
 
-**Contract** — The chef or admin sets yield and [packaging per unit](../06-recipes/packaging.md) in Recipes before saving a batch. A saved plan keeps the recipe version and quantities. Editing the current recipe leaves that snapshot intact. Materials groups deliveries by normalized name and type. Use grams for ingredients and whole units for packaging.
+**Contract** — The chef or admin sets yield and [packaging per unit](../06-recipes/packaging.md) in Recipes before saving a batch. A saved plan keeps the recipe version and quantities. Editing the current recipe leaves that snapshot intact. Inventory management groups deliveries by normalized name and type. Use grams for ingredients and whole units for packaging.
 
 | Screen | Prompt with AI enabled | Result after review |
 | --- | --- | --- |
-| Materials → Receive stock | Receive 500 g of Wheat flour | One delivery |
+| Inventory management → Receive materials | Receive 500 g of Wheat flour | One delivery |
 | Recipes → Sourdough Loaf | Set packaging for Sourdough Loaf to 1 Bread bag per unit | A new recipe version |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Use ingredients and packaging, set expected time |
 | Batches → Record output | Record 8 units completed for batch 1 | Record physical bakery stock |
@@ -21,7 +21,7 @@ Use a future ready time. The production operation rounds each scaled ingredient 
 
 ## INV-002 · Count, hold and review
 
-**Contract** — In Materials choose Count stock or Report disposal, enter the quantity and reason, and confirm. Try “Count 100 g of Wheat flour because shift check” or “Dispose 1 unit of Bread bag because torn”. A count reports the observed physical total. A disposal reports how much to remove. Each material can have one pending report. Missing or damaged units are held out of availability.
+**Contract** — In Inventory management choose Count stock or Report disposal, enter the quantity and reason, and confirm. Try “Count 100 g of Wheat flour because shift check” or “Dispose 1 unit of Bread bag because torn”. A count reports the observed physical total. A disposal reports how much to remove. Each material can have one pending report. Missing or damaged units are held out of availability.
 
 The owner or Executive Chef on an admin account reviews and approves or rejects. “Approve packaging Bread bag” opens that same review. Approval posts the original variance or disposal once. Later deliveries remain accounted for. Rejection releases the hold. The signed history records the actor, time, reason and batch where relevant. The finished product waste workflow still requires photo evidence.
 

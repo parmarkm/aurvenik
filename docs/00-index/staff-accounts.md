@@ -18,10 +18,20 @@ Finish, hold or clear the current cart first. Save or discard changes on all tab
 | Owner (`admin`) | Full access. Manages accounts, settings, menu, activity log, supplier payments and price credits, shortage decisions and second signer selection. |
 | Executive Chef (`executive-chef`) | Bakery operations, approval or rejection of stock and waste reports, supplier returns with the related credit. |
 | Bakery (`chef`) | Recipes, supplier deliveries and bills, material issues with a reason, stock counts, disposal reports, production and dispatch. |
-| Café (`cafe`) and Barista (`cashier`) | Same counter rights. Orders, sales, outlet receiving, restock requests, outlet waste reports, counts and night close. |
-| Existing helper roles | Dispatch helper handles bakery dispatch and waste reporting. Receiving helper handles outlet receipts, requests and waste reporting. |
+| Café (`cafe`) and Barista (`cashier`) | Same counter rights. Orders, sales, finished product receipts, restock requests, outlet waste reports, counts and night close. |
+| Existing helper roles | Dispatch helper handles bakery dispatch and waste reporting. Receiving helper handles finished product receipts, requests and waste reporting. |
 
 Bakery and Executive Chef start in **Batches**. Owner, Café and Barista start at **Point of sale**. All roles can inspect operational batches and print labels. Only production staff and the owner can read recipes, detailed material balances and the supplier register. A Café or Barista sale can deduct stock without granting inventory editing rights. A separate production user does not need to enter the same usage again.
+
+### Where to record a delivery
+
+| What arrived | Who records it | Screen and equivalent prompt |
+| --- | --- | --- |
+| Ingredients or packaging | Bakery, Executive Chef or Owner | **Workspaces → Inventory management → Receive materials** for unpriced stock, or **Purchase bills** for an invoice. Try “Receive 2 kg of Wheat flour”. |
+| Bakery products dispatched to the counter | Barista, Café, Receiving helper or Owner | **Workspaces → Receive products → Incoming from bakery**. Open the batch, check the dispatch and confirm the physical quantity. Try “Receive 7 units from batch 1”. |
+| Finished goods bought for resale | The same outlet roles or Owner | **Receive products → Receive resale product**. Only active menu items marked **Bought for resale** qualify. Try “Receive 6 of item Lime Soda”. |
+
+The owner handles product receipts in **Batches**. The outlet [receiving screen](../05-ux-design/counter/receive-products-mobile.png) highlights the quantity in transit. For example, if 10 loaves are made and 7 sent, the barista sees 7 in transit. The 3 in the bakery can be requested. A repeated receipt leaves the same balance. An expired delivery stays outside the incoming list and follows [expiry review](../10-modules/12-batches/expired-transfers.md).
 
 For night close the owner selects a second signer in **Night close → Close settings**. The submitter and signer must be different counter-capable accounts. Complete any pending sign-offs and move the designated signer before removing that person's counter access.
 

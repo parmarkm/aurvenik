@@ -95,7 +95,7 @@ function PickerHelp() {
   const { loading, failed } = useRecipeStock()
   if (loading) return <p className="recipe-picker-help">Loading material codes…</p>
   if (failed) return <p className="recipe-notice">Material list unavailable. Use full ingredient and packaging names.</p>
-  return <p className="recipe-picker-help">Search Materials by name or code, scan a GTIN or enter a new name.</p>
+  return <p className="recipe-picker-help">Search Inventory management by name or code, scan a GTIN or enter a new name.</p>
 }
 
 const titles = { yield: 'Set recipe yield', set: 'Change weight', create: 'New recipe', packaging: 'Edit packaging' }

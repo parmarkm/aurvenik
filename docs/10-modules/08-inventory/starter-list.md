@@ -1,6 +1,6 @@
 # Bakery and café starter catalogue
 
-Open **Workspaces → Materials** or ask **Show material catalogue**. The [starter list](../../../modules/materials/seed/index.ts) contains 698 ingredients and 172 packaging and service supplies in 31 categories. Browsing it creates no stock, costs or invoices. Record actual deliveries against the same item used in the recipe.
+Open **Workspaces → Inventory management** or ask **Show material catalogue**. The [starter list](../../../modules/materials/seed/index.ts) contains 698 ingredients and 172 packaging and service supplies in 31 categories. Browsing it creates no stock, costs or invoices. Record actual deliveries against the same item used in the recipe.
 
 | Find this item | Aurvenik code | Optional reference | Stock unit |
 | --- | --- | --- | --- |

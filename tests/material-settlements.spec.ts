@@ -88,7 +88,7 @@ async function retry(page: Page) {
   await button(page, 'Confirm supplier return').click()
   await expect(button(page, 'Retry settlement')).toBeVisible()
   await page.reload()
-  await openWorkspace(page, 'Materials')
+  await openWorkspace(page, 'Inventory management')
   await button(page, 'Retry settlement').click()
   await button(page, 'Done').click()
   expect(posts).toHaveLength(2)
