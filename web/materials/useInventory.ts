@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { InventoryInput, InventoryView } from '../../shared/inventory'
-import { ApiError, getInventory } from '../api'
+import { ApiError, getMaterialBook, type MaterialBook } from '../api'
 import { commitInventory, pendingInventory } from './inventoryRecovery'
 
 const messages = {
@@ -9,21 +9,20 @@ const messages = {
 }
 
 export function useInventory() {
-  const [view, set] = useState<InventoryView>()
+  const [book, update] = useState<MaterialBook>()
   const [failed, fail] = useState(false)
   const [revision, bump] = useState(0)
   function refresh() {
     fail(false)
-    set(undefined)
     bump(value => value + 1)
   }
   useEffect(() => {
     let active = true
-    getInventory().then(data => { if (active) set(data) })
+    getMaterialBook().then(data => { if (active) update(data) })
       .catch(() => { if (active) fail(true) })
     return () => { active = false }
   }, [revision])
-  return { view, failed, refresh, set }
+  return { book, failed, refresh }
 }
 
 function inventoryFailure(cause: unknown) {

@@ -6,7 +6,7 @@ import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
 import { DirectoryError } from '../shared/directory'
 import { MaterialError } from '../shared/materials'
-import { registerMaterials } from './materials'
+import { registerMaterialBook, registerMaterials } from './materials'
 import { ClosingError } from '../shared/closing'
 import { registerClosing } from './closing'
 import Fastify, { type FastifyInstance, type FastifyReply } from 'fastify'
@@ -123,6 +123,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   if (store.replenishments) registerReplenishment(app, store.replenishments)
   if (store.inventory) registerInventory(app, store.inventory)
   if (store.materials) registerMaterials(app, store.materials)
+  registerMaterialBook(app, store)
   if (store.closing) registerClosing(app, store.closing, directory, store.shortages)
   registerPrompts(app, store, currentAI, keys)
   return app

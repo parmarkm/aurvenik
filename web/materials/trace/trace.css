@@ -1,0 +1,25 @@
+.material-trace {
+  display: grid; gap: 18px; min-width: 0; font-size: 14px;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.material-trace p, .material-trace .secondary { font-size: 14px; }
+.material-links, .material-route { display: grid; gap: 8px; min-width: 0; }
+.material-links > div { padding-block: 8px; border-bottom: 1px solid var(--line); }
+.material-links .material-line { row-gap: 4px; }
+.material-route details { border-top: 1px solid var(--line); }
+.material-route summary { width: 100%; padding-block: 12px; min-height: 44px; }
+.material-route summary strong { color: var(--ink); }
+.material-route details p { margin-bottom: 4px; }
+.material-route .trace-use { display: block; margin-top: 4px; font-weight: 570; }
+.material-route .trace-stage {
+  padding: 3px 8px; margin-inline-start: 8px; background: var(--mint);
+  border-radius: 14px; font-size: 12px; display: inline-block;
+}
+.material-route .trace-stage[data-expired="true"] { background: var(--warning-paper); color: var(--warning-ink); }
+.material-route dl {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(95px, 100%), 1fr)); gap: 10px;
+  margin-block: 12px; padding: 12px; border-radius: 10px; background: var(--paper);
+}
+.material-route dt { font-size: 13px; color: var(--subtle); }
+.material-route dd { font-weight: 680; font-size: 16px; }
+.material-route details > strong { display: block; margin-bottom: 10px; color: var(--green); }

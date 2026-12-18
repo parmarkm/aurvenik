@@ -1,0 +1,18 @@
+import type { MaterialProfileInput } from '../../shared/materialProfile'
+import type { MaterialItem, NewMaterial } from '../../shared/materialCatalog'
+import type { BillInput, MaterialBill } from '../../shared/materialBills'
+import type { MaterialTrace } from '../../shared/materialTrace'
+import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../../shared/materials'
+import type { InventoryView } from '../../shared/inventory'
+import { request } from '../request'
+
+export type MaterialBook = { items: MaterialItem[]; bills: MaterialBill[]; view: InventoryView }
+export const getMaterialBook = () => request<MaterialBook>('/api/materials/book')
+export const getMaterialCatalog = () => request<MaterialItem[]>('/api/materials/catalog')
+export const updateMaterial = (input: MaterialProfileInput) => request<MaterialItem>('/api/materials/profile', input, 'PUT')
+export const saveMaterial = (input: NewMaterial) => request<MaterialItem>('/api/materials/catalog', input, 'PUT')
+export const getMaterialBills = () => request<MaterialBill[]>('/api/materials/bills')
+export const saveMaterialBill = (input: BillInput) => request<MaterialBill>('/api/materials/bills', input, 'PUT')
+export const getMaterialTrace = (code: string) => request<MaterialTrace>('/api/materials/trace?' + new URLSearchParams({ code }))
+export const getMaterials = () => request<MaterialTotal[]>('/api/materials')
+export const receiveMaterial = (input: MaterialReceiptInput) => request<MaterialReceipt>('/api/materials/receipts', input, 'PUT')

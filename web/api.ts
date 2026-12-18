@@ -4,7 +4,6 @@ import type { BatchLabelJob, LabelRequest } from '../shared/batchLabel'
 import type { PurchaseInput } from '../shared/purchases'
 import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
-import type { MaterialReceipt, MaterialReceiptInput, MaterialTotal } from '../shared/materials'
 import type { ProductionScheduleInput } from '../shared/productionSchedule'
 import type { ShortageDecision, ShortageReport } from '../shared/shortages'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../shared/closing'
@@ -24,27 +23,10 @@ import type { Basket } from '../shared/basket'
 import type { Checkout, Sale, SalesSummary } from '../shared/contracts'
 import type { ApiCheck, ApiProbe, ModelCheck, Settings, Section } from '../shared/settings'
 
-export class ApiError extends Error {
-  constructor(message: string, readonly status: number) {
-    super(message)
-  }
-}
+import { request } from './request'
 
-async function request<T>(url: string, body?: unknown, method = 'POST', timeout = 20_000): Promise<T> {
-  const response = await fetch(url, {
-    cache: 'no-store',
-    signal: AbortSignal.timeout(timeout),
-    ...(body && typeof body === 'object' ? {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    } : {}),
-  })
-  const data = await response.json()
-  if (response.status === 401 && url.startsWith('/api/')) window.dispatchEvent(new Event('aurvenik:sign-in-required'))
-  if (!response.ok) throw new ApiError(data.message || 'Please try again.', response.status)
-  return data
-}
+export { ApiError } from './request'
+export * from './materials/api'
 
 export const receivePurchase = (input: PurchaseInput) => request<BatchPlan>('/api/purchases', input, 'PUT')
 export const getInventory = () => request<InventoryView>('/api/inventory')
@@ -149,6 +131,3 @@ export const putClosingSettings = (settings: ClosingSettings) =>
 
 export const saveProductionSchedule = (number: number, input: ProductionScheduleInput) =>
   request<BatchPlan>('/api/batches/' + number + '/production', input, 'PUT')
-
-export const getMaterials = () => request<MaterialTotal[]>('/api/materials')
-export const receiveMaterial = (input: MaterialReceiptInput) => request<MaterialReceipt>('/api/materials/receipts', input, 'PUT')

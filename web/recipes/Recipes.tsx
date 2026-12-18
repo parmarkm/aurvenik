@@ -10,9 +10,10 @@ import { Book, RecipeDetails } from './Book'
 import { RecipeEditor } from './RecipeEditor'
 import { RecipePrompt } from './RecipePrompt'
 import { useRecipes } from './useRecipes'
+import { RecipeStock, useStockLookup } from './RecipeStock'
 import './recipes.css'
 
-type Props = { menu: MenuState; enabled: boolean; settings: () => void }
+type Props = { menu: MenuState; enabled: boolean; settings: () => void; openMaterial?: (code: string) => void }
 type Header = { ai: boolean; busy: boolean; toggle: () => void; refresh: () => void }
 
 function Header({ ai, busy, toggle, refresh }: Header) {
@@ -81,19 +82,21 @@ function Library({ menu, enabled, settings, book }: View) {
 export function Recipes(props: Props) {
   const { menu } = props
   const book = useBook(menu)
+  const lookup = useStockLookup(props.openMaterial)
   const { pending, failed, reload, ai, show, editor, edit, saved, message } = book
   const busy = menu.loading || pending
   function refresh() {
     show(false)
     reload()
+    lookup.refresh()
     void menu.refresh()
   }
-  return <main className="workspace-scroll"><div className="workspace-page recipes-page">
+  return <RecipeStock.Provider value={lookup.stock}><main className="workspace-scroll"><div className="workspace-page recipes-page">
     <Header ai={ai} busy={busy} refresh={refresh} toggle={() => show(!ai)}/>
     {message && !busy && !failed && !menu.failed && !ai && <p role="status">{message}</p>}
     {busy ? <p role="status">Loading recipes…</p> : failed || menu.failed ?
       <p role="alert">Could not load recipes. Check your connection and refresh.</p> :
       <Library key={menu.data.revision} {...props} book={book}/>}
-    {editor && <RecipeEditor editor={editor} close={() => edit(undefined)} saved={saved}/>}
-  </div></main>
+    {editor && <RecipeEditor editor={editor} close={() => edit(undefined)} saved={(recipe, retry) => { saved(recipe, retry); lookup.refresh() }}/>}
+  </div></main></RecipeStock.Provider>
 }

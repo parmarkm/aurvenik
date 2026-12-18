@@ -50,8 +50,8 @@ function salesTotals({ total, count, sales }: SalesSummary) {
   return { total, count, units }
 }
 
-async function materialAlerts(tx: Read) {
-  const { balances, reviews } = await readInventory(tx)
+async function materialAlerts(tx: Read, now: Date) {
+  const { balances, reviews } = await readInventory(tx, now)
   return {
     shortages: balances.filter(row => row.available < 0).length,
     pending: reviews.filter(row => row.status === 'pending').length,
@@ -69,7 +69,7 @@ export function dashboardStore(db: PgliteDatabase, clock: () => Date, readSales:
       const report = await readSales(tx, window)
       return {
         asOf: now.toISOString(), today, day: window.day, cutoff,
-        ...(includeMaterials ? { materials: await materialAlerts(tx) } : {}),
+        ...(includeMaterials ? { materials: await materialAlerts(tx, now) } : {}),
         ...(includeSales ? { sales: salesTotals(report) } : {}),
         batches: await liveBatches(tx, window, today, report),
       }

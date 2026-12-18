@@ -8,9 +8,10 @@ export * from '../modules/inventory/index'
 const identifier = { operationId: z.uuid(), revision: z.string().min(1).max(128) }
 const report = materialReceiptSchema.omit({ operationId: true }).extend({
   action: z.enum(['count', 'dispose']),
+  receiptId: z.uuid().optional(),
   quantity: z.int().min(0).max(100_000_000),
   reason: z.string().trim().min(1).max(200),
-}).refine(input => input.action === 'count' || input.quantity > 0)
+}).refine(input => input.action === 'count' ? !input.receiptId : input.quantity > 0)
 
 export const inventorySchema = z.discriminatedUnion('action', [
   report.safeExtend(identifier),

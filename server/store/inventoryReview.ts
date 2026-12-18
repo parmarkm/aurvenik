@@ -1,9 +1,20 @@
 import type { InventoryInput, InventoryMovement, InventoryReview, InventoryView, MaterialNeed } from '../../shared/inventory'
 import { MaterialError } from '../../shared/materials'
 import { identity } from './inventoryBalances'
+import { lotAllocator } from './materialLots'
 
 type Report = Extract<InventoryInput, MaterialNeed>
 type Decision = InventoryInput & { reportId: string }
+
+function hold(view: InventoryView, input: Report, onHand: number) {
+  const quantity = input.action === 'dispose' ? input.quantity : onHand - input.quantity
+  if (quantity <= 0) return []
+  const picks = lotAllocator(view).hold({ ...input, quantity }, input.receiptId)
+  if (input.receiptId && picks[0]?.quantity !== quantity) {
+    throw new MaterialError('Check the selected supplier lot and its remaining quantity.', 409)
+  }
+  return picks
+}
 
 function report(view: InventoryView, input: Report, actor: string, at: string): InventoryReview {
   const { operationId, action, quantity, reason } = input
@@ -13,10 +24,12 @@ function report(view: InventoryView, input: Report, actor: string, at: string): 
   if (view.reviews.some(review => review.status === 'pending' && identity(review) === key)) {
     throw new MaterialError('A report for this material is awaiting review.', 409)
   }
-  if (action === 'dispose' && quantity > row.available) {
-    throw new MaterialError('Only available stock can be set aside for disposal.', 409)
+  if (action === 'dispose' && quantity > row.onHand) {
+    throw new MaterialError('The available stock on hand is less than the reported quantity.', 409)
   }
+  const heldPicks = hold(view, input, row.onHand)
   return {
+    ...(heldPicks.length ? { heldPicks } : {}),
     operationId, kind: row.kind, name: row.name, action, quantity, expected: row.onHand,
     reason, actor, at, status: 'pending',
   }
@@ -36,7 +49,8 @@ function adjustment(review: InventoryReview, actor: string, at: string): Invento
   // Post the original variance. Preserve deliveries and production since the count.
   const change = action === 'count' ? quantity - expected : -quantity
   const type = action === 'count' ? 'adjustment' : 'disposal'
-  return change ? [{ kind, name, type, quantity: change, actor, at, reason }] : []
+  const picked = change < 0 && review.heldPicks ? { picks: review.heldPicks } : {}
+  return change ? [{ kind, name, type, quantity: change, actor, at, reason, ...picked }] : []
 }
 
 export function reviewEffect(view: InventoryView, input: InventoryInput, actor: string, at: string) {

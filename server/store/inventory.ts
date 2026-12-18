@@ -10,6 +10,9 @@ import {
 import { MaterialError } from '../../shared/materials'
 import { balances, delivery, identity } from './inventoryBalances'
 import { reviewEffect } from './inventoryReview'
+import { inventoryLots, lotAllocator } from './materialLots'
+import type { MaterialBill } from '../../shared/materialBills'
+import { readMaterialBills } from './materialBillsRows'
 import { readReceipts } from './materials'
 
 type Effect = { movements: InventoryMovement[]; review?: InventoryReview }
@@ -35,7 +38,7 @@ function hash(value: unknown) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-export async function readInventory(tx: Reader): Promise<InventoryView> {
+export async function readInventory(tx: Reader, now: Date, bills?: MaterialBill[]): Promise<InventoryView> {
   const receipts = await readReceipts(tx)
   const rows = await tx.select().from(entries).orderBy(asc(entries.sequence))
   const reports = new Map<string, InventoryReview>()
@@ -44,11 +47,15 @@ export async function readInventory(tx: Reader): Promise<InventoryView> {
     if (review) reports.set(review.operationId, review)
     movements.push(...changes)
   }
-  const revision = hash([receipts.map(row => row.operationId), rows.map(row => row.id)])
+  const changes = [receipts.map(row => row.operationId), rows.map(row => row.id)]
   const reviews = [...reports.values()].reverse()
   const stock = balances(movements, reviews)
   movements.reverse().sort((a, b) => b.at.localeCompare(a.at))
-  return { revision, balances: stock, movements, reviews }
+  const view = { balances: stock, movements, reviews }
+  if (!receipts.some(row => row.billId)) return { ...view, revision: hash(changes) }
+  const posted = inventoryLots(view, bills ?? await readMaterialBills(tx), now)
+  const expired = posted.lots.filter(lot => lot.expired && lot.remaining > 0).map(lot => lot.receiptId)
+  return { ...view, ...posted, revision: hash([...changes, expired]) }
 }
 
 async function replay(tx: Reader, id: string, actor: string, fingerprint: string) {
@@ -69,9 +76,10 @@ async function save(db: PgliteDatabase, command: InventoryInput, actor: string, 
     // Immutable effects preserve the original report even after an admin reviews it.
     const prior = await replay(tx, id, actor, fingerprint)
     if (prior?.review) return prior.review
-    const view = await readInventory(tx)
+    const now = clock()
+    const view = await readInventory(tx, now)
     if (view.revision !== input.revision) throw new MaterialError('Stock changed. Refresh inventory and review again.', 409)
-    const effect = reviewEffect(view, input, actor, clock().toISOString())
+    const effect = reviewEffect(view, input, actor, now.toISOString())
     await tx.insert(entries).values({ id, actor, fingerprint, effect })
     return effect.review
   })
@@ -79,13 +87,20 @@ async function save(db: PgliteDatabase, command: InventoryInput, actor: string, 
 
 function usage(view: InventoryView, needs: MaterialNeed[], batch: number, reason: string | undefined, actor: string, at: string) {
   const available = new Map(view.balances.map(row => [identity(row), row.available]))
+  const blocked = new Set(view.balances.filter(row => row.expired || row.pending).map(identity))
+  const allocate = lotAllocator(view)
   return needs.map(({ kind, name, quantity }): InventoryMovement => {
     if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new MaterialError('Invalid production quantity.', 400)
     const key = identity({ kind, name })
     const remaining = (available.get(key) ?? 0) - quantity
+    if (remaining < 0 && blocked.has(key)) {
+      throw new MaterialError(name + ' has expired or held stock. Review available materials before production.', 409)
+    }
     if (remaining < 0 && !reason) throw new MaterialError('Insufficient ' + name + '. Review stock and record a reason to proceed.', 409)
     available.set(key, remaining)
-    return { type: 'use', kind, name, quantity: -quantity, actor, at, batch, ...(reason ? { reason } : {}) }
+    const picks = allocate.production({ kind, name, quantity })
+    return { type: 'use', kind, name, quantity: -quantity, actor, at, batch,
+      ...(reason ? { reason } : {}), ...(picks.length ? { picks } : {}) }
   })
 }
 
@@ -100,7 +115,7 @@ export async function consume(
   if (inventoryRevision) input.push(inventoryRevision)
   const fingerprint = hash(input)
   if (await replay(tx, id, actor, fingerprint)) return
-  const view = await readInventory(tx)
+  const view = await readInventory(tx, new Date(at))
   if (note && inventoryRevision !== view.revision) {
     throw new MaterialError('Stock changed. Review the shortages and enter a new reason to proceed.', 409)
   }
@@ -110,7 +125,7 @@ export async function consume(
 
 export function inventoryStore(db: PgliteDatabase, clock: () => Date) {
   return {
-    read: () => db.transaction(readInventory),
+    read: () => db.transaction(tx => readInventory(tx, clock())),
     save: (input: InventoryInput, actor: string) => save(db, input, actor, clock),
   }
 }

@@ -54,6 +54,10 @@ function shiftExamples(day: (offset: number) => string) {
       'Show pending waste', 'Approve waste report #1 for batch 1', 'Reject waste report #1 for batch 1',
     ],
     Materials: [
+      'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
+      'Show stock of Wheat flour', 'Trace material ING-0001', 'Edit material ING-0001',
+      'Show low stock materials', 'Show expired materials', 'New purchase bill from City Mill invoice CM-01',
+      'Show purchase bills', 'Print purchase bill CM-01', 'Receive 2 kg of Wheat flour',
       'Receive 500 g of Wheat flour', 'Receive 10 units of Bread bag', 'Show material stock', 'Show material history',
       'Count 100 g of Wheat flour because shift check', 'Dispose 1 unit of Bread bag because torn',
       'Approve packaging Bread bag', 'Reject ingredient Wheat flour',

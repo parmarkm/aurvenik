@@ -1,6 +1,5 @@
 import './workspace.css'
 import { lazy, Suspense } from 'react'
-import { Materials } from './materials/Materials'
 import { NightClose } from './closing/NightClose'
 import { useStaff } from './StaffGate'
 import { useEffect, useState } from 'react'
@@ -19,6 +18,7 @@ import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
+const Materials = lazy(() => import('./materials/Materials').then(module => ({ default: module.Materials })))
 const Activity = lazy(() => import('./activity/Activity'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
 const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: module.Staff })))
@@ -71,10 +71,11 @@ function Session({ menu }: { menu: MenuState }) {
       page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
       page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
-      page === 'Materials' ? <Materials/> :
+      page === 'Materials' ? <Suspense fallback={<p role="status">Loading materials…</p>}><Materials/></Suspense> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
-      Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}/> :
+      Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}
+        openMaterial={(code: string) => go('Materials', { task: 'inventory', text: 'Show material ' + code })}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
         <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>

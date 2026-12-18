@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.50 counter demo
+# Aurvenik · v0.1.51 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -12,6 +12,8 @@ pnpm dev
 ```
 
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
+
+**Materials** — Open **Workspaces → Materials** as chef or admin. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
 
 **Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. For **No outlet stock**, check the received quantity and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
 
@@ -34,7 +36,9 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
 | Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
-| Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
+| Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Materials** |
+| Post or reprint a supplier invoice | **Materials → Purchase bills** |
+| See lots, count stock, review disposal and trace production to sale | **Materials → Material stock** → select an item |
 | Update the production stage, enter expiry or preview a [finished batch label](docs/10-modules/12-batches/production-lifecycle.md) | **Workspaces → Batches** → open a plan and check actual output before printing |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
 | Match a [bulk or individual delivery](docs/10-modules/12-batches/dispatch-matching.md) | **Batches → open a completed batch → Transfers** → select the dispatch and confirm what arrived |
@@ -44,7 +48,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
 ## Try the first sale
 

@@ -1,0 +1,48 @@
+import { useState } from 'react'
+import { ArrowDownToLine, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
+import { Prompt } from '../Prompt'
+import { useComposer } from '../PromptRoute'
+import type { Page, Workspace } from './useStockWorkspace'
+
+function Instructions({ submit }: Pick<Workspace, 'submit'>) {
+  const [text, change] = useState('')
+  return <div className="order-ai">
+    <Prompt task="inventory" label="Inventory instructions" placeholder="Show stock of Wheat flour"
+      value={text} change={change} busy={false} submit={submit} action="Review request"/>
+    <p>Try “Add ingredient Malted flour”, “New purchase bill from City Mill” or “Count 500 g of Flour because shift check”.</p>
+  </div>
+}
+
+const sections = [
+  ['stock', 'Material stock', Layers3], ['bills', 'Purchase bills', ReceiptText], ['history', 'History', History],
+] as const
+
+function Tabs({ page, go }: { page: Page; go: (page: Page) => void }) {
+  return <nav className="stock-tabs" aria-label="Materials">
+    {sections.map(([id, label, Icon]) =>
+      <button key={id} aria-pressed={id === page} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+  </nav>
+}
+
+export function MaterialToolbar({ nav, refresh }: { nav: Workspace; refresh: () => void }) {
+  const [visible, show] = useComposer('inventory')
+  return <>
+    <header className="material-line stock-heading">
+      <div><h1>Materials</h1><p>Ingredients, packaging and supplies</p></div>
+      <div className="material-tools">
+        <button className="secondary" onClick={() => nav.edit({ kind: 'ingredient', name: '' })}><Plus size={17}/>Add material</button>
+        <button className="primary" onClick={() => nav.delivery.open()}><ArrowDownToLine size={17}/>Receive stock</button>
+      </div>
+    </header>
+    <div className="material-line stock-navigation">
+      <Tabs page={nav.page} go={nav.go}/>
+      <div className="material-tools">
+        <button className="secondary" onClick={refresh} aria-label="Refresh inventory"><RefreshCw size={16}/></button>
+        <button className="order-toggle" onClick={() => show(!visible)} aria-expanded={visible}>
+          <Sparkles size={17}/>Inventory prompt
+        </button>
+      </div>
+    </div>
+    {visible && <Instructions submit={nav.submit}/>}
+  </>
+}

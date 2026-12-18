@@ -13,7 +13,7 @@ export const materialReceiptSchema = z.strictObject({
   quantity: materialAmount,
 })
 export type MaterialReceiptInput = z.infer<typeof materialReceiptSchema>
-export type MaterialReceipt = MaterialReceiptInput & { receivedAt: string; receivedBy: string }
+export type MaterialReceipt = MaterialReceiptInput & { receivedAt: string; receivedBy: string; billId?: string }
 export type MaterialTotal = Pick<MaterialReceiptInput, 'kind' | 'name' | 'quantity'> & { key: string }
 
 export class MaterialError extends Error {
@@ -27,10 +27,14 @@ export function materialKey(name: string) {
 }
 
 export function materialReceiptPrompt(prompt: string) {
-  const match = /^receive (\d+) (g|units) of (.+)$/iu.exec(prompt.trim())
+  const match = /^receive (\d+(?:\.\d{1,3})?) (kg|g|units?) of (.+)$/iu.exec(prompt.trim())
   if (!match) return undefined
+  const unit = match[2].toLowerCase()
+  if (unit !== 'kg' && match[1].includes('.')) return undefined
+  const [whole, fraction = ''] = match[1].split('.')
+  const amount = unit === 'kg' ? Number(whole + fraction.padEnd(3, '0')) : Number(whole)
   const input = materialReceiptSchema.omit({ operationId: true }).safeParse({
-    quantity: Number(match[1]), kind: match[2].toLowerCase() === 'g' ? 'ingredient' : 'packaging', name: match[3],
+    quantity: amount, kind: unit.startsWith('unit') ? 'packaging' : 'ingredient', name: match[3],
   })
   return input.success ? input.data : undefined
 }

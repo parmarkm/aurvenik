@@ -1,3 +1,15 @@
+# v0.1.51 · Materials from purchase to sale
+
+**18 December 2026** — Open **Workspaces → Materials** in the local demo or as chef or admin. Run `pnpm dev` from the repository root, or use `PORT=3100 pnpm dev` on a free port. Stop the previous server before reopening the same data directory. Follow the [ten-loaf walkthrough](../10-modules/08-inventory/materials-workspace.md) or view the [stock screen](../05-ux-design/counter/materials.png), [phone layout](../05-ux-design/counter/materials-mobile.png) and [batch trace](../05-ux-design/counter/material-trace.png).
+
+**What changed** — The [starter catalogue](../10-modules/08-inventory/starter-list.md) supplies 870 coded entries across 31 categories with no opening quantities. Add an ingredient or packaging item, assign an optional barcode, HSN and reorder level, post a multi-line purchase bill, or receive an unpriced delivery. Each saved bill preserves the recorded codes, lots, quantities, prices and taxes. Staff can look up a receipt, check available stock against the recipe, and trace usage to a sold batch. The [stock decision](../17-decisions/005-material-stock.md) covers expiry, holds and valuation.
+
+**Trial** — Production of ten loaves used 200 g from the earlier flour lot, 300 g from the later lot and ten bags. The chef dispatched seven, the outlet received seven and the cashier sold two. The trace showed three in the bakery, five at the outlet, 350 g of flour remaining and five bags left. An independent v0.1.50 upgrade trial preserved earlier usage and an unlisted material through two opens. Replaying a supplier bill kept one receipt per line. A clean server launch and retry also verified the saved HSN and GTIN after profile changes.
+
+**Checks** — All 1,528 Vitest checks passed in a clean run. All 173 Playwright cases passed on the final build in two groups of 25 and 148. The recipe routing fixture now includes catalogue and balance reads and checks the available egg stock before a recipe change. The production build passed with the existing main bundle size warning. ESLint reported 19 length warnings and no errors. The trial used a local database, keyboard input, browser print emulation and local prompt routing with the model endpoint offline.
+
+**Limits and next check** — Use practice data. A recipe needs a yield before planning to track ingredient deductions. Made-to-order sales without a batch do not consume recipe stock. A quick receipt omits price and expiry. Bills support inward stock and purchase costs. Returns, credit notes, accounts payable and tax filing remain outside this release. Before real use, compare a supplier invoice with physical lots, verify item classifications and pack sizes, and test the actual scanner and printer.
+
 # v0.1.50 · Operational foundation
 
 **18 December 2026 · Milestone 5 of 5.** Use [the Nu’Ark shift guide](operational-foundation.md) for screen paths, AI prompts, screenshots, upgrade checks and device limits. Use **Workspaces** to check the installed version. To start a separate sample counter on a free port, run `PORT=3100 pnpm dev:demo`. Stop any instance already using that practice database before starting another.

@@ -59,10 +59,22 @@ export const projections = {
       format('Batch #%s · %s · %s units', NEW.batch, NEW.location, coalesce(NEW.resolution->>'foundQuantity', NEW.quantity::text)),
       ARRAY['Batch #' || NEW.batch, 'Shortage #' || NEW.number, NEW.evidence->>'submissionId', NEW.decision_id],
       coalesce(NEW.resolution->>'decidedBy', NEW.evidence->>'reportedBy'));`,
+  production_material_profiles: `
+    IF NEW.changed THEN
+      PERFORM record_activity('Material settings updated', format('%s · %s · v%s', NEW.code, NEW.item->>'name', NEW.version),
+      ARRAY[NEW.operation_id, NEW.code], NEW.actor);
+    END IF;`,
+  production_material_catalog: `
+    PERFORM record_activity('Material added', format('%s · %s · %s', NEW.code, NEW.item->>'name', NEW.item->>'category'),
+      ARRAY[NEW.operation_id, NEW.code], NEW.actor);`,
+  production_material_bills: `
+    PERFORM record_activity('Purchase bill posted',
+      format('%s · %s · ₹%s', NEW.bill->>'supplier', NEW.bill->>'invoiceNumber', ((NEW.bill->>'total')::numeric / 100)::numeric(20,2)),
+      ARRAY[NEW.id] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
   production_material_receipts: `
     PERFORM record_activity('Materials received', format('%s · %s %s', NEW.receipt->>'name', NEW.receipt->>'quantity',
       CASE WHEN NEW.receipt->>'kind' = 'ingredient' THEN 'g' ELSE 'units' END),
-      ARRAY[NEW.id], NEW.receipt->>'receivedBy');`,
+      ARRAY[NEW.id, NEW.receipt->>'billId'], NEW.receipt->>'receivedBy');`,
   counter_menu_history: `
     PERFORM record_activity('Menu saved', format('%s · ₹%s · %s · v%s', NEW.product->>'name',
       ((NEW.product->>'price')::numeric / 100)::numeric(20,2),

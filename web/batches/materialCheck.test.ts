@@ -31,3 +31,11 @@ test('no yield leaves grams untracked and an absent packaging balance means zero
     { name: 'Bread bag', key: 'bread bag', kind: 'packaging', quantity: 4, available: 0, gap: 4 },
   ])
 })
+
+test('a shortage of usable stock cannot be overridden while expired or held stock remains', () => {
+  const needs = materialNeeds(recipe, 10)
+  expect(compareMaterials(needs, [flour])[0].blocked).toBe(true)
+  expect(compareMaterials(needs, [{ ...flour, expired: 50, pending: 0 }])[0].blocked).toBe(true)
+  expect(compareMaterials(needs, [{ ...flour, pending: 0 }])[0].blocked).toBeFalsy()
+  expect(compareMaterials(materialNeeds(recipe, 8), [flour])[0].blocked).toBeFalsy()
+})

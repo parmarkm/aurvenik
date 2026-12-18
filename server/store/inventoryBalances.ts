@@ -7,8 +7,10 @@ export function identity({ kind, name }: Material) {
   return kind + ':' + materialKey(name)
 }
 
-export function delivery({ kind, name, quantity, receivedAt, receivedBy }: MaterialReceipt): InventoryMovement {
-  return { kind, name, quantity, type: 'receipt', actor: receivedBy, at: receivedAt }
+export function delivery(receipt: MaterialReceipt): InventoryMovement {
+  const { kind, name, quantity, receivedAt, receivedBy, operationId, billId } = receipt
+  const source = billId ? { billId, receiptId: operationId } : {}
+  return { kind, name, quantity, type: 'receipt', actor: receivedBy, at: receivedAt, ...source }
 }
 
 function opening({ kind, name }: Material): InventoryBalance {

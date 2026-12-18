@@ -71,3 +71,16 @@
 }
 
 .recipe-packaging > p { margin: 10px 0 0; color: var(--subtle); font-size: 14px; }
+.recipe-material { flex: 1; min-width: 0; font-weight: 520; overflow-wrap: anywhere; }
+.recipe-picker-help, .recipe-yield-help { font-size: 14px; color: var(--subtle); }
+.recipe-yield-help { margin-block: 10px; }
+.recipe-material .recipe-stock {
+  display: flex; align-items: center; gap: 3px; color: var(--subtle); font-size: 13px; font-weight: 500;
+  line-height: 1.5; margin-top: 2px;
+}
+.recipe-material button.recipe-stock {
+  color: var(--green); min-height: 28px; width: fit-content; max-width: 100%; height: auto;
+  border-radius: 5px; text-align: left;
+}
+.recipe-material button.recipe-stock:hover { background: var(--mint); }
+.recipe-stock svg { flex: none; }

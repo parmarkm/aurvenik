@@ -1,5 +1,5 @@
 import { RefreshCw } from 'lucide-react'
-import { materialQuantity } from '../materials/Materials'
+import { materialQuantity } from '../materials/stockAction'
 import type { compareMaterials, useMaterialCheck } from './useMaterialCheck'
 import './materialCheck.css'
 
@@ -37,6 +37,7 @@ export function MaterialCheck({ check, busy }: Props) {
     {failed ? <p role="alert">Stock unavailable. Check the connection and refresh.</p>
       : !rows ? <p role="status">Checking stock…</p> : !rows.length ? <p>Check the number of units.</p>
       : <Requirements rows={rows}/>}
-    {short && <Shortage check={check} busy={busy}/>}
+    {check.blocked && <p role="alert">Held or expired stock cannot cover this shortage. Reduce units or receive fresh supplies and refresh.</p>}
+    {short && !check.blocked && <Shortage check={check} busy={busy}/>}
   </section>
 }

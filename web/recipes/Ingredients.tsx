@@ -1,18 +1,21 @@
 import { Plus, Trash2 } from 'lucide-react'
+import { MaterialPicker } from '../materials/MaterialPicker'
+import { useRecipeStock } from './RecipeStock'
 import { PackagingFields } from './Packaging'
 import type { Fields } from './draft'
 
 type Inputs = Extract<Fields['draft'], { action: 'create' }>['lines']
 
 function CreateLines({ lines, set }: { lines: Inputs; set: (lines: Inputs) => void }) {
+  const { items } = useRecipeStock()
   function change(index: number, patch: Partial<Inputs[number]>) {
     set(lines.map((line, i) => i === index ? { ...line, ...patch } : line))
   }
   return <>
     <div className="recipe-inputs"><span>Ingredient</span><span>Grams</span></div>
     {lines.map((line, i) => <div key={i} className="recipe-inputs">
-      <input aria-label={'Ingredient ' + (i + 1)} value={line.name} maxLength={64} placeholder="Name"
-        onChange={event => change(i, { name: event.target.value })}/>
+      <MaterialPicker items={items} kind="ingredient" label={'Ingredient ' + (i + 1)} value={line.name}
+        change={name => change(i, { name })}/>
       <input aria-label={'Grams ' + (i + 1)} value={line.grams} inputMode="numeric" placeholder="g"
         onChange={event => change(i, { grams: event.target.value })}/>
       <button type="button" disabled={lines.length === 1} aria-label={'Remove ingredient ' + (i + 1)}

@@ -1,3 +1,7 @@
+import { materialBook } from './materialBook'
+import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
+import { createMaterialBills, materialBillsStore } from './materialBills'
+import { materialTraceStore } from './materialTrace'
 import { cartStore, createCartActions } from './carts'
 import { staleCart } from './cartChecks'
 import { write } from './activity/context'
@@ -142,6 +146,9 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createSales)
   await db.execute(createDirectory)
   await db.execute(createMaterials)
+  await db.execute(createMaterialCatalog)
+  await db.execute(createMaterialProfiles)
+  await db.execute(createMaterialBills)
   await db.execute(createInventory)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
@@ -178,6 +185,10 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     settings: settingsStore(db),
     inventory: inventoryStore(db, clock),
     materials: materialsStore(db, clock),
+    materialCatalog: materialCatalogStore(db, clock),
+    materialBook: materialBook(db, clock),
+    materialBills: materialBillsStore(db, clock),
+    materialTrace: materialTraceStore(db, clock),
     logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),

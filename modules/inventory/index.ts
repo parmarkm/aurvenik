@@ -11,12 +11,19 @@ export type InventoryBalance = Item & {
   pending: number
   onHand: number
   available: number
+  expired?: number
 }
+
+export type MaterialPick = { receiptId: string; quantity: number }
+export type MaterialLot = { receiptId: string; remaining: number; expired: boolean }
 
 type Recorded = { actor: string; at: string }
 export type InventoryMovement = MaterialNeed & Recorded & {
   type: 'receipt' | 'use' | 'adjustment' | 'disposal'
   batch?: number
+  receiptId?: string
+  billId?: string
+  picks?: MaterialPick[]
   reason?: string
 }
 
@@ -24,6 +31,7 @@ export type InventoryReport = MaterialNeed & { action: 'count' | 'dispose'; reas
 export type InventoryReview = InventoryReport & Recorded & {
   operationId: string
   expected: number
+  heldPicks?: MaterialPick[]
   status: 'pending' | 'approved' | 'rejected'
   reviewer?: string
   reviewedAt?: string
@@ -34,6 +42,7 @@ export type InventoryView = {
   balances: InventoryBalance[]
   movements: InventoryMovement[]
   reviews: InventoryReview[]
+  lots?: MaterialLot[]
 }
 
 export type InventoryPrompt = { action: 'show' } | InventoryReport | (Item & { action: 'approve' | 'reject' })

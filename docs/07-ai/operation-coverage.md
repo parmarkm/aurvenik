@@ -29,9 +29,16 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
 | Recipes → Saved recipe | Show recipe for Pineapple Cake | Check the current weights and yield |
 | Recipes → Packaging | Set packaging for Sourdough Loaf to 1 Bread bag per unit | Review the full list and save the revision |
-| Materials → Delivery | Receive 10 units of Bread bag | Confirm delivery |
+| Materials → Material stock | Show material catalogue · Show ingredients · Show low stock materials · Show expired materials | Check the filter and choose an item |
+| Materials → Add material | Add ingredient Malted flour · Add packaging Pastry sleeve | Choose a category, check the optional item code, reorder level and supplier details, then confirm |
+| Materials → Edit material | Edit material ING-0001 | Check HSN, supplier GTIN and reorder level. Confirm changes. |
+| Materials → Item details | Show stock of Wheat flour · Trace material ING-0001 | Review balances and expand a batch to see outlet stock and sales |
+| Materials → Purchase bills | New purchase bill from City Mill invoice CM-01 | Check the date, enter the delivery lines, review and post once |
+| Materials → Search purchase bills | Show purchase bills from City Mill · Print purchase bill CM-01 | Choose an exact invoice, inspect the saved copy and press Print bill |
+| Materials → Receive stock | Receive 10 units of Bread bag · Receive 2 kg of ING-0001 | Confirm the unpriced delivery only if it was not posted by bill |
+| Materials → History | Show material history | Check movements, allocations and reviewed reports |
 | Materials → Count stock | Count 500 g of Wheat flour because shift check | Check the variance and submit it for review |
-| Materials → Report disposal | Dispose 1 unit of Bread bag because torn | Set aside the stock and submit the report |
+| Materials → Report disposal | Dispose 1 unit of Bread bag because torn | Choose a supplier lot if applicable, set aside the stock and submit the report |
 | Materials → Pending reports | Approve packaging Bread bag | An administrator checks the reason and confirms |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Choose a future time and review any shortage |
 | Batches → Requests | Cancel remaining request #1 for batch 1 | Check the remaining quantity before cancelling |

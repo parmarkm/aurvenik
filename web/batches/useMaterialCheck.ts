@@ -10,7 +10,8 @@ export function compareMaterials(needs: MaterialNeed[], balances: InventoryBalan
     const key = materialKey(need.name)
     const match = balances.find(row => row.kind === need.kind && row.key === key)
     const available = match?.available ?? 0
-    return { ...need, key, available, gap: Math.max(0, need.quantity - available) }
+    const blocked = !!(match?.pending || match?.expired) && need.quantity > available
+    return { ...need, key, available, gap: Math.max(0, need.quantity - available), ...(blocked ? { blocked } : {}) }
   })
 }
 
@@ -42,14 +43,15 @@ export function useMaterialCheck(plan: BatchPlan, units: number) {
   const needs = tracked && valid ? materialNeeds(plan, units) : []
   const rows = stock.balances && compareMaterials(needs, stock.balances)
   const short = rows?.some(row => row.gap > 0)
-  const shortageReason = short ? reason.trim() : undefined
-  const ready = !tracked || (!!rows && (!short || shortageReasonSchema.safeParse(shortageReason).success))
+  const blocked = rows?.some(row => row.blocked)
+  const shortageReason = short && !blocked ? reason.trim() : undefined
+  const ready = !tracked || (!!rows && !blocked && (!short || shortageReasonSchema.safeParse(shortageReason).success))
   function refresh() {
     change('')
     if (tracked) stock.refresh()
   }
   return {
-    tracked, rows, failed: stock.failed, refresh, short, ready, reason, change,
+    tracked, rows, failed: stock.failed, refresh, short, blocked, ready, reason, change,
     input: shortageReason ? { shortageReason, inventoryRevision: stock.revision } : {},
   }
 }

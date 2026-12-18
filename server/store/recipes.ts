@@ -1,4 +1,5 @@
 import { write } from './activity/context'
+import { checkMaterialNames } from './materialCatalogNames'
 import { createHash, randomUUID } from 'node:crypto'
 import { desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -116,6 +117,12 @@ function replay(prior: typeof versions.$inferSelect, fingerprint: string) {
   return recipe(prior)
 }
 
+function materialNames(change: RecipeEdit['change']) {
+  if (change.action === 'create') return change.ingredients.map(({ name }) => ({ name, kind: 'ingredient' as const }))
+  if (change.action === 'packaging') return change.packaging.map(({ name }) => ({ name, kind: 'packaging' as const }))
+  return []
+}
+
 async function save(db: PgliteDatabase, input: RecipeEdit) {
   const parsed = recipeEditSchema.safeParse(input)
   if (!parsed.success) throw new RecipeError('Check recipe names and quantities.', 400)
@@ -129,6 +136,7 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
     if (prior) return replay(prior, fingerprint)
     checkProduct(await readMenu(tx), edit)
     const next = nextVersion(edit, await readRecipe(tx, edit.productId))
+    await checkMaterialNames(tx, materialNames(edit.change))
     await tx.insert(versions).values({ ...next, operationId, fingerprint })
     return next
   })

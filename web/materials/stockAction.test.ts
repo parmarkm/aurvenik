@@ -45,8 +45,16 @@ test('decisions require admin permission and an exact pending report', () => {
 })
 
 test('signed shortages remain visible and cannot be reported for disposal', () => {
-  const short = { ...stock, balances: [{ ...flour, available: -1 }] }
+  const short = { ...stock, balances: [{ ...flour, onHand: -1, available: -1 }] }
   expect(resolveDraft(short, false, prompt('Dispose 1 g of flour because wet'))).toMatch(/no available/)
   expect(signed(-1, 'ingredient')).toBe('-1 g')
   expect(signed(2, 'packaging')).toBe('+2 units')
+})
+
+test('expired quantities remain eligible for disposal, subject to admin approval', () => {
+  const expired = { ...flour, available: 0, expired: 500 }
+  const view = { ...stock, balances: [expired] }
+  expect(resolveDraft(view, false, prompt('Dispose 500 g of Flour because expired'))).toMatchObject({
+    action: 'dispose', balance: expired, quantity: '500',
+  })
 })

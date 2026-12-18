@@ -11,6 +11,14 @@
 | Print a paid receipt again | The [receipt guide][receipt] describes finding a paid order and selecting Print Receipt. | Device trial | Select a paid order by receipt number. Cancel the print dialog, then retry. Confirm one sale, the original prices and a legible physical copy. |
 | Pause and resume an unpaid order | The [order list][orders] exposes Load Order for an active order. Verified in source. | Practice shift | Hold basket A, pay for B, then resume A. Check A's items and service type. Only B should appear in sales. |
 
+## Production supplies · 18 December 2026
+
+| Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
+| --- | --- | --- | --- |
+| Identify ingredients and packaging | [Starter catalogue](../10-modules/08-inventory/starter-list.md) includes source details for the IFCT and Codex transcriptions. Supplier assignments and Petpooja parity remain unverified. | Practice shift | [Catalogue trial](../../tests/material-catalog.spec.ts) checks a new item, receipt by GTIN, reorder level and disposal. |
+| Post a purchase bill | Nu’Ark requested supplier billing and inward stock. Vendor comparison pending. | Practice shift | [Browser test](../../tests/material-bills.spec.ts) posts two lines, retries a lost reply and prints without another receipt. |
+| Trace a material to the outlet | Nu’Ark’s [production and stock rules](../17-decisions/005-material-stock.md). Vendor comparison pending. | Practice shift | [Ten-loaf test](../../tests/material-ledger.spec.ts) connects flour and bag usage to dispatch, outlet acceptance and two sold units. |
+
 Use [current test results](../18-progress/current-status.md) to distinguish shipped behavior from proposed checks. For the [usability comparison](../PLAN.md), run the same order, correction and product lookup in both products on comparable hardware. Record time, taps or keystrokes, errors and recovery steps separately for manual and AI entry.
 
 [restaurant]: https://github.com/odoo/documentation/blob/18.0/content/applications/sales/point_of_sale/restaurant.rst

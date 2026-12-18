@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BookOpen, ChevronRight, Pencil, Plus, Search } from 'lucide-react'
 import type { Ingredient } from '../../shared/recipes'
+import { StockReference } from './RecipeStock'
 import { PackagingSummary } from './Packaging'
 import { Photo } from '../Photo'
 import type { Card } from './draft'
@@ -48,12 +49,22 @@ function List({ lines, edit }: { lines: Ingredient[]; edit: (line: Ingredient) =
   return <>
     <ul className="recipe-lines">
       {lines.map(line => <li key={line.id}>
-        <span>{line.name}</span>
+        <div className="recipe-material">{line.name}<StockReference name={line.name} kind="ingredient" link/></div>
         <b>{line.grams} g</b>
         <button aria-label={'Edit ' + line.name} onClick={() => edit(line)}><Pencil size={16}/></button>
       </li>)}
     </ul>
     <div className="recipe-sum">Total ingredient weight <strong>{grams.toLocaleString('en-IN')} g</strong></div>
+  </>
+}
+
+function Yield({ units, edit }: { units?: number; edit: () => void }) {
+  return <>
+    <div className="recipe-sum">
+      <span>Recipe yield <strong>{units ? units + (units === 1 ? ' unit' : ' units') : 'Not set'}</strong></span>
+      <button className="secondary" onClick={edit}>Set recipe yield</button>
+    </div>
+    {!units && <p className="recipe-yield-help">Set a yield so production can deduct ingredients from stock.</p>}
   </>
 }
 
@@ -66,10 +77,7 @@ export function RecipeDetails({ card: { product, recipe }, open, editYield, edit
       </div>
     </div>
     {recipe && (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') && <p className="recipe-notice">Sample recipe for practice only.</p>}
-    {recipe && <div className="recipe-sum">
-      <span>Recipe yield <strong>{recipe.yieldUnits ? recipe.yieldUnits + ' units' : 'Not set'}</strong></span>
-      <button className="secondary" onClick={editYield}>Set recipe yield</button>
-    </div>}
+    {recipe && <Yield units={recipe.yieldUnits} edit={editYield}/>}
     {recipe ? <List lines={recipe.ingredients} edit={open}/> :
       <div className="recipe-new">
         <BookOpen size={32}/>

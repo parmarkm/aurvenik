@@ -1,12 +1,17 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { PackagingLine } from '../../shared/recipes'
+import { MaterialPicker } from '../materials/MaterialPicker'
+import { StockReference, useRecipeStock } from './RecipeStock'
 import type { Fields } from './draft'
 
 type Lines = Extract<Fields['draft'], { action: 'packaging' }>['lines']
 
-function List({ lines }: { lines: PackagingLine[] }) {
+function List({ lines, link }: { lines: PackagingLine[]; link?: boolean }) {
   return <ul className="recipe-preview">
-    {lines.map(({ name, units }) => <li key={name}><b>{name}</b><span>× {units}</span></li>)}
+    {lines.map(({ name, units }) => <li key={name}>
+      <div className="recipe-material"><b>{name}</b><StockReference name={name} kind="packaging" link={link}/></div>
+      <span>× {units}</span>
+    </li>)}
   </ul>
 }
 
@@ -16,20 +21,21 @@ export function PackagingSummary({ lines, edit }: { lines?: PackagingLine[]; edi
       <span>Packaging per finished unit</span>
       <button className="secondary" onClick={edit}>Edit packaging</button>
     </div>
-    {lines?.length ? <List lines={lines}/> : <p>No packaging set.</p>}
+    {lines?.length ? <List lines={lines} link/> : <p>No packaging set.</p>}
   </section>
 }
 
 export function PackagingFields({ lines, set }: { lines: Lines; set: (lines: Lines) => void }) {
+  const { items } = useRecipeStock()
   function change(index: number, patch: Partial<Lines[number]>) {
     set(lines.map((line, i) => i === index ? { ...line, ...patch } : line))
   }
   return <>
-    <p>Use the delivery names in Materials. Enter quantities for one finished item.</p>
+    <p>Enter packaging quantities for one finished item.</p>
     {lines.length > 0 && <div className="recipe-inputs"><span>Material</span><span>Units</span></div>}
     {lines.map((line, i) => <div className="recipe-inputs" key={i}>
-      <input aria-label={'Packaging name ' + (i + 1)} value={line.name} maxLength={64} placeholder="Bread bag"
-        onChange={event => change(i, { name: event.target.value })}/>
+      <MaterialPicker items={items} kind="packaging" label={'Packaging name ' + (i + 1)} value={line.name}
+        change={name => change(i, { name })}/>
       <input aria-label={'Packaging units ' + (i + 1)} inputMode="numeric" value={line.units}
         onChange={event => change(i, { units: event.target.value })}/>
       <button type="button" aria-label={'Remove packaging ' + (i + 1)}

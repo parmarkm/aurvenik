@@ -14,6 +14,8 @@ const reads = new Map<string, unknown>([
   ['/api/sales/today', { day: '2026-12-13', total: 0, count: 0, sales: [] }],
   ['/api/holds', []],
   ['/api/recipes', [{ ...cake, ingredients: [egg] }]],
+  ['/api/materials/catalog', [{ code: 'ING-0301', name: egg.name, kind: 'ingredient', source: 'starter', category: 'Dairy & eggs' }]],
+  ['/api/inventory', { balances: [{ key: 'egg', name: egg.name, kind: 'ingredient', available: 425 }] }],
 ])
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const cart = (page: Page) => page.getByRole('complementary', { name: 'Current order' })
@@ -110,6 +112,7 @@ test('recipe routing loads the current weights and opens the normal review flow'
   await button(page, 'Review recipe').click()
   await expect(editor).toContainText('250 g')
   await expect(editor).toContainText('300 g')
+  await expect(editor).toContainText('ING-0301 · 425 g available')
   await expect(button(page, 'Save change')).toBeVisible()
   await button(page, 'Close').click()
   await expect(page).toHaveTitle('Aurvenik · Recipes')

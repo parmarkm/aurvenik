@@ -1,12 +1,14 @@
 # Production inventory · v0.1.38
 
+See [Materials in v0.1.51](materials-workspace.md) for supplier bills, lot allocation, reorder levels, expiry and the trace from ingredients to sales.
+
 ## INV-001 · Deduct the materials for one run
 
 **Contract** — The chef or admin sets yield and [packaging per unit](../06-recipes/packaging.md) in Recipes before saving a batch. A saved plan keeps the recipe version and quantities. Editing the current recipe leaves that snapshot intact. Materials groups deliveries by normalized name and type. Use grams for ingredients and whole units for packaging.
 
 | Screen | Prompt with AI enabled | Result after review |
 | --- | --- | --- |
-| Materials → Record a delivery | Receive 500 g of Wheat flour | One delivery |
+| Materials → Receive stock | Receive 500 g of Wheat flour | One delivery |
 | Recipes → Sourdough Loaf | Set packaging for Sourdough Loaf to 1 Bread bag per unit | A new recipe version |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Use ingredients and packaging, set expected time |
 | Batches → Record output | Record 8 units completed for batch 1 | Record physical bakery stock |
@@ -25,4 +27,4 @@ The owner or Executive Chef on an admin account reviews and approves or rejects.
 
 **Repetition** — Every report or decision carries its own ID and inventory revision. Save a durable result with the actor and payload fingerprint. Reject a stale new command. Replay returns the stored result and the screen rereads balances. Production entries use a unique batch identity.
 
-**Evidence and stop** — Run the inventory and production store tests and Playwright inventory.spec.ts. With the sample recipe yielding ten, receive 500 g wheat flour, 350 g water, 100 g sourdough starter, 10 g salt and nine bread bags. Plan ten with one bag each, review the shortage and start eight. Verify 100 g flour and one bag remain through output and zero bags remain available after reporting damage. Recheck after admin approval. This covers quantity accounting. Purchase pricing, costing, supplier lots and demand forecasts are separate features.
+**Evidence and stop** — Run the inventory and production store tests and Playwright inventory.spec.ts. With the sample recipe yielding ten, receive 500 g wheat flour, 350 g water, 100 g sourdough starter, 10 g salt and nine bread bags. Plan ten with one bag each, review the shortage and start eight. Verify 100 g flour and one bag remain through output and zero bags remain available after reporting damage. Recheck after admin approval. This trial covers quantity accounting. The supplier bill trial covers purchase prices and lot quantities. Demand forecasting remains separate.

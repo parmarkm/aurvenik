@@ -1,6 +1,25 @@
 import type { BatchPlan } from '../../shared/batches'
 import { ingredientRequirements } from '../../shared/materials'
-import { materialQuantity, useMaterialTotals } from './Materials'
+import { useCallback, useEffect, useState } from 'react'
+import type { MaterialTotal } from '../../shared/materials'
+import { getMaterials } from '../api'
+import { materialQuantity } from './stockAction'
+import './materials.css'
+
+export function useMaterialTotals() {
+  const [rows, setRows] = useState<MaterialTotal[]>()
+  const [failed, fail] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const refresh = useCallback(() => setRevision(value => value + 1), [])
+  useEffect(() => {
+    let active = true
+    fail(false)
+    getMaterials().then(result => { if (active) setRows(result) })
+      .catch(() => { if (active) fail(true) })
+    return () => { active = false }
+  }, [revision])
+  return { rows, failed, refresh }
+}
 
 export function IngredientCheck({ plan, yieldUnits }: { plan: BatchPlan; yieldUnits: number }) {
   const { rows, failed } = useMaterialTotals()

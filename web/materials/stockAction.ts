@@ -9,7 +9,7 @@ export type DecisionDraft = { action: 'approve' | 'reject'; report: InventoryRev
 export type Draft = ReportDraft | DecisionDraft
 
 export function materialQuantity(quantity: number, kind: Material['kind']) {
-  return quantity.toLocaleString('en-IN') + (kind === 'ingredient' ? ' g' : ' units')
+  return quantity.toLocaleString('en-IN') + (kind === 'ingredient' ? ' g' : Math.abs(quantity) === 1 ? ' unit' : ' units')
 }
 
 export function signed(quantity: number, kind: Material['kind']) {
@@ -31,7 +31,7 @@ export function resolveDraft(view: InventoryView, admin: boolean, intent: Intent
   if (report) return 'A report for that material is already waiting for an admin.'
   const balance = view.balances.find(row => sameMaterial(row, intent))
   if (!balance) return 'No stock record matches that material. Check the name and type or record a delivery.'
-  if (action === 'dispose' && balance.available < 1) return 'There is no available stock to dispose of.'
+  if (action === 'dispose' && balance.onHand < 1) return 'There is no available stock to dispose of.'
   const quantity = 'quantity' in intent ? String(intent.quantity) : ''
   const reason = 'reason' in intent ? intent.reason : ''
   return { action, balance, quantity, reason }

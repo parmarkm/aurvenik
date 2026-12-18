@@ -7,6 +7,7 @@ import { closingPrompt } from './closingPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { dashboardPrompt } from './dashboard'
+import { materialPrompt, mentionsMaterialRequest } from './materialPrompt'
 import { inventoryPrompt } from './inventory'
 import { materialReceiptPrompt } from './materials'
 import { menuStockPrompt } from './menuStockPrompt'
@@ -49,6 +50,11 @@ const production = [
   register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
   register('production', productionPrompt, ({ action }) =>
     action === 'label' ? route('batch', 'manual') : route('batch', 'review', 'production')),
+  register('materials', materialPrompt, intent => {
+    const review = intent.action === 'add' || intent.action === 'edit'
+    if (intent.action !== 'bills') return route('inventory', review ? 'review' : 'read')
+    return route('inventory', intent.target.action === 'new' ? 'review' : intent.target.action === 'print' ? 'manual' : 'read')
+  }),
   register('receipt', materialReceiptPrompt, () => route('materials', 'review')),
   register('inventory', inventoryPrompt, ({ action }) => {
     const decision = action === 'approve' || action === 'reject'
@@ -79,7 +85,7 @@ export function localOperation(text: string) {
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+  return mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)

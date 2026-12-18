@@ -99,6 +99,10 @@ In v0.1.30 the chef opens a saved batch, enters an expected ready date and time 
 
 In v0.1.31 choose a saved recipe and select **Set recipe yield**, or ask “Set recipe yield for Sourdough Loaf to 8 units”. Enter the number of sale units made by the saved ingredient list and review the change before saving. New batch previews scale the ingredients to the planned count and round each requirement up to a whole gram. Saved batches retain the reviewed recipe and yield. Recipes without a yield still show their base quantities. The materials ledger added in v0.1.38 uses this yield.
 
+### Materials from purchase to sale
+
+In v0.1.51 the chef can select [coded production supplies](../10-modules/08-inventory/starter-list.md), post supplier bills and follow material usage through a saved batch to the outlet and sale. The [ten-loaf walkthrough](../10-modules/08-inventory/materials-workspace.md) covers lot balances and explains where to check usage after the sale.
+
 ### Materials receipts
 
 In v0.1.32 the chef records whole grams of ingredients or individual packaging pieces under **Materials**. “Receive 2000 g of Wheat flour” and “Receive 100 units of Bread bags” open the same form for confirmation. The server records the receipt, staff account and time. An unconfirmed receipt can be retried from the same browser tab without doubling the delivery.

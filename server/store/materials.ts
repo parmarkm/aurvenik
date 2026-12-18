@@ -1,11 +1,12 @@
 import { write } from './activity/context'
+import { checkMaterialNames } from './materialCatalogNames'
 import { isDeepStrictEqual } from 'node:util'
 import { asc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { MaterialError, materialKey, type MaterialReceipt, type MaterialReceiptInput, type MaterialTotal } from '../../shared/materials'
 
-const receipts = pgTable('production_material_receipts', {
+export const receipts = pgTable('production_material_receipts', {
   id: text().primaryKey(),
   receipt: jsonb().$type<MaterialReceipt>().notNull(),
 })
@@ -19,6 +20,7 @@ async function receive(db: PgliteDatabase, input: MaterialReceiptInput, actor: s
       if (actor !== receivedBy || !isDeepStrictEqual(saved, input)) throw new MaterialError('This receipt ID was already used.', 409)
       return { ...saved, receivedAt, receivedBy }
     }
+    await checkMaterialNames(tx, [input])
     const receipt = { ...input, receivedAt: clock().toISOString(), receivedBy: actor }
     await tx.insert(receipts).values({ id: input.operationId, receipt })
     return receipt
