@@ -4,7 +4,7 @@ import { batchLocations } from '../../shared/batches'
 import { materialNeeds, type MaterialRecipe } from '../../shared/inventory'
 import { materialByCode, materialCodeSchema, type MaterialItem } from '../../shared/materialCatalog'
 import { MaterialError, materialKey } from '../../shared/materials'
-import type { MaterialTrace, TraceBatch, TraceRecipe } from '../../shared/materialTrace'
+import type { MaterialTrace, TraceBatch, TraceRecipe, TraceSale } from '../../shared/materialTrace'
 import { plans } from './batchRows'
 import { batchUsage, stockRow } from './closingStock'
 import { readInventory } from './inventory'
@@ -42,11 +42,19 @@ async function linkedRecipes(tx: PgliteDatabase, item: MaterialItem): Promise<Tr
 async function postedUsage(tx: PgliteDatabase, key: string, now: Date) {
   const { movements } = await readInventory(tx, now)
   const posted = new Map<number, number>()
+  const sales = new Map<string, TraceSale>()
   for (const line of movements) {
-    if (line.type !== 'use' || !line.batch || identity(line) !== key) continue
-    posted.set(line.batch, (posted.get(line.batch) ?? 0) - line.quantity)
+    if (line.type !== 'use' || identity(line) !== key) continue
+    if (line.batch) posted.set(line.batch, (posted.get(line.batch) ?? 0) - line.quantity)
+    if (!line.sale) continue
+    const { productId, name, recipeRevision, quantity } = line.sale
+    const group = JSON.stringify([productId, name, recipeRevision])
+    const total = sales.get(group) ?? { productId, name, recipeRevision, sold: 0, used: 0 }
+    total.sold += quantity
+    total.used -= line.quantity
+    sales.set(group, total)
   }
-  return posted
+  return { posted, sales: [...sales.values()] }
 }
 
 function finishedStock(row: Row, usage: Usage, today: string) {
@@ -64,12 +72,11 @@ function finishedStock(row: Row, usage: Usage, today: string) {
   }
 }
 
-async function linkedBatches(tx: PgliteDatabase, item: MaterialItem, now: Date): Promise<TraceBatch[]> {
+async function linkedBatches(tx: PgliteDatabase, item: MaterialItem, now: Date, posted: Map<number, number>): Promise<TraceBatch[]> {
   const rows = await tx.select().from(plans).orderBy(desc(plans.number))
   const linked = rows.filter(({ snapshot }) => !snapshot.purchase && recipeAmount(snapshot, item))
   if (!linked.length) return []
   const key = identity(item)
-  const posted = await postedUsage(tx, key, now)
   const today = tradingWindow(now, '00:00').day
   const usage = await batchUsage(tx, new Set())
   return (await batchBalances(tx, linked)).map(row => {
@@ -93,10 +100,12 @@ export function materialTraceStore(db: PgliteDatabase, clock: () => Date) {
         const now = clock()
         const item = materialByCode(await readMaterialCatalog(tx), parsed.data)
         if (!item) throw new MaterialError('Choose a material from the catalogue.', 400)
+        const { posted, sales } = await postedUsage(tx, identity(item), now)
         return {
           code: item.code, asOf: now.toISOString(),
           recipes: await linkedRecipes(tx, item),
-          batches: await linkedBatches(tx, item, now),
+          batches: await linkedBatches(tx, item, now, posted),
+          ...(sales.length ? { sales } : {}),
         }
       })
     },

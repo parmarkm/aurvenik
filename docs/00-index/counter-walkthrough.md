@@ -13,7 +13,7 @@ git pull --ff-only
 pnpm dev:demo
 ```
 
-For a first installation, follow [Run locally](../../README.md#run-locally) first. The separate demo on port 3001 receives 12 loaves once, with seven days of shelf life. For a fresh run on a Mac, use `AURVENIK_PRACTICE_ROOT="$(mktemp -d)" pnpm dev:demo`. This separates sales and settings. Configure AI in that new directory before testing prompts. Keep using the same data directory to verify restarts.
+For a first installation, follow [Run locally](../../README.md#run-locally) first. Create your owner account or sign in before starting. The separate demo on port 3001 receives 12 loaves with seven days of shelf life, 180 g Coffee beans and 1,200 g Milk once. A single sample cappuccino uses 18 g of beans and 120 g of milk. For a fresh run on a Mac, use `AURVENIK_PRACTICE_ROOT="$(mktemp -d)" pnpm dev:demo`. This separates sales and settings. Configure AI in that new directory before testing prompts. Keep using the same data directory to verify restarts.
 
 Open **Settings → AI → Test AI workflows**. Choose **Run all checks**. Each sample goes to the saved model endpoint. Expected results and elapsed seconds appear beside each sample. If one fails, record its name and displayed message and retry just that sample. The tests cannot amend your menu, sell items or print.
 

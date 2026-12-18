@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Printer } from 'lucide-react'
 import { billTotals, type BillInput, type MaterialBill } from '../../../shared/materialBills'
 import type { MaterialItem } from '../../../shared/materialCatalog'
@@ -44,9 +45,10 @@ export function BillSummary({ bill, items }: { bill: BillInput | MaterialBill; i
   </section>
 }
 
-export function BillDetail({ bill, close }: { bill: MaterialBill; close: () => void }) {
+export function BillDetail({ bill, close, children }: { bill: MaterialBill; close: () => void; children?: ReactNode }) {
   return <Modal title="Purchase bill" close={close}>
     <BillSummary bill={bill}/>
+    {children}
     <div className="actions">
       <button className="secondary" onClick={() => window.print()}><Printer size={17}/>Print bill</button>
       <button className="primary" onClick={close}>Done</button>

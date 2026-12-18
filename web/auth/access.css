@@ -1,0 +1,56 @@
+.staff-access {
+  display: flex;
+  flex: 1;
+  padding: clamp(20px, 6vh, 68px) 16px;
+  background: radial-gradient(ellipse at 50% 0%, var(--mint), transparent 70%);
+}
+
+.access-form.workspace-card {
+  width: min(426px, 100%);
+  padding: clamp(22px, 5vw, 34px);
+  margin: auto;
+  box-shadow: 0 12px 35px #133e300a;
+  border-radius: 20px;
+}
+
+.access-intro { display: grid; gap: 12px; margin-bottom: 4px; }
+.access-intro .brand { margin-bottom: 10px; font-size: 21px; }
+.access-intro .brand img { width: 30px; }
+.access-intro h1 { font-size: clamp(26px, 6vw, 31px); }
+.access-form .workspace-label + p[id] { font-size: 13px; margin-top: -10px; }
+.access-form .workspace-control, .access-switch .workspace-control { font-size: 16px; font-weight: 450; }
+.access-switch p { overflow-wrap: anywhere; }
+.access-switch .actions { flex-wrap: wrap; }
+.access-switch .actions .primary { min-width: 160px; }
+.access-form .primary { margin-top: 4px; }
+
+.staff-bar {
+  gap: 12px;
+  padding-block: 2px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+.staff-current, .staff-bar button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.staff-current { min-width: 0; }
+.staff-current strong { color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.staff-current svg { flex: none; }
+.staff-bar button { border-radius: 8px; min-height: 32px; padding-inline: 6px; }
+.staff-bar button:hover { background: var(--mint); }
+
+@media (max-width: 600px) {
+  .staff-bar { gap: 6px; padding-inline: 12px; }
+  .staff-bar button { min-height: 40px; }
+  .staff-current { display: block; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+  .staff-current svg, .staff-bar button svg { display: none; }
+}
+
+@media print {
+  .staff-bar { display: none; }
+}

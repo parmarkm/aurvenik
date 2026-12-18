@@ -20,12 +20,11 @@ const target = (cart: Pick<RecoverableCart, 'orderId' | 'command'>) => ({
   orderId: cart.orderId, previous: cart.command, command: randomUUID(),
 })
 
-async function setup(required = true) {
+async function setup() {
   const store = await openStore()
-  const app = buildApp(store, undefined, undefined, required ? { secure: false, accounts: [...accounts] } : undefined)
+  const app = buildApp(store, undefined, undefined, { secure: false, accounts: [...accounts] })
   onTestFinished(async () => { await app.close(); await store.close() })
   async function login(username: string) {
-    if (!required) return {}
     const signed = await app.inject({ method: 'POST', url: '/staff/sign-in', payload: { username, password } })
     return { cookie: String(signed.headers['set-cookie']).split(';')[0] }
   }
@@ -66,15 +65,14 @@ test('staff own their carts, admin can take over and other roles cannot read or 
   expect((await admin.list()).json()).toEqual([])
 }, 30_000)
 
-test('demo can recover its own untracked cart, cannot override reservations and clears stop recovery', async () => {
-  const { app, sam } = await setup(false)
-  expect((await app.inject('/api/menu')).json().cartRecovery).toBe(true)
+test('a signed-in cashier can recover its own untracked cart, cannot override reservations and clears stop recovery', async () => {
+  const { sam } = await setup()
   const first = order()
   await sam.reserve(first)
   const action = target(first)
   expect((await sam.release({ ...action, reason: 'Customer left' })).statusCode).toBe(403)
   const saved = await sam.recover(action)
-  expect(saved.json()).toMatchObject({ owner: 'local-demo', service: 'Dine in', items: first.items })
+  expect(saved.json()).toMatchObject({ owner: 'sam', service: 'Dine in', items: first.items })
   const edit = { ...first, ...target(saved.json()), service: 'Takeaway' }
   expect((await sam.reserve(edit)).statusCode).toBe(200)
   expect((await sam.list()).json()).toMatchObject([{ service: 'Takeaway' }])

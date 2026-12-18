@@ -7,19 +7,18 @@ import {
   type Directory, type DirectoryAccount, type DirectoryInput,
 } from '../../shared/directory'
 import { hasStaffPermission } from '../../shared/staff'
-import { accountsSchema, type StaffAccount } from '../staff-config'
+import { accountsSchema, ownerSetupSchema, type OwnerSetup, type StaffAccount } from '../staff-config'
+import { accessEntry, accessLog } from './staffAccess'
 import { requiresClosingAccess } from './closing'
 import { directoryProof, fingerprint } from './staffDirectoryProof'
 import { credentials, events, readAccount, readDirectory } from './staffDirectoryRows'
 
 export { createDirectory } from './staffDirectoryRows'
 
-type Transaction = Pick<PgliteDatabase, 'select' | 'insert' | 'update'>
-type Event = typeof events.$inferSelect
+type Transaction = Pick<PgliteDatabase, 'select' | 'insert' | 'update' | 'execute'>
 type Clock = () => Date
 
-function authorize(current: Directory, actor: string, prior?: Event) {
-  if (actor === 'local-demo' && (!current.revision || prior?.actor === actor)) return
+function authorize(current: Directory, actor: string) {
   if (!current.accounts.some(item => item.username === actor && item.active && item.role === 'admin')) {
     throw new DirectoryError('An active administrator must confirm this change.', 403)
   }
@@ -65,16 +64,7 @@ async function storeAccess(tx: Transaction, input: DirectoryInput, existing?: Di
   }
 }
 
-async function save(tx: Transaction, input: DirectoryInput, actor: string, clock: Clock) {
-  const current = await readDirectory(tx)
-  const [prior] = await tx.select().from(events).where(eq(events.operationId, input.operationId))
-  authorize(current, actor, prior)
-  if (prior) {
-    if (prior.actor !== actor || prior.fingerprint !== (await directoryProof(input, prior.salt)).fingerprint) {
-      throw new DirectoryError('This staff change ID has already been used.', 409)
-    }
-    return { result: prior.result, committed: false }
-  }
+async function commit(tx: Transaction, current: Directory, input: DirectoryInput, actor: string, clock: Clock) {
   const existing = current.accounts.find(item => item.username === input.username)
   checkUpdate(current, input, actor, existing)
   const result = changeAccount(current, input, existing)
@@ -86,6 +76,28 @@ async function save(tx: Transaction, input: DirectoryInput, actor: string, clock
     changedAt: clock().toISOString(), fingerprint: proof.fingerprint, salt: proof.salt, result,
   })
   return { result, committed: true }
+}
+
+async function save(tx: Transaction, input: DirectoryInput, actor: string, clock: Clock) {
+  const current = await readDirectory(tx)
+  authorize(current, actor)
+  const [prior] = await tx.select().from(events).where(eq(events.operationId, input.operationId))
+  if (!prior) return commit(tx, current, input, actor, clock)
+  if (prior.actor !== actor || prior.fingerprint !== (await directoryProof(input, prior.salt)).fingerprint) {
+    throw new DirectoryError('This staff change ID has already been used.', 409)
+  }
+  return { result: prior.result, committed: false }
+}
+
+async function setup(tx: Transaction, owner: OwnerSetup, clock: Clock) {
+  const current = await readDirectory(tx)
+  if (current.revision) throw new DirectoryError('Staff already configured. Sign in to continue.', 409)
+  const input = ownerSetupSchema.safeParse(owner)
+  if (!input.success) throw new DirectoryError('Check the owner username and password.', 400)
+  const account = { ...input.data, role: 'admin', active: true, revision: 0 } as const
+  const { result } = await commit(tx, current, account, account.username, clock)
+  await tx.execute(accessEntry('Signed in', account))
+  return result
 }
 
 async function seed(tx: Transaction, accounts: StaffAccount[], clock: Clock) {
@@ -106,6 +118,8 @@ async function seed(tx: Transaction, accounts: StaffAccount[], clock: Clock) {
 
 export function directoryStore(db: PgliteDatabase, clock: Clock) {
   return {
+    setup: (owner: OwnerSetup) => write(db, tx => setup(tx, owner, clock)),
+    access: accessLog(db),
     read: () => readDirectory(db),
     account: (username: string) => readAccount(db, username),
     seed: (accounts: StaffAccount[]) => write(db, tx => seed(tx, accounts, clock)),

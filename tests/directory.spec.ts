@@ -29,18 +29,13 @@ async function confirm(page: Page) {
 }
 
 async function bootstrap(page: Page) {
-  await button(page, 'Add Cappuccino').click()
-  await openWorkspace(page, 'Staff')
-  await expect(button(page, 'Set up admin')).toBeDisabled()
-  await button(page, 'Point of sale').click()
-  await button(page, 'Remove Cappuccino').click()
-  await openWorkspace(page, 'Staff')
-  await button(page, 'Set up admin').click()
+  await expect(button(page, 'Workspaces')).toHaveCount(0)
   await page.getByLabel('Username', { exact: true }).fill('owner')
   const password = randomUUID()
-  await passwordReview(page, password)
-  await confirm(page)
-  await signIn(page, 'owner', password)
+  await page.getByLabel('New password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password', { exact: true }).fill(password)
+  await button(page, 'Create owner account').click()
+  await expect(button(page, 'Add Cappuccino')).toBeVisible()
   await openWorkspace(page, 'Staff')
   await expect(button(page, 'Add account')).toBeVisible()
   for (const name of ['Deactivate owner', 'Change role for owner']) {
@@ -54,7 +49,9 @@ async function addCashier(page: Page, password: string) {
   await page.getByLabel('Staff instructions').fill('Create cashier sam')
   await button(page, 'Review request').click()
   await expect(page.getByLabel('Username', { exact: true })).toHaveValue('sam')
-  await expect(page.getByRole('combobox', { name: 'Role' })).toHaveValue('cashier')
+  const picker = page.getByRole('combobox', { name: 'Role' })
+  await expect(picker).toHaveValue('cashier')
+  await expect(picker.locator('option')).toHaveText(['Owner', 'Executive Chef', 'Bakery', 'Café', 'Barista'])
   await passwordReview(page, password)
   await confirm(page)
   await expect(button(page, 'Change role for sam')).toBeVisible()
@@ -92,11 +89,13 @@ async function fillThirdPlace(page: Page) {
   await expect(page.getByRole('alert')).toContainText('already exists')
   await expect(button(page, 'Confirm changes')).toHaveCount(0)
   await page.getByLabel('Username', { exact: true }).fill('barista')
-  await page.getByRole('combobox', { name: 'Role' }).selectOption('cashier')
+  await page.getByRole('combobox', { name: 'Role' }).selectOption('cafe')
   await passwordReview(page, randomUUID())
   await confirm(page)
   await expect(button(page, 'Deactivate barista')).toBeVisible()
   await expect(button(page, 'Add account')).toBeDisabled()
+  const close = await page.request.get(new URL('/api/closing', page.url()).href)
+  expect((await close.json()).accounts).toEqual(['owner', 'barista'])
 }
 
 async function checkAccess(page: Page, member: Page) {
@@ -118,7 +117,18 @@ async function checkAccess(page: Page, member: Page) {
   await expect(button(member, 'Point of sale')).toHaveCount(0)
 }
 
-test('the owner enables sign-in and manages staff with prompts and manual reviews', async ({ browser, page }) => {
+async function checkCounterAccess(member: Page, url: string) {
+  await button(member, 'Workspaces').click()
+  await expect(button(member, 'Staff')).toHaveCount(0)
+  for (const path of ['/api/staff', '/api/recipes']) {
+    expect((await member.request.get(url + path)).status()).toBe(403)
+  }
+  await button(member, 'Batches').click()
+  await expect(button(member, 'Receive purchase')).toBeEnabled()
+  await expect(button(member, 'Plan batch')).toHaveCount(0)
+}
+
+test('the owner creates an account on first launch and manages staff through prompts and manual reviews', async ({ browser, page }) => {
   test.setTimeout(90000)
   const store = await openStore()
   const app = buildApp(store)
@@ -132,9 +142,7 @@ test('the owner enables sign-in and manages staff with prompts and manual review
     await addCashier(page, password)
     await member.goto(url)
     await signIn(member, 'sam', password)
-    await button(member, 'Workspaces').click()
-    await expect(button(member, 'Staff')).toHaveCount(0)
-    expect((await member.request.get(url + '/api/staff')).status()).toBe(403)
+    await checkCounterAccess(member, url)
     await changeRoleWithLostReply(page)
     await member.reload()
     await signIn(member, 'sam', password)

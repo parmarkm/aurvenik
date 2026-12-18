@@ -31,7 +31,7 @@ function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: s
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }
 
-type Access = { admin: boolean; dispatch: boolean; receive: boolean }
+type Access = { reviewStock: boolean; dispatch: boolean; receive: boolean }
 
 function actionTarget({ action, quantity, number }: BatchAction): TicketTarget {
   switch (action) {
@@ -119,7 +119,7 @@ function useInstructions() {
 }
 
 function useSuggestion(props: Props) {
-  const access = { admin: usePermission('admin'), dispatch: usePermission('dispatch'), receive: usePermission('receive') }
+  const access = { reviewStock: usePermission('reviewStock'), dispatch: usePermission('dispatch'), receive: usePermission('receive') }
   const { current, wait, warn, ...instructions } = useInstructions()
   async function submit(instructions: string) {
     const id = ++current.current

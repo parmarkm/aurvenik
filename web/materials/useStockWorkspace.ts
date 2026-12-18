@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { inventoryPrompt } from '../../shared/inventory'
-import type { MaterialItem } from '../../shared/materialCatalog'
+import { findMaterial, type MaterialItem } from '../../shared/materialCatalog'
 import { materialPrompt, type BillTarget } from '../../shared/materialPrompt'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { selected } from './bills/billDraft'
+import { pendingSettlement } from './bills/settlementRecovery'
 import { pendingPurchaseBill } from './bills/pending'
 import { pendingMaterial } from './catalogRecovery'
 import type { EditorDraft } from './MaterialEditor'
+import { pendingIssue } from './issueRecovery'
+import type { IssueDraft } from './MaterialIssueForm'
 import { useDelivery } from './MaterialReceiptForm'
 import type { OpenDraft } from './stockAction'
 import { initialSearch } from './StockTable'
@@ -19,7 +22,7 @@ function restore(): EditorDraft | undefined {
 export type Page = 'stock' | 'bills' | 'history'
 
 function useLocation() {
-  const [page, setPage] = useState<Page>(() => pendingPurchaseBill() ? 'bills' : 'stock')
+  const [page, setPage] = useState<Page>(() => pendingPurchaseBill() || pendingSettlement() ? 'bills' : 'stock')
   const [code, select] = useState('')
   const [query, update] = useState(initialSearch)
   const [bill, setBill] = useState<{ key: number; target?: BillTarget }>({ key: 0 })
@@ -37,7 +40,29 @@ function useLocation() {
   return { page, go, view, code, query, update, bill, message, notify }
 }
 
+function useStockIssues(items: MaterialItem[], refresh: () => void, nav: ReturnType<typeof useLocation>) {
+  const [issue, setIssue] = useState<IssueDraft | undefined>(() => {
+    const retry = pendingIssue()
+    return retry && { ...retry, retry }
+  })
+  function startIssue(proposal: IssueDraft) {
+    const retry = pendingIssue()
+    if (retry) return setIssue({ ...retry, retry })
+    const item = findMaterial(items, proposal.kind, proposal.name)
+    if (!item) return nav.notify('Choose an existing material and check the unit before issuing stock.')
+    nav.view(item)
+    setIssue({ ...proposal, name: item.name })
+  }
+  function issued(name: string) {
+    setIssue(undefined)
+    nav.notify(name + ' issued from stock.')
+    refresh()
+  }
+  return { issue, startIssue, issued, closeIssue: () => setIssue(undefined) }
+}
+
 function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: ReturnType<typeof useLocation>) {
+  const issues = useStockIssues(items, refresh, nav)
   const [editor, edit] = useState(restore)
   function saved(item: MaterialItem) {
     edit(undefined)
@@ -55,13 +80,14 @@ function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: Retur
     nav.notify(name + ' receipt recorded.')
     refresh()
   })
-  return { editor, edit, saved, delivery }
+  return { editor, edit, saved, delivery, ...issues }
 }
 
 function routeMaterial(text: string, items: MaterialItem[], nav: ReturnType<typeof useLocation>, forms: ReturnType<typeof useMaterialForms>) {
   const command = materialPrompt(text)
   if (!command) return nav.notify('Check the request, material name and unit.')
   if (command.action === 'bills') return nav.go('bills', command.target)
+  if (command.action === 'issue') return forms.startIssue(command)
   if (command.action === 'add') return forms.edit(command)
   nav.go('stock')
   if ('item' in command) {

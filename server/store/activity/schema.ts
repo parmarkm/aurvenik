@@ -1,5 +1,6 @@
 import { batchActivity } from './batches'
 import { orderActivity } from './orders'
+import { staffActivity } from './staff'
 
 export const install = [
   `CREATE TABLE IF NOT EXISTS operator_activity (
@@ -42,11 +43,16 @@ const materials = `
     PERFORM record_activity('Material ' || (NEW.effect#>>'{review,action}') || ' · ' || (NEW.effect#>>'{review,status}'),
       concat_ws(' · ', NEW.effect#>>'{review,name}', NEW.effect#>>'{review,quantity}'),
       ARRAY[NEW.id, NEW.effect#>>'{review,operationId}'], NEW.actor);
-  ELSE
+  ELSIF NEW.effect#>>'{movements,0,issueId}' IS NOT NULL THEN
+    PERFORM record_activity('Stock issued',
+      concat_ws(' · ', NEW.effect#>>'{movements,0,name}', NEW.effect#>>'{movements,0,quantity}', NEW.effect#>>'{movements,0,reason}'),
+      ARRAY[NEW.id, NEW.effect#>>'{movements,0,issueId}'], NEW.actor);
+  ELSIF NEW.effect#>>'{movements,0,type}' <> 'return' THEN
     PERFORM record_activity('Materials used',
       (SELECT string_agg(format('%s × %s', -(movement->>'quantity')::numeric, movement->>'name'), ', ')
          FROM jsonb_array_elements(NEW.effect->'movements') movement),
-      ARRAY[NEW.id, 'Batch #' || (NEW.effect#>>'{movements,0,batch}')], NEW.actor);
+      ARRAY[NEW.id, 'Batch #' || (NEW.effect#>>'{movements,0,batch}'),
+        'Receipt #' || (NEW.effect#>>'{movements,0,sale,receipt}')], NEW.actor);
   END IF;`
 
 export const projections = {
@@ -71,6 +77,11 @@ export const projections = {
     PERFORM record_activity('Purchase bill posted',
       format('%s · %s · ₹%s', NEW.bill->>'supplier', NEW.bill->>'invoiceNumber', ((NEW.bill->>'total')::numeric / 100)::numeric(20,2)),
       ARRAY[NEW.id] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
+  production_material_settlements: `
+    PERFORM record_activity('Supplier ' || (NEW.settlement->>'action'),
+      format('%s · %s · %s · ₹%s', NEW.settlement->>'supplier', NEW.settlement->>'invoiceNumber',
+        NEW.settlement->>'reference', ((NEW.settlement->>'amount')::numeric / 100)::numeric(20,2)),
+      ARRAY[NEW.id, NEW.bill_id, NEW.settlement->>'receiptId'], NEW.settlement->>'actor');`,
   production_material_receipts: `
     PERFORM record_activity('Materials received', format('%s · %s %s', NEW.receipt->>'name', NEW.receipt->>'quantity',
       CASE WHEN NEW.receipt->>'kind' = 'ingredient' THEN 'g' ELSE 'units' END),
@@ -86,9 +97,7 @@ export const projections = {
   closing_settings: `
     PERFORM record_activity('Close settings saved', concat_ws(' · ', 'Cutoff ' || (NEW.value->>'cutoff') || ' IST',
       'signer ' || coalesce(nullif(NEW.value->>'secondSigner',''), 'unassigned')), ARRAY[]::text[]);`,
-  staff_directory_events: `
-    PERFORM record_activity('Staff access changed', concat_ws(' · ', NEW.subject, NEW.action),
-      ARRAY[NEW.operation_id], NEW.actor);`,
+  staff_directory_events: staffActivity,
   counter_settings: `PERFORM record_activity('Settings saved', NEW.section, ARRAY[]::text[]);`,
   counter_logos: `PERFORM record_activity('Logo added', 'Brand asset', ARRAY[NEW.id]);`,
 }

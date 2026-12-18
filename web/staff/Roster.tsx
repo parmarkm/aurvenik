@@ -1,26 +1,11 @@
-import { ArrowRight, ShieldCheck, UserPlus } from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 import { activeStaffLimit } from '../../shared/directory'
-import { staffRoles } from '../../shared/staff'
 import {
-  atLimit, externalWarning, limitWarning, orderWarning, responsibilities, roles,
+  atLimit, externalWarning, limitWarning, orderWarning, responsibilities, roles, visibleRoles,
   type Access, type Intent, type Person,
 } from './access'
 
 type Controls = Access & { open: (intent: Intent) => void }
-
-function SetUp({ hasOrder, open }: Controls) {
-  return <section className="workspace-card staff-setup">
-    <span className="staff-symbol"><ShieldCheck size={24}/></span>
-    <div className="workspace-stack">
-      <h2>Enable staff sign-in</h2>
-      <p>Set up an administrator first. After signing in, you can give the chef and cashier separate accounts.</p>
-      <p>Each person signs in to their own tools. A second account is required for night close.</p>
-      <button className="primary" disabled={hasOrder} onClick={() => open({ action: 'create', username: '', role: 'admin' })}>
-        Set up admin <ArrowRight size={17}/>
-      </button>
-    </div>
-  </section>
-}
 
 function Actions({ person, username, open, hasOrder, team }: Controls & { person: Person }) {
   const own = person.username === username
@@ -67,12 +52,13 @@ function Accounts(props: Controls) {
   </section>
 }
 
-function RoleGuide() {
+function RoleGuide({ team }: Pick<Access, 'team'>) {
   return <section className="workspace-card staff-guide">
     <h2>Permissions by role</h2>
-    <dl>{staffRoles.map(role => <div key={role}>
+    <p>All staff can view the dashboard, check batches and print labels.</p>
+    <dl>{visibleRoles(team.accounts).map(role => <div key={role}>
       <dt>{roles[role]}</dt>
-      <dd>{responsibilities[role]}</dd>
+      <dd>{responsibilities(role)}</dd>
     </div>)}</dl>
   </section>
 }
@@ -83,8 +69,8 @@ export function Roster(props: Controls) {
     {team.managedExternally ? <p className="workspace-status">{externalWarning}</p>
       : hasOrder && <p className="workspace-error">{orderWarning}</p>}
     <div className="staff-layout">
-      {team.accounts.length ? <Accounts {...props}/> : !team.managedExternally && <SetUp {...props}/>}
-      <RoleGuide/>
+      <Accounts {...props}/>
+      <RoleGuide team={team}/>
     </div>
   </>
 }

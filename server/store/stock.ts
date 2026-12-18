@@ -12,6 +12,7 @@ import { StockError, type BatchAllocation, type StockChange } from '../../shared
 import { plans } from './batches'
 import { checkClaim, cleared } from './paymentClaim'
 import { find } from './holdRows'
+import { checkSaleMaterials } from './saleMaterials'
 import { readMenu } from './products'
 import { allocate, stockItems, summarizeStock } from './stockAllocation'
 import { reserveClaims, stockPriority } from './stockPriority'
@@ -99,12 +100,13 @@ async function saveReservation(
 
 // Older holds may predate tracking for one or more products. Only the saved
 // lines can claim missing units, and no existing pick can move or lose priority.
-export async function reserveHeldStock(tx: Transaction, held: Held, command: string, day: string) {
+export async function reserveHeldStock(tx: Transaction, held: Held, command: string, day: string, now: Date) {
   const { operationId: orderId, items } = held
   const prior = await existing(tx, orderId)
   if (prior && prior.state !== 'open') throw new StockError('This reservation is already closed.')
   const { batches, next } = await availability(tx, day, orderId)
-  const { products } = await readMenu(tx)
+  const menu = await readMenu(tx)
+  const { products } = menu
   // A cashier can remove an archived made-to-order line before charging.
   // Checkout still verifies the actual order against the active menu.
   const archived = new Set(products.filter(p => !p.active && !requiresStock(p)).map(p => p.id))
@@ -114,6 +116,7 @@ export async function reserveHeldStock(tx: Transaction, held: Held, command: str
   if (previous.some(pick => !allocation.some(line => isDeepStrictEqual(line, pick)))) {
     throw new StockError('Reserved stock does not match the held order.')
   }
+  await checkSaleMaterials(tx, items, menu, now, allocation)
   if (allocation.length === previous.length) return
   const input = { orderId, command, items, previous: prior?.change.command }
   await saveReservation(tx, input, prior, allocation, next)

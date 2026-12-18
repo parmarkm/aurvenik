@@ -50,7 +50,8 @@ function StaleOrder({ order, close }: DialogProps) {
 }
 
 function StockRejected({ order, close }: DialogProps) {
-  return <Modal title="Check outlet stock" close={close}>
+  const materials = /^(Insufficient |Set the recipe yield)/.test(order.stockIssue ?? '')
+  return <Modal title={materials ? 'Check recipe and stock' : 'Check outlet stock'} close={close}>
     <p>{order.stockIssue || 'Review the available quantity before trying again.'}</p>
     <p>No sale was recorded. Check any cash already received before retrying.</p>
     <button className="primary" onClick={close}>Review order</button>

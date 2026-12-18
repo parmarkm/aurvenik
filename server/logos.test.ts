@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { defaultBranding, nuArkBranding } from '../shared/branding'
 import { counterFixture } from '../tests/menu-fixture'
-import { buildApp } from './app'
+import { buildSignedInApp as buildApp } from '../tests/fixture-app'
 import { maxLogoBytes } from './logo-png'
 import { openStore } from './store'
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { HoldError } from '../shared/holds'
 import { counterFixture } from './menu-fixture'
 
@@ -32,7 +32,7 @@ it('holding or discarding a basket does not touch paid sales', async () => {
   holds.list.mockResolvedValue([stored])
   holds.discard.mockResolvedValue(discard.payload)
   expect((await app.inject(save)).json()).toEqual(stored)
-  expect(holds.hold).toHaveBeenCalledExactlyOnceWith(payload)
+  expect(holds.hold).toHaveBeenCalledExactlyOnceWith(payload, 'fixture-owner')
   expect((await app.inject('/api/holds')).json()).toEqual([stored])
   expect((await app.inject(discard)).json()).toEqual(discard.payload)
   expect(holds.discard).toHaveBeenCalledExactlyOnceWith(payload.operationId)

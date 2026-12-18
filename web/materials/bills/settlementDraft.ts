@@ -1,0 +1,62 @@
+import type { InventoryView } from '../../../shared/inventory'
+import type { BillLine } from '../../../shared/materialBills'
+import {
+  availableCredit, returnableQuantity, returnCredit, settlementInputSchema, type SettlementInput,
+} from '../../../shared/materialSettlement'
+import { money } from '../../format'
+import type { BillAccount } from './accounts'
+import { scaled } from './billDraft'
+
+export type Action = SettlementInput['action']
+export type Context = { account: BillAccount; view: InventoryView }
+export const titles = { payment: 'Payment', credit: 'Credit note', return: 'Supplier return' }
+
+export function lotName(line: BillLine) {
+  return [line.name, line.code, line.lot && 'Lot ' + line.lot].filter(Boolean).join(' · ')
+}
+
+export function blocked({ account, view }: Context, action: Action) {
+  const { bill, entries, balance } = account
+  if (action === 'payment' && !balance.due) return 'This invoice has no outstanding balance.'
+  if (action === 'credit' && !availableCredit(bill, entries)) return 'This invoice has already been credited in full.'
+  if (action === 'return' && !bill.lines.some(line => returnableQuantity(view, line.receiptId) > 0)) {
+    return 'No units of this delivery remain free to return. Check stock and any pending reports.'
+  }
+}
+
+export function startSettlement({ account, view }: Context, action: Action, date: string, pending?: SettlementInput) {
+  const first = account.bill.lines.find(line => returnableQuantity(view, line.receiptId) > 0)
+  const lot = pending?.action === 'return' ? pending : undefined
+  return {
+    action, date: pending?.date ?? date, reason: pending?.reason ?? '', reference: pending?.reference ?? '',
+    receiptId: lot?.receiptId ?? first?.receiptId ?? '', quantity: lot ? String(lot.quantity) : '',
+    amount: pending ? (pending.amount / 100).toFixed(2) : '',
+  }
+}
+
+export type Draft = ReturnType<typeof startSettlement>
+
+export function reviewSettlement({ account, view }: Context, draft: Draft, operationId: string, today: string) {
+  const { bill, entries, balance } = account
+  const { action, reference, date, reason, receiptId } = draft
+  if (date < bill.invoiceDate || date > today) return 'Choose a date from the invoice date through today.'
+  const input = { operationId, billId: bill.operationId, action, reference, date, reason: reason.trim() || undefined }
+  let result
+  if (action === 'return') {
+    const line = bill.lines.find(item => item.receiptId === receiptId)
+    const quantity = scaled(draft.quantity, 0)
+    if (!line || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > returnableQuantity(view, receiptId)) {
+      return 'Enter whole grams or units within the returnable quantity for this lot.'
+    }
+    const amount = returnCredit(line, quantity, entries, bill)
+    result = settlementInputSchema.safeParse({ ...input, receiptId, quantity, amount })
+  } else {
+    const amount = scaled(draft.amount, 2)
+    const max = action === 'payment' ? balance.due : availableCredit(bill, entries)
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > max) {
+      return 'Enter a positive amount up to ' + money(max) + ' with at most two decimal places.'
+    }
+    result = settlementInputSchema.safeParse({ ...input, amount })
+  }
+  return result.success ? result.data : 'Check the reference, date and reason.'
+}

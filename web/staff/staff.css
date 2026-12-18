@@ -10,12 +10,6 @@
 .staff-layout {
   display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start;
 }
-.staff-setup { display: flex; gap: 18px; }
-.staff-symbol {
-  display: grid; place-items: center; background: var(--mint); color: var(--green);
-  height: 50px; width: 50px; border-radius: 15px; flex: none;
-}
-.staff-setup .primary { justify-self: start; }
 .staff-roster .staff-top { margin-bottom: 14px; }
 .staff-roster .staff-top p, .staff-person span { font-size: 14px; color: var(--subtle); }
 .staff-row { border-top: 1px solid var(--line); padding: 19px 0; }
@@ -30,6 +24,7 @@
   border-radius: 20px; font-size: 13px; font-weight: 620;
 }
 .staff-person .staff-state[data-active="true"] { color: var(--green); background: var(--mint); }
+.staff-guide > p { margin-top: 8px; font-size: 14px; color: var(--subtle); }
 .staff-guide dl > div { padding-block: 12px; }
 .staff-guide dl > div + div { border-top: 1px solid var(--line); }
 .staff-guide dl > div:last-child { padding-bottom: 0; }
@@ -48,7 +43,6 @@
   .staff-page h1 { font-size: 26px; }
   .staff-page > .staff-top > div { flex-basis: calc(100% - 60px); }
   .staff-page .order-toggle, .staff-roster .staff-top button { width: 100%; }
-  .staff-setup { flex-direction: column; gap: 12px; }
   .staff-row-actions button { flex: 1 0 auto; min-height: 44px; padding-inline: 9px; }
   .staff-actions button { padding-inline: 11px; }
 }

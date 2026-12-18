@@ -25,7 +25,7 @@ export function registerDashboard(app: FastifyInstance, dashboard: ReturnType<ty
   const streams = new Set<ServerResponse>()
   app.get('/api/dashboard', request => {
     const role = staffRole(request)
-    return dashboard.read(!role || hasStaffPermission(role, 'counter'), !role || hasStaffPermission(role, 'production'))
+    return dashboard.read(hasStaffPermission(role, 'counter'), hasStaffPermission(role, 'production'))
   })
   app.get('/api/dashboard/events', (_request, reply) => {
     reply.hijack()
@@ -36,7 +36,7 @@ export function registerDashboard(app: FastifyInstance, dashboard: ReturnType<ty
     if (reply.statusCode >= 300 || !['POST', 'PUT', 'DELETE'].includes(request.method)) return
     if (path.startsWith('/api/assistant') || path.startsWith('/api/settings/ai/test')) return
     for (const stream of streams) {
-      if (path === '/api/staff' || path === '/staff/sign-out' || !stream.write('data: refresh\n\n')) stream.end()
+      if (path === '/api/staff' || path === '/staff/sign-out' || path === '/staff/switch' || !stream.write('data: refresh\n\n')) stream.end()
     }
   })
   app.addHook('preClose', async () => { for (const stream of streams) stream.end() })

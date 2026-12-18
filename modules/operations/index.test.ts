@@ -17,6 +17,11 @@ test.each(prompts)('typed route for %s requires neither a model nor a sales read
   expect(localOperation(text)).toEqual(op)
 })
 
+test('an unsigned operator has no prompt permissions, including shared tasks', () => {
+  expect(promptLibrary(undefined, now)).toEqual([])
+  for (const text of prompts) expect(permits(undefined, localOperation(text)!)).toBe(false)
+})
+
 test('role-specific prompt lists exclude actions outside their workspace or operation permissions', () => {
   for (const role of staffRoles) {
     const visible = promptLibrary(role, now).flatMap(group => group.rows.map(row => row.text))

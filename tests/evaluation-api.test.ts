@@ -1,5 +1,5 @@
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { counterFixture } from './menu-fixture'
 
 const run = { method: 'POST', url: '/api/assistant/check' } as const

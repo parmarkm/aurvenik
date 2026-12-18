@@ -64,7 +64,8 @@ async function verifyAssistant(app: App, headers: Headers, chef: Headers) {
 
 async function startShift(app: App, fixture: ReturnType<typeof helpers>) {
   const { staff, login, endpoint, password } = fixture
-  const first = await app.inject({ ...endpoint, payload: staff('owner', 'admin', 0) })
+  const payload = { operationId: randomUUID(), username: 'owner', password }
+  const first = await app.inject({ method: 'POST', url: '/staff/setup', payload })
   expect(first.statusCode).toBe(200)
   expect(first.body).not.toContain(password)
   expect((await app.inject('/api/menu')).statusCode).toBe(401)
@@ -76,7 +77,7 @@ async function startShift(app: App, fixture: ReturnType<typeof helpers>) {
   return { headers, chef }
 }
 
-test('staff setup closes the demo and enforces access for direct and prompted operations', async () => {
+test('owner setup enforces access for direct and prompted operations', async () => {
   const store = await openStore()
   const app = buildApp(store, { baseUrl: 'http://localhost:11434', model: 'demo' })
   const fixture = helpers(app)

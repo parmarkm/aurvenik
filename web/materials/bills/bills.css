@@ -1,9 +1,7 @@
 .bill-panel, .bill-summary, .bill-editor { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .bill-flex { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .bill-flex > * { min-width: 0; }
-.bill-register > .bill-flex { margin-block: 18px 12px; gap: 4px; }
-.bill-register > .bill-flex strong { font-size: 20px; color: var(--green); }
-.bill-register li { border-top: 1px solid var(--line); }
+.bill-register li, .bill-account li { border-top: 1px solid var(--line); }
 .bill-row {
   display: grid; width: 100%; padding: 15px 2px; align-items: center;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; gap: 14px; text-align: start;
@@ -59,4 +57,27 @@
   .bill-summary { color: black; --subtle: black; --green: black; --line: black; }
   .bill-summary li, .bill-summary dl { break-inside: avoid; }
   .bill-summary li:last-child, .bill-summary dl { break-after: avoid; }
+}
+
+.bill-totals {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px;
+  background: var(--paper); border-radius: 12px; padding: 14px;
+}
+.bill-totals dt { color: var(--subtle); font-size: 14px; }
+.bill-totals dd { font-weight: 700; font-size: clamp(16px,1.8vw,21px); color: var(--green); }
+.bill-account { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bill-account .bill-totals dd { font-size: 17px; }
+.bill-account .bill-changes { gap: 8px; }
+.bill-changes button { flex: 1 0 auto; padding-inline: 12px; }
+.bill-register .stock-tabs { flex-wrap: wrap; }
+.bill-settlement, .bill-summary.workspace-stack, .bill-account { grid-template-columns: minmax(0,1fr); }
+@media screen {
+  .modal:has(> .bill-settlement) { width: min(520px,94vw); }
+}
+@media screen and (max-width: 520px) {
+  .bill-totals { gap: 6px; padding: 10px; grid-template-columns: minmax(0,1fr); }
+  .bill-totals > div { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+  .bill-totals dd { text-align: right; }
+  .bill-register .stock-tabs { gap: 2px 8px; }
+  .bill-settlement .bill-trace { grid-template-columns: minmax(0,1fr); }
 }

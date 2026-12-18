@@ -4,6 +4,7 @@ import { materialReceiptPrompt } from './materials'
 import { localOnly, localOperation, permits } from './operations'
 
 test.each([
+  ['Issue 50 g of Wheat flour because test bake', 'review'],
   ['Show material catalogue', 'read'], ['Trace material ING-0001', 'read'], ['Show stock of Wheat flour', 'read'],
   ['Show expired materials', 'read'], ['Show low stock materials', 'read'], ['Show purchase bills', 'read'],
   ['Edit material PKG-0001', 'review'], ['Add ingredient Malted flour', 'review'], ['Add packaging Pastry sleeve', 'review'],
@@ -36,4 +37,25 @@ test('weight receipts support exact whole grams and keep packaging separate', ()
   for (const weight of ['0.1 g', '2.5 units', '0 kg', '0.0001 kg', '1 litre']) {
     expect(materialReceiptPrompt('Receive ' + weight + ' of stock')).toBeUndefined()
   }
+})
+
+test.each([
+  ['Record payment for purchase bill CM-01', 'payment', 'admin'],
+  ['Record credit note for purchase bill CM-01', 'credit', 'admin'],
+  ['Return stock for purchase bill CM-01', 'return', 'reviewStock'],
+])('%s only opens a permitted bill for review', (text, action, access) => {
+  expect(materialPrompt(text)).toMatchObject({ action: 'bills', target: { action, invoiceNumber: 'CM-01' } })
+  const command = localOperation(text)!
+  expect(command).toMatchObject({ task: 'inventory', policy: 'review', access })
+  expect(permits('admin', command)).toBe(true)
+  expect(permits('executive-chef', command)).toBe(action === 'return')
+  expect(permits('chef', command)).toBe(false)
+  expect(localOnly(text)).toBe(true)
+})
+
+test('balances stay local and ambiguous payment instructions cannot post', () => {
+  expect(localOperation('Show supplier balances')).toMatchObject({ task: 'inventory', policy: 'read', access: 'production' })
+  const ambiguous = 'Record payment for purchase bill CM-01 and return stock'
+  expect(localOnly(ambiguous)).toBe(true)
+  expect(materialPrompt(ambiguous)).toBeUndefined()
 })

@@ -2,14 +2,13 @@ import { scryptSync } from 'node:crypto'
 import { afterEach, expect, test } from 'vitest'
 import Fastify from 'fastify'
 import { registerStaff } from './staff'
-import type { StaffRole } from '../shared/staff'
+import { staffRoles, type StaffRole } from '../shared/staff'
 
 const password = 'test-only-staff-password'
 const salt = Buffer.alloc(16)
 const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toString('hex')
 const app = Fastify()
-const roles: StaffRole[] = ['admin', 'chef', 'cashier', 'dispatch-helper', 'receiving-helper']
-registerStaff(app, { secure: true, accounts: roles.map(role => ({ role, username: role, verifier })) })
+registerStaff(app, { secure: true, accounts: staffRoles.map(role => ({ role, username: role, verifier })) })
 for (const path of ['/api/batches/1/output', '/api/batches/1/dispatches', '/api/batches/1/receipts', '/api/settings/ai', '/api/stock/reservation', '/api/batches/1/waste/outlet', '/api/batches/1/waste/report-id/decision']) {
   app.put(path, async () => ({ ok: true }))
 }
@@ -44,6 +43,8 @@ test('staff sessions enforce permissions and logout revokes them', async () => {
   expect(invalid.headers['set-cookie']).toBeUndefined()
   await permissions('chef', [200, 200, 403, 403, 403, 403, 403, 403])
   await permissions('cashier', [403, 403, 200, 200, 403, 200, 200, 403])
+  await permissions('executive-chef', [200, 200, 403, 403, 403, 403, 403, 200])
+  await permissions('cafe', [403, 403, 200, 200, 403, 200, 200, 403])
   await permissions('admin', [200, 200, 200, 200, 200, 200, 200, 200])
   await permissions('dispatch-helper', [403, 200, 403, 403, 403, 403, 403, 403])
   await permissions('receiving-helper', [403, 403, 200, 403, 403, 403, 200, 403])

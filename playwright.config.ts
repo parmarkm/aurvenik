@@ -17,7 +17,7 @@ export default defineConfig({
   testMatch: '**/*.spec.ts',
   use: { baseURL, launchOptions: { executablePath } },
   webServer: {
-    command: 'pnpm start --practice-stock',
+    command: 'pnpm exec tsx tests/fixture-server.ts',
     url: baseURL,
     env: { PORT: port, AURVENIK_DATA_DIR: dataDir, AURVENIK_PRACTICE_ROOT: dataDir, OLLAMA_URL: '', OLLAMA_MODEL: '' },
   },

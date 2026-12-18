@@ -3,8 +3,8 @@ import type { BatchPlan } from '../../shared/batches'
 import { stockPermission, stockPrompt } from '../../shared/stockPrompt'
 import { stockTarget } from './stockTarget'
 
-const owner = { admin: true, dispatch: true, receive: true }
-const cashier = { ...owner, admin: false, dispatch: false }
+const owner = { reviewStock: true, dispatch: true, receive: true }
+const cashier = { ...owner, reviewStock: false, dispatch: false }
 const report = { quantity: 1, location: 'outlet' as const, reason: 'Damage', reportedBy: 'sam', reportedAt: '2026-12-12' }
 const request = { quantity: 2, requestedAt: '2026-12-12', sent: 1 }
 const plan: BatchPlan = {
@@ -25,8 +25,8 @@ function target(text: string, access = owner) {
 
 test.each([
   ['Show pending waste', 'shared'], ['Show pending waste for batch 1', 'shared'],
-  ['Cancel remaining request #1 for batch 1', 'receive'], ['Approve waste report #1 for batch 1', 'admin'],
-  ['Reject waste report 1 for batch #1', 'admin'], ['Report 2 units as bakery waste from batch 1', 'dispatch'],
+  ['Cancel remaining request #1 for batch 1', 'receive'], ['Approve waste report #1 for batch 1', 'reviewStock'],
+  ['Reject waste report 1 for batch #1', 'reviewStock'], ['Report 2 units as bakery waste from batch 1', 'dispatch'],
   ['Report 2 units as outlet waste from batch 1', 'receive'],
 ])('requires the matching permission for %s', (text, permission) => {
   expect(stockPermission(stockPrompt(text)!)).toBe(permission)
@@ -51,14 +51,14 @@ test('only a uniquely matched pending record can be proposed, using its original
 })
 
 test('local prompts enforce permissions and location before opening a ticket', () => {
-  expect(target('Approve waste report #2 for batch 1', cashier)).toContain('Only an admin')
+  expect(target('Approve waste report #2 for batch 1', cashier)).toContain('Only the owner or executive chef')
   expect(target('Report 2 units as bakery waste from batch 1', cashier)).toContain('Only bakery')
   expect(target('Report 2 units as outlet waste from batch 1', cashier)).toMatchObject({ waste: 2, location: 'outlet' })
   expect(target('Cancel request for batch 1', { ...owner, receive: false })).toContain('Only outlet')
 })
 
 test('expired transfers prefill the physical destination without entering normal receiving or disposal', () => {
-  const bakery = { ...owner, admin: false, receive: false }
+  const bakery = { ...owner, reviewStock: false, receive: false }
   const receipt = 'Receive 4 expired units from batch #1 at outlet'
   const returned = 'Return 3 expired units from batch #1 to bakery'
   expect(target(receipt, cashier)).toEqual({ number: 1, section: 'Transfers', expiredTransfer: 4, location: 'outlet' })
@@ -67,7 +67,7 @@ test('expired transfers prefill the physical destination without entering normal
   expect(target(returned, cashier)).toContain('Only bakery')
 })
 
-test('expired transfers keep the original waste report number for admin decisions', () => {
+test('expired transfers keep the original waste report number for waste decisions', () => {
   const expired = {
     ...report, operationId: 'expired', status: 'pending' as const, expiredTransfer: true as const,
     dispatchLinks: [{ dispatchId: 'dispatch', quantity: 1 }],
@@ -76,6 +76,6 @@ test('expired transfers keep the original waste report number for admin decision
   for (const action of ['approve', 'reject']) {
     const intent = stockPrompt(action + ' waste report #4 for batch 1')!
     expect(stockTarget(plans, intent, owner)).toEqual({ section: 'Waste', number: 1, review: { id: 'expired', action } })
-    expect(stockTarget(plans, intent, cashier)).toContain('Only an admin')
+    expect(stockTarget(plans, intent, cashier)).toContain('Only the owner or executive chef')
   }
 })

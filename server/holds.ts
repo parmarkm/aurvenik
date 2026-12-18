@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { HoldError, holdClaimSchema, holdInputSchema } from '../shared/holds'
-import { staffActor, staffRole } from './staff'
+import { staffActor } from './staff'
 import type { openStore } from './store'
 
 type Holds = Awaited<ReturnType<typeof openStore>>['holds']
@@ -23,7 +23,7 @@ export function registerHolds(app: FastifyInstance, holds: Holds) {
   app.post('/api/holds', async request => {
     const input = holdInputSchema.safeParse(request.body)
     if (!input.success) throw new HoldError('Check the order name, quantities and items.', 400)
-    return staffRole(request) ? holds.hold(input.data, staffActor(request)) : holds.hold(input.data)
+    return holds.hold(input.data, staffActor(request))
   })
   app.post('/api/holds/discard', async request => {
     const input = identifier.safeParse(request.body)

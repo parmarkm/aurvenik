@@ -5,6 +5,10 @@ import { money } from '../../format'
 
 export type { BillTarget as Target } from '../../../shared/materialPrompt'
 
+export function invoiceDay(now: number) {
+  return new Date(now + 330 * 60_000).toISOString().slice(0, 10)
+}
+
 export function blankLine(material = '') {
   return { material, quantity: '', unit: 'g', packSize: '', amount: '', tax: '', lot: '', expiry: '' }
 }

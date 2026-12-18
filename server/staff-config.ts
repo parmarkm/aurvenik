@@ -1,11 +1,17 @@
 import { readFile, stat } from 'node:fs/promises'
 import { z } from 'zod'
+import { directoryUsername } from '../shared/directory'
 import { staffRoles } from '../shared/staff'
 
 export const credentialsSchema = z.strictObject({
   username: z.string().regex(/^[a-z0-9][a-z0-9_.-]{0,47}$/),
   password: z.string().min(12).max(256),
 })
+export const ownerSetupSchema = credentialsSchema.extend({
+  operationId: z.uuid(),
+  username: directoryUsername,
+})
+export type OwnerSetup = z.infer<typeof ownerSetupSchema>
 const account = credentialsSchema.omit({ password: true }).extend({
   role: z.enum(staffRoles),
   verifier: z.string().regex(/^[a-f0-9]{32}:[a-f0-9]{128}$/),

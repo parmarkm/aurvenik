@@ -103,8 +103,21 @@ function registerCounter(app: FastifyInstance, store: Store) {
   })
 }
 
-export function buildApp(store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false) {
-  const app = Fastify({ bodyLimit: 16 * 1024 })
+function registerProduction(app: FastifyInstance, store: Store) {
+  registerRecipes(app, store.recipes)
+  registerBatches(app, store.batches)
+  if (store.purchases) registerPurchases(app, store.purchases)
+  if (store.waste) registerWaste(app, store.waste)
+  if (store.replenishments) registerReplenishment(app, store.replenishments)
+  if (store.inventory) registerInventory(app, store.inventory)
+  if (store.materials) registerMaterials(app, store.materials)
+  registerMaterialBook(app, store)
+}
+
+export function buildApp(
+  store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false,
+  app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }),
+) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
   if (store.activity) registerActivity(app, store.activity)
@@ -116,14 +129,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   registerStock(app, store)
   registerCounter(app, store)
   registerHolds(app, store.holds)
-  registerRecipes(app, store.recipes)
-  registerBatches(app, store.batches)
-  if (store.purchases) registerPurchases(app, store.purchases)
-  if (store.waste) registerWaste(app, store.waste)
-  if (store.replenishments) registerReplenishment(app, store.replenishments)
-  if (store.inventory) registerInventory(app, store.inventory)
-  if (store.materials) registerMaterials(app, store.materials)
-  registerMaterialBook(app, store)
+  registerProduction(app, store)
   if (store.closing) registerClosing(app, store.closing, directory, store.shortages)
   registerPrompts(app, store, currentAI, keys)
   return app

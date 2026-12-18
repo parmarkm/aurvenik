@@ -7,8 +7,8 @@ const management = {
     'Show activity log', 'Show activity for batch 1', 'Show activity for receipt 1', 'Show activity by sam',
     'Edit item Cappuccino', 'Set stock rule for item Lime Soda to bought for resale',
     'Edit barcode 200000000002', 'Set stock rule for barcode 00123456 to bought for resale',
-    'Show menu items', 'Show archived menu items', 'Show staff', 'Create cashier sam',
-    'Change role of sam to chef', 'Disable staff sam', 'Reset password for sam',
+    'Show menu items', 'Show archived menu items', 'Show staff', 'Create barista sam',
+    'Change role of sam to Bakery', 'Disable staff sam', 'Reset password for sam',
   ],
   Settings: [
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
@@ -46,6 +46,19 @@ const transferExamples = [
   'Cancel remaining request #1 for batch 1',
 ]
 
+const materialExamples = [
+  'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
+  'Show stock of Wheat flour', 'Trace material ING-0001', 'Edit material ING-0001',
+  'Show low stock materials', 'Show expired materials', 'New purchase bill from City Mill invoice CM-01',
+  'Show purchase bills', 'Print purchase bill CM-01', 'Receive 2 kg of Wheat flour',
+  'Issue 50 g of Wheat flour because test bake',
+  'Show supplier balances', 'Record payment for purchase bill CM-01',
+  'Record credit note for purchase bill CM-01', 'Return stock for purchase bill CM-01',
+  'Receive 500 g of Wheat flour', 'Receive 10 units of Bread bag', 'Show material stock', 'Show material history',
+  'Count 100 g of Wheat flour because shift check', 'Dispose 1 unit of Bread bag because torn',
+  'Approve packaging Bread bag', 'Reject ingredient Wheat flour',
+]
+
 function shiftExamples(day: (offset: number) => string) {
   return {
     Transfers: transferExamples,
@@ -53,15 +66,7 @@ function shiftExamples(day: (offset: number) => string) {
       'Report 1 unit as bakery waste from batch 1', 'Report 1 unit as outlet waste from batch 1',
       'Show pending waste', 'Approve waste report #1 for batch 1', 'Reject waste report #1 for batch 1',
     ],
-    Materials: [
-      'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
-      'Show stock of Wheat flour', 'Trace material ING-0001', 'Edit material ING-0001',
-      'Show low stock materials', 'Show expired materials', 'New purchase bill from City Mill invoice CM-01',
-      'Show purchase bills', 'Print purchase bill CM-01', 'Receive 2 kg of Wheat flour',
-      'Receive 500 g of Wheat flour', 'Receive 10 units of Bread bag', 'Show material stock', 'Show material history',
-      'Count 100 g of Wheat flour because shift check', 'Dispose 1 unit of Bread bag because torn',
-      'Approve packaging Bread bag', 'Reject ingredient Wheat flour',
-    ],
+    Materials: materialExamples,
     'Night close': [
       'Open night close', 'Show previous night close', 'Open saved close for ' + day(-1), 'Recount night close',
       'Show stock shortages', 'Mark shortage #1 as found', 'Confirm shortage #1 as missing',

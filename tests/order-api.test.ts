@@ -1,6 +1,6 @@
 import { counterFixture } from '../tests/menu-fixture'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 
 const baseUrl = 'http://127.0.0.1:4000'
 const ai = { enabled: true, model: 'default', catalog: 'info', requiresKey: true, baseUrl } as const

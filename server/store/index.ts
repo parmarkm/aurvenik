@@ -1,6 +1,9 @@
+import { prepareSaleMaterials } from './saleMaterials'
+import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
 import { materialBook } from './materialBook'
 import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
 import { createMaterialBills, materialBillsStore } from './materialBills'
+import { materialIssueStore } from './materialIssues'
 import { materialTraceStore } from './materialTrace'
 import { cartStore, createCartActions } from './carts'
 import { staleCart } from './cartChecks'
@@ -106,6 +109,12 @@ async function saleExists(tx: Pick<PgliteDatabase, 'select'>, operationId: strin
   return Boolean(row)
 }
 
+async function insertSale(tx: Pick<PgliteDatabase, 'insert'>, sale: typeof sales.$inferInsert) {
+  const [row] = await tx.insert(sales).values(sale).returning()
+  if (!row) throw new Error('Missing receipt after checkout.')
+  return readSale(row)
+}
+
 function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input)
@@ -121,16 +130,17 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: stri
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
     const batches = await settleStock(tx, input, calendar.format(now), menu, actor, now, !!claimedHold)
+    const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
     const saved = await readSettings(tx)
     const snapshot = receiptInfo({ ...defaultSettings, ...saved })
-    const [row] = await tx.insert(sales).values({
+    const sale = await insertSale(tx, {
       operationId,
       fingerprint: key,
       businessDay: calendar.format(now),
       receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
-    }).returning()
-    if (!row) throw new Error('Missing receipt after checkout.')
-    return readSale(row)
+    })
+    await recordUsage(sale.number)
+    return sale
   })
 }
 
@@ -142,13 +152,14 @@ async function readSales(db: Pick<PgliteDatabase, 'select'>, { day, start, end }
   return { day, count: rows.length, total, sales: rows.map(readSale) }
 }
 
-async function initialize(db: PgliteDatabase) {
+async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createSales)
   await db.execute(createDirectory)
   await db.execute(createMaterials)
   await db.execute(createMaterialCatalog)
   await db.execute(createMaterialProfiles)
   await db.execute(createMaterialBills)
+  await db.execute(createMaterialSettlements)
   await db.execute(createInventory)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
@@ -157,7 +168,7 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createSettings)
   await createMenu(db)
   await createHolds(db)
-  await createRecipes(db)
+  await createRecipes(db, withCafeRecipe)
   await db.execute(createBatches)
   await initializeMovements(db)
   await db.execute(createStock)
@@ -167,11 +178,11 @@ async function initialize(db: PgliteDatabase) {
   await db.execute(createLogos)
 }
 
-export async function openStore(dataDir?: string, clock: Clock = () => new Date()) {
+export async function openStore(dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
   try {
-    await initialize(db)
+    await initialize(db, withCafeRecipe)
     await installActivity(db, clock)
   } catch (error) {
     await client.close()
@@ -187,7 +198,9 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materials: materialsStore(db, clock),
     materialCatalog: materialCatalogStore(db, clock),
     materialBook: materialBook(db, clock),
+    materialSettlements: materialSettlementStore(db, clock),
     materialBills: materialBillsStore(db, clock),
+    materialIssues: materialIssueStore(db, clock),
     materialTrace: materialTraceStore(db, clock),
     logos: logoStore(db),
     menu: menuStore(db),

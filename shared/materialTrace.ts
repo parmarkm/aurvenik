@@ -28,9 +28,19 @@ export type TraceBatch = Omit<ClosingStock, 'batch' | 'purchase'> & {
   availableBakery: number
 }
 
+/** Historical units sold and material used, grouped by the recipe at the time of sale. */
+export type TraceSale = {
+  productId: string
+  name: string
+  recipeRevision: number
+  sold: number
+  used: number
+}
+
 export type MaterialTrace = {
   code: string
   asOf: string
   recipes: TraceRecipe[]
   batches: TraceBatch[]
+  sales?: TraceSale[]
 }

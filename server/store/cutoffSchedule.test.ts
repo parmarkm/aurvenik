@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { buildApp } from '../app'
+import { buildSignedInApp as buildApp } from '../../tests/fixture-app'
 import { openStore } from './index'
 
 let store: Awaited<ReturnType<typeof openStore>>

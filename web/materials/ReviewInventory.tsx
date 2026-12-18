@@ -65,8 +65,8 @@ function Fields({ draft, busy, submit, close, lots }: Pick<FormProps, 'draft' | 
     <label className="workspace-label">Reason
       <input name="reason" className="workspace-control" required disabled={busy} maxLength={200} defaultValue={draft.reason}/>
     </label>
-    <p>{count ? 'Missing stock is held until an admin reviews the count.' :
-      'Set this quantity aside. Wait for admin approval before discarding it.'}</p>
+    <p>{count ? 'Missing stock is held until the owner or executive chef reviews the count.' :
+      'Set this quantity aside. Only discard it after owner or executive chef approval.'}</p>
     <div className="actions material-actions">
       <button className="secondary" type="button" disabled={busy} onClick={close}>Cancel</button>
       <button className="primary" disabled={busy}>{busy ? 'Saving…' : count ? 'Confirm count' : 'Confirm disposal report'}</button>

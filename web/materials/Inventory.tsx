@@ -6,6 +6,7 @@ import { Bills } from './bills/Bills'
 import { PendingReports } from './MaterialBalances'
 import { MaterialDetail } from './MaterialDetail'
 import { MaterialEditor } from './MaterialEditor'
+import { MaterialIssueForm } from './MaterialIssueForm'
 import { MaterialReceiptForm } from './MaterialReceiptForm'
 import { MaterialHistory } from './MaterialHistory'
 import { MaterialToolbar } from './MaterialToolbar'
@@ -33,24 +34,24 @@ function Recovery({ pending, busy, save }: Change) {
 }
 
 function useReview({ book: { view, items }, refresh }: Props) {
-  const admin = usePermission('admin')
+  const reviewStock = usePermission('reviewStock')
   const [review, edit] = useState<{ draft: Draft; revision: string }>()
   const [error, warn] = useState('')
   const change = useInventoryChange(refresh)
   const open: OpenDraft = intent => {
     if (change.pending) return warn('Retry the previous inventory change before starting another.')
     const item = findMaterial(items, intent.kind, intent.name)
-    const result = resolveDraft(view, admin, item ? { ...intent, name: item.name } : intent)
+    const result = resolveDraft(view, reviewStock, item ? { ...intent, name: item.name } : intent)
     if (typeof result === 'string') return warn(result)
     warn('')
     edit({ draft: result, revision: view.revision })
   }
-  return { review, open, admin, error, change, close: () => edit(undefined) }
+  return { review, open, reviewStock, error, change, close: () => edit(undefined) }
 }
 
 function Section({ book, refresh, nav, open, lots }: Props & { nav: Workspace; open: OpenDraft; lots: StockLot[] }) {
   const rows = useMemo(() => stockRows(book), [book])
-  if (nav.page === 'bills') return <Bills key={nav.bill.key} items={book.items} bills={book.bills}
+  if (nav.page === 'bills') return <Bills key={nav.bill.key} items={book.items} bills={book.bills} settlements={book.settlements} view={book.view}
     target={nav.bill.target} saved={refresh}/>
   if (nav.page === 'history') return <section className="workspace-card">
     <h2>Material history</h2><MaterialHistory view={book.view} lots={lots}/>
@@ -65,7 +66,7 @@ function Section({ book, refresh, nav, open, lots }: Props & { nav: Workspace; o
 
 export function Inventory(props: Props) {
   const { book: { view, items }, refresh } = props
-  const { review, open, admin, error, change, close } = useReview(props)
+  const { review, open, reviewStock, error, change, close } = useReview(props)
   const lots = useMemo(() => stockLots(props.book), [props.book])
   const nav = useStockWorkspace(items, refresh, open)
   return <section className="workspace-stack material-stock">
@@ -73,8 +74,9 @@ export function Inventory(props: Props) {
     {nav.message && <p role="status" className="workspace-status">{nav.message}</p>}
     {change.message && <p role="status" className="workspace-status">{change.message}</p>}
     {(error || change.error) && <p role="alert" className="workspace-error">{error || change.error}</p>}
-    {change.pending ? <Recovery {...change}/> : <PendingReports lots={lots} view={view} admin={admin} open={open}/>}
+    {change.pending ? <Recovery {...change}/> : <PendingReports lots={lots} view={view} reviewStock={reviewStock} open={open}/>}
     <Section {...props} lots={lots} nav={nav} open={open}/>
+    {nav.issue && <MaterialIssueForm draft={nav.issue} view={view} close={nav.closeIssue} saved={nav.issued}/>}
     <MaterialReceiptForm form={nav.delivery}/>
     {nav.editor && <MaterialEditor items={items} draft={nav.editor} close={() => nav.edit(undefined)} saved={nav.saved}/>}
     {review && <ReviewInventory {...review} lots={lots} busy={change.busy} close={close}

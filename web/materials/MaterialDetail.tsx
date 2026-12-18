@@ -27,6 +27,7 @@ function Actions({ item, nav }: { item: MaterialItem; nav: Workspace }) {
   return <div className="material-tools">
     <button className="secondary" onClick={() => nav.edit({ item })}><Settings2 size={16}/>Edit material</button>
     <button className="secondary" onClick={() => nav.delivery.open(item)}>Quick receipt</button>
+    <button className="secondary" onClick={() => nav.startIssue(item)}>Issue stock</button>
     <button className="primary" onClick={() => nav.go('bills', { action: 'new', item: item.code })}>New purchase bill</button>
   </div>
 }

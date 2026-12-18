@@ -34,7 +34,7 @@ The original steps below are a record of delivery order. The current build adds 
 ## Dependencies and limits of the first increment
 
 - The existing recipe snapshot captures ingredients but has no recipe yield. Define yield and ingredient stock before deducting materials when production starts. The first output increment can verify finished quantity independently.
-- The existing counter has no staff sign-in. Staff identity and permissions are required before giving remote users access or enforcing chef, cashier and second-signer roles. A local two-session demonstration can verify shared state before rollout.
+- The [owner creates the first account](staff-accounts.md) before the counter opens. Server checks apply to every role and to local prompts.
 - Use the configured trading day and cutoff for sales and night close. Expiry follows its own recorded local date or time. Advance and balance due timing are settings for the pre-order workflow.
 - Reuse the saved-plan screen and barcode handling. Manual and AI paths call the same server operation. For example, “Record 10 croissants completed for batch 12” and the completion form both preview the actual quantity and require the same confirmation.
 - Capture live stock and sales history from the first increment. Longer-term forecasting, customer occasions and campaign execution build on those records.
@@ -55,7 +55,7 @@ Receipts record a quantity and timestamp against a batch. They move quantities d
 
 In v0.1.24, open a completed batch and confirm the quantity sent under **Bakery dispatch**. Outlet staff open the same batch by selecting it or entering its batch code and confirm the quantity that arrived. The batch shows bakery, in-transit and received counts. Receipts can only use in-transit quantity for that batch. Historical direct receipts continue to count at the outlet.
 
-This is the batch-quantity workflow for the trusted local demo. Staff accounts and enforcement of role permissions, individually tracked transfers and POS stock enforcement remain separate increments.
+The current practice workflow includes staff authentication, role permissions, individually tracked transfers and outlet stock checks. A made-to-order sale uses the [recipe stock rules](../10-modules/08-inventory/materials-workspace.md) at payment.
 
 ## Staff accounts increment
 

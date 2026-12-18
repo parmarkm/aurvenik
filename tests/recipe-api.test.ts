@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { counterFixture } from './menu-fixture'
 
 const prompt = 'Change pineapple cake recipe, change egg qty from 250g to 300g'

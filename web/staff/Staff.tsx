@@ -55,10 +55,10 @@ function useEditor(access: Access) {
 function Workspace({ refresh, ...access }: Access & { refresh: Refresh }) {
   const [visible, show] = useComposer('staff')
   const { editor, close, open, error, text, change, submit } = useEditor(access)
-  const example = access.team.accounts.length ? 'Create cashier sam' : 'Create admin owner'
+  const example = 'Create barista sam'
   return <>
     <header className="staff-top">
-      <div><h1>Staff</h1><p>{access.username ? 'Manage accounts and permissions' : 'Local demo · Sign-in is off'}</p></div>
+      <div><h1>Staff</h1><p>Manage accounts and permissions</p></div>
       <button className="secondary" aria-label="Refresh staff" onClick={() => refresh('')}><RefreshCw size={17}/></button>
       {!access.team.managedExternally && <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
         <Sparkles size={17}/>Staff prompt

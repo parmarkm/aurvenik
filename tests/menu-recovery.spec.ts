@@ -10,7 +10,7 @@ test('a pre-menu pending checkout retries its exact payload, then requires price
   const products = catalog.map(item => ({ ...item, price: 13000, active: true }))
   await page.route('**/api/menu', route => route.fulfill({ json: { revision: 1, products } }))
   const pending = { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] }
-  await page.addInitScript(value => sessionStorage.setItem('aurvenik.pending.cash.v1', JSON.stringify(value)), pending)
+  await page.addInitScript(value => sessionStorage.setItem('staff.fixture-owner:aurvenik.pending.cash.v1', JSON.stringify(value)), pending)
   const submissions: unknown[] = []
   await page.route('**/api/checkout', route => {
     submissions.push(route.request().postDataJSON())

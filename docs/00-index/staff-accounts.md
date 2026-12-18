@@ -1,26 +1,35 @@
-# Staff sign-in for the practice counter
+# Staff access and shared counters
 
-When staff sign-in is enabled, every business API requires a staff session. An administrator configures separate usernames for each person.
+[Owner setup](../05-ux-design/counter/owner-setup.png) · [Staff permissions](../05-ux-design/counter/staff-roles.png) · [Switch accounts on a phone](../05-ux-design/counter/switch-account.png)
 
-| Role | Write access |
+## Open the counter
+
+1. Open Aurvenik on the counter computer at its local address. On first launch, choose a username and confirm a password of at least 12 characters. **Create owner account** signs in the owner. This applies to the separate practice counter too. Existing accounts carry over.
+2. Open **Workspaces → Staff**. Check **Permissions by role** and choose **Add account**. For a small shift start with Owner, Bakery and Barista. Use only the accounts you need. Up to three people can be active at once, including the owner.
+3. Choose a role, enter that person's password and select **Review changes → Confirm changes**. You can also prepare the form with “Create barista sam” or “Create executive chef ravi”. Enter passwords in the form only. There is no shared or default password and no anonymous reset.
+4. Use **Switch account** on the top bar. Select another active user, enter that user's password and select **Switch and continue**. The previous session ends. A wrong password leaves the original user signed in. Use **Sign out** before leaving the device unattended.
+
+Finish, hold or clear the current cart first. Save or discard changes on all tabs. Switching changes all tabs in that browser profile. Open carts and unconfirmed retries belong to the original operator. Use separate browser profiles for simultaneous accounts. Sign in again as the original operator to resolve a pending save.
+
+## Choose a role
+
+| Role | Responsibilities |
 | --- | --- |
-| Chef (`chef`) | Recipes, materials, batch planning, production, dispatch and bakery waste reports |
-| Cashier (`cashier`) | Outlet receiving, stock requests, outlet waste reports, sales and night close |
-| Dispatch helper (`dispatch-helper`) | Bakery dispatch and bakery waste reports |
-| Receiving helper (`receiving-helper`) | Outlet receiving, stock requests and outlet waste reports |
-| Executive Chef or Owner (`admin`) | All of the above, plus waste approval, menu, settings and second signer selection |
+| Owner (`admin`) | Full access. Manages accounts, settings, menu, activity log, supplier payments and price credits, shortage decisions and second signer selection. |
+| Executive Chef (`executive-chef`) | Bakery operations, approval or rejection of stock and waste reports, supplier returns with the related credit. |
+| Bakery (`chef`) | Recipes, supplier deliveries and bills, material issues with a reason, stock counts, disposal reports, production and dispatch. |
+| Café (`cafe`) and Barista (`cashier`) | Same counter rights. Orders, sales, outlet receiving, restock requests, outlet waste reports, counts and night close. |
+| Existing helper roles | Dispatch helper handles bakery dispatch and waste reporting. Receiving helper handles outlet receipts, requests and waste reporting. |
 
-The chef and helpers start in **Batches**. Cashiers and admins start at **Point of sale**. **Workspaces** lists the other pages available to each account. A cashier sees Dashboard, Batches, Sales and Night close. The chef and helpers can check the dashboard without seeing sales totals. Only the chef and admin see material balances. The server checks permissions on writes from both manual and prompted forms. Some operational data remains readable through the shared API.
+Bakery and Executive Chef start in **Batches**. Owner, Café and Barista start at **Point of sale**. All roles can inspect operational batches and print labels. Only production staff and the owner can read recipes, detailed material balances and the supplier register. A Café or Barista sale can deduct stock without granting inventory editing rights. A separate production user does not need to enter the same usage again.
 
-Without staff sign-in the local demo can preview night close. To submit a close, configure two different counter-capable accounts (cashier or admin). An admin opens **Workspaces → Night close → Close settings** and designates one of them as second signer. The other submits the counts. The signer opens or refreshes the submitted close and chooses **Sign off close**.
+For night close the owner selects a second signer in **Night close → Close settings**. The submitter and signer must be different counter-capable accounts. Complete any pending sign-offs and move the designated signer before removing that person's counter access.
 
-## Configure accounts in the app
+## Review and change access
 
-1. On the local server, finish or hold open orders on all devices. Choose **Workspaces → Staff → Set up admin**. Review the username and confirm. Record the password securely. This turns on sign-in for the instance and persists across restarts.
-2. Sign in as the owner. Choose **Add account** or enter “Create cashier sam” in **Staff prompt**. Enter the password in the account form only. Choose **Review changes** and **Confirm changes**. Add a chef in the same way. There are three active places including the owner.
-3. Change roles, reset passwords or deactivate accounts here. “Change sam to chef”, “Disable sam”, “Enable sam” and “Reset password for sam” prepare the same reviews. A committed change revokes the affected account’s sessions. A retry uses its original ID. Staff names remain in the audit history. An admin cannot demote or deactivate themselves. Move a designated signer and complete any outstanding reviews before removing their counter access.
+Use **Staff** to change roles, reset passwords or deactivate accounts. “Change sam to Bakery”, “Disable sam”, “Enable sam” and “Reset password for sam” open the same reviews. An owner cannot remove their own owner access. Confirmed changes revoke the affected account's sessions. Retrying the same change ID preserves one saved revision.
 
-Finish, hold or clear each account’s open orders before closing its browser or changing its access. A lost tab can leave stock reserved. Use separate browser profiles for simultaneous accounts. Keep a working administrator login. No default password or anonymous reset is provided.
+The owner can open **Workspaces → Activity log** and search by staff name, receipt or batch. Recorded events include successful sign-ins, switches with both identities, sign-outs, changes to roles or active status, resets, stock writes and rejected API requests by signed-in staff. The events omit passwords and credential verifiers. Access denials record the role and endpoint without request content. It does not record every screen read or failed password attempt.
 
 ## Optional one-time import for existing installations
 
@@ -39,7 +48,7 @@ Store the generated JSON objects in an array in a private file outside the repos
 AURVENIK_STAFF_FILE=/absolute/path/to/staff.json pnpm dev
 ```
 
-Browser sessions last eight hours or until sign-out or server restart. Unconfirmed operations in a tab are scoped to the signed-in account. Use separate browser profiles to try two roles on one device. Without any stored accounts, loopback starts the trusted local demo. Network binding requires stored accounts and `AURVENIK_SECURE_COOKIES=1`. Place the service behind HTTPS before giving staff network access. A local HTTP practice session can use the default cookie setting. Account edits are saved in the local database.
+Browser sessions last eight hours or until sign-out or server restart. Unconfirmed operations in a tab are scoped to the signed-in account. Use separate browser profiles for simultaneous users. Complete the first owner setup on loopback. Network binding requires stored accounts and `AURVENIK_SECURE_COOKIES=1`. Place the service behind HTTPS before giving staff network access. A local HTTP practice session can use the default cookie setting. Account edits are saved in the local database.
 
 ## Practice check
 

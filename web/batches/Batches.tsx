@@ -24,16 +24,17 @@ import './batches.css'
 type Props = { menu: MenuState; enabled: boolean; settings: () => void }
 
 function useBook(menu: MenuState) {
+  const production = usePermission('production')
   const [book, set] = useState<BatchBook & { recipes: Recipe[] }>()
   const [failed, fail] = useState(false)
   const [request, load] = useState(0)
   useEffect(() => {
     let active = true
-    Promise.all([getBatches(), getRecipes()]).then(([result, recipes]) => {
+    Promise.all([getBatches(), production ? getRecipes() : []]).then(([result, recipes]) => {
       if (active) set({ ...result, recipes })
     }).catch(() => { if (active) fail(true) })
     return () => { active = false }
-  }, [request])
+  }, [request, production])
   function refresh() {
     set(undefined)
     fail(false)

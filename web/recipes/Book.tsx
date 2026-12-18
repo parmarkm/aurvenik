@@ -68,6 +68,18 @@ function Yield({ units, edit }: { units?: number; edit: () => void }) {
   </>
 }
 
+function SaleNotice({ product, recipe }: Card) {
+  return <>
+    {recipe?.revision === 1 && recipe.ingredients[0]?.id === 'sample-coffee-beans' &&
+      <p className="recipe-notice">Sample recipe. Check the weights per cup before your first sale.</p>}
+    {product.stockMode === 'made-to-order' && <p className="recipe-yield-help">
+      {!recipe ? 'Add a recipe to track materials at checkout.' : recipe.yieldUnits
+        ? 'Each sale deducts ingredients and packaging according to this recipe.'
+        : 'Set the recipe yield before selling this item.'}
+    </p>}
+  </>
+}
+
 export function RecipeDetails({ card: { product, recipe }, open, editYield, editPackaging }: Details) {
   return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
     <div className="recipe-product">
@@ -77,6 +89,7 @@ export function RecipeDetails({ card: { product, recipe }, open, editYield, edit
       </div>
     </div>
     {recipe && (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') && <p className="recipe-notice">Sample recipe for practice only.</p>}
+    <SaleNotice product={product} recipe={recipe}/>
     {recipe && <Yield units={recipe.yieldUnits} edit={editYield}/>}
     {recipe ? <List lines={recipe.ingredients} edit={open}/> :
       <div className="recipe-new">

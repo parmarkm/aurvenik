@@ -6,7 +6,11 @@
 
 The [counter sale](10-modules/18-pos/v0.1-counter-sale.md) uses one Fastify process serving a React build. Drizzle connects to PGlite, embedded PostgreSQL with a single connection and a private, persistent directory. This keeps the sample counter runnable without a separate database service. The server locks its data directory. Checkout transactions save one immutable receipt per operation ID, including the price snapshots and the request fingerprint. Today's report uses the outlet's local day in Asia/Kolkata.
 
-The demo assumes one trusted cashier on one machine, binds to loopback by default and uses isolated data. The remaining architecture describes the target system. Test staff permissions, simultaneous terminals, database recovery and physical devices before a practice shift.
+The service binds to loopback by default. Both the regular and practice counters require [staff accounts](00-index/staff-accounts.md). An empty directory permits first-owner creation on the counter computer. Each authenticated session carries an HttpOnly cookie and a separate context identifier that prevents requests from stale tabs from changing another operator's records. Switching verifies the target account, rotates the session and reopens its permitted workspace. Database changes and the signed-in operator's activity share one transaction.
+
+For a [made-to-order sale](10-modules/08-inventory/materials-workspace.md), checkout checks the saved recipe and available materials before cash review. At settlement it computes the current eligible lot picks, writes the sale and records the picks together. A receipt replay runs before any new allocation. Finished goods already charged to a batch use only the existing outlet allocation. Supplier payments and credits attach to a saved invoice, while a return additionally posts a lot-specific stock movement. These workflows use the existing database and permissions.
+
+The remaining architecture describes the target system. Test simultaneous terminals, database recovery and physical devices before rollout.
 
 ## How a request travels
 

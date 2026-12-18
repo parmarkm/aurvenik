@@ -1,29 +1,39 @@
-import { billInputSchema, type BillInput } from '../../../shared/materialBills'
+import { billInputSchema } from '../../../shared/materialBills'
 import { ApiError, saveMaterialBill } from '../../api'
 import { staffStorageKey } from '../../staff-storage'
 
-const key = 'aurvenik.material.bill.v1'
-
-export function pendingPurchaseBill() {
-  try {
-    const entry = sessionStorage.getItem(staffStorageKey(key))
-    if (entry) return billInputSchema.safeParse(JSON.parse(entry)).data
-  } catch { return undefined }
-}
-
-export async function postPurchaseBill(input: BillInput) {
+function remember(key: string, input: unknown) {
   const storage = staffStorageKey(key)
   const entry = JSON.stringify(input)
   sessionStorage.setItem(storage, entry)
-  function clear() {
+  return () => {
     if (sessionStorage.getItem(storage) === entry) sessionStorage.removeItem(storage)
   }
-  try {
-    const bill = await saveMaterialBill(input)
-    clear()
-    return bill
-  } catch (error) {
-    if (error instanceof ApiError && [400, 409].includes(error.status)) clear()
-    throw error
-  }
 }
+
+// Keep the confirmed command in this operator's tab until its outcome is known.
+export function recoverable<Input, Result>(key: string, parse: (raw: unknown) => Input | undefined,
+  save: (input: Input) => Promise<Result>) {
+  function pending() {
+    try {
+      const entry = sessionStorage.getItem(staffStorageKey(key))
+      if (entry) return parse(JSON.parse(entry))
+    } catch { return undefined }
+  }
+  async function post(input: Input) {
+    const clear = remember(key, input)
+    try {
+      const result = await save(input)
+      clear()
+      return result
+    } catch (error) {
+      if (error instanceof ApiError && [400, 409].includes(error.status)) clear()
+      throw error
+    }
+  }
+  return { pending, post }
+}
+
+export const { pending: pendingPurchaseBill, post: postPurchaseBill } = recoverable(
+  'aurvenik.material.bill.v1', raw => billInputSchema.safeParse(raw).data, saveMaterialBill,
+)

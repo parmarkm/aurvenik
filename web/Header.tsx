@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
-import type { StaffRole } from '../shared/staff'
+import { hasStaffPermission, staffRoleLabels, type StaffRole } from '../shared/staff'
 import { logoUrl } from './branding/logos'
 import { useStaff } from './StaffGate'
 import './navigation.css'
@@ -32,10 +32,11 @@ export function isSettings(page: Page): page is Section {
 }
 
 export function staffPage(role: StaffRole | undefined, page: Page) {
-  if (page === 'Activity log') return role === 'admin'
-  if (!role || role === 'admin' || page === 'Batches' || page === 'Dashboard') return true
-  if (role === 'chef') return page === 'Recipes' || page === 'Materials'
-  return role === 'cashier' && (page === 'Point of sale' || page === 'Sales' || page === 'Night close')
+  if (!role) return false
+  if (hasStaffPermission(role, 'admin') || page === 'Batches' || page === 'Dashboard') return true
+  if (page === 'Recipes' || page === 'Materials') return hasStaffPermission(role, 'production')
+  if (page === 'Point of sale' || page === 'Sales' || page === 'Night close') return hasStaffPermission(role, 'counter')
+  return false
 }
 
 function WorkspaceList({ page, go }: Navigation) {
@@ -70,7 +71,7 @@ function WorkspaceMenu({ page, go }: Navigation) {
           <Dialog.Close aria-label="Close workspaces"><X size={20}/></Dialog.Close>
         </div>
         <WorkspaceList page={page} go={select}/>
-        <footer><span>{user ? user.username + ' · ' + user.role : 'Local demo'}</span>Aurvenik v{version}</footer>
+        <footer><span>{user && user.username + ' · ' + staffRoleLabels[user.role]}</span>Aurvenik v{version}</footer>
       </Dialog.Content>
     </Dialog.Portal>
   </Dialog.Root>

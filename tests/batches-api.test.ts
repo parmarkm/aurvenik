@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { counterFixture } from './menu-fixture'
 
 const prompt = 'Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details'
@@ -84,5 +84,5 @@ it('validates the ready time and writes only through the production endpoint', a
   expect((await app.inject({ ...schedule, payload: { ...payload, revision: -1 } })).statusCode).toBe(400)
   expect(store.batches.schedule).not.toHaveBeenCalled()
   expect((await app.inject({ ...schedule, payload })).json()).toEqual(plan)
-  expect(store.batches.schedule).toHaveBeenCalledExactlyOnceWith(1, payload, 'local-demo')
+  expect(store.batches.schedule).toHaveBeenCalledExactlyOnceWith(1, payload, 'fixture-owner')
 })

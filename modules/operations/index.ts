@@ -13,7 +13,7 @@ const permissions = {
 export type AssistantTask = keyof typeof permissions
 
 export function allows(role: StaffRole | undefined, permission: Access) {
-  return !role || permission === 'shared' || hasStaffPermission(role, permission)
+  return !!role && (permission === 'shared' || hasStaffPermission(role, permission))
 }
 
 export function allowsTask(role: StaffRole | undefined, task: AssistantTask) {

@@ -24,7 +24,7 @@ export function ReportDetails({ report, lots }: { report: InventoryReview; lots:
   </div>
 }
 
-const titles = { receipt: 'Delivery', use: 'Production', adjustment: 'Count adjustment', disposal: 'Disposal' }
+const titles = { return: 'Supplier return', receipt: 'Delivery', use: 'Production', adjustment: 'Count adjustment', disposal: 'Disposal' }
 
 type LotIndex = Map<string, StockLot>
 
@@ -47,7 +47,8 @@ function Movement({ row, index }: { row: InventoryMovement; index: LotIndex }) {
       <strong>{row.name} · {row.kind}</strong>
       <b>{signed(row.quantity, row.kind)}</b>
     </div>
-    <div>{titles[row.type]}{row.batch && ' · Batch ' + receiptNumber(row.batch)}</div>
+    {row.sale ? <div>Receipt {receiptNumber(row.sale.receipt)} · {row.sale.quantity} × {row.sale.name} · Recipe v{row.sale.recipeRevision}</div>
+      : <div>{row.issueId ? 'Stock issued' : titles[row.type]}{row.batch && ' · Batch ' + receiptNumber(row.batch)}</div>}
     <References row={row} index={index}/>
     {row.reason && <div>{row.reason}</div>}
     <p>{recorded(row.at, row.actor)}</p>

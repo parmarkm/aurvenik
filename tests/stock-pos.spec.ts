@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { openStore } from '../server/store'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'

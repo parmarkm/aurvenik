@@ -10,7 +10,7 @@ test('the counter leads with sales and a keyboard-accessible workspace drawer', 
   const trigger = button(page, 'Workspaces')
   await trigger.press('Enter')
   const drawer = page.getByRole('dialog', { name: 'Workspaces' })
-  await expect(drawer).toContainText('Local demo')
+  await expect(drawer).toContainText('fixture-owner · Owner')
   await expect(drawer).toContainText(/Aurvenik v[0-9]+[.][0-9]+[.][0-9]+/)
   for (const name of ['Dashboard', 'Sales', 'Night close', 'Batches', 'Materials', 'Recipes', 'Menu items', 'Staff', 'Settings']) {
     await expect(button(page, name)).toBeVisible()
@@ -19,7 +19,7 @@ test('the counter leads with sales and a keyboard-accessible workspace drawer', 
   await expect(drawer).toBeHidden()
   await expect(trigger).toBeFocused()
   await openWorkspace(page, 'Night close')
-  await expect(page.getByText(/Preview only. Enable staff sign-in/)).toBeVisible()
+  await expect(page.getByText(/Night close needs two active accounts with counter access/)).toBeVisible()
   await expect(button(page, 'Submit for second sign-off')).toBeDisabled()
   await page.getByText('Close settings', { exact: true }).click()
   await expect(page.getByLabel('Designated second signer')).toHaveCount(0)

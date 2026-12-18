@@ -59,7 +59,7 @@ function TransferEvidence({ plan, record }: Pick<Entry, 'plan' | 'record'>) {
 
 function WasteEntry(props: Entry) {
   const { ordinal, record, review } = props
-  const admin = usePermission('admin')
+  const reviewStock = usePermission('reviewStock')
   const { busy, error, decide } = useDecision(props)
   const evidence = '/api/waste/photos/' + record.operationId
   return <div className="batch-details waste-entry">
@@ -68,7 +68,7 @@ function WasteEntry(props: Entry) {
     {record.expiredTransfer && <TransferEvidence plan={props.plan} record={record}/>}
     {(review || record.expiredTransfer) && <img src={evidence} alt={'Waste evidence for report #' + ordinal}/>}
     <a href={evidence} target="_blank" rel="noreferrer">View evidence photo</a>
-    {admin && record.status === 'pending' && <div className="actions">
+    {reviewStock && record.status === 'pending' && <div className="actions">
       {review?.action !== 'approve' && <button className="secondary" disabled={busy}
         onClick={() => void decide('rejected')}>Reject waste</button>}
       {review?.action !== 'reject' && <button className="primary" disabled={busy}

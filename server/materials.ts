@@ -3,9 +3,12 @@ import type { openStore } from './store'
 import { newMaterialSchema } from '../shared/materialCatalog'
 import { materialProfileSchema } from '../shared/materialProfile'
 import { billInputSchema } from '../shared/materialBills'
+import { materialIssueSchema } from '../shared/materialIssue'
 import type { FastifyInstance } from 'fastify'
 import { MaterialError, materialReceiptSchema } from '../shared/materials'
-import { staffActor } from './staff'
+import { settlementInputSchema } from '../shared/materialSettlement'
+import { DirectoryError } from '../shared/directory'
+import { staffActor, staffRole } from './staff'
 import type { materialsStore } from './store/materials'
 
 export function registerMaterials(app: FastifyInstance, store: ReturnType<typeof materialsStore>) {
@@ -17,7 +20,16 @@ export function registerMaterials(app: FastifyInstance, store: ReturnType<typeof
   })
 }
 
-type Book = Partial<Pick<Awaited<ReturnType<typeof openStore>>, 'materialCatalog' | 'materialBills' | 'materialTrace' | 'materialBook'>>
+type Book = Partial<Pick<Awaited<ReturnType<typeof openStore>>,
+  'materialIssues' | 'materialSettlements' | 'materialCatalog' | 'materialBills' | 'materialTrace' | 'materialBook'>>
+
+function registerIssues(app: FastifyInstance, issues: NonNullable<Book['materialIssues']>) {
+  app.put('/api/materials/issues', async request => {
+    const data = materialIssueSchema.safeParse(request.body)
+    if (!data.success) throw new MaterialError('Choose a material, whole quantity and reason for this issue.', 400)
+    return issues.save(data.data, staffActor(request))
+  })
+}
 
 function registerCatalog(app: FastifyInstance, materialCatalog: NonNullable<Book['materialCatalog']>) {
   app.put('/api/materials/profile', async request => {
@@ -33,8 +45,22 @@ function registerCatalog(app: FastifyInstance, materialCatalog: NonNullable<Book
   })
 }
 
+function registerSettlements(app: FastifyInstance, settlements: NonNullable<Book['materialSettlements']>) {
+  app.get('/api/materials/settlements', () => settlements.read())
+  app.put('/api/materials/settlements', async request => {
+    const data = settlementInputSchema.safeParse(request.body)
+    if (!data.success) throw new MaterialError('Check the supplier reference, date, amount and return details.', 400)
+    if (data.data.action !== 'return' && staffRole(request) !== 'admin') {
+      throw new DirectoryError('Only the owner can post payments and price credits.', 403)
+    }
+    return settlements.save(data.data, staffActor(request))
+  })
+}
+
 export function registerMaterialBook(app: FastifyInstance, store: Book) {
   const { materialCatalog, materialBills, materialTrace, materialBook } = store
+  if (store.materialIssues) registerIssues(app, store.materialIssues)
+  if (store.materialSettlements) registerSettlements(app, store.materialSettlements)
   if (materialBook) app.get('/api/materials/book', () => materialBook())
   if (materialCatalog) registerCatalog(app, materialCatalog)
   if (materialBills) {

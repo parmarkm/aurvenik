@@ -1,5 +1,5 @@
 import { afterEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { counterFixture } from './menu-fixture'
 
 const api = { enabled: true, model: 'default', catalog: 'info', baseUrl: 'http://127.0.0.1:4000' } as const

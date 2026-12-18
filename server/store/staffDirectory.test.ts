@@ -5,6 +5,8 @@ import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { expect, test } from 'vitest'
 import type { ClosingRecord } from '../../shared/closing'
 import { directoryInputSchema, type DirectoryInput } from '../../shared/directory'
+import { bindActivityClock } from './activity/context'
+import { install } from './activity/schema'
 import { closingStore, createClosing, createClosingRecords } from './closing'
 import { createDirectory, directoryStore } from './staffDirectory'
 
@@ -23,6 +25,8 @@ async function withDirectory(check: (staff: Store, db: PgliteDatabase) => Promis
     await db.execute(createClosing)
     await db.execute(createClosingRecords)
     await db.execute(createDirectory)
+    for (const statement of install) await db.execute(sql.raw(statement))
+    bindActivityClock(db, clock)
     await check(directoryStore(db, clock), db)
   } finally { await client.close() }
 }
@@ -33,7 +37,10 @@ async function bootstrap(staff: Store) {
   expect(directoryInputSchema.safeParse({ ...owner, password: 'short' }).success).toBe(false)
   await expect(staff.save({ ...owner, role: 'cashier', password }, 'local-demo')).rejects.toThrow()
   await expect(staff.save(owner, 'local-demo')).rejects.toThrow()
-  const created = await staff.save({ ...owner, password }, 'local-demo')
+  await expect(staff.save({ ...owner, password }, 'local-demo')).rejects.toMatchObject({ statusCode: 403 })
+  const first = { operationId: owner.operationId, username: owner.username, password }
+  const created = await staff.setup(first)
+  await expect(staff.setup(first)).rejects.toMatchObject({ statusCode: 409 })
   expect(created).toEqual({ revision: 1, accounts: [{ username: 'owner', role: 'admin', active: true }] })
 }
 

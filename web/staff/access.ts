@@ -1,29 +1,39 @@
 import { activeStaffLimit, type Directory } from '../../shared/directory'
-import type { StaffRole } from '../../shared/staff'
+import { hasStaffPermission, mainStaffRoles, staffRoles, type StaffPermission, type StaffRole } from '../../shared/staff'
 import type { staffPrompt } from '../../shared/staffPrompt'
 
-export const roles = {
-  admin: 'Administrator', chef: 'Chef', cashier: 'Cashier',
-  'dispatch-helper': 'Dispatch helper', 'receiving-helper': 'Receiving helper',
-} satisfies Record<StaffRole, string>
+export { staffRoleLabels as roles } from '../../shared/staff'
 
-export const responsibilities = {
-  admin: 'Owner or executive chef. All operations, staff access, settings and waste approval.',
-  chef: 'Recipes, materials, production, bakery dispatch and bakery waste reports.',
-  cashier: 'Sales, outlet receiving, replenishment requests, outlet waste reports and night close.',
-  'dispatch-helper': 'Bakery dispatch and bakery waste reports.',
-  'receiving-helper': 'Outlet receiving, replenishment requests and outlet waste reports.',
-} satisfies Record<StaffRole, string>
+const duties = {
+  production: 'Manage recipes, production, material receipts and issues, supplier bills and counts.',
+  dispatch: 'Dispatch stock and report bakery waste.',
+  receive: 'Receive and request stock and report outlet waste.',
+  counter: 'Take orders, view sales and close the day.',
+  reviewStock: 'Review waste and stock reports and record supplier returns.',
+} satisfies Record<Exclude<StaffPermission, 'admin' | 'label'>, string>
+
+export function responsibilities(role: StaffRole) {
+  if (hasStaffPermission(role, 'admin')) {
+    return 'Full access, including accounts, settings, the activity log, supplier payments and credits.'
+  }
+  return (Object.keys(duties) as (keyof typeof duties)[])
+    .filter(permission => hasStaffPermission(role, permission))
+    .map(permission => duties[permission]).join(' ')
+}
+
+export function visibleRoles(accounts: Person[]) {
+  return staffRoles.filter(role => mainStaffRoles.some(item => item === role) || accounts.some(item => item.role === role))
+}
 
 export type Team = Directory & { managedExternally: boolean }
 export type Person = Directory['accounts'][number]
 export type Intent = Exclude<ReturnType<typeof staffPrompt>, undefined | { action: 'open' }>
 export type Edit = {
-  action: Intent['action']; before?: Person; target: Person; first: boolean; own: boolean
+  action: Intent['action']; before?: Person; target: Person; own: boolean
   revision: number; existing: Person[]
 }
 export type Access = { team: Team; username?: string; hasOrder: boolean }
-export const orderWarning = 'Finish or hold your current order before changing sign-in.'
+export const orderWarning = 'Finish or hold your current order before resetting your password.'
 export const limitWarning = 'All three accounts are in use. Deactivate an account to free a place.'
 export const externalWarning = 'The server manages these accounts. Contact your administrator to change access.'
 
@@ -33,12 +43,10 @@ export function atLimit(team: Team) {
 
 export function resolveEdit({ team, username, hasOrder }: Access, request: Intent): Edit | string {
   const before = team.accounts.find(person => person.username === request.username)
-  const first = !team.accounts.length
   const own = !!before && before.username === username
   const { action } = request
   if (team.managedExternally) return externalWarning
-  if (first && (action !== 'create' || request.role !== 'admin')) return 'Set up an administrator first.'
-  if ((first || own) && hasOrder) return orderWarning
+  if (own && hasOrder) return orderWarning
   if (own && action !== 'reset') return 'You can only reset your own password here.'
   if (action === 'create' && before) return 'That username already exists. Choose another username.'
   if (action !== 'create' && !before) return 'No matching account. Check the username or refresh staff.'
@@ -50,5 +58,5 @@ export function resolveEdit({ team, username, hasOrder }: Access, request: Inten
     active: action === 'enable' || (action !== 'disable' && (before?.active ?? true)),
     role: 'role' in request ? request.role : before!.role,
   }
-  return { action, target, before, first, own, revision: team.revision, existing: team.accounts }
+  return { action, target, before, own, revision: team.revision, existing: team.accounts }
 }

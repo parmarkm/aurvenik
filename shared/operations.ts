@@ -51,14 +51,16 @@ const production = [
   register('production', productionPrompt, ({ action }) =>
     action === 'label' ? route('batch', 'manual') : route('batch', 'review', 'production')),
   register('materials', materialPrompt, intent => {
-    const review = intent.action === 'add' || intent.action === 'edit'
+    const review = intent.action === 'issue' || intent.action === 'add' || intent.action === 'edit'
     if (intent.action !== 'bills') return route('inventory', review ? 'review' : 'read')
+    if (intent.target.action === 'return') return route('inventory', 'review', 'reviewStock')
+    if (intent.target.action === 'payment' || intent.target.action === 'credit') return route('inventory', 'review', 'admin')
     return route('inventory', intent.target.action === 'new' ? 'review' : intent.target.action === 'print' ? 'manual' : 'read')
   }),
   register('receipt', materialReceiptPrompt, () => route('materials', 'review')),
   register('inventory', inventoryPrompt, ({ action }) => {
     const decision = action === 'approve' || action === 'reject'
-    return route('inventory', action === 'show' ? 'read' : 'review', decision ? 'admin' : 'production')
+    return route('inventory', action === 'show' ? 'read' : 'review', decision ? 'reviewStock' : 'production')
   }),
   register('packaging', packagingPrompt, () => route('recipe', 'review')),
   register('yield', requestedRecipeYield, () => route('recipe', 'review')),

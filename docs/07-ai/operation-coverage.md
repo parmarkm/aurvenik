@@ -36,10 +36,15 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Materials → Purchase bills | New purchase bill from City Mill invoice CM-01 | Check the date, enter the delivery lines, review and post once |
 | Materials → Search purchase bills | Show purchase bills from City Mill · Print purchase bill CM-01 | Choose an exact invoice, inspect the saved copy and press Print bill |
 | Materials → Receive stock | Receive 10 units of Bread bag · Receive 2 kg of ING-0001 | Confirm the unpriced delivery only if it was not posted by bill |
+| Materials → Issue stock | Issue 5 g of Coffee beans because grinder calibration | Production staff verify quantity and reason, then confirm |
+| Materials → Purchase bills → Supplier balances | Show supplier balances | Inspect amounts due and credits |
+| Purchase bills → Record payment | Record payment for purchase bill CM-01 | Owner enters the payment reference, date and amount, reviews and confirms |
+| Purchase bills → Add credit note | Record credit note for purchase bill CM-01 | Owner reviews a price credit that leaves quantity unchanged |
+| Purchase bills → Return stock | Return stock for purchase bill CM-01 | Owner or Executive Chef checks the lot and credit, then confirms |
 | Materials → History | Show material history | Check movements, allocations and reviewed reports |
 | Materials → Count stock | Count 500 g of Wheat flour because shift check | Check the variance and submit it for review |
 | Materials → Report disposal | Dispose 1 unit of Bread bag because torn | Choose a supplier lot if applicable, set aside the stock and submit the report |
-| Materials → Pending reports | Approve packaging Bread bag | An administrator checks the reason and confirms |
+| Materials → Pending reports | Approve packaging Bread bag | Owner or Executive Chef checks the reason and confirms |
 | Batches → Start | Start batch #1 for 8 units, ready 2026-12-15 16:30 IST | Choose a future time and review any shortage |
 | Batches → Requests | Cancel remaining request #1 for batch 1 | Check the remaining quantity before cancelling |
 | Batches → Transfers → Arrived at outlet | Receive 4 expired units from batch 1 at outlet | Outlet staff verify the actual count, enter a reason, attach evidence and confirm |
@@ -55,7 +60,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Night close → Stock shortages | Show stock shortages | Check the original count, location and any reservation conflict |
 | Night close → Mark found | Mark shortage #1 as found | Admin verifies the units located, enters a reason and confirms. Any remainder stays on hold. |
 | Night close → Confirm missing | Confirm shortage #1 as missing | Admin checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
-| Staff → Add account | Create cashier sam | An administrator supplies a password in the form and confirms |
+| Staff → Add account | Create barista sam · Create executive chef ravi | The owner supplies a password in the form and confirms |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |
 | Settings → Branding | Upload secondary logo | Choose the file locally, inspect the preview and save |
@@ -78,4 +83,4 @@ For more examples see the [original model-backed workflows](ask-aurvenik.md), [r
 
 ## Limits to keep visible
 
-The global prompt box requires enabled AI. A configured system can use these shortcuts during an inference outage. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.
+Account creation on first launch, sign-in and switching accounts require the credential forms. A prompted order and a manual order use the same recipe deduction at checkout. The global prompt box requires enabled AI. A configured system can use these shortcuts during an inference outage. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.

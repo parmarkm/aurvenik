@@ -13,7 +13,7 @@ const view = { balances: [balance], movements: [], reviews: [], revision: '1' }
 const query: Selection = { filter: 'all', text: '', kind: '', category: '' }
 
 test('shows balances first and measures the reorder threshold on usable stock', () => {
-  const book = { view, items: [sugar, salt, cup], bills: [] }
+  const book = { view, items: [sugar, salt, cup], bills: [], settlements: [] }
   const rows = stockRows(book)
   expect(stockRows(book)).toEqual(rows)
   expect(rows[0]).toEqual({ item: salt, balance, low: true })

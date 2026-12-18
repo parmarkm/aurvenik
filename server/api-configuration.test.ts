@@ -1,6 +1,6 @@
 import { counterFixture } from '../tests/menu-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
-import { buildApp } from './app'
+import { buildSignedInApp as buildApp } from '../tests/fixture-app'
 import { defaultSettings, type Section, type Settings } from '../shared/settings'
 
 afterEach(() => vi.unstubAllGlobals())

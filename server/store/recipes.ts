@@ -1,7 +1,7 @@
 import { write } from './activity/context'
 import { checkMaterialNames } from './materialCatalogNames'
 import { createHash, randomUUID } from 'node:crypto'
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq, inArray, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { setIngredientMass } from '../../modules/recipes/set-ingredient-mass'
@@ -42,6 +42,14 @@ const bread: Recipe = {
   ],
 }
 
+const cappuccino: Recipe = {
+  productId: 'coffee', revision: 1, yieldUnits: 1,
+  ingredients: [
+    { id: 'sample-coffee-beans', name: 'Coffee beans', grams: 18 },
+    { id: 'sample-coffee-milk', name: 'Milk', grams: 120 },
+  ],
+}
+
 async function seed(db: PgliteDatabase, menu: MenuData, sample: Recipe, name: string) {
   if (!menu.products.some(item => item.active && item.id === sample.productId && item.name === name)) return
   // A custom recipe already owns revision 1. Never replace its ingredients.
@@ -50,7 +58,7 @@ async function seed(db: PgliteDatabase, menu: MenuData, sample: Recipe, name: st
   }).onConflictDoNothing()
 }
 
-export async function createRecipes(db: PgliteDatabase) {
+export async function createRecipes(db: PgliteDatabase, withCafeRecipe = false) {
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS counter_recipe_history (
       operation_id text PRIMARY KEY,
@@ -66,6 +74,7 @@ export async function createRecipes(db: PgliteDatabase) {
   const menu = await readMenu(db)
   await seed(db, menu, cake, 'Pineapple Cake')
   await seed(db, menu, bread, 'Sourdough Loaf')
+  if (withCafeRecipe) await seed(db, menu, cappuccino, 'Cappuccino')
 }
 
 function recipe({ productId, revision, ingredients, yieldUnits, packaging }: typeof versions.$inferSelect): Recipe {
@@ -78,8 +87,9 @@ export async function readRecipe(db: Pick<PgliteDatabase, 'select'>, productId: 
   return row ? recipe(row) : undefined
 }
 
-async function list(db: PgliteDatabase) {
+export async function readRecipes(db: Pick<PgliteDatabase, 'selectDistinctOn'>, ids?: string[]) {
   const rows = await db.selectDistinctOn([versions.productId]).from(versions)
+    .where(ids ? inArray(versions.productId, ids) : undefined)
     .orderBy(versions.productId, desc(versions.revision))
   return rows.map(recipe)
 }
@@ -144,7 +154,7 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
 
 export function recipeStore(db: PgliteDatabase) {
   return {
-    list: () => list(db),
+    list: () => readRecipes(db),
     save: (edit: RecipeEdit) => save(db, edit),
   }
 }

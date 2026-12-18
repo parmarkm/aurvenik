@@ -1,7 +1,7 @@
 import './workspace.css'
 import { lazy, Suspense } from 'react'
 import { NightClose } from './closing/NightClose'
-import { useStaff } from './StaffGate'
+import { useStaff, useSwitchGuard } from './StaffGate'
 import { useEffect, useState } from 'react'
 import { destination, PromptRoute, type Request } from './PromptRoute'
 import { Header, isSettings, staffPage, type Page } from './Header'
@@ -60,6 +60,7 @@ function Session({ menu }: { menu: MenuState }) {
   const enabled = prefs.current.ai.enabled
   const settings = () => go('ai')
   const order = useOrder(prefs.current.general.defaultService, menu)
+  useSwitchGuard(order, prefs)
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
   function launch(request: Request) {

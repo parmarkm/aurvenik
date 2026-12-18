@@ -10,11 +10,11 @@ export async function ask(page: Page, request: string) {
   await expect(page.getByLabel('AI request')).toBeHidden()
 }
 
-async function account(page: Page, username: string, role: 'chef' | 'cashier' | 'admin') {
+async function account(page: Page, username: string, role: 'chef' | 'cashier') {
   const password = randomUUID()
-  await button(page, role === 'admin' ? 'Set up admin' : 'Add account').click()
+  await button(page, 'Add account').click()
   await page.getByLabel('Username', { exact: true }).fill(username)
-  if (role !== 'admin') await page.getByRole('combobox', { name: 'Role' }).selectOption(role)
+  await page.getByRole('combobox', { name: 'Role' }).selectOption(role)
   await page.getByLabel('New password', { exact: true }).fill(password)
   await page.getByLabel('Confirm password', { exact: true }).fill(password)
   await button(page, 'Review changes').click()
@@ -30,10 +30,18 @@ export async function login(page: Page, user: { username: string; password: stri
   await expect(button(page, 'Workspaces')).toBeVisible()
 }
 
+export async function createOwner(owner: Page) {
+  const password = randomUUID()
+  await owner.getByLabel('Username', { exact: true }).fill('owner')
+  await owner.getByLabel('New password', { exact: true }).fill(password)
+  await owner.getByLabel('Confirm password', { exact: true }).fill(password)
+  await button(owner, 'Create owner account').click()
+  await expect(button(owner, 'Workspaces')).toBeVisible()
+  return { username: 'owner', password }
+}
+
 export async function staff(owner: Page) {
-  await openWorkspace(owner, 'Staff')
-  const admin = await account(owner, 'owner', 'admin')
-  await login(owner, admin)
+  await createOwner(owner)
   await openWorkspace(owner, 'Staff')
   const chef = await account(owner, 'baker', 'chef')
   const cashier = await account(owner, 'barista', 'cashier')

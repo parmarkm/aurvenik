@@ -1,7 +1,7 @@
 import { counterFixture } from '../tests/menu-fixture'
 import { practiceOrder, reservePracticeOrder } from '../tests/reservation-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
-import { buildApp } from './app'
+import { buildSignedInApp as buildApp } from '../tests/fixture-app'
 import { openStore } from './store'
 
 const sale = practiceOrder('Dine in')

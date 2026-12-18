@@ -6,14 +6,14 @@ import { useComposer } from '../PromptRoute'
 import type { CloseView } from './useCloseView'
 
 function changeSettings({ data, prefs, query }: CloseView, command: ClosePreference) {
-  if (!prefs.admin) return 'Only an admin can change close settings.'
+  if (!prefs.admin) return 'Only the owner can change close settings.'
   if (query.day || !data || !prefs.settings) return 'Choose a trading period to change settings.'
   prefs.expand(true)
   if (command.action === 'settings') return
   if (command.action === 'cutoff') prefs.set({ ...prefs.settings, cutoff: command.cutoff })
   if (command.action === 'signer') {
     if (data.accounts.length < 2 || (command.username && !data.accounts.includes(command.username))) {
-      return 'Choose an active cashier or admin from the second signer list.'
+      return 'Choose an active Owner, Café or Barista account from the second signer list.'
     }
     prefs.set({ ...prefs.settings, secondSigner: command.username })
   }
@@ -24,8 +24,8 @@ function edit(view: CloseView, command: ClosingRequest) {
   const { data, draft } = view
   if (!data) return 'Refresh the close to load the trading day.'
   if (command.action === 'sign') {
-    if (data.recount) return 'Sales changed. A cashier must submit a fresh count before signing.'
-    if (!data.record) return 'A cashier must submit the counts before signing. Refresh if already submitted.'
+    if (data.recount) return 'Sales changed. Counter staff must submit a fresh count before signing.'
+    if (!data.record) return 'Counter staff must submit the counts before signing. Refresh if already submitted.'
     return data.record.signature ? 'This close is already signed.' : 'Review the saved counts. Only the designated signer can sign below.'
   }
   if (data.record && !data.recount) return 'This close has already been submitted. Review the saved counts below.'

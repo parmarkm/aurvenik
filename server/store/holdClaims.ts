@@ -13,7 +13,7 @@ type Active = Reservation & { held: Held }
 async function reserve(tx: Transaction, input: HoldClaim, row: Active, now: Date, day?: string) {
   const current = owner(row, now)
   if (current && current !== input.claimId) throw busy()
-  if (day) await reserveHeldStock(tx, row.held, input.claimId, day)
+  if (day) await reserveHeldStock(tx, row.held, input.claimId, day, now)
   // A response retry reports only time left on the original reservation.
   if (current && row.claimUntil !== null) {
     return { seconds: Math.floor((row.claimUntil - now.getTime()) / 1000) }

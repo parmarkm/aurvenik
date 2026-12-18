@@ -36,9 +36,9 @@ test('an ingredient report does not block packaging of the same name', () => {
   expect(resolveDraft(stock, false, prompt('Dispose 2 g of Salt because wet'))).toMatch(/No stock/)
 })
 
-test('decisions require admin permission and an exact pending report', () => {
+test('decisions require stock review permission and an exact pending report', () => {
   const request = prompt('Approve ingredient flour')
-  expect(resolveDraft(pending, false, request)).toMatch(/admin/)
+  expect(resolveDraft(pending, false, request)).toMatch(/owner or executive chef/)
   expect(resolveDraft(pending, true, request)).toEqual({ action: 'approve', report })
   expect(resolveDraft(pending, true, prompt('Reject packaging flour'))).toMatch(/No pending/)
   expect(resolveDraft({ ...stock, reviews: [{ ...report, status: 'approved' }] }, true, request)).toMatch(/No pending/)
@@ -51,7 +51,7 @@ test('signed shortages remain visible and cannot be reported for disposal', () =
   expect(signed(2, 'packaging')).toBe('+2 units')
 })
 
-test('expired quantities remain eligible for disposal, subject to admin approval', () => {
+test('expired quantities remain eligible for disposal, subject to stock review', () => {
   const expired = { ...flour, available: 0, expired: 500 }
   const view = { ...stock, balances: [expired] }
   expect(resolveDraft(view, false, prompt('Dispose 500 g of Flour because expired'))).toMatchObject({

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
-import { buildApp } from '../server/app'
+import { buildSignedInApp as buildApp } from './fixture-app'
 import { askAssistant } from '../server/assistant'
 import { proposeHold } from '../server/assistant/hold'
 import { BasketError } from '../shared/basket'

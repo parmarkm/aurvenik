@@ -13,17 +13,16 @@ const titles = {
 }
 
 function Effect({ edit, input }: { edit: Edit; input: DirectoryInput }) {
-  if (edit.first) return <p>Staff sign-in will replace local demo access. Keep this password safe.</p>
   if (edit.own) return <p>You’ll sign in again with your new password.</p>
   if (edit.action === 'disable') return <p>Access ends immediately. The account stays in the staff list.</p>
   if (edit.action === 'enable') return <p>Access resumes with the existing password.</p>
   if (edit.action === 'reset') return <p>The new password replaces the current one and ends existing sessions.</p>
-  return <p>{responsibilities[input.role]}</p>
+  return <p>{responsibilities(input.role)}</p>
 }
 
 function Review({ edit, input }: { edit: Edit; input: DirectoryInput }) {
   return <section className="staff-summary workspace-stack">
-    <h3>{edit.first ? 'Set up admin' : titles[edit.action]}</h3>
+    <h3>{titles[edit.action]}</h3>
     <div>
       <strong>{input.username}</strong>
       <p>{edit.action === 'role' && edit.before && roles[edit.before.role] + ' → '}{roles[input.role]}</p>
@@ -44,7 +43,7 @@ function useConfirmation({ edit, refresh }: Props) {
     warn('')
     try {
       await saveAccount(input)
-      if (edit.first || edit.own) return window.location.reload()
+      if (edit.own) return window.location.reload()
       refresh('Saved changes for ' + input.username + '.')
     } catch (cause) {
       const rejected = cause instanceof ApiError && cause.status < 500
@@ -83,7 +82,7 @@ export function AccountEditor(props: Props) {
     setTarget({ username: input.username, role: input.role, active: input.active })
     review(undefined)
   }}/>
-  return <Modal title={edit.first ? 'Set up admin' : titles[edit.action]} close={close}>
+  return <Modal title={titles[edit.action]} close={close}>
     <AccountFields edit={{ ...edit, target }} review={review}/>
   </Modal>
 }

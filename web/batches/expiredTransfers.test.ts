@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderAsOwner } from '../../tests/render-as-owner'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { BatchPlan } from '../../shared/batches'
 import type { WasteRecord } from '../../shared/waste'
@@ -27,7 +27,7 @@ const target: TicketTarget = { number: 1, expiredTransfer: 3, location: 'bakery'
 const saved = () => { throw new Error('A preview cannot write to the store.') }
 
 function transfers(batch: BatchPlan, date = today) {
-  return renderToStaticMarkup(createElement(Transfers, { plan: batch, target, today: date, saved }))
+  return renderAsOwner(createElement(Transfers, { plan: batch, target, today: date, saved }))
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -58,7 +58,7 @@ test('review checks remaining transit and uses actual expiry even when the plan 
 })
 
 test('a rejected disposal still shows physical destination, dispatch and linked evidence', () => {
-  const html = renderToStaticMarkup(createElement(WasteDetails, { plan: returned, target: { number: 1 }, refresh: saved }))
+  const html = renderAsOwner(createElement(WasteDetails, { plan: returned, target: { number: 1 }, refresh: saved }))
   expect(html).toContain('Returned to bakery after expiry')
   expect(html).toContain('Dispatch #1 · 7 of 7')
   expect(html).toContain('/api/waste/photos/' + record.operationId)
@@ -72,7 +72,7 @@ test('the pending expired transfer remains recoverable at zero transit, separate
     ? JSON.stringify({ location: 'bakery', input }) : null })
   expect(transfers(returned)).toContain('Retry expired transfer')
   expect(transfers(returned)).not.toContain('Confirm expired transfer')
-  const html = renderToStaticMarkup(createElement(WasteDetails, { plan: returned, target: { number: 1, waste: 2 }, refresh: saved }))
+  const html = renderAsOwner(createElement(WasteDetails, { plan: returned, target: { number: 1, waste: 2 }, refresh: saved }))
   expect(html).toContain('Submit waste for review')
   expect(html).not.toContain('Retry expired transfer')
 })

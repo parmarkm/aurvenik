@@ -20,15 +20,15 @@ export function sameMaterial(a: Material, b: Material) {
   return a.kind === b.kind && materialKey(a.name) === materialKey(b.name)
 }
 
-export function resolveDraft(view: InventoryView, admin: boolean, intent: Intent): Draft | string {
+export function resolveDraft(view: InventoryView, reviewStock: boolean, intent: Intent): Draft | string {
   const { action } = intent
   const report = view.reviews.find(row => row.status === 'pending' && sameMaterial(row, intent))
   if (action === 'approve' || action === 'reject') {
-    if (!admin) return 'Only an admin can approve or reject reports.'
+    if (!reviewStock) return 'Only the owner or executive chef can approve or reject reports.'
     if (!report) return 'No pending report matches that material. Refresh and check the name and type.'
     return { action, report }
   }
-  if (report) return 'A report for that material is already waiting for an admin.'
+  if (report) return 'A report for that material is already awaiting review.'
   const balance = view.balances.find(row => sameMaterial(row, intent))
   if (!balance) return 'No stock record matches that material. Check the name and type or record a delivery.'
   if (action === 'dispose' && balance.onHand < 1) return 'There is no available stock to dispose of.'

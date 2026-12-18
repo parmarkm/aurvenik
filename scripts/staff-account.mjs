@@ -1,8 +1,8 @@
 import { randomBytes, scryptSync } from 'node:crypto'
+import { staffRoles } from '../modules/staff/index.ts'
 
 const [username, role] = process.argv.slice(2)
-const roles = ['admin', 'chef', 'cashier', 'dispatch-helper', 'receiving-helper']
-if (!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(username ?? '') || !roles.includes(role)) {
+if (!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(username ?? '') || username === 'local-demo' || !staffRoles.includes(role)) {
   console.error('Usage: node scripts/staff-account.mjs USERNAME ROLE < password input')
   process.exit(1)
 }

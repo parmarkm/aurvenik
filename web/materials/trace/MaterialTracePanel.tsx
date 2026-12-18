@@ -28,7 +28,7 @@ function LinkedRecipes({ item, recipes }: Props & { recipes: TraceRecipe[] }) {
         <span>{recipeNeed(recipe, item.kind)}</span>
       </div>
       {item.kind === 'ingredient' && !recipe.yieldUnits &&
-        <p>Set the yield in Recipes to deduct this ingredient for future batches.</p>}
+        <p>Set the yield in Recipes to deduct this ingredient for future production or sales.</p>}
     </div>)}
   </section>
 }
@@ -36,6 +36,13 @@ function LinkedRecipes({ item, recipes }: Props & { recipes: TraceRecipe[] }) {
 function Trace({ item, data }: Props & { data: MaterialTrace }) {
   return <>
     <LinkedRecipes item={item} recipes={data.recipes}/>
+    {!!data.sales?.length && <section className="material-links">
+      <h3>Made-to-order sales</h3>
+      {data.sales.map(sale => <div className="material-line" key={sale.productId + ':' + sale.recipeRevision}>
+        <span><strong>{sale.name}</strong> · v{sale.recipeRevision} · {sale.sold} sold</span>
+        <span>{materialQuantity(sale.used, item.kind)} used</span>
+      </div>)}
+    </section>}
     <section className="material-route">
       <h3>Production to sale</h3>
       {data.batches.length ? <>

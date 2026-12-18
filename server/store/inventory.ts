@@ -19,7 +19,7 @@ type Effect = { movements: InventoryMovement[]; review?: InventoryReview }
 type Reader = Pick<PgliteDatabase, 'select'>
 type Writer = Pick<PgliteDatabase, 'select' | 'insert'>
 
-const entries = pgTable('production_inventory_entries', {
+export const entries = pgTable('production_inventory_entries', {
   sequence: serial().primaryKey(),
   id: text().unique().notNull(),
   actor: text().notNull(),
@@ -85,23 +85,43 @@ async function save(db: PgliteDatabase, command: InventoryInput, actor: string, 
   })
 }
 
-function usage(view: InventoryView, needs: MaterialNeed[], batch: number, reason: string | undefined, actor: string, at: string) {
+// Share one allocator across all items in a transaction, including shared ingredients.
+export function usageAllocator(view: InventoryView) {
   const available = new Map(view.balances.map(row => [identity(row), row.available]))
   const blocked = new Set(view.balances.filter(row => row.expired || row.pending).map(identity))
   const allocate = lotAllocator(view)
-  return needs.map(({ kind, name, quantity }): InventoryMovement => {
-    if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new MaterialError('Invalid production quantity.', 400)
-    const key = identity({ kind, name })
-    const remaining = (available.get(key) ?? 0) - quantity
-    if (remaining < 0 && blocked.has(key)) {
+  return (need: MaterialNeed) => {
+    if (!Number.isSafeInteger(need.quantity) || need.quantity <= 0) throw new MaterialError('Invalid material quantity.', 400)
+    const key = identity(need)
+    const remaining = (available.get(key) ?? 0) - need.quantity
+    available.set(key, remaining)
+    return { remaining, blocked: blocked.has(key), picks: allocate.production(need) }
+  }
+}
+
+function usage(view: InventoryView, needs: MaterialNeed[], batch: number, reason: string | undefined, actor: string, at: string) {
+  const allocate = usageAllocator(view)
+  return needs.map(need => {
+    const { kind, name, quantity } = need
+    const { remaining, blocked, picks } = allocate(need)
+    if (remaining < 0 && blocked) {
       throw new MaterialError(name + ' has expired or held stock. Review available materials before production.', 409)
     }
     if (remaining < 0 && !reason) throw new MaterialError('Insufficient ' + name + '. Review stock and record a reason to proceed.', 409)
-    available.set(key, remaining)
-    const picks = allocate.production({ kind, name, quantity })
-    return { type: 'use', kind, name, quantity: -quantity, actor, at, batch,
+    return { type: 'use' as const, kind, name, quantity: -quantity, actor, at, batch,
       ...(reason ? { reason } : {}), ...(picks.length ? { picks } : {}) }
   })
+}
+
+export async function postUsage(
+  tx: Writer, id: string, actor: string, input: unknown, plan: () => Promise<InventoryMovement[]>,
+) {
+  const fingerprint = hash(input)
+  const prior = await replay(tx, id, actor, fingerprint)
+  if (prior) return prior.movements
+  const movements = await plan()
+  if (movements.length) await tx.insert(entries).values({ id, actor, fingerprint, effect: { movements } })
+  return movements
 }
 
 // Called inside the same transaction that first puts the batch into production.
@@ -113,14 +133,13 @@ export async function consume(
   const note = reason?.trim()
   const input = [requirements.map(line => [line.kind, line.name, line.quantity]), note]
   if (inventoryRevision) input.push(inventoryRevision)
-  const fingerprint = hash(input)
-  if (await replay(tx, id, actor, fingerprint)) return
-  const view = await readInventory(tx, new Date(at))
-  if (note && inventoryRevision !== view.revision) {
-    throw new MaterialError('Stock changed. Review the shortages and enter a new reason to proceed.', 409)
-  }
-  const movements = usage(view, requirements, batch, note, actor, at)
-  await tx.insert(entries).values({ id, actor, fingerprint, effect: { movements } })
+  await postUsage(tx, id, actor, input, async () => {
+    const view = await readInventory(tx, new Date(at))
+    if (note && inventoryRevision !== view.revision) {
+      throw new MaterialError('Stock changed. Review the shortages and enter a new reason to proceed.', 409)
+    }
+    return usage(view, requirements, batch, note, actor, at)
+  })
 }
 
 export function inventoryStore(db: PgliteDatabase, clock: () => Date) {

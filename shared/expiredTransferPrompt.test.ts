@@ -10,8 +10,8 @@ import { stockPrompt } from './stockPrompt'
 const receipt = 'Receive 4 expired units from batch 1 at outlet'
 const returned = 'Return 3 expired units from batch 1 to bakery'
 const configs = [
-  { text: receipt, location: 'outlet', quantity: 4, access: 'receive', roles: ['admin', 'cashier', 'receiving-helper'] },
-  { text: returned, location: 'bakery', quantity: 3, access: 'dispatch', roles: ['admin', 'chef', 'dispatch-helper'] },
+  { text: receipt, location: 'outlet', quantity: 4, access: 'receive', roles: ['admin', 'cafe', 'cashier', 'receiving-helper'] },
+  { text: returned, location: 'bakery', quantity: 3, access: 'dispatch', roles: ['admin', 'executive-chef', 'chef', 'dispatch-helper'] },
 ]
 
 test.each(configs)('opens a local, role-checked review for $text', ({ text, location, quantity, access, roles }) => {

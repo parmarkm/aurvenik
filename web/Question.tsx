@@ -43,6 +43,7 @@ function example(id: EvaluationId) {
 
 function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
   const role = useStaff().user?.role
+  const production = usePermission('production')
   function choose(prompt: string) {
     change(prompt)
     input.current?.focus()
@@ -52,7 +53,7 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
     <legend>Start with an example</legend>
     <div>{examples.map(([id, Icon]) => {
       const task = id === 'barcode' ? 'menu' : id === 'correct' ? 'order' : id === 'kitchen' ? 'hold' : id
-      if (!allowsTask(role, task) || (task === 'batch' && role && role !== 'admin' && role !== 'chef')) return null
+      if (!allowsTask(role, task) || (task === 'batch' && !production)) return null
       const { title, prompt } = example(id)
       return <button key={id} type="button" onClick={() => choose(prompt)}>
         <Icon size={16}/>{title}

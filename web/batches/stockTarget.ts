@@ -3,7 +3,7 @@ import { outstanding } from '../../shared/replenishment'
 import { stockPermission, type StockPrompt } from '../../shared/stockPrompt'
 import type { TicketTarget } from './Ticket'
 
-type Access = { admin: boolean; dispatch: boolean; receive: boolean }
+type Access = { reviewStock: boolean; dispatch: boolean; receive: boolean }
 type Review = Extract<StockPrompt, { record?: number }>
 
 // Within a batch, report and request numbers are positions in the append-only
@@ -27,7 +27,7 @@ function reviewTarget(plan: BatchPlan, { action, record }: Review): TicketTarget
 
 export function stockTarget(plans: BatchPlan[], intent: StockPrompt, access: Access): TicketTarget | string | { queue: true } {
   const permission = stockPermission(intent)
-  if (permission === 'admin' && !access.admin) return 'Only an admin can approve or reject waste.'
+  if (permission === 'reviewStock' && !access.reviewStock) return 'Only the owner or executive chef can approve or reject waste.'
   if (permission === 'dispatch' && !access.dispatch) {
     return intent.action === 'expiredTransfer' ? 'Only bakery dispatch staff can record a return.' : 'Only bakery dispatch staff can report bakery waste.'
   }

@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderAsOwner } from '../../tests/render-as-owner'
 import { expect, test } from 'vitest'
 import type { BatchPlan } from '../../shared/batches'
 import { OutletReceiptForm } from './OutletReceiptForm'
@@ -20,9 +20,9 @@ const plan: BatchPlan = {
 const saved = () => { throw new Error('Rendering must leave stock unchanged') }
 
 test('a bakery shortage limits dispatch and requests while the unit in transit can still arrive', () => {
-  const send = renderToStaticMarkup(createElement(OutletReceiptForm, { plan, saved, dispatch: true, initial: 5 }))
-  const receive = renderToStaticMarkup(createElement(OutletReceiptForm, { plan, saved, initial: 1 }))
-  const request = renderToStaticMarkup(createElement(ReplenishmentDetails, { plan, saved, initial: 4 }))
+  const send = renderAsOwner(createElement(OutletReceiptForm, { plan, saved, dispatch: true, initial: 5 }))
+  const receive = renderAsOwner(createElement(OutletReceiptForm, { plan, saved, initial: 1 }))
+  const request = renderAsOwner(createElement(ReplenishmentDetails, { plan, saved, initial: 4 }))
   expect(send).toContain('max="4"')
   expect(send).toMatch(/<button[^>]*disabled/)
   expect(receive).toContain('max="1"')

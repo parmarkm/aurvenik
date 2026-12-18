@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.51 counter demo
+# Aurvenik · v0.1.52 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -13,19 +13,21 @@ pnpm dev
 
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
 
-**Materials** — Open **Workspaces → Materials** as chef or admin. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+**First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
+
+**Materials** — Open **Workspaces → Materials** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
 
 **Upgrading an existing menu** — Open **Workspaces → Menu items** as admin. For **No outlet stock**, check the received quantity and select the correct [stock rule](docs/10-modules/14-barcodes/stock-rules.md) before selling. Old items without a rule use **Bakery batch** until reviewed. Existing receipts and counts stay intact.
 
-**Trying the coffee and bread sale** — Run `pnpm dev:demo` for a separate counter on port 3001. The first launch records a delivery of 12 sample loaves. The regular `pnpm dev` counter starts fresh installations with no finished stock.
+**Trying the coffee and bread sale** — Run `pnpm dev:demo` for a separate counter on port 3001. Practice stock includes 12 loaves and ingredients for 10 cappuccinos. The regular `pnpm dev` counter adds no stock. Review **Recipes → Cappuccino** before selling. The sample uses 18 g of Coffee beans and 120 g of Milk per cup. Receive those materials in grams first. Your saved recipe takes precedence.
 
-For a shared practice shift, follow the [staff account setup](docs/00-index/staff-accounts.md) to enable individual sign-in and role permissions.
+For a shared shift, use a separate account for each operator. Never enter a password into Ask AI.
 
 **Practice data only.** The [v0.1.50 Nu’Ark shift trial](docs/18-progress/operational-foundation.md) shows the three-account trial, its stock and cash totals and the open risks. The [late-sale correction](docs/10-modules/32-shifts/late-sales.md) now requires a recount and fresh sign-off. A [short count](docs/10-modules/32-shifts/stock-shortages.md) now puts the missing units on hold. Only **Made to order** items can sell without received stock.
 
 ## Find a workflow
 
-The local demo, cashier and admin open on **Point of sale**. On a phone the shortcut reads **POS**. Choose **Workspaces** at the top right to see the signed-in role, installed version and available pages. Press Escape to close it. The POS shortcut shows the number of items in your open order when you switch pages.
+Owner, Café and Barista accounts open on **Point of sale**. On a phone the shortcut reads **POS**. Choose **Workspaces** at the top right to see the signed-in role, installed version and available pages. Press Escape to close it. The POS shortcut shows the number of items in your open order when you switch pages.
 
 | Task | Where to go |
 | --- | --- |
@@ -34,10 +36,11 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
 | See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
 | Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
-| Create the first admin, add staff and manage roles | **Workspaces → Staff** |
+| Add staff and manage roles | Sign in as Owner → **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Materials** |
-| Post or reprint a supplier invoice | **Materials → Purchase bills** |
+| Post or reprint an invoice, check supplier balances, record a payment, credit or return | **Materials → Purchase bills** |
+| Record stock used outside production and sales | **Materials → Material stock → select item → Issue stock** |
 | See lots, count stock, review disposal and trace production to sale | **Materials → Material stock** → select an item |
 | Update the production stage, enter expiry or preview a [finished batch label](docs/10-modules/12-batches/production-lifecycle.md) | **Workspaces → Batches** → open a plan and check actual output before printing |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
@@ -48,11 +51,11 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
 | Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
 
-[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Staff setup](docs/05-ux-design/counter/staff.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
+[Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Owner setup](docs/05-ux-design/counter/owner-setup.png) · [Staff permissions](docs/05-ux-design/counter/staff-roles.png) · [Coffee stock after checkout](docs/05-ux-design/counter/coffee-stock.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Materials](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
 ## Try the first sale
 
-Use `pnpm dev:demo` or receive bread at the outlet first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
+Use `pnpm dev:demo` or receive bread at the outlet and ingredients in Materials first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
 
 1. Add two **Cappuccinos** and one **Sourdough Loaf**. Tap minus once beside Cappuccino. On a phone, tap **View order** first.
 2. Check **₹180**, then choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
@@ -100,7 +103,7 @@ If another window edits the menu, refresh the list before taking a payment. When
 | --- | --- |
 | Bakery batch | After the chef produces, the bakery dispatches and the outlet accepts the units |
 | Bought for resale | After the outlet receives the supplier lot |
-| Made to order | On request, as for a cappuccino. No finished units are deducted. |
+| Made to order | Checkout deducts the saved recipe and packaging. Missing yield or insufficient materials block payment. A product without a recipe remains untracked. |
 
 The first saved plan or purchase locks the item's rule. A product barcode is optional for every stock rule. Select items by name or use a unique barcode of 6–18 digits. The new sample menu uses **Made to order** for drinks and meals and **Bakery batch** for bakery items and desserts.
 
@@ -133,9 +136,9 @@ Use a fresh `pnpm dev` database for these exact balances. The separate demo alre
 3. **Cashier or receiving helper** — Open the batch in **Batches**, refreshing if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
 5. **Cashier and owner** — In the completed batch, select **Waste → Report waste**, add a quantity of 1, reason and photo. An admin opens **Waste awaiting review** to check the evidence and approve or reject. After approval the expected outlet count is 1.
-6. **Night close** — In the local demo you can preview counts and cash differences. For sign-off, an admin chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
+6. **Night close** — For sign-off, the owner chooses a designated second signer in **Close settings**. A different cashier or admin submits the count. The designated signer refreshes the close and signs. This example leaves 3 in the bakery and 1 at the outlet.
 
-To try a [missing unit](docs/10-modules/32-shifts/stock-shortages.md), skip step 5 and count 1 at the outlet against 2 expected. **Submit for second sign-off** puts 1 on hold immediately. As owner or Executive Chef with an admin account, open **Night close → Stock shortages** or ask “Show stock shortages”. Choose **Mark found** or **Confirm missing**, enter a reason and confirm. Any units still missing stay unavailable across shifts.
+To try a [missing unit](docs/10-modules/32-shifts/stock-shortages.md), skip step 5 and count 1 at the outlet against 2 expected. **Submit for second sign-off** puts 1 on hold immediately. As Owner, open **Night close → Stock shortages** or ask “Show stock shortages”. Choose **Mark found** or **Confirm missing**, enter a reason and confirm. Any units still missing stay unavailable across shifts.
 
 **Changing closing time** — An admin can open **Night close → Close settings** or ask “Set trading day cutoff to 02:00”. Review and save. Until the first sale or submitted close the time applies immediately. After that, the current trading day keeps its original boundaries and the [new cutoff](docs/10-modules/32-shifts/trading-cutoff.md) applies at the end of the next trading day. Check the scheduled date in settings. Expiry still follows midnight IST.
 
@@ -143,7 +146,7 @@ If another sale arrives after submission or sign-off, open **Night close → Ref
 
 With AI enabled, try “Dispatch 7 units from batch 1” as chef and “Receive 7 units from batch 1” as cashier, using the actual batch number. Each [prompt](docs/07-ai/ask-aurvenik.md#ask-003--review-an-existing-batch-by-number) opens the corresponding form. Confirm once per movement, whether you started by typing or tapping.
 
-The POS checks the stock rule before the first plan and blocks unavailable stock during reservation, hold and payment. Choose **Workspaces → Staff → Set up admin** to enable separate accounts. Keep your administrator credentials safe. The local demo has no separation of duties. Use sample data only.
+The POS checks the stock rule before the first plan and blocks unavailable stock during reservation, hold and payment. Keep your owner credentials safe. Create separate named accounts for the staff handling the shift. Use sample data only.
 
 ### If a batch expires in transit
 
@@ -199,7 +202,7 @@ Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Tr
 
 ## Local data
 
-- Use sample data for practice. The local demo runs without sign-in. Enable separate staff accounts for role enforcement and night close. Tax invoicing and physical payment processing are outside this demo.
+- Use sample data for practice. Sign-in is mandatory. Night close needs two separate counter accounts. Tax invoicing and physical payment processing are outside this demo.
 - A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at the configured IST trading-day cutoff, which defaults to midnight. The sample counter uses `.aurvenik/practice-counter` under the default root. Set `AURVENIK_PRACTICE_ROOT` to choose another parent directory. Use distinct ports for different databases so browser retries stay separate. Set `PORT` to override a port.
 
 ## Verify

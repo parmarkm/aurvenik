@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { approvedWaste, blockedWaste } from '../shared/waste'
-import { buildApp } from './app'
+import { buildSignedInApp as buildApp } from '../tests/fixture-app'
 import { openStore } from './store'
 
 const photo = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR4AWJiAAKhdNf/AAAAAP//'

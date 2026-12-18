@@ -12,7 +12,7 @@ export function stockPermission(intent: StockPrompt): StaffPermission | 'shared'
     case 'pending': return 'shared'
     case 'cancel': return 'receive'
     case 'report': case 'expiredTransfer': return intent.location === 'bakery' ? 'dispatch' : 'receive'
-    case 'approve': case 'reject': return 'admin'
+    case 'approve': case 'reject': return 'reviewStock'
   }
 }
 

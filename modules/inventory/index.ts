@@ -8,6 +8,7 @@ export type InventoryBalance = Item & {
   used: number
   adjusted: number
   disposed: number
+  returned?: number
   pending: number
   onHand: number
   available: number
@@ -19,8 +20,10 @@ export type MaterialLot = { receiptId: string; remaining: number; expired: boole
 
 type Recorded = { actor: string; at: string }
 export type InventoryMovement = MaterialNeed & Recorded & {
-  type: 'receipt' | 'use' | 'adjustment' | 'disposal'
+  type: 'receipt' | 'use' | 'adjustment' | 'disposal' | 'return'
   batch?: number
+  issueId?: string
+  sale?: { receipt: number; productId: string; name: string; quantity: number; recipeRevision: number }
   receiptId?: string
   billId?: string
   picks?: MaterialPick[]

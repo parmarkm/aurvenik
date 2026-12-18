@@ -10,7 +10,7 @@ An admin opens **Workspaces → Menu items**. Add or edit a product, leave the b
 | --- | --- | --- |
 | Bakery batch | Sourdough Loaf | Record actual output, dispatch and accept the quantity at the outlet. Planning and dispatch alone leave zero sellable. |
 | Bought for resale | Lime Soda | Confirm a supplier receipt at the outlet. |
-| Made to order | Cappuccino | Prepare per order. There is no finished unit to reserve or deduct. |
+| Made to order | Cappuccino | Prepare per order. The [saved recipe](../08-inventory/materials-workspace.md) consumes eligible ingredients and packaging at checkout. No finished unit is reserved. |
 
 - **Screen and AI** — “Edit item Lime Soda” or “Edit barcode 00123456” opens the matching item. “Set stock rule for item Lime Soda to bought for resale” prepares a change. The admin can correct or cancel it. Only **Save item** writes the menu. The first plan or purchase locks the rule even if the lot is depleted. Use a separate product for a different rule.
 - **Upgrade** — Existing items without a rule follow **Bakery batch**. Review them before the shift, especially drinks. Existing codes stay in place. A blank code allows selection by name. No automatic recipe, balance or retroactive sale change is made. On a fresh installation, the sample drinks and meals use **Made to order**. Sample bakery items and desserts use **Bakery batch**.

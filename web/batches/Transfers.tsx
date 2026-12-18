@@ -18,7 +18,7 @@ function ExpiredTransfers({ plan, target, saved, locations }: Props & { location
       {reports.reduce((sum, item) => sum + item.quantity, 0)} accounted for after expiry. See Waste for evidence and decisions.
     </p>}
     {transit > 0 ? <p className="batch-note">Count only units that physically arrived or came back.
-      Keep them off sale and set aside until an admin approves disposal.</p>
+      Keep them off sale and set aside until the owner or executive chef approves disposal.</p>
       : <p>No units left in transit. Report any waste at its current location under Waste.</p>}
     {locations.length > 0 && <WasteForm number={plan.number} locations={locations} initial={target.expiredTransfer}
       initialLocation={target.location} expiredLimit={transit} rows={dispatchBalances(plan)}

@@ -1,16 +1,26 @@
+import { materialIssueSchema } from './materialIssue'
+import { materialReceiptPrompt } from './materials'
 import { ingredientInputSchema } from './recipes'
 import type { MaterialKind } from './inventory'
 
 export type BillTarget = {
-  action: 'new' | 'list' | 'print'; search?: string; item?: string; supplier?: string; invoiceNumber?: string
+  action: 'new' | 'list' | 'print' | 'payment' | 'credit' | 'return' | 'payables'; search?: string; item?: string; supplier?: string; invoiceNumber?: string
 }
 export type MaterialAction =
+  | { action: 'issue'; kind: MaterialKind; name: string; quantity: number; reason: string }
   | { action: 'add'; kind: MaterialKind; name: string }
   | { action: 'view' | 'edit'; item: string }
   | { action: 'catalog' | 'low' | 'expired'; kind?: MaterialKind }
   | { action: 'bills'; target: BillTarget }
 
 function billRequest(text: string): BillTarget | undefined {
+  if (/^(?:show|list|view) (?:supplier balances|payables|accounts payable)$/i.test(text)) return { action: 'payables' }
+  const settlement = /^(?:record )?(payment|credit note|return stock|return) for (?:purchase bill|supplier invoice) (.{1,64}?)(?: from (.{1,120}))?$/i.exec(text)
+  if (settlement && !/(?:;|\band\s+(?:sell|return|pay|confirm|post|record)\b)/i.test(text)) {
+    const verb = settlement[1].toLowerCase()
+    const action = verb === 'payment' ? 'payment' : verb === 'credit note' ? 'credit' : 'return'
+    return { action, invoiceNumber: settlement[2], supplier: settlement[3] }
+  }
   const create = /^(?:new|record|add|enter) (?:purchase bill|supplier invoice)(?: from (.{1,120}?)(?: (?:invoice|number) (.{1,64}))?)?$/i.exec(text)
   if (create) return { action: 'new', supplier: create[1], invoiceNumber: create[2] }
   const list = /^(?:show|list|view) (?:purchase bills|supplier invoices)(?: (?:for|from) (.{1,120}))?$/i.exec(text)
@@ -19,9 +29,22 @@ function billRequest(text: string): BillTarget | undefined {
   if (print) return { action: 'print', invoiceNumber: print[1] }
 }
 
+function issueRequest(query: string): MaterialAction | undefined {
+  const issue = /^issue (.+?) because (.+)$/iu.exec(query)
+  if (issue) {
+    const quantity = materialReceiptPrompt('Receive ' + issue[1])
+    const reason = materialIssueSchema.shape.reason.safeParse(issue[2])
+    if (quantity && reason.success && !/(?:;|\band (?:add|receive|pay|sell|issue|confirm|post|delete)\b)/i.test(query)) {
+      return { action: 'issue', ...quantity, reason: reason.data }
+    }
+    return
+  }
+}
+
 export function materialPrompt(text: string): MaterialAction | undefined {
   const query = text.trim().replace(/\s+/g, ' ')
   if (/^(?:show|view|open) material (?:stock|history)$/i.test(query)) return
+  if (/^issue /i.test(query)) return issueRequest(query)
   const target = billRequest(query)
   if (target) return { action: 'bills', target }
   if (/^(?:show|list|open) (?:the )?(?:materials?|material catalo(?:g|gue))$/i.test(query)) return { action: 'catalog' }
@@ -40,5 +63,5 @@ export function materialPrompt(text: string): MaterialAction | undefined {
 }
 
 export function mentionsMaterialRequest(text: string) {
-  return /\b(?:materials?|supplier invoices?|purchase bills?|stock of|gtin|hsn)\b|^(?:add|create|new|trace|edit) (?:an? |new )?ingredient\b|^receive\b.*\b(?:g|kg|units?) of\b/i.test(text.trim())
+  return /\b(?:materials?|supplier balances?|payables?|credit notes?|supplier invoices?|purchase bills?|stock of|gtin|hsn)\b|^(?:add|create|new|trace|edit) (?:an? |new )?ingredient\b|^(?:issue|receive)\b.*\b(?:g|kg|units?) of\b/i.test(text.trim())
 }

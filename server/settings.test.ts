@@ -1,7 +1,7 @@
 import { counterFixture } from '../tests/menu-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { defaultSettings, type Section, type Settings } from '../shared/settings'
-import { buildApp } from './app'
+import { buildSignedInApp as buildApp } from '../tests/fixture-app'
 
 const env = { baseUrl: 'http://localhost:11434', model: 'initial' }
 const ai = { enabled: true, baseUrl: 'http://192.168.1.50:11434', model: 'default', catalog: 'tags', requiresKey: false }
