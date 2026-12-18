@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { randomUUID } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -107,12 +108,12 @@ export function directoryStore(db: PgliteDatabase, clock: Clock) {
   return {
     read: () => readDirectory(db),
     account: (username: string) => readAccount(db, username),
-    seed: (accounts: StaffAccount[]) => db.transaction(tx => seed(tx, accounts, clock)),
+    seed: (accounts: StaffAccount[]) => write(db, tx => seed(tx, accounts, clock)),
     save: async (input: DirectoryInput, actor: string, onCommitted?: () => void) => {
       const parsed = directoryInputSchema.safeParse(input)
       if (!parsed.success) throw new DirectoryError('Check the username, role and password.', 400)
       // PGlite serializes authorization, credential writes and the audit on the same connection.
-      const { result, committed } = await db.transaction(tx => save(tx, parsed.data, actor, clock))
+      const { result, committed } = await write(db, tx => save(tx, parsed.data, actor, clock))
       if (committed) onCommitted?.()
       return result
     },

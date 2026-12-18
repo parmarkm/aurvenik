@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import type { ProductionScheduleInput } from '../../shared/productionSchedule'
 import { createHash } from 'node:crypto'
 import { desc, eq } from 'drizzle-orm'
@@ -72,7 +73,7 @@ async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Pr
   const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex')
   // Serialized PGlite transactions resolve retries before checking the current
   // business day or reviewing the latest menu and recipe.
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [prior] = await tx.select().from(plans).where(eq(plans.operationId, operationId))
     if (prior) return replay(prior, fingerprint)
     if (data.manufactured !== day()) throw new BatchError('Use today’s date and review the batch again.', 409)
@@ -87,7 +88,7 @@ async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Pr
 }
 
 async function recordProduction(db: PgliteDatabase, number: number, change: ProductionChange) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row) throw new BatchError('Saved batch plan not found.', 400)
     if (row.snapshot.purchase) throw new BatchError('Purchased lots cannot be produced in the bakery.', 409)
@@ -119,7 +120,7 @@ function checkMovement(snapshot: Snapshot, input: OutletReceiptInput, kind: 'dis
 async function move(
   db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date, kind: 'dispatch' | 'receive',
 ) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Record actual production before receiving stock.', 409)
     if (row.snapshot.purchase) throw new BatchError('Purchased stock is already at the outlet.', 409)

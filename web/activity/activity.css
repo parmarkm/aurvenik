@@ -1,0 +1,23 @@
+.activity { --workspace-width: 920px; overflow-wrap: anywhere; }
+.activity header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.activity .workspace-label { flex: 1 1 240px; }
+.activity section > h2 { margin-bottom: 0; }
+.activity ol { list-style: none; padding: 0; margin: 0; }
+.activity li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 34%);
+  gap: 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.activity li > div { display: grid; gap: 5px; }
+.activity li small, .activity p { color: var(--subtle); }
+.activity li .workspace-disclosure { padding-block: 8px; }
+.activity .activity-links { display: grid; gap: 6px; }
+.activity .activity-links button { font-size: 13px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.activity .workspace-error { color: var(--warning-ink); }
+
+@media (max-width: 660px) {
+  .activity li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .activity .workspace-label { flex-basis: 100%; }
+}

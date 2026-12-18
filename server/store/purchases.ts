@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -57,7 +58,7 @@ export function purchaseStore(db: PgliteDatabase, clock: () => Date) {
     const input = validate(command, actor)
     const { operationId, lot } = input
     const fingerprint = createHash('sha256').update(JSON.stringify(['purchase', actor, input])).digest('hex')
-    return db.transaction(async tx => {
+    return write(db, async tx => {
       const [prior] = await tx.select().from(plans).where(eq(plans.operationId, operationId))
       if (prior) return replay(prior, input, fingerprint)
       const now = clock()

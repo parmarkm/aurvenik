@@ -1,4 +1,5 @@
 import { permits, register, resolveOperation, route, type Access } from '../modules/operations/index'
+import { activityPrompt } from './activity'
 import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
@@ -54,6 +55,7 @@ const production = [
 ]
 
 const configuration = [
+  register('activity', activityPrompt, () => route('activity', 'read')),
   register('menuStock', menuStockPrompt, () => route('menu', 'review')),
   register('settings', settingsPrompt, ({ task, action }) => {
     if (action === 'uploadLogo' || task === 'ai') return route(task, 'manual')
@@ -72,6 +74,7 @@ export function localOperation(text: string) {
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
   return mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+    || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)
     || /\bshortages?(?:\b|(?=[\d_]))/i.test(text)

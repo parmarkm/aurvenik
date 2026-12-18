@@ -1,3 +1,9 @@
+# v0.1.47 · Activity log
+
+**18 December 2026 · Operational foundation, milestone 2 of 5.** Sign in as admin and open [Activity log](../10-modules/33-reports/activity-log.md) from Workspaces. Search for a batch, receipt or operator, or ask “Show activity for batch 1”. A cashier or chef cannot read this history. Activity begins on upgrade. No historical staff names are inferred.
+
+**Trial** — The log and the business change share one database transaction. Tests cover rollback, repeated requests, admin-only access and links from cart recovery to the original batch. The view is read-only and stays off the selling screen.
+
 # v0.1.46 · Interrupted orders
 
 **18 December 2026 · Operational foundation, milestone 1 of 5.** Start `pnpm dev` and check the version under **Workspaces**. [Open carts](../10-modules/18-pos/cart-recovery.md) sits under **Held orders**. With staff enabled, a cashier sees their own open carts, and an admin sees all. Check any cash already collected before recovery or release. Existing named holds retain their own payment claim process.

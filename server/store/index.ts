@@ -1,5 +1,7 @@
 import { cartStore, createCartActions } from './carts'
 import { staleCart } from './cartChecks'
+import { write } from './activity/context'
+import { activityStore, installActivity } from './activity'
 import { purchaseStore } from './purchases'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
@@ -104,7 +106,7 @@ function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: stri
   const key = fingerprint(input)
   // PGlite serializes transactions on its single connection. Replay the snapshot
   // before looking at today's prices, even when a product is no longer sold.
-  return db.transaction(async (tx) => {
+  return write(db, async (tx) => {
     const [prior] = await tx.select().from(sales).where(eq(sales.operationId, operationId))
     if (prior && input.cartCommand && prior.fingerprint !== key) throw staleCart()
     if (prior) return replay(prior, key)
@@ -161,12 +163,14 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   const db = drizzle(client)
   try {
     await initialize(db)
+    await installActivity(db, clock)
   } catch (error) {
     await client.close()
     throw error
   }
 
   return {
+    activity: activityStore(db),
     directory: directoryStore(db, clock),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),

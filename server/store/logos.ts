@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import { customType, pgTable, text } from 'drizzle-orm/pg-core'
@@ -25,7 +26,7 @@ export function logoStore(db: PgliteDatabase) {
   return {
     async save(data: Buffer) {
       const id = createHash('sha256').update(data).digest('hex')
-      await db.insert(logos).values({ id, data }).onConflictDoNothing()
+      await write(db, async tx => tx.insert(logos).values({ id, data }).onConflictDoNothing())
       return { id }
     },
     async read(id: string): Promise<Buffer | undefined> {

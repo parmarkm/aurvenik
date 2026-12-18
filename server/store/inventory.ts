@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash } from 'node:crypto'
 import { asc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
@@ -64,7 +65,7 @@ async function save(db: PgliteDatabase, command: InventoryInput, actor: string, 
   const input = parsed.data
   const id = input.operationId
   const fingerprint = hash(input)
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     // Immutable effects preserve the original report even after an admin reviews it.
     const prior = await replay(tx, id, actor, fingerprint)
     if (prior?.review) return prior.review

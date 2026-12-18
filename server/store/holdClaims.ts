@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { claimSeconds, HoldError, holdClaimSchema, type Held, type HoldClaim } from '../../shared/holds'
@@ -52,7 +53,7 @@ type Change<T> = (tx: Transaction, input: HoldClaim, row: Active, now: Date, day
 export function claims(db: PgliteDatabase, clock: Clock, day?: (date: Date) => string) {
   function change<T>(input: HoldClaim, action: Change<T>) {
     // The single PGlite connection serializes claims with checkout and discard.
-    return db.transaction(async tx => {
+    return write(db, async tx => {
       const parsed = holdClaimSchema.safeParse(input)
       if (!parsed.success) throw new HoldError('Check the order and reservation IDs.', 400)
       const row = await find(tx, parsed.data.operationId)

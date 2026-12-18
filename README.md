@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.46 counter demo
+# Aurvenik · v0.1.47 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -30,6 +30,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
 | See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
+| Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
 | Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
@@ -51,7 +52,7 @@ Use `pnpm dev:demo` or receive bread at the outlet first. The sample delivery ha
 3. Open **Workspaces → Sales**. Select the receipt to reopen it. Restart the app and check the sale is still there.
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 
-If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. Unconfirmed carts are temporary unless explicitly held.
+If the response is lost, use **Retry checkout** in the same tab. This reuses the original request ID even after a page refresh. Closing that tab can lose the pending ID. Check **Sales** before entering another order. For an unpaid cart with a saved reservation, check **Held orders → Open carts** before starting over.
 
 ## Try the AI actions
 

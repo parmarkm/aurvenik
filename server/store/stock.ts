@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -138,6 +139,6 @@ export function stockStore(db: PgliteDatabase, day: () => string, sold: Closed, 
       const { products } = await readMenu(tx)
       return summarizeStock((await availability(tx, day())).batches, products)
     }),
-    reserve: (input: StockChange, actor = 'local-demo') => db.transaction(tx => reserve(tx, input, day(), sold, actor, clock())),
+    reserve: (input: StockChange, actor = 'local-demo') => write(db, tx => reserve(tx, input, day(), sold, actor, clock())),
   }
 }

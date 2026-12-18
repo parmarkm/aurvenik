@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { desc, eq, inArray } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { locationBalance } from '../../shared/batches'
@@ -67,7 +68,7 @@ async function keepRemainder(tx: Pick<PgliteDatabase, 'insert'>, row: Row, found
 }
 
 function decide(db: PgliteDatabase, clock: () => Date, command: ShortageDecision, actor: string) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     if (!actor || actor === 'local-demo') throw new ClosingError('Sign in as an administrator to review a shortage.', 403)
     const parsed = shortageDecisionSchema.safeParse(command)
     if (!parsed.success) throw new ClosingError('Select a shortage, a decision and a review reason.', 400)

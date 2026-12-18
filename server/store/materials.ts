@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
 import { asc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -11,7 +12,7 @@ const receipts = pgTable('production_material_receipts', {
 export const createMaterials = sql`CREATE TABLE IF NOT EXISTS production_material_receipts (id text PRIMARY KEY, receipt jsonb NOT NULL)`
 
 async function receive(db: PgliteDatabase, input: MaterialReceiptInput, actor: string, clock: () => Date) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [prior] = await tx.select().from(receipts).where(eq(receipts.id, input.operationId))
     if (prior) {
       const { receivedAt, receivedBy, ...saved } = prior.receipt

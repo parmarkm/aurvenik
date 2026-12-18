@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { desc, eq, lte, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -84,7 +85,7 @@ async function scheduleChange(tx: Write, now: Date, cutoff: string) {
 }
 
 export function saveClosingSettings(db: PgliteDatabase, clock: () => Date, value: ClosingSettings) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const previous = await readClosingSettings(tx)
     if (previous.cutoff !== value.cutoff) await scheduleChange(tx, clock(), value.cutoff)
     await tx.insert(config).values({ id: 'store', value }).onConflictDoUpdate({ target: config.id, set: { value } })

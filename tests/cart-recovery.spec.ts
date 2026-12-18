@@ -110,6 +110,11 @@ for (const ai of [true, false]) for (const action of ['Recover', 'Release'] as c
       expect((await store.stock.read()).bread.outlet).toBe(0)
       if (action === 'Recover') await recover(other, page, store, cart)
       else await release(other, page, store)
+      const { events } = await store.activity.read({ search: 'batch #1' })
+      const decision = action === 'Recover' ? 'Cart recovered' : 'Cart released'
+      const entries = events.filter(entry => entry.action === decision)
+      expect(entries).toMatchObject([{ actor: action === 'Recover' ? 'barista' : 'owner' }])
+      expect(entries[0].links).toContain(cart.orderId)
       expect(await (await other.request.get(url + '/api/carts')).json()).toEqual([])
     } finally { await other.close(); await app.close(); await store.close() }
   })

@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash, randomUUID } from 'node:crypto'
 import { desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -123,7 +124,7 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
   const fingerprint = createHash('sha256').update(JSON.stringify(edit)).digest('hex')
   // PGlite serializes transactions. Replay the approved version before looking
   // at the latest menu or recipe, even when the product has since been archived.
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [prior] = await tx.select().from(versions).where(eq(versions.operationId, operationId))
     if (prior) return replay(prior, fingerprint)
     checkProduct(await readMenu(tx), edit)

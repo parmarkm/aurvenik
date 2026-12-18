@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash } from 'node:crypto'
 import { desc, eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -58,7 +59,7 @@ async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: 
   const key = fingerprint(data)
   const activeLabel = holdKey(data.label)
   // One serialized PGlite transaction checks both the sales and hold ledgers.
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const prior = await find(tx, operationId)
     if (prior && prior.held?.cartCommand !== data.cartCommand) throw staleCart()
     if (prior) return replay(prior, key)
@@ -110,7 +111,7 @@ async function ticket(db: PgliteDatabase, operationId: string) {
 
 async function discard(db: PgliteDatabase, operationId: string, clock: Clock, stock: boolean) {
   checkId(operationId)
-  await db.transaction(async tx => {
+  await write(db, async tx => {
     await closeHold(tx, operationId, 'discarded', clock())
     if (stock) await cancelStock(tx, operationId)
   })

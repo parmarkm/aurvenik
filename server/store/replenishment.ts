@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { BatchError, availableBakery } from '../../shared/batches'
@@ -8,7 +9,7 @@ import { plans } from './batches'
 async function request(
   db: PgliteDatabase, number: number, input: ReplenishmentInput, now: Date, calendar: Intl.DateTimeFormat,
 ) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     const snapshot = row?.snapshot
     if (!snapshot?.output) throw new BatchError('Choose a completed batch.', 409)
@@ -32,7 +33,7 @@ async function request(
 }
 
 async function cancel(db: PgliteDatabase, number: number, id: string) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     const requests = row?.snapshot.replenishments ?? []
     const entry = requests.find(item => item.operationId === id)

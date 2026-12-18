@@ -1,4 +1,5 @@
 import type { RecoverableCart, RecoverCart, ReleaseCart } from '../shared/carts'
+import type { ActivityPage, ActivityQuery } from '../shared/activity'
 import type { PurchaseInput } from '../shared/purchases'
 import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
@@ -49,6 +50,11 @@ export const getInventory = () => request<InventoryView>('/api/inventory')
 export async function saveInventory(input: InventoryInput) {
   await request<InventoryReview>('/api/inventory', input, 'PUT')
   return getInventory()
+}
+export function getActivity({ search, before }: ActivityQuery) {
+  const params = new URLSearchParams({ search })
+  if (before) params.set('before', String(before))
+  return request<ActivityPage>('/api/activity?' + params)
 }
 export const getDashboard = () => request<DashboardData>('/api/dashboard')
 export const getDirectory = () => request<Directory & { managedExternally: boolean }>('/api/staff')

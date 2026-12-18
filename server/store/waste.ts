@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { eq, sql } from 'drizzle-orm'
 import { pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -58,7 +59,7 @@ async function report(db: PgliteDatabase, command: Report, clock: () => Date) {
     throw new BatchError('Check the waste report and operator.', 400)
   }
   const input = parsed.data
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     if (!row?.snapshot.output) throw new BatchError('Choose a completed batch.', 409)
     const snapshot = row.snapshot
@@ -86,7 +87,7 @@ async function checkDisposal(tx: DatabaseReader, row: typeof plans.$inferSelect,
 }
 
 async function decide(db: PgliteDatabase, number: number, id: string, decision: WasteDecision, actor: string, now: Date) {
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [row] = await tx.select().from(plans).where(eq(plans.number, number))
     const records = row?.snapshot.waste ?? []
     const prior = records.find(record => record.operationId === id)

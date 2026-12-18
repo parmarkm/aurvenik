@@ -4,6 +4,7 @@ import { localOperation, permits } from './operations'
 
 const management = {
   Management: [
+    'Show activity log', 'Show activity for batch 1', 'Show activity for receipt 1', 'Show activity by sam',
     'Edit item Cappuccino', 'Set stock rule for item Lime Soda to bought for resale',
     'Edit barcode 200000000002', 'Set stock rule for barcode 00123456 to bought for resale',
     'Show menu items', 'Show archived menu items', 'Show staff', 'Create cashier sam',

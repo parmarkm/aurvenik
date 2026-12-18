@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { createHash, randomUUID } from 'node:crypto'
 import { desc, eq, lte, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -83,7 +84,7 @@ async function save(db: PgliteDatabase, input: MenuEdit) {
   const fingerprint = createHash('sha256').update(JSON.stringify(edit)).digest('hex')
   // PGlite serializes transactions on one connection. Resolve retries before
   // checking the editor's revision, including after another item has changed.
-  return db.transaction(async tx => {
+  return write(db, async tx => {
     const [prior] = await tx.select().from(history).where(eq(history.operationId, operationId))
     if (prior) {
       if (prior.fingerprint !== fingerprint) throw new MenuError('This change ID was already used.', 409)

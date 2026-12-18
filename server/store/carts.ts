@@ -4,6 +4,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   CartError, recoverCartSchema, releaseCartSchema, type RecoverCart, type RecoverableCart,
 } from '../../shared/carts'
+import { write } from './activity/context'
 import { staleCart } from './cartChecks'
 import { holds } from './holdRows'
 import { stockOrders } from './stockRows'
@@ -74,13 +75,13 @@ export function cartStore(db: PgliteDatabase, clock: Clock) {
     recover: async (input: unknown, user: Actor) => {
       const parsed = recoverCartSchema.safeParse(input)
       if (!parsed.success) throw new CartError('Choose one open cart to recover.', 400)
-      return db.transaction(tx => act(tx, parsed.data, user, clock, null))
+      return write(db, tx => act(tx, parsed.data, user, clock, null))
     },
     release: async (input: unknown, user: Actor) => {
       if (!user.admin) throw new CartError('Sign in as an administrator to release an open cart.', 403)
       const parsed = releaseCartSchema.safeParse(input)
       if (!parsed.success) throw new CartError('Choose a cart and enter a reason of up to 240 characters.', 400)
-      const { orderId, command } = await db.transaction(tx => act(tx, parsed.data, user, clock, parsed.data.reason))
+      const { orderId, command } = await write(db, tx => act(tx, parsed.data, user, clock, parsed.data.reason))
       return { orderId, command }
     },
   }

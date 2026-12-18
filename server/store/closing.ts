@@ -1,3 +1,4 @@
+import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
 import { eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -126,10 +127,10 @@ export function closingStore(db: PgliteDatabase, clock: () => Date, sales: ReadS
     review: (day: string) => db.transaction(tx => loadView(tx, false, clock(), sales, day)),
     saved: (day: string) => readRecord(db, day),
     saveSettings: (value: ClosingSettings) => saveClosingSettings(db, clock, value),
-    submit: (input: ClosingInput, actor: string): Promise<ClosingRecord> => db.transaction(async tx => {
+    submit: (input: ClosingInput, actor: string): Promise<ClosingRecord> => write(db, async tx => {
       const prior = await readRecord(tx, input.day)
       return prior ? resubmit(tx, prior, input, actor, clock(), sales) : firstSubmission(tx, input, actor, clock(), sales)
     }),
-    sign: (day: string, actor: string, id: string) => db.transaction(tx => sign(tx, day, actor, id, clock, sales)),
+    sign: (day: string, actor: string, id: string) => write(db, tx => sign(tx, day, actor, id, clock, sales)),
   }
 }

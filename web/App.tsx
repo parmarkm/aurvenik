@@ -19,6 +19,7 @@ import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
+const Activity = lazy(() => import('./activity/Activity'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
 const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: module.Staff })))
 
@@ -69,6 +70,7 @@ function Session({ menu }: { menu: MenuState }) {
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
+      page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
       page === 'Materials' ? <Materials/> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :

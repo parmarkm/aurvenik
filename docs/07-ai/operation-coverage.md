@@ -8,6 +8,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 
 | Screen or control | Example prompt | What still needs a person |
 | --- | --- | --- |
+| Activity log | Show activity for batch 1 · Show activity for receipt 1 · Show activity by barista | Signed-in admin only. Follow related records to check the timeline. This read never edits a record. |
 | Point of sale → Add a product | Add barcode P000001 | Check the proposed batch and quantity, then apply |
 | Current order → Clear | Clear current order | Confirm discarding the cart or cancel |
 | Held orders → Open carts | Show open carts | Check for an existing cart before starting over |

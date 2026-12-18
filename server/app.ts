@@ -1,5 +1,6 @@
 import { CartError } from '../shared/carts'
 import { registerCarts } from './carts'
+import { registerActivity } from './activity'
 import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
@@ -106,6 +107,7 @@ export function buildApp(store: Store, assistant?: Assistant, keys = createCrede
   const app = Fastify({ bodyLimit: 16 * 1024 })
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
+  if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
