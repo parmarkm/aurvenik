@@ -26,6 +26,7 @@ function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: strin
   return {
     ...physical, number: batch, productId: snapshot.productId, planned: snapshot.purchase ? 0 : snapshot.quantity, requested,
     ...(!snapshot.output && snapshot.production ? { readyAt: snapshot.production.expectedReadyAt } : {}),
+    ...(!snapshot.output && snapshot.production?.stage && { stage: snapshot.production.stage }),
     expiry: available.expiry, expired: Boolean(snapshot.output && available.expiry < today),
     availableBakery: available.bakery, availableOutlet: available.outlet,
   }

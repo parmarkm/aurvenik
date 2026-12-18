@@ -21,7 +21,7 @@ function Stage({ batch, data }: Row) {
   if (!ready) return <span>Planned · {batch.planned} {batch.planned === 1 ? 'unit' : 'units'}</span>
   const late = Date.parse(ready) < Date.parse(data.asOf)
   return <span className={late ? 'dashboard-alert' : undefined}>
-    In progress · {batch.planned} planned · {late ? 'Overdue' : 'Expected'} {businessDate(ready)}, {time(ready)} IST
+    {batch.stage ?? 'In progress'} · {batch.planned} planned · {late ? 'Overdue' : 'Expected'} {businessDate(ready)}, {time(ready)} IST
   </span>
 }
 

@@ -15,7 +15,10 @@ test('records actual production once and keeps the original plan', async () => {
     const complete = () => store.batches.complete(plan.number, 10)
     const [first, retry] = await Promise.all([complete(), complete()])
     expect(first).toEqual({
-      ...plan, output: { quantity: 10, manufactured: '2026-12-14', expiry: '2026-12-21' },
+      ...plan, labelJob: { id: 'P000001', createdAt: clock.toISOString(), attempts: [] }, output: {
+        quantity: 10, manufactured: '2026-12-14', expiry: '2026-12-21',
+        completedAt: clock.toISOString(), completedBy: 'local-demo',
+      },
     })
     expect(retry).toEqual(first)
     await expect(store.batches.complete(plan.number, 11)).rejects.toMatchObject({ statusCode: 409 })

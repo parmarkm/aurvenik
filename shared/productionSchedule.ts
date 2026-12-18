@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+export const stages = ['In progress', 'Preparation', 'Proofing', 'Baking', 'Cooling', 'Packing'] as const
+export type ProductionStage = typeof stages[number]
+
 export const readyTimeSchema = z.iso.datetime({ offset: true, precision: -1 })
 export const shortageReasonSchema = z.string().trim().min(1).max(240)
 const startQuantitySchema = z.int().min(1).max(999)
@@ -15,6 +18,7 @@ export function pairedShortage(input: { shortageReason?: string; inventoryRevisi
 
 export const productionScheduleSchema = z.strictObject({
   expectedReadyAt: readyTimeSchema,
+  stage: z.enum(stages).optional(),
   revision: z.int().min(0),
   startQuantity: startQuantitySchema.optional(),
   ...shortageFields,

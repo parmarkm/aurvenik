@@ -30,6 +30,7 @@ function counterExamples(day: (offset: number) => string) {
     Production: [
       'Show recipe for Pineapple Cake', 'Set recipe yield for Sourdough Loaf to 10 units',
       'Set packaging for Sourdough Loaf to 1 Bread bag per unit', 'Remove Bread bag from packaging for Sourdough Loaf',
+      'Set batch #1 stage to proofing', 'Record 8 units completed for batch #1, expiry +3 days', 'Print batch label #1',
       'Start batch #1 for 8 units, ready ' + day(1) + ' 16:30 IST', 'Record 8 units completed for batch 1',
     ],
   }

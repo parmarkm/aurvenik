@@ -1,3 +1,4 @@
+import { labelRequestSchema } from '../shared/batchLabel'
 import { staffActor } from './staff'
 import { productionScheduleSchema } from '../shared/productionSchedule'
 import type { FastifyInstance } from 'fastify'
@@ -11,6 +12,15 @@ type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu' | 
 export function registerBatches(app: FastifyInstance, batches: Storage['batches']) {
   app.get('/api/batches', async () => batches.read())
   registerProduction(app, batches)
+  app.put<{ Params: { number: string } }>('/api/batches/:number/label', async request => {
+    const number = Number(request.params.number)
+    const input = labelRequestSchema.safeParse(request.body)
+    if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !input.success) {
+      throw new BatchError('Check the batch number and label request.', 400)
+    }
+    const plan = await batches.label(number, input.data, staffActor(request))
+    return plan.labelJob
+  })
   registerMovement(app, 'receipts', batches.receive)
   registerMovement(app, 'dispatches', batches.dispatch)
   app.put('/api/batches', async request => {
@@ -25,9 +35,9 @@ function registerProduction(app: FastifyInstance, batches: Storage['batches']) {
     const number = Number(request.params.number)
     const output = batchOutputSchema.safeParse(request.body)
     if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !output.success) {
-      throw new BatchError('Check the batch number, actual output and shortage reason.', 400)
+      throw new BatchError('Check the batch number, actual output, expiry and shortage reason.', 400)
     }
-    return batches.complete(number, output.data.quantity, staffActor(request), output.data.shortageReason, output.data.inventoryRevision)
+    return batches.complete(number, output.data, staffActor(request))
   })
   app.put<{ Params: { number: string } }>('/api/batches/:number/production', async request => {
     const number = Number(request.params.number)

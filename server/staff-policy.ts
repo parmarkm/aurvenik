@@ -14,6 +14,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && url === '/api/assistant') return 'read'
   if (method === 'PUT') {
+    if (/^\/api\/batches\/[^/]+\/label$/.test(url)) return 'label'
     if (url === '/api/purchases') return 'receive'
     if (/^\/api\/batches\/[^/]+\/waste\/outlet$/.test(url)) return 'receive'
     if (/^\/api\/batches\/[^/]+\/waste\/bakery$/.test(url)) return 'dispatch'

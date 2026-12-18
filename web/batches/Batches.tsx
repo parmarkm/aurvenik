@@ -40,8 +40,11 @@ function useBook(menu: MenuState) {
     load(n => n + 1)
     void menu.refresh()
   }
+  function label(number: number, job: NonNullable<BatchPlan['labelJob']>) {
+    set(state => state && { ...state, plans: state.plans.map(plan => plan.number === number ? { ...plan, labelJob: job } : plan) })
+  }
   const data = book && { menu: menu.data, recipes: book.recipes, today: book.today }
-  return { book, data, failed: failed || menu.failed, refresh, loading: menu.loading || (!book && !failed) }
+  return { book, data, label, failed: failed || menu.failed, refresh, loading: menu.loading || (!book && !failed) }
 }
 
 function savedNotice(plan: BatchPlan) {
@@ -125,7 +128,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     <WasteQueue anchor={queue} plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste', pendingOnly: true })}/>
     <Plans plans={book.plans} today={book.today} open={plan => view({ number: plan.number })}/>
     {ticket && target && <Ticket key={ticket.number} plan={ticket} target={target}
-      stock={data.menu.stock?.[ticket.productId]} today={book.today}
+      onLabel={job => state.label(ticket.number, job)} stock={data.menu.stock?.[ticket.productId]} today={book.today}
       select={section => view({ number: ticket.number, section })} saved={refresh} close={() => view(undefined)}/>}
     {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
   </>

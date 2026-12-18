@@ -4,10 +4,12 @@ import {
 import { materialNeeds } from '../../shared/inventory'
 import { productionScheduleSchema, type ProductionScheduleInput } from '../../shared/productionSchedule'
 import { consume } from './inventory'
+import { labelJob } from './batchLabel'
+import { tradingWindow } from './tradingDay'
 
 export type ProductionChange = (
   tx: Parameters<typeof consume>[0], batch: BatchPlan,
-) => Promise<Pick<BatchPlan, 'production' | 'output' | 'materialUse'> | undefined>
+) => Promise<Pick<BatchPlan, 'production' | 'output' | 'materialUse' | 'labelJob'> | undefined>
 
 type Context = { actor: string; clock: () => Date }
 type Use = { quantity: number; actor: string; at: string }
@@ -34,7 +36,7 @@ function assertActor(batch: BatchPlan, actor: string) {
 function verifyStart(batch: BatchPlan, input: ProductionScheduleInput, actor: string) {
   if (input.revision !== 0) {
     if (input.startQuantity !== undefined || input.shortageReason !== undefined) {
-      throw new BatchError('Only the ready time can change after production starts.', 409)
+      throw new BatchError('Only the production stage and ready time can change after production starts.', 409)
     }
     return
   }
@@ -51,12 +53,15 @@ function verifyStart(batch: BatchPlan, input: ProductionScheduleInput, actor: st
 function scheduleChange(batch: BatchPlan, input: ProductionScheduleInput, now: Date) {
   const prior = batch.production
   const expectedReadyAt = new Date(input.expectedReadyAt).toISOString()
-  if (prior?.expectedReadyAt === expectedReadyAt) return
+  const stage = input.stage ?? prior?.stage
+  if (prior?.expectedReadyAt === expectedReadyAt && prior.stage === stage) return
   if (batch.output) throw new BatchError('Output has already been recorded.', 409)
-  if ((prior?.revision ?? 0) !== input.revision) throw new BatchError('The ready time changed. Reopen the batch and review it.', 409)
-  if (Date.parse(expectedReadyAt) <= now.getTime()) throw new BatchError('Choose an expected ready time in the future.', 400)
+  if ((prior?.revision ?? 0) !== input.revision) throw new BatchError('Production changed. Reopen the batch and review it.', 409)
+  if (prior?.expectedReadyAt !== expectedReadyAt && Date.parse(expectedReadyAt) <= now.getTime()) {
+    throw new BatchError('Choose an expected ready time in the future.', 400)
+  }
   const updatedAt = now.toISOString()
-  return { ...(prior ?? input), expectedReadyAt, revision: input.revision + 1, startedAt: prior?.startedAt ?? updatedAt, updatedAt }
+  return { ...(prior ?? input), ...(stage && { stage }), expectedReadyAt, revision: input.revision + 1, startedAt: prior?.startedAt ?? updatedAt, updatedAt }
 }
 
 export function schedule(request: ProductionScheduleInput, { actor, clock }: Context): ProductionChange {
@@ -76,27 +81,41 @@ export function schedule(request: ProductionScheduleInput, { actor, clock }: Con
 
 function verifyOutput(batch: BatchPlan, input: BatchOutputInput, actor: string) {
   if (batch.production && input.shortageReason) throw new BatchError('Materials belong to the original production start.', 409)
-  if (!batch.output) return
+  const { output } = batch
+  const { review } = input
+  if (review && review.revision !== (batch.production?.revision ?? 0)) {
+    throw new BatchError('Production changed. Reopen the batch before recording output.', 409)
+  }
+  if (!output) return
   if (!batch.production) assertActor(batch, actor)
-  if (batch.output.quantity !== input.quantity || !sameReview(batch.output, input)) {
+  const manufactured = review?.manufactured ?? output.manufactured
+  const expiry = review?.expiry ?? expiryDate(manufactured, batch.days)
+  if (output.quantity !== input.quantity || !sameReview(output, input) || output.manufactured !== manufactured ||
+    output.expiry !== expiry || (output.completedBy && output.completedBy !== actor)) {
     throw new BatchError('Output has already been recorded.', 409)
   }
 }
 
-export function complete(request: BatchOutputInput, { actor, clock }: Context, day: () => string): ProductionChange {
+export function complete(request: BatchOutputInput, { actor, clock }: Context): ProductionChange {
   return async (tx, batch) => {
     const parsed = batchOutputSchema.safeParse(request)
-    if (!parsed.success) throw new BatchError('Check the actual quantity and shortage reason.', 400)
-    const { quantity, shortageReason, inventoryRevision } = parsed.data
+    if (!parsed.success) throw new BatchError('Check the actual quantity, expiry and shortage reason.', 400)
+    const { quantity, review, shortageReason, inventoryRevision } = parsed.data
     verifyOutput(batch, parsed.data, actor)
     if (batch.output) return
-    const manufactured = day()
+    const now = clock()
+    const manufactured = tradingWindow(now, '00:00').day
+    if (review && review.manufactured !== manufactured) {
+      throw new BatchError('The production date changed. Refresh Batches and review the expiry again.', 409)
+    }
     const output = {
-      quantity, manufactured, expiry: expiryDate(manufactured, batch.days),
+      quantity, manufactured, expiry: review?.expiry ?? expiryDate(manufactured, batch.days),
+      completedAt: now.toISOString(), completedBy: actor,
       ...(shortageReason && { shortageReason, inventoryRevision }),
     }
-    if (batch.production) return { output }
-    const use = { quantity, actor, at: clock().toISOString() }
-    return { output, ...await deduct(tx, batch, use, parsed.data) }
+    const finished = { output, labelJob: labelJob(batch.number, output.completedAt) }
+    if (batch.production) return finished
+    const use = { quantity, actor, at: output.completedAt }
+    return { ...finished, ...await deduct(tx, batch, use, parsed.data) }
   }
 }

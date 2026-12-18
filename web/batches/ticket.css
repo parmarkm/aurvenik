@@ -22,6 +22,14 @@
     display: grid; gap: 10px; min-width: 0;
   }
   .ticket-work { gap: 18px; }
+  .output-expiry { display: grid; gap: 8px; min-width: 0; }
+  .output-expiry legend { padding-bottom: 6px; font-size: 14px; }
+  .output-expiry > div { display: grid; gap: 10px; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); }
+  .output-expiry p { color: var(--subtle); }
+  .output-expiry [role=alert] { color: var(--warning-ink); }
+  .batch-original summary { margin-bottom: 12px; }
+  .batch-original { border-top: 1px solid var(--line); padding-top: 12px; }
+  .plan-slip section h3 { font-size: 21px; margin: 10px 0 4px; }
   .ticket-work form, .ticket-work label { min-width: 0; font-size: 14px; font-weight: 560; }
   .ticket-work :is(input, select, textarea) { min-width: 0; max-width: 100%; font-size: 16px; font-weight: 450; }
   .ticket-work :is(select, textarea) { padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); }
@@ -35,16 +43,18 @@
   .batch-sections { display: flex; border-radius: 12px; padding: 4px; background: var(--paper); }
   .batch-sections button { flex: 1; font-size: 14px; font-weight: 620; padding: 10px 4px; border-radius: 9px; }
   .batch-sections [aria-pressed=true] { background: var(--green); color: white; }
-  .plan-slip { border-top: 1px solid var(--line); padding-top: 18px; }
+  .ticket-work + .plan-slip { border-top: 1px solid var(--line); padding-top: 18px; }
+  .ticket-actions p { flex: 1 0 180px; font-size: 14px; }
+  .label-delivery { color: var(--subtle); }
   .ticket-actions button { min-height: 40px; padding-block: 8px; }
 }
 @media screen and (min-width: 785px) {
-  .modal:has(> .plan-slip) {
+  .modal:has(> .ticket-work + .plan-slip) {
     display: grid; width: min(860px,94vw); align-items: start;
     grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 26px;
   }
   .modal:has(> .plan-slip) .modal-head, .ticket-actions { grid-column: 1 / -1; }
   .ticket-actions { justify-content: flex-end; }
   .ticket-actions .primary { flex: 0 1 130px; }
-  .plan-slip { padding: 0 0 0 26px; border: 0; border-left: 1px solid var(--line); }
+  .ticket-work + .plan-slip { padding: 0 0 0 26px; border: 0; border-left: 1px solid var(--line); }
 }

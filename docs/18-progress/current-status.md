@@ -1,3 +1,9 @@
+# v0.1.48 · Production and finished batch labels
+
+**18 December 2026 · Operational foundation, milestone 3 of 5.** From [Batches](../10-modules/12-batches/production-lifecycle.md), the chef can report a stage, update the ready time and review the actual output and expiry. A saved plan creates no sellable stock. The confirmed dates control availability at both locations.
+
+**Trial** — Manual entry and local prompts lead to the same review. A stage change does not deduct ingredients again. A stale date is rejected. A print retry reuses the label job, while an intentional reprint records another request. Check the printer before reprinting. The browser cannot prove that a physical label came out.
+
 # v0.1.47 · Activity log
 
 **18 December 2026 · Operational foundation, milestone 2 of 5.** Sign in as admin and open [Activity log](../10-modules/33-reports/activity-log.md) from Workspaces. Search for a batch, receipt or operator, or ask “Show activity for batch 1”. A cashier or chef cannot read this history. Activity begins on upgrade. No historical staff names are inferred.

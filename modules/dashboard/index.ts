@@ -7,6 +7,7 @@ export type DashboardBatch = {
   name: string
   planned: number
   readyAt?: string
+  stage?: string
   expiry: string
   produced: number
   purchase?: PurchasedStock

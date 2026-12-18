@@ -4,6 +4,7 @@ export type StaffIdentity = { username: string; role: StaffRole }
 export type StaffSession = { required: boolean; user?: StaffIdentity }
 
 export const staffPermissions = {
+  label: staffRoles,
   production: ['admin', 'chef'],
   dispatch: ['admin', 'chef', 'dispatch-helper'],
   receive: ['admin', 'cashier', 'receiving-helper'],

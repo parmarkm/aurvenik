@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { BatchPlan } from '../../shared/batches'
-import { productionScheduleSchema } from '../../shared/productionSchedule'
+import { productionScheduleSchema, stages, type ProductionStage } from '../../shared/productionSchedule'
 import { ApiError, saveProductionSchedule } from '../api'
 import { businessDate, time } from '../format'
 import { MaterialCheck } from './MaterialCheck'
@@ -12,14 +12,17 @@ function istInput(value?: string) {
 }
 
 type Props = {
-  plan: BatchPlan; suggested?: string; startQuantity?: number; editable: boolean; busy: boolean; lock: (value: boolean) => void; saved: (plan: BatchPlan) => void
+  plan: BatchPlan; stage?: ProductionStage; suggested?: string; startQuantity?: number; editable: boolean; busy: boolean; lock: (value: boolean) => void; saved: (plan: BatchPlan) => void
 }
 
-function useSchedule({ plan, suggested, startQuantity }: Props) {
+function useSchedule({ plan, suggested, stage: proposed, startQuantity }: Props) {
   const [ready, setReady] = useState(() => istInput(suggested ?? plan.production?.expectedReadyAt))
+  const [stage, setStage] = useState<string>(proposed ?? plan.production?.stage ?? stages[0])
+  const stageChanged = stage !== (plan.production?.stage ?? stages[0])
   const [units, setUnits] = useState(String(startQuantity ?? plan.quantity))
   const check = useMaterialCheck(plan, Number(units))
   const parsed = productionScheduleSchema.safeParse({
+    ...(stageChanged && { stage }),
     expectedReadyAt: ready + '+05:30', revision: plan.production?.revision ?? 0,
     ...(plan.production || Number(units) === plan.quantity ? {} : { startQuantity: Number(units) }),
     ...check.input,
@@ -29,7 +32,7 @@ function useSchedule({ plan, suggested, startQuantity }: Props) {
     check.change('')
     setUnits(value)
   }
-  return { ready, setReady, units, change, check, input }
+  return { stage, stageChanged, setStage, ready, setReady, units, change, check, input }
 }
 
 function useScheduleSave(props: Props) {
@@ -53,7 +56,7 @@ function useScheduleSave(props: Props) {
 
 function ScheduleForm(props: Props) {
   const { plan } = props
-  const { ready, setReady, units, change, check, input, busy, error, confirm } = useScheduleSave(props)
+  const { ready, setReady, units, change, check, input, busy, error, confirm, stage, stageChanged, setStage } = useScheduleSave(props)
   const remaining = plan.quantity - Number(units)
   return <form className="batch-details" onSubmit={confirm}>
     {!plan.production && <label>Units to start
@@ -61,11 +64,16 @@ function ScheduleForm(props: Props) {
         onChange={event => change(event.target.value)}/>
     </label>}
     {remaining > 0 && remaining < plan.quantity && <p>Plan the remaining {remaining} units separately.</p>}
+    <label>Production stage
+      <select disabled={busy} value={stage} onChange={event => setStage(event.target.value)}>
+        {stages.map(value => <option key={value}>{value}</option>)}
+      </select>
+    </label>
     <label>Expected ready time (IST)
       <input required type="datetime-local" value={ready} disabled={busy} onChange={event => setReady(event.target.value)} />
     </label>
     <MaterialCheck check={check} busy={busy}/>
-    <button className="secondary" disabled={!input || busy}>{plan.production ? 'Update ready time' : 'Start production'}</button>
+    <button className="secondary" disabled={!input || busy}>{!plan.production ? 'Start production' : stageChanged ? 'Update production' : 'Update ready time'}</button>
     {error && <p role="alert">{error}</p>}
   </form>
 }
@@ -74,7 +82,7 @@ export function ProductionStatus(props: Props) {
   const { plan, editable } = props
   const ready = plan.production?.expectedReadyAt
   return <section aria-label="Production status">
-    <p>{plan.output ? 'Completed' : plan.production ? 'In progress' : 'Planned'}
+    <p>{plan.output ? 'Completed' : plan.production ? plan.production.stage ?? 'In progress' : 'Planned'}
       {!plan.output && ready && <> · Expected {businessDate(ready)}, {time(ready)}</>}
     </p>
     {plan.production && <p className="batch-note">

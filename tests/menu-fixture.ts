@@ -11,7 +11,7 @@ export function sampleMenu() {
 export function counterFixture() {
   return {
     menu: sampleMenu(),
-    batches: { schedule: vi.fn(), dispatch: vi.fn(), receive: vi.fn(), complete: vi.fn(), day: vi.fn(), read: vi.fn(), save: vi.fn() },
+    batches: { label: vi.fn(), schedule: vi.fn(), dispatch: vi.fn(), receive: vi.fn(), complete: vi.fn(), day: vi.fn(), read: vi.fn(), save: vi.fn() },
     recipes: { list: vi.fn(), save: vi.fn() },
     holds: { ticket: vi.fn(), claim: vi.fn(), release: vi.fn(), list: vi.fn(), hold: vi.fn(), discard: vi.fn() },
   }

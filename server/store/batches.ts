@@ -1,11 +1,13 @@
 import { write } from './activity/context'
+import type { LabelRequest } from '../../shared/batchLabel'
+import { requestLabel } from './batchLabel'
 import type { ProductionScheduleInput } from '../../shared/productionSchedule'
 import { createHash } from 'node:crypto'
 import { desc, eq } from 'drizzle-orm'
 import { plans } from './batchRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
-  availableBakery, BatchError, batchInputSchema, expiryDate, batchLocations, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
+  availableBakery, BatchError, batchInputSchema, expiryDate, batchLocations, type BatchOutputInput, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
 import { batchBalances, includeShortages, shortageTotals } from './shortageRows'
 import { linkDispatch } from '../../shared/replenishment'
@@ -146,12 +148,16 @@ async function move(
 export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Date) {
   return {
     day,
+    label: (number: number, input: LabelRequest, actor: string) =>
+      recordProduction(db, number, requestLabel(input, actor, clock)),
     schedule: (number: number, input: ProductionScheduleInput, actor = 'local-demo') =>
       recordProduction(db, number, schedule(input, { actor, clock })),
     receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
     dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
-    complete: (number: number, quantity: number, actor = 'local-demo', shortageReason?: string, inventoryRevision?: string) =>
-      recordProduction(db, number, complete({ quantity, shortageReason, inventoryRevision }, { actor, clock }, day)),
+    complete: (number: number, output: number | BatchOutputInput, actor = 'local-demo', shortageReason?: string, inventoryRevision?: string) => {
+      const input = typeof output === 'number' ? { quantity: output, shortageReason, inventoryRevision } : output
+      return recordProduction(db, number, complete(input, { actor, clock }))
+    },
     read: () => read(db, day),
     save: (input: BatchInput) => save(db, input, day),
   }

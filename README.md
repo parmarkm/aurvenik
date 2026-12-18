@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.47 counter demo
+# Aurvenik · v0.1.48 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -34,6 +34,7 @@ The local demo, cashier and admin open on **Point of sale**. On a phone the shor
 | Create the first admin, add staff and manage roles | **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Receive supplies, count stock or review material disposal | **Workspaces → Materials** |
+| Update the production stage, enter expiry or preview a [finished batch label](docs/10-modules/12-batches/production-lifecycle.md) | **Workspaces → Batches** → open a plan and check actual output before printing |
 | Plan production, dispatch, receive or report damage | **Workspaces → Batches** → open a saved plan |
 | Account for goods that expired on the way | **Batches → open the batch → Transfers → Expired in transit** |
 | Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |

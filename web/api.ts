@@ -1,5 +1,6 @@
 import type { RecoverableCart, RecoverCart, ReleaseCart } from '../shared/carts'
 import type { ActivityPage, ActivityQuery } from '../shared/activity'
+import type { BatchLabelJob, LabelRequest } from '../shared/batchLabel'
 import type { PurchaseInput } from '../shared/purchases'
 import type { InventoryInput, InventoryReview, InventoryView } from '../shared/inventory'
 import type { DashboardData } from '../shared/dashboard'
@@ -105,6 +106,8 @@ export const reviewHold = (prompt: string) => request<HoldAction>(
   '/api/assistant/hold', { prompt }, 'POST', inferenceTimeout,
 )
 
+export const requestBatchLabel = (number: number, input: LabelRequest) =>
+  request<BatchLabelJob>('/api/batches/' + number + '/label', input, 'PUT')
 export const getBatches = () => request<BatchBook>('/api/batches')
 export const reportWaste = (number: number, location: WasteLocation, input: WasteInput) =>
   request<WasteRecord>('/api/batches/' + number + '/waste/' + location, input, 'PUT')

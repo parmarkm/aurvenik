@@ -8,6 +8,8 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 
 | Screen or control | Example prompt | What still needs a person |
 | --- | --- | --- |
+| Production stage and output | Set batch #1 stage to proofing · Record 8 units completed for batch #1, expiry +3 days | Check the ready time, quantity and actual dates. Confirm each change. |
+| Finished batch label | Print batch label #1 | Check the batch and choose Print. Verify paper before requesting a reprint. |
 | Activity log | Show activity for batch 1 · Show activity for receipt 1 · Show activity by barista | Signed-in admin only. Follow related records to check the timeline. This read never edits a record. |
 | Point of sale → Add a product | Add barcode P000001 | Check the proposed batch and quantity, then apply |
 | Current order → Clear | Clear current order | Confirm discarding the cart or cancel |

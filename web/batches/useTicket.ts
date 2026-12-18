@@ -1,7 +1,23 @@
 import { useState } from 'react'
-import type { BatchBook } from '../../shared/batches'
+import type { BatchBook, BatchPlan } from '../../shared/batches'
 import type { TicketTarget } from './Ticket'
 import { transferIssue } from './transferReview'
+
+function ticketIssue(plan: BatchPlan, today: string, next: TicketTarget) {
+  if (next.label && (!plan.output || plan.purchase)) return 'A batch label requires confirmed bakery output.'
+  if (next.stage && !plan.production) return 'Start production with a ready time before updating the stage.'
+  const issue = transferIssue(plan, today, next)
+  if (issue) return issue
+  if (plan.purchase && (next.readyAt || next.quantity || next.dispatching || next.receiving || next.replenish || next.location === 'bakery')) {
+    return 'This supplier lot went directly to the outlet. Open the batch to check its receipt or report outlet waste.'
+  }
+  if (!plan.output && (next.dispatching || next.receiving || next.replenish || next.waste)) {
+    return 'The chef must confirm actual output before stock can move or be reported as waste.'
+  }
+  if (plan.output && (next.quantity || next.readyAt || next.stage)) return 'The chef already confirmed output for this batch.'
+  if (next.startQuantity && plan.production) return 'This batch has already started. Only its stage and ready time can change.'
+  if (next.startQuantity && next.startQuantity > plan.quantity) return 'Start no more than the planned quantity.'
+}
 
 export function useTicket({ book, refresh: reload }: { book?: BatchBook; refresh: () => void }) {
   const [target, view] = useState<TicketTarget>()
@@ -9,17 +25,8 @@ export function useTicket({ book, refresh: reload }: { book?: BatchBook; refresh
   function lookup(next: TicketTarget) {
     const plan = book?.plans.find(item => item.number === next.number)
     if (!book || !plan) return 'No plan with this number. Check the saved plans and refresh.'
-    const issue = transferIssue(plan, book.today, next)
+    const issue = ticketIssue(plan, book.today, next)
     if (issue) return issue
-    if (plan.purchase && (next.readyAt || next.quantity || next.dispatching || next.receiving || next.replenish || next.location === 'bakery')) {
-      return 'This supplier lot went directly to the outlet. Open the batch to check its receipt or report outlet waste.'
-    }
-    if (!plan.output && (next.dispatching || next.receiving || next.replenish || next.waste)) {
-      return 'The chef must confirm actual output before stock can move or be reported as waste.'
-    }
-    if (plan.output && (next.quantity || next.readyAt)) return 'The chef already confirmed output for this batch.'
-    if (next.startQuantity && plan.production) return 'This batch has already started. Only its ready time can change.'
-    if (next.startQuantity && next.startQuantity > plan.quantity) return 'Start no more than the planned quantity.'
     view(next)
   }
   function refresh() {

@@ -1,3 +1,4 @@
+import type { BatchLabelJob } from './batchLabel'
 import { pairedShortage, shortageFields, type ProductionSchedule } from './productionSchedule'
 import { unavailableShortage, type ShortageTotals } from './shortages'
 import { blockedWaste, type WasteRecord } from './waste'
@@ -25,9 +26,16 @@ export type BatchInput = z.infer<typeof batchInputSchema>
 const unitCountSchema = z.strictObject({
   quantity: z.int().min(1).max(999),
 })
-export const batchOutputSchema = unitCountSchema.extend(shortageFields).refine(pairedShortage)
+export const outputReviewSchema = z.strictObject({
+  manufactured: z.iso.date(), expiry: z.iso.date(), revision: z.int().min(0),
+}).refine(({ manufactured, expiry }) => expiry >= manufactured && expiry <= expiryDate(manufactured, 365))
+export const batchOutputSchema = unitCountSchema.extend({
+  ...shortageFields, review: outputReviewSchema.optional(),
+}).refine(pairedShortage)
 export type BatchOutputInput = z.infer<typeof batchOutputSchema>
-export type BatchOutput = BatchOutputInput & { manufactured: string; expiry: string }
+export type BatchOutput = Omit<BatchOutputInput, 'review'> & {
+  manufactured: string; expiry: string; completedAt?: string; completedBy?: string
+}
 
 export const outletReceiptSchema = unitCountSchema.extend({ operationId: z.uuid() })
 export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
@@ -86,6 +94,7 @@ export type BatchPlan = BatchInput & {
   dispatches?: BatchDispatch[]
   receipts?: OutletReceipt[]
   production?: ProductionSchedule
+  labelJob?: BatchLabelJob
   output?: BatchOutput
 }
 export type BatchBook = { today: string; plans: BatchPlan[] }

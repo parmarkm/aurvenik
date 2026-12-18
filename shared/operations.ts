@@ -12,6 +12,7 @@ import { menuStockPrompt } from './menuStockPrompt'
 import { purchasePrompt } from './purchasePrompt'
 import { packagingPrompt } from './packaging'
 import { productionSchedulePrompt } from './productionSchedule'
+import { mentionsProductionReview, productionPrompt } from './productionPrompt'
 import { requestedRecipeYield } from './recipeYield'
 import { settingsPrompt, sensitiveSettingsPrompt } from './settingsPrompt'
 import { staffPrompt, privatePrompt } from './staffPrompt'
@@ -45,6 +46,8 @@ const production = [
   register('transfer', batchAction, ({ action }) => route('batch', 'review', movement[action])),
   stockOperation,
   register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
+  register('production', productionPrompt, ({ action }) =>
+    action === 'label' ? route('batch', 'manual') : route('batch', 'review', 'production')),
   register('receipt', materialReceiptPrompt, () => route('materials', 'review')),
   register('inventory', inventoryPrompt, ({ action }) => {
     const decision = action === 'approve' || action === 'reject'
@@ -73,7 +76,7 @@ export function localOperation(text: string) {
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+  return mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)

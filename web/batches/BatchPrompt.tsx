@@ -5,6 +5,7 @@ import { expiredTransferExamples, mentionsExpiredTransfer, stockPrompt } from '.
 import { stockTarget } from './stockTarget'
 import { batchAction, type BatchAction } from '../../shared/batchAction'
 import { usePermission } from '../StaffGate'
+import { mentionsProductionReview, productionPrompt } from '../../shared/productionPrompt'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { requestedPlan } from '../../shared/planCode'
@@ -71,6 +72,18 @@ function lookupStock(text: string, props: Props, access: Access, warn: (message:
   return true
 }
 
+function lookupProduction(text: string, props: Props, warn: (message: string) => void) {
+  const request = productionPrompt(text)
+  if (!request) return false
+  if (request.action !== 'label' && !props.open) warn('Only production staff can record a stage or actual output.')
+  else {
+    const target = request.action === 'label' ? { number: request.number, label: true } : request
+    const error = props.lookup(target)
+    if (error) warn(error)
+  }
+  return true
+}
+
 function lookupPlan(text: string, props: Props, access: Access, warn: (message: string) => void) {
   const schedule = productionSchedulePrompt(text)
   const requested = batchAction(text)
@@ -111,7 +124,9 @@ function useSuggestion(props: Props) {
     const id = ++current.current
     warn('')
     if (lookupPurchase(instructions, props.purchase, access, warn)) return
+    if (lookupProduction(instructions, props, warn)) return
     if (lookupStock(instructions, props, access, warn) || lookupPlan(instructions, props, access, warn)) return
+    if (mentionsProductionReview(instructions)) return warn('Use one batch and a valid stage, expiry or label request.')
     if (!props.open) return warn('Open an existing batch by number to review receiving.')
     wait(true)
     try {
