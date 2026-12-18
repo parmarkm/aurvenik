@@ -36,14 +36,19 @@ function counterExamples(day: (offset: number) => string) {
   }
 }
 
+const transferExamples = [
+  'Receive purchase', 'Receive 6 of item Lime Soda', 'Receive 6 of barcode 00123456',
+  'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
+  'Show dispatches for batch 1', 'Dispatch pieces 1, 2, 3 from batch 1', 'Print piece labels for dispatch 1 of batch 1',
+  'Receive pieces 1, 3 from dispatch 1 of batch 1', 'Receive 2 units from dispatch 2 of batch 1',
+  'Receive expired piece 2 from dispatch 1 of batch 1', 'Return expired piece 2 from dispatch 1 of batch 1',
+  expiredTransferExamples.outlet, expiredTransferExamples.bakery,
+  'Cancel remaining request #1 for batch 1',
+]
+
 function shiftExamples(day: (offset: number) => string) {
   return {
-    Transfers: [
-      'Receive purchase', 'Receive 6 of item Lime Soda', 'Receive 6 of barcode 00123456',
-      'Dispatch 7 units from batch 1', 'Receive 7 units from batch 1', 'Request 2 units from bakery batch 1',
-      expiredTransferExamples.outlet, expiredTransferExamples.bakery,
-      'Cancel remaining request #1 for batch 1',
-    ],
+    Transfers: transferExamples,
     Waste: [
       'Report 1 unit as bakery waste from batch 1', 'Report 1 unit as outlet waste from batch 1',
       'Show pending waste', 'Approve waste report #1 for batch 1', 'Reject waste report #1 for batch 1',

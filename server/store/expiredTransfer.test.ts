@@ -25,7 +25,7 @@ async function setup() {
   await batches.dispatch(number, first)
   await batches.dispatch(number, second)
   now = lastSecond
-  const received = move(2)
+  const received = { ...move(2), dispatchId: first.operationId }
   await batches.receive(number, received)
   const read = async () => (await batches.read()).plans[0]
   return { batches, waste, first, second, received, number, read, expire() { now = afterExpiry } }

@@ -1,3 +1,6 @@
+import { TransferFields } from './TransferFields'
+import { useMovementDraft } from './movementDraft'
+import type { DispatchBalance } from '../../shared/transfer'
 import { useRef, useState } from 'react'
 import { wasteInputSchema, wasteLocation, type WasteInput, type WasteLocation } from '../../shared/waste'
 import { ApiError, reportWaste } from '../api'
@@ -52,29 +55,30 @@ function useReport(number: number, saved: () => void, expired: boolean) {
 }
 
 type Props = {
+  rows?: DispatchBalance[]; ordinal?: number; pieces?: number[]
   number: number; initial?: number; initialLocation?: WasteLocation
   locations: WasteLocation[]; saved: () => void; expiredLimit?: number
 }
 
-function useWasteReport({ number, locations, saved, initial, initialLocation, expiredLimit }: Props) {
+function useWasteReport(props: Props) {
+  const { number, locations, saved, initial, initialLocation, expiredLimit, rows, ordinal, pieces } = props
   const expired = expiredLimit !== undefined
   const { pending, busy, error, send } = useReport(number, saved, expired)
   const [location, setLocation] = useState(initialLocation ?? locations[0])
-  const [quantity, setQuantity] = useState(initial === undefined ? '' : String(initial))
+  const count = useMovementDraft({ number, initial, rows, ordinal, pieces, limit: expiredLimit ?? 999 })
   const [reason, setReason] = useState(expired ? 'Expired in transit' : '')
   const [photo, setPhoto] = useState('')
   const disabled = busy || !!pending
-  const valid = Number.isInteger(+quantity) && +quantity >= 1 && +quantity <= (expiredLimit ?? 999)
-  const ready = !!photo && !!reason.trim() && valid && locations.includes(location)
+  const ready = !!photo && !!reason.trim() && count.valid && locations.includes(location)
   async function submit() {
     if (!pending && !ready) return
     const data = pending ?? { location, input: {
-      operationId: newId(), quantity: +quantity, reason, photo: photo.split(',')[1],
+      operationId: newId(), ...count.input, reason, photo: photo.split(',')[1],
       ...(expired && { expiredTransfer: true as const }),
     } }
-    if (await send(data)) { setQuantity(''); setReason(''); setPhoto('') }
+    if (await send(data)) { count.reset(); setReason(''); setPhoto('') }
   }
-  return { pending, busy, error, disabled, ready, submit, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto }
+  return { pending, busy, error, disabled, ready, submit, location, setLocation, count, reason, setReason, photo, setPhoto }
 }
 
 function destination(location: WasteLocation, expired: boolean) {
@@ -83,7 +87,7 @@ function destination(location: WasteLocation, expired: boolean) {
 }
 
 function WasteFields({ props, state }: { props: Props; state: ReturnType<typeof useWasteReport> }) {
-  const { pending, disabled, location, setLocation, quantity, setQuantity, reason, setReason, photo, setPhoto } = state
+  const { pending, disabled, location, setLocation, count, reason, setReason, photo, setPhoto } = state
   const expired = props.expiredLimit !== undefined
   return <>
     <label>{expired ? 'Transfer destination' : 'Waste location'}
@@ -92,10 +96,11 @@ function WasteFields({ props, state }: { props: Props; state: ReturnType<typeof 
         {props.locations.map(value => <option key={value} value={value}>{destination(value, expired)}</option>)}
       </select>
     </label>
-    <label>{expired ? 'Expired quantity' : 'Waste quantity'}
-      <input type="number" min="1" max={pending?.input.quantity ?? props.expiredLimit ?? 999}
-        value={pending?.input.quantity ?? quantity} disabled={disabled} onChange={event => setQuantity(event.target.value)}/>
-    </label>
+    {expired ? <TransferFields state={count} pending={pending?.input} disabled={disabled} label="Expired quantity"/>
+      : <label>Waste quantity
+        <input type="number" min="1" max={999} value={pending?.input.quantity ?? count.units}
+          disabled={disabled} onChange={event => count.set(event.target.value)}/>
+      </label>}
     <label>Reason<textarea aria-label="Reason" className="workspace-control" value={pending?.input.reason ?? reason} maxLength={240}
       disabled={disabled} onChange={event => setReason(event.target.value)}/></label>
     <WastePhoto photo={pending ? 'data:image/png;base64,' + pending.input.photo : photo} disabled={disabled} set={setPhoto}/>
@@ -115,7 +120,7 @@ export function WasteForm(props: Props) {
   return <form className="batch-details" onSubmit={event => { event.preventDefault(); void submit() }}>
     {expired && pending && <p className="workspace-error">Transfer unconfirmed. Retry the saved report to check it without moving the units twice.</p>}
     <WasteFields props={props} state={state}/>
-    {expired && ready && !pending && <p className="batch-note">Hold {state.quantity} at the {state.location} and send the photo for waste review.</p>}
+    {expired && ready && !pending && <p className="batch-note">Hold {state.count.input.quantity} at the {state.location} and send the photo for waste review.</p>}
     <button className={expired ? 'primary' : 'secondary'} disabled={busy || (!pending && !ready)}>
       {busy ? 'Saving…' : actionLabel(expired, !!pending)}
     </button>

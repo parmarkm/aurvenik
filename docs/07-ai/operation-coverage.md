@@ -8,6 +8,8 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 
 | Screen or control | Example prompt | What still needs a person |
 | --- | --- | --- |
+| Dispatch by piece | Dispatch pieces 1, 2, 3 from batch 1 · Print piece labels for dispatch 1 of batch 1 | Check outgoing pieces, confirm dispatch, then review labels before printing. |
+| Match arrivals | Receive pieces 1, 3 from dispatch 1 of batch 1 · Receive 4 units from dispatch 2 of batch 1 · Show dispatches for batch 1 | Confirm each delivery against its original dispatch. For expired arrivals, document the destination and attach evidence for admin review. |
 | Production stage and output | Set batch #1 stage to proofing · Record 8 units completed for batch #1, expiry +3 days | Check the ready time, quantity and actual dates. Confirm each change. |
 | Finished batch label | Print batch label #1 | Check the batch and choose Print. Verify paper before requesting a reprint. |
 | Activity log | Show activity for batch 1 · Show activity for receipt 1 · Show activity by barista | Signed-in admin only. Follow related records to check the timeline. This read never edits a record. |

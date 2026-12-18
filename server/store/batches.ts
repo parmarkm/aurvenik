@@ -7,10 +7,10 @@ import { desc, eq } from 'drizzle-orm'
 import { plans } from './batchRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
-  availableBakery, BatchError, batchInputSchema, expiryDate, batchLocations, type BatchOutputInput, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
+  BatchError, batchInputSchema, expiryDate, type BatchOutputInput, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
 } from '../../shared/batches'
-import { batchBalances, includeShortages, shortageTotals } from './shortageRows'
-import { linkDispatch } from '../../shared/replenishment'
+import { batchBalances } from './shortageRows'
+import { moveStock } from './stockMovement'
 import type { MenuData } from '../../shared/products'
 import type { Recipe } from '../../shared/recipes'
 import { readMenu } from './products'
@@ -103,48 +103,6 @@ async function recordProduction(db: PgliteDatabase, number: number, change: Prod
   })
 }
 
-function withDispatch(snapshot: Snapshot, input: OutletReceiptInput, dispatchedAt: string): Snapshot {
-  const { updated, links } = linkDispatch(snapshot.replenishments ?? [], input.quantity)
-  return {
-    ...snapshot, replenishments: updated,
-    dispatches: [...(snapshot.dispatches ?? []), { ...input, dispatchedAt, requests: links }],
-  }
-}
-
-function checkMovement(snapshot: Snapshot, input: OutletReceiptInput, kind: 'dispatch' | 'receive', day: string) {
-  if (snapshot.output && snapshot.output.expiry < day) throw new BatchError('This batch has expired.', 409)
-  const remaining = kind === 'dispatch' ? availableBakery(snapshot) : batchLocations(snapshot).transit
-  if (input.quantity > remaining) {
-    throw new BatchError(kind === 'dispatch' ? 'The bakery has fewer units left.' : 'Receive only units dispatched from the bakery.', 409)
-  }
-}
-
-async function move(
-  db: PgliteDatabase, number: number, input: OutletReceiptInput, day: BusinessDay, clock: () => Date, kind: 'dispatch' | 'receive',
-) {
-  return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
-    if (!row?.snapshot.output) throw new BatchError('Record actual production before receiving stock.', 409)
-    if (row.snapshot.purchase) throw new BatchError('Purchased stock is already at the outlet.', 409)
-    const snapshot = row.snapshot
-    const balances = (await shortageTotals(tx, number)).get(number)
-    const history = kind === 'dispatch' ? snapshot.dispatches : snapshot.receipts
-    const prior = history?.find(item => item.operationId === input.operationId)
-    if (prior) {
-      if (prior.quantity !== input.quantity) throw new BatchError('This movement ID was already used.', 409)
-      return includeShortages(plan(row), balances)
-    }
-    checkMovement(includeShortages(snapshot, balances), input, kind, day())
-    const at = clock().toISOString()
-    const updated: Snapshot = kind === 'dispatch'
-      ? withDispatch(snapshot, input, at)
-      : { ...snapshot, receipts: [...(snapshot.receipts ?? []), { ...input, receivedAt: at, fromDispatch: true }] }
-    const [saved] = await tx.update(plans).set({ snapshot: updated })
-      .where(eq(plans.number, number)).returning()
-    return includeShortages(plan(saved), balances)
-  })
-}
-
 export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Date) {
   return {
     day,
@@ -152,8 +110,10 @@ export function batchStore(db: PgliteDatabase, day: BusinessDay, clock: () => Da
       recordProduction(db, number, requestLabel(input, actor, clock)),
     schedule: (number: number, input: ProductionScheduleInput, actor = 'local-demo') =>
       recordProduction(db, number, schedule(input, { actor, clock })),
-    receive: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'receive'),
-    dispatch: (number: number, input: OutletReceiptInput) => move(db, number, input, day, clock, 'dispatch'),
+    receive: (number: number, input: OutletReceiptInput, actor = 'local-demo') =>
+      moveStock(db, number, { input, actor, kind: 'receive' }, { day, clock }),
+    dispatch: (number: number, input: OutletReceiptInput, actor = 'local-demo') =>
+      moveStock(db, number, { input, actor, kind: 'dispatch' }, { day, clock }),
     complete: (number: number, output: number | BatchOutputInput, actor = 'local-demo', shortageReason?: string, inventoryRevision?: string) => {
       const input = typeof output === 'number' ? { quantity: output, shortageReason, inventoryRevision } : output
       return recordProduction(db, number, complete(input, { actor, clock }))

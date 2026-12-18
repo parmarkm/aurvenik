@@ -24,6 +24,7 @@ const sections = ['Transfers', 'Requests', 'Waste'] as const
 type Section = typeof sections[number]
 export type TicketTarget = {
   label?: boolean; stage?: ProductionStage; expiry?: string; days?: number
+  pieces?: number[]; ordinal?: number; labels?: number; history?: boolean
   number: number; section?: Section; readyAt?: string; startQuantity?: number
   quantity?: number; dispatching?: number; receiving?: number; replenish?: number; waste?: number; expiredTransfer?: number
   location?: WasteLocation; pendingOnly?: boolean; cancel?: string; review?: { id: string; action: 'approve' | 'reject' }

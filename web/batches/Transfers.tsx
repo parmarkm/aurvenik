@@ -1,3 +1,5 @@
+import { dispatchBalances } from '../../shared/transfer'
+import { DispatchHistory } from './DispatchHistory'
 import { batchLocations, type BatchPlan } from '../../shared/batches'
 import type { WasteLocation } from '../../shared/waste'
 import { usePermission } from '../StaffGate'
@@ -19,7 +21,8 @@ function ExpiredTransfers({ plan, target, saved, locations }: Props & { location
       Keep them off sale and set aside until an admin approves disposal.</p>
       : <p>No units left in transit. Report any waste at its current location under Waste.</p>}
     {locations.length > 0 && <WasteForm number={plan.number} locations={locations} initial={target.expiredTransfer}
-      initialLocation={target.location} expiredLimit={transit} saved={saved}/>}
+      initialLocation={target.location} expiredLimit={transit} rows={dispatchBalances(plan)}
+      ordinal={target.ordinal} pieces={target.pieces} saved={saved}/>}
   </section>
 }
 
@@ -34,8 +37,11 @@ export function Transfers(props: Props) {
   if (receive) locations.push('outlet')
   if (dispatch) locations.push('bakery')
   return <>
-    {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching} expired={expired} dispatch/>}
-    {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving} expired={expired}/>}
+    <DispatchHistory plan={plan} target={target} expired={expired}/>
+    {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching}
+      pieces={target.dispatching ? target.pieces : undefined} expired={expired} dispatch/>}
+    {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}
+      ordinal={target.ordinal} pieces={target.receiving ? target.pieces : undefined} expired={expired}/>}
     {unresolved && <p className="batch-note">Resolve the earlier stock movement before recording expired units.</p>}
     {expired && !unresolved && <ExpiredTransfers {...props} locations={locations}/>}
   </>

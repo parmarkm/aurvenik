@@ -2,6 +2,7 @@ import { cartStore, createCartActions } from './carts'
 import { staleCart } from './cartChecks'
 import { write } from './activity/context'
 import { activityStore, installActivity } from './activity'
+import { initializeMovements } from './movementLog'
 import { purchaseStore } from './purchases'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
@@ -151,6 +152,7 @@ async function initialize(db: PgliteDatabase) {
   await createHolds(db)
   await createRecipes(db)
   await db.execute(createBatches)
+  await initializeMovements(db)
   await db.execute(createStock)
   await db.execute(createCartActions)
   await initializeShortages(db)

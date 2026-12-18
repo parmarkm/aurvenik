@@ -1,10 +1,13 @@
 import { staffStorageKey } from '../staff-storage'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { dispatchBalances, unusedPieces } from '../../shared/transfer'
+import { useMovementDraft } from './movementDraft'
+import { TransferFields } from './TransferFields'
 import { availableBakery, outletReceiptSchema, batchLocations, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
 import { ApiError, dispatchBatch, receiveBatch } from '../api'
 import { newId } from '../operation'
 
-type Props = { plan: BatchPlan; saved: () => void; initial?: number; dispatch?: boolean; expired?: boolean }
+type Props = { ordinal?: number; pieces?: number[]; plan: BatchPlan; saved: () => void; initial?: number; dispatch?: boolean; expired?: boolean }
 
 function movementKey(number: number, dispatch?: boolean) {
   return staffStorageKey('aurvenik.' + (dispatch ? 'dispatch.v1.' : 'outlet-receipt.v1.') + number)
@@ -35,18 +38,20 @@ function useReceipt({ plan, saved, dispatch }: Props) {
   const [pending, keep] = useState(() => readPending(key))
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
-  async function submit(quantity: number) {
-    if (busy) return
+  const lock = useRef(false)
+  async function submit(values: Omit<OutletReceiptInput, 'operationId'>) {
+    if (lock.current) return
+    lock.current = true
     wait(true)
     warn('')
     try {
-      const input: OutletReceiptInput = pending ?? { quantity, operationId: newId() }
+      const input: OutletReceiptInput = pending ?? { ...values, operationId: newId() }
       keep(input)
       await saveMovement(key, dispatch ? dispatchBatch : receiveBatch, plan.number, input)
       saved()
     } catch (err) {
       warn(err instanceof ApiError ? err.message : 'Could not confirm stock movement. Retry the same entry.')
-    } finally { keep(readPending(key)); wait(false) }
+    } finally { keep(readPending(key)); wait(false); lock.current = false }
   }
   return { pending, busy, error, submit }
 }
@@ -59,28 +64,32 @@ function TransferError({ message, refresh }: { message: string; refresh?: () => 
   </>
 }
 
+function MovementPreview({ state }: { state: ReturnType<typeof useMovementDraft> }) {
+  const { input: { quantity }, limit, row } = state
+  return <p className="batch-note" aria-live="polite">{row
+    ? `Accept ${quantity} at the outlet · ${limit - quantity} still pending on dispatch #${row.ordinal}`
+    : `Send ${quantity} to the outlet · ${limit - quantity} left to dispatch from the bakery`}</p>
+}
+
 export function OutletReceiptForm(props: Props) {
-  const { plan, initial } = props
-  const [quantity, change] = useState(initial === undefined ? '' : String(initial))
+  const { plan, initial, dispatch, pieces, ordinal } = props
   const { pending, busy, error, submit } = useReceipt(props)
-  // A reply can be lost just before midnight. Resolve the original movement,
-  // but never start a new normal dispatch or receipt after expiry.
+  const limit = dispatch ? availableBakery(plan) : batchLocations(plan).transit
+  const state = useMovementDraft({ number: plan.number, initial, limit, pieces, ordinal,
+    ...(dispatch ? { available: unusedPieces(plan) } : { rows: dispatchBalances(plan) }) })
   if (props.expired && !pending) return <TransferError message={error} refresh={props.saved}/>
-  const remaining = props.dispatch ? availableBakery(plan) : batchLocations(plan).transit
-  const units = Number(quantity)
-  const valid = !props.expired && Number.isInteger(units) && units >= 1 && units <= remaining
+  const ready = !!pending || (state.valid && !props.expired)
   return <section className="batch-details">
-    <h3>{props.dispatch ? 'Bakery dispatch' : 'Outlet receiving'}</h3>
-    {!pending && remaining <= 0 && <p>{props.dispatch
+    <h3>{dispatch ? 'Bakery dispatch' : 'Outlet receiving'}</h3>
+    {!pending && limit <= 0 && <p>{dispatch
       ? 'No bakery units available to send.' : 'No units in transit. Receive stock after a bakery dispatch.'}</p>}
-    {(remaining > 0 || pending) && <form onSubmit={event => { event.preventDefault(); if (pending || valid) void submit(units) }}>
-      <label>{props.dispatch ? 'Units sent to outlet' : 'Units received at outlet'}
-        <input type="number" min="1" max={pending?.quantity ?? remaining} required
-          disabled={busy || !!pending} value={pending?.quantity ?? quantity} onChange={event => change(event.target.value)}/>
-      </label>
-      <button className="secondary" disabled={busy || (!pending && !valid)}>
-        {busy ? 'Saving…' : pending ? (props.dispatch ? 'Retry dispatch' : 'Retry receipt') :
-          (props.dispatch ? 'Confirm dispatch' : 'Confirm outlet receipt')}
+    {(limit > 0 || pending) && <form onSubmit={event => { event.preventDefault(); if (ready) void submit({ ...state.input, expectedRemaining: state.limit }) }}>
+      <TransferFields dispatch={dispatch} state={state} pending={pending} disabled={busy}
+        label={dispatch ? 'Units sent to outlet' : 'Units received at outlet'}/>
+      {!pending && ready && <MovementPreview state={state}/>}
+      <button className="secondary" disabled={busy || !ready}>
+        {busy ? 'Saving…' : pending ? (dispatch ? 'Retry dispatch' : 'Retry receipt') :
+          (dispatch ? 'Confirm dispatch' : 'Confirm outlet receipt')}
       </button>
     </form>}
     <TransferError message={error} refresh={!pending ? props.saved : undefined}/>

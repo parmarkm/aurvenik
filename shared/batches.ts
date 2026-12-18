@@ -1,4 +1,5 @@
 import type { BatchLabelJob } from './batchLabel'
+import { countedPieces, transferFields } from './transfer'
 import { pairedShortage, shortageFields, type ProductionSchedule } from './productionSchedule'
 import { unavailableShortage, type ShortageTotals } from './shortages'
 import { blockedWaste, type WasteRecord } from './waste'
@@ -37,10 +38,12 @@ export type BatchOutput = Omit<BatchOutputInput, 'review'> & {
   manufactured: string; expiry: string; completedAt?: string; completedBy?: string
 }
 
-export const outletReceiptSchema = unitCountSchema.extend({ operationId: z.uuid() })
+export const outletReceiptSchema = unitCountSchema.extend({
+  operationId: z.uuid(), ...transferFields, expectedRemaining: z.int().min(1).max(999).optional(),
+}).refine(countedPieces)
 export type OutletReceiptInput = z.infer<typeof outletReceiptSchema>
-export type OutletReceipt = OutletReceiptInput & { receivedAt: string; fromDispatch?: true }
-export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string; requests?: ReplenishmentLink[] }
+export type OutletReceipt = OutletReceiptInput & { receivedAt: string; receivedBy?: string; fromDispatch?: true; implicitDispatch?: true }
+export type BatchDispatch = OutletReceiptInput & { dispatchedAt: string; dispatchedBy?: string; requests?: ReplenishmentLink[] }
 
 export function receivedUnits(plan: { receipts?: OutletReceipt[] }) {
   return plan.receipts?.reduce((total, receipt) => total + receipt.quantity, 0) ?? 0

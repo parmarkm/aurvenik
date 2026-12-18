@@ -46,12 +46,12 @@ function TransferEvidence({ plan, record }: Pick<Entry, 'plan' | 'record'>) {
   return <div className="batch-note">
     <b>{record.location === 'bakery' ? 'Returned to bakery' : 'Arrived at outlet'} after expiry</b>
     <p>{businessDate(record.reportedAt)} · {time(record.reportedAt)} IST</p>
-    {record.dispatchLinks?.map(({ dispatchId, quantity }) => {
+    {record.dispatchLinks?.map(({ dispatchId, quantity, pieces }) => {
       const index = dispatches.findIndex(send => send.operationId === dispatchId)
       const send = dispatches[index]
       if (!send) return <p key={dispatchId}>{quantity} linked to an earlier dispatch</p>
       return <p key={dispatchId}>Dispatch #{index + 1} · {quantity} of {send.quantity}
-        {' · ' + businessDate(send.dispatchedAt) + ' · ' + time(send.dispatchedAt) + ' IST'}</p>
+        {pieces && ' · Pieces ' + pieces.join(', ')}{' · ' + businessDate(send.dispatchedAt) + ' · ' + time(send.dispatchedAt) + ' IST'}</p>
     })}
     {record.status === 'rejected' && <p>Keep expired units off sale. Report waste here with corrected evidence.</p>}
   </div>

@@ -37,6 +37,7 @@ type Report = { number: number; location: WasteLocation; input: WasteInput; acto
 
 function matches(prior: WasteRecord, photo: string | undefined, { location, input, actor }: Report) {
   return prior.location === location && prior.quantity === input.quantity && prior.reason === input.reason &&
+    prior.dispatchId === input.dispatchId && prior.pieces?.join() === input.pieces?.join() &&
     prior.expiredTransfer === input.expiredTransfer && photo === input.photo && prior.reportedBy === actor
 }
 
@@ -45,7 +46,7 @@ async function newEntry(tx: DatabaseReader, snapshot: typeof plans.$inferSelect[
   const { photo: png, ...details } = input
   const entry: WasteRecord = { ...details, location, status: 'pending', reportedAt: now.toISOString(), reportedBy: actor }
   if (input.expiredTransfer) {
-    entry.dispatchLinks = expiredDispatchLinks(snapshot, input.quantity, now)
+    entry.dispatchLinks = expiredDispatchLinks(snapshot, input.quantity, now, input)
   } else if (input.quantity > await available(tx, number, snapshot, location)) {
     throw new BatchError('Only unreserved stock still at this location can be reported as waste.', 409)
   }

@@ -1,5 +1,6 @@
 import { permits, register, resolveOperation, route, type Access } from '../modules/operations/index'
 import { activityPrompt } from './activity'
+import { mentionsTransfer, transferOperation } from './transferPrompt'
 import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
@@ -70,13 +71,15 @@ const configuration = [
 const handlers = [...configuration, ...production, ...counter]
 
 export function localOperation(text: string) {
+  const shipment = transferOperation(text)
+  if (shipment) return shipment
   if (mentionsExpiredTransfer(text)) return stockOperation(text)
   return resolveOperation(handlers, text)
 }
 
 // Do not offer a partially understood local operation to an unrelated model tool.
 export function localOnly(text: string) {
-  return mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+  return mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive purchase|receive\b.*\b(?:barcode|of item))\b/i.test(text)

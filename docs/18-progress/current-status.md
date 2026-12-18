@@ -1,3 +1,9 @@
+# v0.1.49 · Match deliveries to their dispatch
+
+**18 December 2026 · Operational foundation, milestone 4 of 5.** Under [Batches → Transfers](../10-modules/12-batches/dispatch-matching.md), send a quantity or identify individual pieces. Accept each arrival against its dispatch. No scan is required. The outlet sells the shared batch stock, one unit per batch scan. Staff can follow the remaining pieces, including a short delivery that arrives later.
+
+**Trial** — Local prompts and manual forms cover partial and out-of-order receipts, lost replies, stale counts and expired arrivals with evidence. A duplicate receipt keeps one movement and one activity record. The dispatch history marks allocations for older unlinked receipts as inferred, oldest first.
+
 # v0.1.48 · Production and finished batch labels
 
 **18 December 2026 · Operational foundation, milestone 3 of 5.** From [Batches](../10-modules/12-batches/production-lifecycle.md), the chef can report a stage, update the ready time and review the actual output and expiry. A saved plan creates no sellable stock. The confirmed dates control availability at both locations.

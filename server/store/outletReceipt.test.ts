@@ -27,7 +27,7 @@ test('outlet receipt supports partial arrivals and safe retries across sessions'
     const outcomes = await Promise.allSettled([compete(), compete()])
     expect(outcomes.map(x => x.status).sort()).toEqual(['fulfilled', 'rejected'])
     clock = new Date('2026-12-21T09:00:00Z')
-    expect(receivedUnits(await receive())).toBe(9)
+    expect(receivedUnits(await receive())).toBe(7)
     await expect(store.batches.receive(number, { operationId: randomUUID(), quantity: 1 }))
       .rejects.toMatchObject({ message: 'This batch has expired.' })
     expect((await store.batches.read()).plans.map(receivedUnits)).toEqual([9])

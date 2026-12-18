@@ -54,9 +54,9 @@ function registerMovement(app: FastifyInstance, segment: string, save: Storage['
     const number = Number(request.params.number)
     const receipt = outletReceiptSchema.safeParse(request.body)
     if (!/^\d+$/.test(request.params.number) || number < 1 || number > 2147483647 || !receipt.success) {
-      throw new BatchError('Check the batch number and received quantity.', 400)
+      throw new BatchError('Check the batch number, dispatch, quantity and piece numbers.', 400)
     }
-    return save(number, receipt.data)
+    return save(number, receipt.data, staffActor(request))
   })
 }
 

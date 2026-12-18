@@ -10,6 +10,10 @@ One confirmed [expired transfer report](../10-modules/12-batches/expired-transfe
 
 A batch code identifies the production lot. Older outlet receipts carry quantities without identifying the specific dispatch within that lot. For these batch-level counts, apply accepted quantities to the oldest dispatch first and allocate subsequent expired quantities in the same order. Each new report saves the dispatch IDs and quantities it used. This convention supports partial movements and records inferred allocation. It cannot establish which individual packet travelled in a particular dispatch.
 
+## Amendment in v0.1.49
+
+[Dispatch matching](../10-modules/12-batches/dispatch-matching.md) supersedes oldest-first allocation for new forms. The operator chooses a specific dispatch and, for individually labelled transfers, identifies each physical piece. An expired arrival or return uses the same identifiers. Retain the earlier convention for unlinked historical counts and legacy bulk reports only.
+
 ## Effects on balances
 
 - Every confirmed expired transfer reduces transit and adds the physical units to its destination. A rejected disposal leaves that location unchanged. A corrected report for the same units uses normal waste at that location.

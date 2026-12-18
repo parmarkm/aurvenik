@@ -17,7 +17,7 @@ function photoIsValid(data: string) {
 
 export function registerWaste(app: FastifyInstance, store: ReturnType<typeof wasteStore>) {
   app.put<{ Params: { number: string; location: string } }>(
-    path + '/:location', { bodyLimit: 4 * Math.ceil(maxLogoBytes / 3) + 4096 }, async request => {
+    path + '/:location', { bodyLimit: 4 * Math.ceil(maxLogoBytes / 3) + 8192 }, async request => {
       const number = batch.safeParse(request.params.number)
       const location = wasteLocation.safeParse(request.params.location)
       const input = wasteInputSchema.safeParse(request.body)
