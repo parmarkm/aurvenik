@@ -111,3 +111,30 @@ test.each([
   form.set(key, value)
   expect(reviewSupplier(form, undefined, records, crypto.randomUUID())).toMatch(new RegExp(key, 'i'))
 })
+
+test('review, revise and clear terms with a paise-exact credit limit and same-day delivery', () => {
+  const form = entry()
+  form.set('leadDays', '0')
+  form.set('creditDays', '30')
+  form.set('creditLimit', '11750.29')
+  const manual = reviewSupplier(form, undefined, [], crypto.randomUUID())
+  expect(manual).toMatchObject({ leadDays: 0, creditDays: 30, creditLimit: 1175029 })
+  if (typeof manual === 'string') throw Error(manual)
+  const profile: Profile = { ...manual, number: 1, actor: 'Owner', createdAt }
+  const command = procurementPrompt('Edit supplier Fresh Foods')
+  if (command?.action !== 'supplier') throw Error('Expected an edit prompt')
+  const existing = lookupProfile([profile], command.name)
+  const revised = reviewSupplier(entry(), existing, [profile], crypto.randomUUID())
+  expect(revised).toMatchObject({ previousId: manual.operationId, leadDays: undefined, creditDays: undefined, creditLimit: undefined })
+  const suppliers = supplierDirectory([profile, ...records], source)
+  expect(searchSuppliers(suppliers, '', 'Offers credit').map(row => row.name)).toEqual(['Fresh Foods'])
+})
+
+test.each([
+  ['leadDays', '-1', 'delivery'], ['creditDays', '366', 'credit period'], ['creditDays', '2.5', 'credit period'],
+  ['creditLimit', '100.333', 'credit limit'], ['creditLimit', '-10', 'credit limit'], ['leadDays', '1e2', 'delivery'],
+])('invalid supplier term %s set to %s blocks review', (key, value, description) => {
+  const form = entry()
+  form.set(key, value)
+  expect(reviewSupplier(form, undefined, [], crypto.randomUUID())).toContain(description)
+})

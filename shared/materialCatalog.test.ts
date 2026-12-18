@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
+import { materialProfileSchema } from './materialProfile'
 import { findMaterial, gtinSchema, materialByCode, newMaterialSchema, type MaterialItem } from './materialCatalog'
 
 const details = { name: 'House blend', category: 'Beverages', kind: 'ingredient' as const }
@@ -36,4 +37,15 @@ test('search resolves an exact name, SKU or GTIN but refuses different kinds, pa
   expect(findMaterial(items, 'ingredient', 'blend')).toBeUndefined()
   const duplicate: MaterialItem = { ...details, name: 'Bev-01', code: 'LEG-1', source: 'existing' }
   expect(findMaterial([item, duplicate], 'ingredient', 'BEV-01')).toBeUndefined()
+})
+
+test.each([
+  ['leadDays', 0, 90], ['shelfLifeDays', 1, 3650], ['coverDays', 1, 90], ['safetyDays', 0, 30],
+] as const)('creation and editing share whole-day limits for %s', (key, min, max) => {
+  const edit = { operationId: input.operationId, code: item.code, version: 0 }
+  for (const value of [min, max, min - 1, max + 1, min + 0.5, null, String(max)]) {
+    const valid = value === min || value === max
+    expect(newMaterialSchema.safeParse({ ...input, [key]: value }).success).toBe(valid)
+    expect(materialProfileSchema.safeParse({ ...edit, [key]: value }).success).toBe(valid)
+  }
 })

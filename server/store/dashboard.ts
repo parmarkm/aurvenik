@@ -3,7 +3,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { SalesSummary } from '../../shared/contracts'
 import type { DashboardBatch, DashboardData } from '../../shared/dashboard'
 import { outstanding } from '../../shared/replenishment'
-import { readInventory } from './inventory'
+import { readMaterialBook } from './materialBook'
 import { batchBalances } from './shortageRows'
 import { plans } from './batches'
 import { tradingSchedule } from './closingSettings'
@@ -50,9 +50,10 @@ function salesTotals({ total, count, sales }: SalesSummary) {
   return { total, count, units }
 }
 
-async function materialAlerts(tx: Read, now: Date) {
-  const { balances, reviews } = await readInventory(tx, now)
+async function materialAlerts(tx: PgliteDatabase, now: Date) {
+  const { view: { balances, reviews }, forecast } = await readMaterialBook(tx, now)
   return {
+    ...(forecast.alerts ? { alerts: forecast.alerts } : {}),
     shortages: balances.filter(row => row.available < 0).length,
     pending: reviews.filter(row => row.status === 'pending').length,
   }

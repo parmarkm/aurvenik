@@ -65,6 +65,13 @@ export const projections = {
       format('Batch #%s · %s · %s units', NEW.batch, NEW.location, coalesce(NEW.resolution->>'foundQuantity', NEW.quantity::text)),
       ARRAY['Batch #' || NEW.batch, 'Shortage #' || NEW.number, NEW.evidence->>'submissionId', NEW.decision_id],
       coalesce(NEW.resolution->>'decidedBy', NEW.evidence->>'reportedBy'));`,
+  material_planning_calendar: `
+    IF NEW.changed THEN
+      PERFORM record_activity('Planning calendar updated',
+        format('Revision %s · %s %s', NEW.revision, jsonb_array_length(NEW.input->'periods'),
+          CASE WHEN jsonb_array_length(NEW.input->'periods') = 1 THEN 'period' ELSE 'periods' END),
+        ARRAY[NEW.operation_id], NEW.actor);
+    END IF;`,
   production_material_profiles: `
     IF NEW.changed THEN
       PERFORM record_activity('Material settings updated', format('%s · %s · v%s', NEW.code, NEW.item->>'name', NEW.version),

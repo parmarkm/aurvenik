@@ -1,4 +1,6 @@
 import { ArrowLeft, ClipboardList, FileText, Pencil, ReceiptText } from 'lucide-react'
+import { supplierTerms } from '../../../shared/planning/supplierCredit'
+import { CreditSummary, TermsReview } from './SupplierTerms'
 import { businessDate, money } from '../../format'
 import { usePermission } from '../../StaffGate'
 import type { Profile, Supplier } from './directory'
@@ -26,6 +28,7 @@ function Contact({ profile }: { profile: Profile }) {
       {profile.email && <div><dt>Email</dt><dd><a href={'mailto:' + profile.email}>{profile.email}</a></dd></div>}
       {profile.gstin && <div><dt>GSTIN</dt><dd>{profile.gstin}</dd></div>}
       {profile.address && <div><dt>Address</dt><dd>{profile.address}</dd></div>}
+      <TermsReview input={profile}/>
       {profile.notes && <div><dt>Notes</dt><dd>{profile.notes}</dd></div>}
     </dl>
     <p>Updated by {profile.actor} · {businessDate(profile.createdAt)}</p>
@@ -63,6 +66,7 @@ export function SupplierProfile(props: ProfileProps) {
         <p>This supplier appears on past bills. Register the supplier to record quotes and issue orders.</p>}
       <Purchases {...props}/>
       <Balances accounts={props.row.accounts} totals={props.row.totals}/>
+      {!!profile?.creditDays && <CreditSummary terms={supplierTerms(props.book).get(props.row.key)}/>}
     </section>
     <SupplierHistory {...props}/>
   </>

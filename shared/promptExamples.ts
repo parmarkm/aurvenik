@@ -47,6 +47,9 @@ const transferExamples = [
 ]
 
 const materialExamples = [
+  'Show stock alerts', 'What will run out?', 'What should I order today?', 'Show forecast for Wheat flour',
+  'Show expiring materials', 'Show expensive materials', 'Show suppliers with credit', 'Show festival risks',
+  'Open festival calendar', 'Create indent from forecast',
   'Open inventory management', 'Receive materials', 'Show material catalogue', 'Add ingredient Malted flour', 'Add packaging Pastry sleeve',
   'Show stock of Wheat flour', 'Trace material ING-0001', 'Edit material ING-0001',
   'Show low stock materials', 'Show expired materials', 'New purchase bill from City Mill invoice CM-01',

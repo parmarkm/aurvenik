@@ -1,6 +1,8 @@
-# Inventory management · Materials · v0.1.54
+# Inventory management · Materials · v0.1.55
 
-Bakery, Executive Chef or Owner opens **Workspaces → Inventory management**. The stock list shows items with movements first. Search for a name, item code or supplier GTIN. Select a row to see the balance, bills, linked recipes, production, transfers and sales. Use **Refresh inventory** after another terminal makes a change.
+Bakery, Executive Chef or Owner opens **Workspaces → Inventory management**. The stock list shows items with movements first. Search for a name, item code or supplier GTIN. Select a row to see the balance, bills, linked recipes, production, transfers and sales. The stock list refreshes when another terminal posts a change. Use **Refresh inventory** to check again.
+
+Open **[Stock alerts](stock-alerts.md)** to review expected shortages, expiry risk, supplier credit and planned purchases. Open any material and choose **Stock forecast** for its estimate.
 
 [Stock list](../../05-ux-design/counter/materials.png) · [Phone](../../05-ux-design/counter/materials-mobile.png) · [Wheat flour from purchase to sale](../../05-ux-design/counter/material-trace.png)
 

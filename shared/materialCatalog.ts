@@ -17,6 +17,14 @@ const gtinLength = /^(?:\d{8}|\d{12,14})$/
 export const gtinSchema = z.string().trim().regex(gtinLength, 'Enter a GTIN with 8, 12, 13 or 14 digits.')
   .refine(hasCheckDigit, 'Check the supplier GTIN and its check digit.')
 
+export const materialPlanningSchema = z.object({
+  leadDays: z.int().min(0).max(90).optional(),
+  shelfLifeDays: z.int().min(1).max(3650).optional(),
+  coverDays: z.int().min(1).max(90).optional(),
+  safetyDays: z.int().min(0).max(30).optional(),
+})
+export const planningKeys = materialPlanningSchema.keyof().options
+
 export const newMaterialSchema = z.strictObject({
   operationId: z.uuid(),
   kind: materialKind,
@@ -26,6 +34,7 @@ export const newMaterialSchema = z.strictObject({
   hsn: z.string().trim().regex(/^\d{4}(?:\d{2}){0,2}$/, 'Enter a 4, 6 or 8 digit HSN code.').optional(),
   gtin: gtinSchema.optional(),
   reorderLevel: z.int().min(0).max(100_000_000).optional(),
+  ...materialPlanningSchema.shape,
 })
 
 export type NewMaterial = z.infer<typeof newMaterialSchema>

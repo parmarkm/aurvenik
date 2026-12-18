@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDownToLine, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowDownToLine, Bell, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import type { Page, Workspace } from './useStockWorkspace'
@@ -9,7 +9,7 @@ function Instructions({ submit }: Pick<Workspace, 'submit'>) {
   return <div className="order-ai">
     <Prompt task="inventory" label="Inventory instructions" placeholder="Show stock of Wheat flour"
       value={text} change={change} busy={false} submit={submit} action="Review request"/>
-    <p>Try “Create indent for 2 kg of Wheat flour”, “Read invoice” or “Show prices for Wheat flour”.</p>
+    <p>Try “What will run out?”, “Show forecast for Wheat flour” or “Draft indent from forecast”.</p>
   </div>
 }
 
@@ -25,12 +25,20 @@ function Tabs({ page, go }: { page: Page; go: (page: Page) => void }) {
   </nav>
 }
 
-export function MaterialToolbar({ nav, refresh }: { nav: Workspace; refresh: () => void }) {
+function StockBell({ nav, count }: { nav: Workspace; count?: number }) {
+  return <button className="secondary stock-bell" aria-label="Stock alerts" aria-pressed={nav.page === 'alerts'}
+    onClick={() => nav.alerts({ filter: 'attention' })}>
+    <Bell size={17}/>Stock alerts{count !== undefined && <span data-active={!!count}>{count}</span>}
+  </button>
+}
+
+export function MaterialToolbar({ nav, refresh, count }: { count?: number; nav: Workspace; refresh: () => void }) {
   const [visible, show] = useComposer('inventory')
   return <>
     <header className="material-line stock-heading">
       <div><h1>Inventory management</h1><p>Ingredients, packaging and supplier purchases</p></div>
       <div className="material-tools">
+        <StockBell nav={nav} count={count}/>
         <button className="secondary" onClick={() => nav.edit({ kind: 'ingredient', name: '' })}><Plus size={17}/>Add material</button>
         <button className="primary" onClick={() => nav.delivery.open()}><ArrowDownToLine size={17}/>Receive materials</button>
       </div>

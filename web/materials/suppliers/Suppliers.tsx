@@ -31,6 +31,9 @@ function Row({ row: { key, name, profile, totals, accounts }, select }: { row: S
       <span className="stock-name">
         <span className="stock-icon"><Building2 size={18}/></span>
         <span><strong>{name}</strong><small>{contact || (profile ? profile.gstin : 'From purchase bills')}</small>
+          {profile?.active && !!profile.creditDays && <small>
+            {profile.creditDays}{profile.creditDays === 1 ? ' day' : ' days'} credit
+          </small>}
           <small className="supplier-mobile">{status}</small></span>
       </span>
       <span className="supplier-status" data-active={profile?.active}>{status}</span>
@@ -67,7 +70,7 @@ function Filters({ text, search, filter, mode }: ReturnType<typeof useDirectory>
     </label>
     <select className="workspace-control" value={filter} aria-label="Filter suppliers" onChange={event => mode(event.target.value)}>
       <option value="">All suppliers</option>
-      {['Active', 'Inactive', 'Unregistered', 'Outstanding', 'Supplier credit'].map(label => <option key={label}>{label}</option>)}
+      {['Active', 'Inactive', 'Unregistered', 'Outstanding', 'Offers credit', 'Supplier credit'].map(label => <option key={label}>{label}</option>)}
     </select>
   </div>
 }

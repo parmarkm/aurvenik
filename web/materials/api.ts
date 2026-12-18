@@ -1,3 +1,5 @@
+import type { Forecast } from '../../shared/planning/forecast'
+import type { PlanningCalendar } from '../../shared/planning/calendar'
 import type { ProcurementInput, ProcurementRecord } from '../../shared/procurement'
 import type { MaterialSettlement, SettlementInput } from '../../shared/materialSettlement'
 import type { MaterialProfileInput } from '../../shared/materialProfile'
@@ -10,7 +12,7 @@ import type { InventoryMovement, InventoryView } from '../../shared/inventory'
 import { request } from '../request'
 
 export const saveProcurement = (input: ProcurementInput) => request<ProcurementRecord>('/api/materials/procurement', input, 'PUT')
-export type MaterialBook = { procurement?: ProcurementRecord[]; items: MaterialItem[]; bills: MaterialBill[]; settlements: MaterialSettlement[]; view: InventoryView }
+export type MaterialBook = { forecast?: Forecast; calendar?: PlanningCalendar; procurement?: ProcurementRecord[]; items: MaterialItem[]; bills: MaterialBill[]; settlements: MaterialSettlement[]; view: InventoryView }
 export const getMaterialBook = () => request<MaterialBook>('/api/materials/book')
 export const getMaterialCatalog = () => request<MaterialItem[]>('/api/materials/catalog')
 export const updateMaterial = (input: MaterialProfileInput) => request<MaterialItem>('/api/materials/profile', input, 'PUT')

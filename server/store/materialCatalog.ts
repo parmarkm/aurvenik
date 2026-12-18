@@ -7,7 +7,7 @@ import { materialAlias, newMaterialSchema, type MaterialItem, type NewMaterial }
 import { MaterialError } from '../../shared/materials'
 import { write } from './activity/context'
 import { identity } from './inventoryBalances'
-import { applyProfiles, profileUpdater } from './materialCatalogProfiles'
+import { applyProfiles, profileUpdater, withMaterialDetails } from './materialCatalogProfiles'
 export { createMaterialProfiles } from './materialCatalogProfiles'
 import { aliases, existingMaterials, referencedMaterials } from './materialCatalogHistory'
 
@@ -63,15 +63,11 @@ function checkName(items: MaterialItem[], input: NewMaterial) {
 function createItem(items: MaterialItem[], input: NewMaterial): MaterialItem {
   checkName(items, input)
   const taken = aliases(items)
-  const { name, kind, category, gtin, hsn, reorderLevel } = input
+  const { name, kind, category, gtin } = input
   if (gtin && taken.has(materialAlias(gtin))) throw conflict('Another material already uses that GTIN.')
   const code = input.code ?? nextCode(taken)
   if (taken.has(materialAlias(code))) throw conflict('Another material already uses that code.')
-  const item: MaterialItem = { kind, name, category, code, source: 'custom' }
-  if (gtin) item.gtin = gtin
-  if (hsn) item.hsn = hsn
-  if (reorderLevel !== undefined) item.reorderLevel = reorderLevel
-  return item
+  return withMaterialDetails({ kind, name, category, code, source: 'custom' }, input)
 }
 
 function replay(prior: Entry, actor: string, fingerprint: string) {

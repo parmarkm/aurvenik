@@ -2,6 +2,7 @@ import { materialKey } from '../../../shared/materials'
 import {
   latestSuppliers, procurementConflict, procurementSchema, type ProcurementInput, type ProcurementRecord,
 } from '../../../shared/procurement'
+import { scaled } from '../bills/billDraft'
 import type { Profile } from './directory'
 
 export const fields = [
@@ -21,11 +22,24 @@ export function lookupProfile(records: ProcurementRecord[], name: string) {
 }
 
 function message(key: PropertyKey | undefined) {
+  if (key === 'leadDays') return 'Enter a delivery lead time of 0 to 365 whole days.'
+  if (key === 'creditDays') return 'Enter a credit period of 0 to 365 whole days.'
+  if (key === 'creditLimit') return 'Enter a nonnegative credit limit in rupees with up to two decimal places.'
   if (key === 'gstin') return 'Enter a GSTIN with 15 letters or digits, or leave it empty.'
   if (key === 'phone') return 'Check the phone number. Use digits, spaces, +, brackets, dots or hyphens.'
   if (key === 'email') return 'Enter a valid email address, or leave it empty.'
   const title = fields.find(row => row.key === key)?.title ?? 'Supplier name'
   return 'Check the ' + title.toLowerCase() + '. Use a single line with a letter or number.'
+}
+
+function terms(data: FormData) {
+  const dayValue = (key: string) => {
+    const value = String(data.get(key) ?? '').trim()
+    if (!value) return
+    return /^\d+$/.test(value) ? Number(value) : NaN
+  }
+  const limit = String(data.get('creditLimit') ?? '').trim()
+  return { leadDays: dayValue('leadDays'), creditDays: dayValue('creditDays'), creditLimit: limit ? scaled(limit, 2) : undefined }
 }
 
 export function reviewSupplier(
@@ -34,7 +48,7 @@ export function reviewSupplier(
   const details = Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key) ?? '').trim() || undefined]))
   const parsed = procurementSchema.safeParse({
     action: 'supplier', operationId, previousId: existing?.operationId,
-    ...details, supplier: existing?.supplier ?? details.supplier, active: data.has('active'),
+    ...terms(data), ...details, supplier: existing?.supplier ?? details.supplier, active: data.has('active'),
   })
   if (!parsed.success) return message(parsed.error.issues[0].path[0])
   const input = parsed.data

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { AlertRequest } from '../../shared/planning/prompt'
 import type { MaterialItem } from '../../shared/materialCatalog'
 import type { PriceRequest } from '../../shared/materialPrices'
 import type { DocumentKind } from '../../shared/purchaseDocument'
@@ -7,13 +8,14 @@ import { pendingPurchaseBill } from './bills/pending'
 import type { InvoiceTarget, PurchaseOrder, PurchaseView } from './purchasing'
 import { initialSearch } from './StockTable'
 
-export type Page = 'stock' | 'bills' | 'history' | 'purchasing' | 'suppliers' | 'prices'
+export type Page = 'stock' | 'bills' | 'history' | 'purchasing' | 'suppliers' | 'prices' | 'alerts'
 
 type Destination = {
   bill?: InvoiceTarget
   purchase?: PurchaseView
   supplier?: string
   price?: PriceRequest
+  alerts?: AlertRequest
 }
 
 function useDialogs() {
@@ -49,6 +51,7 @@ export function useMaterialLocation() {
   }
   return {
     ...location, ...dialogs, go, view, query, update,
+    alerts: (alerts: AlertRequest) => visit('alerts', { alerts }),
     purchasing: (purchase: PurchaseView) => visit('purchasing', { purchase }),
     suppliers: (supplier: string) => visit('suppliers', { supplier }),
     prices: (price: PriceRequest) => visit('prices', { price }),

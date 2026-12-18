@@ -19,6 +19,9 @@ const supplierProfile = z.strictObject({
   email: z.email().max(254).optional(),
   gstin: z.string().trim().toUpperCase().regex(/^[0-9A-Z]{15}$/, 'Enter a 15-character GSTIN.').optional(),
   address: field(240).optional(),
+  leadDays: z.int().min(0).max(365).optional(),
+  creditDays: z.int().min(0).max(365).optional(),
+  creditLimit: z.int().min(0).max(200_000_000_000_000).optional(),
 })
 
 function distinct(lines: { code: string }[]) {

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import { boolean, integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { materialAlias, type MaterialItem } from '../../shared/materialCatalog'
+import { materialAlias, planningKeys, type MaterialItem } from '../../shared/materialCatalog'
 import { materialProfileSchema, type MaterialProfileInput } from '../../shared/materialProfile'
 import { MaterialError } from '../../shared/materials'
 import { write } from './activity/context'
@@ -41,18 +41,25 @@ export async function applyProfiles(tx: Reader, items: MaterialItem[]) {
   return items.map(item => byCode.get(item.code) ?? item)
 }
 
-function replacement(current: MaterialItem, input: MaterialProfileInput): MaterialItem {
-  const { version, hsn, gtin, reorderLevel } = input
-  if ((current.version ?? 0) !== version) throw conflict('Material changed. Refresh and check its details.')
-  if (current.hsn === hsn && current.gtin === gtin && current.reorderLevel === reorderLevel) return current
-  const next = { ...current, version: version + 1 }
-  if (hsn) next.hsn = hsn
-  else delete next.hsn
-  if (gtin) next.gtin = gtin
-  else delete next.gtin
-  if (reorderLevel !== undefined) next.reorderLevel = reorderLevel
-  else delete next.reorderLevel
+const detailKeys = ['hsn', 'gtin', 'reorderLevel', ...planningKeys] as const
+type Details = Pick<MaterialItem, typeof detailKeys[number]>
+
+function copyDetail<K extends keyof Details>(target: Details, input: Details, key: K) {
+  if (input[key] === undefined) delete target[key]
+  else target[key] = input[key]
+}
+
+export function withMaterialDetails(item: MaterialItem, input: Details) {
+  const next = { ...item }
+  for (const key of detailKeys) copyDetail(next, input, key)
   return next
+}
+
+function replacement(current: MaterialItem, input: MaterialProfileInput): MaterialItem {
+  const { version } = input
+  if ((current.version ?? 0) !== version) throw conflict('Material changed. Refresh and check its details.')
+  if (detailKeys.every(key => current[key] === input[key])) return current
+  return withMaterialDetails({ ...current, version: version + 1 }, input)
 }
 
 function checkedProfile(items: MaterialItem[], input: MaterialProfileInput) {

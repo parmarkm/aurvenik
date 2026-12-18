@@ -1,5 +1,8 @@
 import { ArrowRight, Printer } from 'lucide-react'
 import { remainingOrderLines, type ProcurementEntry } from '../../../shared/procurement'
+import { supplierTerms } from '../../../shared/planning/supplierCredit'
+import { materialKey } from '../../../shared/materials'
+import { QuoteTerms } from '../suppliers/SupplierTerms'
 import { Modal } from '../../Modal'
 import { businessDate, money } from '../../format'
 import { invoiceDay } from '../bills/billDraft'
@@ -20,6 +23,7 @@ function Comparison({ doc, data, today, open, create, manager }: View) {
   if (doc.action !== 'indent') return null
   const quotes = quoteComparison(data, doc.operationId, today)
   if (!quotes.length) return <p>Link suppliers’ quotations to this indent to compare prices with tax.</p>
+  const terms = supplierTerms(data.book)
   return <section className="buy-related">
     <h3>Compare quotations</h3>
     <p>Totals include tax for the same quantities.</p>
@@ -28,6 +32,7 @@ function Comparison({ doc, data, today, open, create, manager }: View) {
         <button className="buy-link" onClick={() => open(doc)}>
           <b>{doc.supplier} · {label(doc)}</b>
           <p>{doc.reference} · {status === 'open' && !eligible ? 'supplier inactive' : status}</p>
+          {eligible && <QuoteTerms terms={terms.get(materialKey(doc.supplier))} total={total}/>}
         </button>
         <div><strong>{money(total)}</strong>{lowest && <p>Lowest total</p>}</div>
         {eligible && manager && <button className="secondary" aria-label={'Create PO for ' + doc.supplier + ' ' + label(doc)}

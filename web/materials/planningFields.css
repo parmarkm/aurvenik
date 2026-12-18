@@ -1,0 +1,11 @@
+.material-editor .planning-fields {
+  grid-column: 1 / -1; min-width: 0; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+}
+.planning-fields summary { width: 100%; padding: 12px 0; font-size: 14px; }
+.planning-fields p { font-size: 14px; }
+.planning-fields .workspace-fields {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 186px), 1fr));
+  margin-block: 12px 14px;
+}
+.material-editor .planning-fields label:first-child { grid-column: auto; }

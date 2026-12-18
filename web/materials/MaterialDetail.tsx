@@ -26,6 +26,7 @@ function Description({ item }: { item: MaterialItem }) {
 function Actions({ item, nav }: { item: MaterialItem; nav: Workspace }) {
   return <div className="material-tools">
     <button className="secondary" onClick={() => nav.edit({ item })}><Settings2 size={16}/>Edit material</button>
+    <button className="secondary" onClick={() => nav.alerts({ filter: 'all', item: item.code })}>Stock forecast</button>
     <button className="secondary" onClick={() => nav.prices({ item: item.code })}>Price movement</button>
     <button className="secondary" onClick={() => nav.delivery.open(item)}>Quick receipt</button>
     <button className="secondary" onClick={() => nav.startIssue(item)}>Issue stock</button>

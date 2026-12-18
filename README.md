@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.54 counter demo
+# Aurvenik · v0.1.55 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -16,6 +16,8 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
 
 **Materials** — Open **Workspaces → Inventory management** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+
+**Stock alerts** — In **Inventory management → Stock alerts**, check which materials may run out and when to request a delivery. See the [planning guide](docs/10-modules/08-inventory/stock-alerts.md) for shelf life, waste, supplier credit and festival dates. Try “What should I order today?” or “Show forecast for Coffee beans”. Review the proposed indent before saving.
 
 **Outlet deliveries** — As Barista, Café or Receiving helper, open **Workspaces → [Receive products](docs/05-ux-design/counter/receive-products.png)**. Open a dispatched batch and enter the quantity that arrived. The owner can receive finished products in **Batches**. Enter ingredients and packaging separately in **Inventory management**.
 
@@ -43,6 +45,7 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Add staff and manage roles | Sign in as Owner → **Workspaces → Staff** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Inventory management** |
+| Check shortages, waste, prices, credit and delivery dates | **Inventory management → Stock alerts** |
 | Register a supplier and review bills, balances and quotations | **Inventory management → Suppliers** |
 | Raise an indent, compare quotations or issue an order | **Inventory management → Purchasing** |
 | Read a PDF, PNG or JPEG into an editable purchase draft | **Inventory management → Purchasing → Read document** |

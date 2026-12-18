@@ -8,6 +8,9 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 
 | Screen or control | Example prompt | What still needs a person |
 | --- | --- | --- |
+| [Stock alerts](../10-modules/08-inventory/stock-alerts.md) | What should I order today? · Show forecast for Coffee beans · Show suppliers with credit · Show festival risks | Verify the trend, shelf life, timing and credit against current business records. |
+| Inventory calendar | Open festival calendar | Owner or Executive Chef enters dates and reviews changes before saving. |
+| Forecast to purchasing | Draft indent from forecast | Choose a delivery date if needed, edit quantities and confirm the indent. A PO and receipt require separate actions. |
 | Dispatch by piece | Dispatch pieces 1, 2, 3 from batch 1 · Print piece labels for dispatch 1 of batch 1 | Check outgoing pieces, confirm dispatch, then review labels before printing. |
 | Match arrivals | Receive pieces 1, 3 from dispatch 1 of batch 1 · Receive 4 units from dispatch 2 of batch 1 · Show dispatches for batch 1 | Confirm each delivery against its original dispatch. For expired arrivals, document the destination and attach evidence for admin review. |
 | Production stage and output | Set batch #1 stage to proofing · Record 8 units completed for batch #1, expiry +3 days | Check the ready time, quantity and actual dates. Confirm each change. |

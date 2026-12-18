@@ -5,6 +5,7 @@ import { newId } from '../../operation'
 import { usePermission } from '../../StaffGate'
 import { fields, lookupProfile, reviewSupplier, type SupplierInput } from './supplierDraft'
 import type { Profile } from './directory'
+import { TermsEditor, TermsReview } from './SupplierTerms'
 import './suppliers.css'
 
 type Props = {
@@ -34,6 +35,7 @@ function Review({ input, source }: { input: SupplierInput; source?: Profile }) {
       {fields.map(({ key, title }) => (input[key] || source?.[key]) && <div key={key}>
         <dt>{title}</dt><dd>{input[key] || 'Removed'}</dd>
       </div>)}
+      <TermsReview input={input} source={source}/>
     </dl>
     {input.active ? <p className="workspace-status">Active for quotations, orders and invoices.</p> :
       <p className="workspace-error">Inactive suppliers cannot receive new orders, quotations or invoices.
@@ -73,13 +75,13 @@ function Edit({ props, source }: { props: Props; source?: Profile }) {
     warn('')
     show(draft)
   }
-  const title = source ? 'Edit supplier' : 'Add supplier'
-  return <Modal title={preview ? 'Review supplier' : title} close={busy ? undefined : props.close}>
+  return <Modal title={preview ? 'Review supplier' : source ? 'Edit supplier' : 'Add supplier'} close={busy ? undefined : props.close}>
     <div className="supplier-editor workspace-stack">
       <div hidden={!!preview}><form className="workspace-stack" onSubmit={review}>
         <p>{source ? 'The supplier name connects this profile to past purchases and cannot be changed.' :
           'Use the name on the invoice to link existing bills. All other fields are optional.'}</p>
         <Fields source={source} name={props.name}/>
+        <TermsEditor source={source}/>
         <button className="primary">Review supplier</button>
       </form></div>
       {preview && <Confirm input={preview} source={source} busy={busy} confirm={confirm}

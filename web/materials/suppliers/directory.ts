@@ -49,7 +49,8 @@ export function searchSuppliers(rows: Supplier[], text: string, filter: string) 
   return rows.filter(row => {
     if (filter === 'Outstanding' && !row.totals.due) return false
     if (filter === 'Supplier credit' && !row.totals.credit) return false
-    if (filter && !['Outstanding', 'Supplier credit'].includes(filter) && supplierStatus(row.profile) !== filter) return false
+    if (filter === 'Offers credit' && !(row.profile?.active && row.profile.creditDays)) return false
+    if (filter && !['Outstanding', 'Supplier credit', 'Offers credit'].includes(filter) && supplierStatus(row.profile) !== filter) return false
     return !query || matches(row, query)
   })
 }

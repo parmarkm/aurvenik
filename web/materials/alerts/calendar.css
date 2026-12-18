@@ -1,0 +1,22 @@
+.modal:has(.planning-calendar) { width: min(540px, 94vw); }
+.planning-calendar { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.planning-calendar p { font-size: 14px; }
+.planning-calendar .actions { justify-content: flex-end; }
+.planning-calendar .actions button { padding-inline: 14px; }
+.period-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.period-fields input, .period-fields select { width: 100%; font-size: 16px; }
+.period-list { max-height: 43dvh; overflow: auto; }
+.period-list li { display: flex; align-items: center; padding: 10px 0; gap: 4px; border-top: 1px solid var(--line); }
+.period-list li > div { flex: 1; overflow-wrap: anywhere; }
+.period-list button { min-width: 42px; min-height: 42px; display: grid; place-items: center; color: var(--green); border-radius: 10px; }
+.period-list button:hover { background: var(--mint); }
+.period-list button:focus-visible { outline-offset: -3px; }
+.period-list small { display: block; color: var(--green); font-size: 13px; font-weight: 650; margin-bottom: 4px; }
+.period-list del { display: block; margin-bottom: 4px; color: var(--subtle); }
+.calendar-empty { padding: 18px; background: var(--paper); border-radius: 12px; text-align: center; }
+@media (max-width: 460px) {
+  .period-fields { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .planning-calendar .actions { flex-wrap: wrap; }
+  .planning-calendar .actions button { font-size: 14px; padding-inline: 10px; }
+  .period-list button { min-width: 38px; }
+}

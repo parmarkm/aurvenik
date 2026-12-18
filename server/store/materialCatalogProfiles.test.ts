@@ -68,7 +68,7 @@ test('a pre-existing material keeps its code, stock and settings after reopening
       await first.materials.receive(receipt, chef)
       const item = findMaterial(await first.materialCatalog.read(), receipt.kind, name)!
       expect(item.source).toBe('existing')
-      const draft = { ...profile(item.code), gtin, reorderLevel: 20 }
+      const draft = { ...profile(item.code), gtin, reorderLevel: 20, leadDays: 0, safetyDays: 1, coverDays: 4 }
       await first.materialCatalog.update(draft, chef)
       return draft
     } finally { await first.close() }
@@ -76,7 +76,7 @@ test('a pre-existing material keeps its code, stock and settings after reopening
   const next = await setup(path)
   onTestFinished(() => next.close())
   const item = materialByCode(await next.materialCatalog.read(), gtin)
-  expect(item).toMatchObject({ name, code: draft.code, reorderLevel: 20, version: 1 })
+  expect(item).toMatchObject({ name, code: draft.code, reorderLevel: 20, leadDays: 0, safetyDays: 1, coverDays: 4, version: 1 })
   expect(await next.materialCatalog.update(draft, chef)).toEqual(item)
   expect((await next.inventory.read()).balances).toMatchObject([{ name, onHand: 5 }])
 }, 45_000)
@@ -98,4 +98,27 @@ test('direct receipts and recipes reject unexpanded codes before creating ghost 
   })).rejects.toMatchObject(invalid)
   expect(await materials.totals()).toEqual([])
   expect((await recipes.list()).find(recipe => recipe.productId === 'bread')?.revision).toBe(1)
+})
+
+test('purchase planning can change independently, replay or clear without adding inventory', async () => {
+  const { materialCatalog: book, materialBook, inventory } = await setup()
+  const settings = { leadDays: 0, shelfLifeDays: 3, safetyDays: 0, coverDays: 2 }
+  const create = {
+    operationId: randomUUID(), kind: 'ingredient' as const, name: 'Fresh cultured cream', category: 'Dairy', ...settings,
+  }
+  const item = await book.add(create, chef)
+  expect(item).toMatchObject(settings)
+  expect(await book.add(create, chef)).toEqual(item)
+  await expect(book.add({ ...create, leadDays: 1 }, chef)).rejects.toMatchObject(conflict)
+  const update = { ...profile(item.code), ...settings, shelfLifeDays: 2 }
+  const changed = await book.update(update, chef)
+  expect(changed).toEqual({ ...item, version: 1, shelfLifeDays: 2 })
+  expect(await book.update({ ...update, ...profile(item.code, 1) }, chef)).toEqual(changed)
+  await expect(book.update({ ...update, safetyDays: 2 }, chef)).rejects.toMatchObject(conflict)
+  await expect(book.update({ ...profile(item.code), safetyDays: 2 }, chef)).rejects.toMatchObject(conflict)
+  const removed = await book.update(profile(item.code, 1), chef)
+  for (const key of Object.keys(settings)) expect(removed).not.toHaveProperty(key)
+  expect(await book.update(update, chef)).toEqual(changed)
+  expect(materialByCode((await materialBook()).items, item.code)).toEqual({ ...removed, version: 2 })
+  expect((await inventory.read()).movements).toHaveLength(0)
 })

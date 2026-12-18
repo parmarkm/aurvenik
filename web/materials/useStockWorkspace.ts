@@ -4,6 +4,8 @@ import { findMaterial, type MaterialItem } from '../../shared/materialCatalog'
 import { materialPrompt } from '../../shared/materialPrompt'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { selected } from './bills/billDraft'
+import { alertPrompt } from '../../shared/planning/prompt'
+import { routeAlert } from './alerts/routeAlert'
 import { pricePrompt } from '../../shared/materialPrices'
 import { procurementAccess, procurementPrompt } from '../../shared/procurementPrompt'
 import { usePermission } from '../StaffGate'
@@ -85,12 +87,19 @@ function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms
   nav.update({ ...initialSearch, kind: command.kind ?? '', filter: command.action === 'catalog' ? 'all' : command.action })
 }
 
+function showLedger(nav: Location, text: string) {
+  nav.update(initialSearch)
+  nav.go(/history/i.test(text) ? 'history' : 'stock')
+}
+
 export function useStockWorkspace(book: MaterialBook, refresh: () => void, open: OpenDraft) {
   const { items } = book
   const nav = useMaterialLocation()
   const review = usePermission('reviewStock')
   const forms = useMaterialForms(items, refresh, nav)
   function submit(text: string) {
+    const alert = alertPrompt(text)
+    if (alert) return routeAlert(alert, book, nav)
     const price = pricePrompt(text)
     if (price) return nav.prices(price)
     const command = procurementPrompt(text)
@@ -99,10 +108,7 @@ export function useStockWorkspace(book: MaterialBook, refresh: () => void, open:
       return routePurchase(command, book, nav)
     }
     const intent = inventoryPrompt(text)
-    if (intent?.action === 'show') {
-      nav.update(initialSearch)
-      return nav.go(/history/i.test(text) ? 'history' : 'stock')
-    }
+    if (intent?.action === 'show') return showLedger(nav, text)
     if (intent) return open(intent)
     if (materialReceiptPrompt(text)) return forms.delivery.fill(text)
     return routeMaterial(text, items, nav, forms)

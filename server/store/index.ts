@@ -1,5 +1,6 @@
 import { prepareSaleMaterials } from './saleMaterials'
 import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
+import { createPlanningCalendar, planningCalendarStore } from './planningCalendar'
 import { createProcurement, procurementStore } from './procurement'
 import { materialBook } from './materialBook'
 import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
@@ -159,6 +160,7 @@ async function initializeMaterials(db: PgliteDatabase) {
   await db.execute(createMaterialProfiles)
   await db.execute(createMaterialBills)
   await db.execute(createProcurement)
+  await db.execute(createPlanningCalendar)
   await db.execute(createMaterialSettlements)
   await db.execute(createInventory)
 }
@@ -205,6 +207,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materialCatalog: materialCatalogStore(db, clock),
     materialBook: materialBook(db, clock),
     procurement: procurementStore(db, clock),
+    planningCalendar: planningCalendarStore(db, clock),
     materialSettlements: materialSettlementStore(db, clock),
     materialBills: materialBillsStore(db, clock),
     materialIssues: materialIssueStore(db, clock),

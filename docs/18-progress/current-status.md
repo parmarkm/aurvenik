@@ -1,3 +1,13 @@
+# v0.1.55 · Material stock alerts
+
+**18 December 2026** — Start with `pnpm dev:demo`. Owner, Executive Chef and Bakery can open **Workspaces → Inventory management → [Stock alerts](../05-ux-design/counter/stock-alerts.png)**. Select a row to see [daily demand, the expected gap and supplier credit](../05-ux-design/counter/stock-forecast.png). The [planning guide](../10-modules/08-inventory/stock-alerts.md) explains the timing, defaults and assumptions. Existing accounts, bills and stock carry forward.
+
+**Practice** — Ask “When will Wheat flour run out?” or “Draft indent from forecast”. With 100 g used each day, setting usable life to five days with one buffer day changed the test purchase from 700 g to 400 g. After confirmation the suggestion became a follow-up. Available stock remained 200 g. Use **Festivals and seasons** to add historical and upcoming dates under matching names.
+
+**Limits** — This release recalculates local estimates while the dashboard or inventory views are open. Check sparse history, delivery dates, actual lot expiry and shared credit before ordering. Recommendations never dispatch purchases. No external model or notification service is required.
+
+**Checks** — The TypeScript build, targeted unit and integration suite and 23 Chromium cases passed. Verified the alert layout at 320, 375 and 1,366 pixels. Simulated two years of activity across 100 materials with 73,100 stock movements and 10,500 fulfilled orders to check calculation and matching. The simulation excluded storage and rendering. The existing 18 lint length warnings and Vite bundle size warning remain.
+
 # v0.1.54 · Material entry and outlet receiving
 
 **18 December 2026** — Start with `pnpm dev:demo` and the [staff guide](../00-index/staff-accounts.md#where-to-record-a-delivery). Existing accounts and stock carry over. The counter still opens on Point of sale.

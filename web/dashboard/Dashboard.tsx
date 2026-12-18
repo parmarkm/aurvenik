@@ -4,7 +4,7 @@ import { dashboardPrompt, type DashboardData, type DashboardQuery } from '../../
 import { businessDate, money, time } from '../format'
 import { staffPage, type Page } from '../Header'
 import { Prompt } from '../Prompt'
-import { useComposer } from '../PromptRoute'
+import { useComposer, type Request } from '../PromptRoute'
 import { useStaff } from '../StaffGate'
 import { batchWorkspace } from '../batches/workspace'
 import { BatchStock } from './BatchStock'
@@ -12,7 +12,7 @@ import { useDashboard } from './useDashboard'
 import { stockTotals } from './view'
 import './dashboard.css'
 
-type Navigation = { go: (page: Page) => void }
+type Navigation = { go: (page: Page, request?: Request) => void }
 type Feed = ReturnType<typeof useDashboard>
 
 function Updated({ data, live, stale }: Feed) {
@@ -59,10 +59,12 @@ function DashboardPrompt({ apply }: { apply: (query: DashboardQuery) => void }) 
 function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
   const role = useStaff().user?.role
   const alerts = data.materials
-  if (!staffPage(role, 'Inventory management') || !alerts || !(alerts.pending || alerts.shortages)) return null
+  if (!staffPage(role, 'Inventory management') || !alerts || !(alerts.pending || alerts.shortages || alerts.alerts)) return null
   return <div className="workspace-card dashboard-result">
     <p><strong>Materials</strong> · {alerts.shortages} below zero · {alerts.pending} awaiting review</p>
-    <button onClick={() => go('Inventory management')}>Review materials <ArrowUpRight size={15}/></button>
+    {alerts.alerts ? <button onClick={() => go('Inventory management', { task: 'inventory', text: 'Show stock alerts' })}>
+      Stock alerts ({alerts.alerts}) <ArrowUpRight size={15}/>
+    </button> : <button onClick={() => go('Inventory management')}>Review materials <ArrowUpRight size={15}/></button>}
   </div>
 }
 

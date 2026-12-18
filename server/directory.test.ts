@@ -27,7 +27,7 @@ async function verifyChef(app: App, chef: Headers) {
   const dashboard = await app.inject({ url: '/api/dashboard', headers: chef })
   expect(dashboard.statusCode).toBe(200)
   expect(dashboard.json()).not.toHaveProperty('sales')
-  expect(dashboard.json()).toHaveProperty('materials', { pending: 0, shortages: 0 })
+  expect(dashboard.json()).toHaveProperty('materials', { pending: 0, shortages: 0, alerts: expect.any(Number) })
   const approval = { action: 'approve', operationId: randomUUID(), revision: 'v1', reportId: randomUUID() }
   const forbidden = await app.inject({ method: 'PUT', url: '/api/inventory', headers: chef, payload: approval })
   expect(forbidden.statusCode).toBe(403)

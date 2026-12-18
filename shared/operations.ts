@@ -7,6 +7,7 @@ import { closingPrompt } from './closingPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { dashboardPrompt } from './dashboard'
+import { alertPrompt, mentionsAlert } from './planning/prompt'
 import { pricePrompt } from './materialPrices'
 import { procurementAccess, procurementPrompt } from './procurementPrompt'
 import { materialPrompt, mentionsMaterialRequest } from './materialPrompt'
@@ -53,6 +54,7 @@ const production = [
   register('schedule', productionSchedulePrompt, () => route('batch', 'review', 'production')),
   register('production', productionPrompt, ({ action }) =>
     action === 'label' ? route('batch', 'manual') : route('batch', 'review', 'production')),
+  register('alerts', alertPrompt, intent => route('inventory', intent.indent ? 'review' : 'read')),
   register('prices', pricePrompt, () => route('inventory', 'read')),
   register('procurement', procurementPrompt, intent => {
     const read = ['suppliers', 'show', 'purchasing'].includes(intent.action)
@@ -98,7 +100,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
-    || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
+    || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
     || /\b(?:stock rule|edit (?:barcode|item)|receive (?:purchase|(?:resale )?products?)|receive\b.*\b(?:barcode|of item))\b/i.test(text)
