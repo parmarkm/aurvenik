@@ -65,12 +65,12 @@ function useApprovalState() {
 export type View = BookIntent['action']
 
 export function isDraft(view: View) {
-  return view === 'reverse' || view === 'account' || view === 'period' || view === 'opening' || view === 'journal'
+  return ['account', 'period', 'opening', 'journal', 'reverse', 'lock'].includes(view)
 }
 
 export function home(view: View): View {
   if (view === 'reverse' || view === 'opening' || view === 'journal') return 'entries'
-  return view === 'period' ? 'periods' : 'chart'
+  return view === 'period' || view === 'lock' ? 'periods' : 'chart'
 }
 
 export function useBooks(guards: Guards) {

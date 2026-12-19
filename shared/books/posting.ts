@@ -49,5 +49,5 @@ export function checkPosting(entries: BookEntry[], change: Posting) {
   if (entries.some(e => e.change.kind === 'opening')) return 'Opening balances have already been recorded.'
   if (entries.some(e => e.change.kind === 'journal')) return 'An opening cannot be added after a journal.'
   if (first.start !== change.date) return 'Post opening balances on the first day of the first period.'
-  return checkLines(entries, change.lines)
+  return postingDateError(entries, change.date) ?? checkLines(entries, change.lines)
 }

@@ -11,7 +11,7 @@ Run `pnpm dev:demo` with fictional data. Sign in as Owner. First record the lega
 | [ACC-003 · 0.1.73](../../18-progress/p02-evidence.md) | Opening balances | Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000 | Review the two accounts and ₹1,000 on each side. Add a narration. Confirm the opening once. |
 | [ACC-004 · 0.1.74](../../18-progress/p02-evidence.md) | Manual journals | Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50 | First add expense account 5000 Packaging. Check the date and lines. Enter a narration, review and confirm. |
 | [ACC-005 · 0.1.75](../../18-progress/p02-evidence.md) | Linked reversals | Reverse entry 6 | Find the original by its displayed number. Choose a date and explain why. Check the opposite lines and confirm. |
-| ACC-006 · 0.1.76 | Period locks | Lock accounting period starting 2026-04-01 | Review the period and reason, then confirm the permanent lock. Check its history. |
+| [ACC-006 · 0.1.76](../../18-progress/p02-evidence.md) | Period locks | Lock accounting period starting 2026-04-01 | Review the period and reason, then confirm the permanent lock. Check its history. |
 | ACC-007 · 0.1.77 | Trial balance | Show the opening trial balance | Check the original opening. Select a period to compare carried balances, movements and closing balances against entries. |
 
 **Accounts.** Choose **Add account**, enter a unique code and name, and select a class. Codes use 1–20 letters, digits, dots or hyphens and start with a letter or digit. The chart uses uppercase codes. Stored codes and names remain fixed in this release. “Show chart of accounts” opens the same list. **History** shows the entry number, operator and time. The refresh button reads the latest saved revision.
@@ -24,6 +24,10 @@ Run `pnpm dev:demo` with fictional data. Sign in as Owner. First record the lega
 
 **Corrections.** Choose **Entries → Reverse entry** beside the original or substitute the actual entry number in the sample prompt. Choose a date on or after the original posting, in an open period. Review the reason and the opposite lines. A confirmed reversal links both numbers. Each original, including the opening, can be reversed once. Reversing an opening leaves the historical opening report intact and records the offset as a dated movement.
 
+**Period locks.** Under **Periods**, choose **Lock period** on the oldest open range, give the reason and check both dates. Confirm only when reconciliation is complete. The lock is permanent in practice. The Owner cannot add a period before or through the locked end. Correct a locked posting with a reversal dated in a later open period. The night close remains separate.
+
 **Review and recovery.** Repeated reads do not change the books. Use the form to add more lines or correct the draft before confirming. Check dates carefully. A missing period, closed period, unknown code or imbalance prevents posting. Retry an uncertain submission with its existing approval. Reload after a competing change and review again. Cancel before leaving a draft. Manual entry remains available while the model is offline.
+
+**Trial balance example for ACC-007.** Choose the saved opening or a period. The first period starts with the opening. Later periods start with the previous net balances. The movement columns include ordinary journals and reversals dated in the period. Inspect the source entries by account. A balanced report can still omit a real transaction.
 
 For a simple reconciliation, enter ₹1,000 Bank against Capital and ₹125.50 Packaging against Bank. Before correction Bank has ₹874.50 debit, Packaging ₹125.50 debit and Capital ₹1,000 credit. Reverse the expense in May after locking April and verify April is unchanged. In May the Bank debit returns to ₹1,000. A reversal offsets the error, and a replacement is a separate intentional journal. Use only reviewed practice amounts. A book entry never transfers money, alters stock or changes the POS reports.

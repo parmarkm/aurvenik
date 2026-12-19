@@ -8,6 +8,7 @@ import { promptLibrary } from '../promptExamples'
 import { staffRoles } from '../staff'
 
 const examples = [
+  ['Lock accounting period starting 2026-04-01', 'books.lock', 'review'],
   ['Reverse entry 6', 'books.reverse', 'review'],
   ['Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50', 'books.journal', 'review'],
   ['Show book entries', 'books.entries', 'read'],

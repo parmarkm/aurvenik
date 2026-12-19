@@ -64,3 +64,14 @@ F02 and F07 → P02 → [ACC-005](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-005-B | [Domain rules](../../shared/books/reverse.ts) and [transaction tests](../../server/booksReverse.test.ts) rejected supplied lines, invalid targets and dates, repeated reversals and blank reasons. Two competing approvals yielded one correction. |
 
 **2/2 passed.** 402 focused checks and 14 browser cases passed. Build, lint, upgrade and separate restore passed. Before ACC-006, the lock brief now specifies chronological locking so an earlier insertion cannot alter a later locked balance.
+
+## v0.1.76 · Period locks
+
+F02 and F07 → P02 → [ACC-006](../16-tasks/foundation/P02.md) · Owner · `books.lock`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-006-A | [Lock workflow](../../tests/books-lock.spec.ts) checked both paths, cancellation, reason, warning and retry. [Server tests](../../server/booksLock.test.ts) denied stale and new postings, opening balances, second locks, earlier insertions and out-of-order locks. |
+| ACC-006-B | [Posting-date checks](../../shared/books/periods.ts) blocked an April reversal. The May correction retained the April original. Exact earlier replay returned the original result and night close remained unchanged. |
+
+**2/2 passed.** 407 focused checks and 16 browser cases passed. Build, lint, upgrade and separate restore passed. The ACC-007 brief clarifies that the opening is part of the first starting balance, separate from period movements.

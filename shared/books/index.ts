@@ -1,6 +1,6 @@
 import { checkReversal, reversal } from './reverse'
 import { checkPosting, codeSchema, posting } from './posting'
-import { period, checkPeriod } from './periods'
+import { period, checkPeriod, lock, checkLock } from './periods'
 import { z } from 'zod'
 import type { Company } from '../company'
 
@@ -15,7 +15,7 @@ const account = z.strictObject({
 
 export const bookInputSchema = z.strictObject({
   id: z.uuid(), companyId: z.uuid(), revision: z.int32().nonnegative(),
-  change: z.discriminatedUnion('kind', [account, period, posting, reversal]),
+  change: z.discriminatedUnion('kind', [account, period, posting, reversal, lock]),
 })
 
 export type BookInput = z.infer<typeof bookInputSchema>
@@ -29,6 +29,7 @@ export function accounts(entries: BookEntry[]) {
 }
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
+  if (change.kind === 'lock') return checkLock(entries, change)
   if (change.kind === 'reverse') return checkReversal(entries, change)
   if ('lines' in change) return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)

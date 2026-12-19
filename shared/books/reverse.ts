@@ -1,10 +1,8 @@
 import { z } from 'zod'
 import type { BookEntry } from './index'
 import type { Line } from './posting'
-import { day, postingDateError } from './periods'
+import { day, postingDateError, reason } from './periods'
 
-export const reason = z.string().trim().min(1, 'Enter a reason.').max(250)
-  .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u, 'Use a single line.')
 export const reversal = z.strictObject({ kind: z.literal('reverse'), original: z.int32().positive(), date: day, reason })
 export type Reversal = z.infer<typeof reversal>
 

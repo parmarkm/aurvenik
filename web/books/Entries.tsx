@@ -1,3 +1,4 @@
+import { LockSummary } from './Periods'
 import { accounts, type BookEntry, type BookChange } from '../../shared/books'
 import { reversedBy, reversedPosting } from '../../shared/books/reverse'
 import type { Posting } from '../../shared/books/posting'
@@ -5,7 +6,7 @@ import { time, businessDate } from '../format'
 import type { Editor } from './useBooks'
 import { inr } from './amount'
 
-const labels = { account: 'Account added', period: 'Period opened', opening: 'Opening balances', journal: 'Journal', reverse: 'Reversal' }
+const labels = { account: 'Account added', period: 'Period opened', opening: 'Opening balances', journal: 'Journal', reverse: 'Reversal', lock: 'Period locked' }
 
 function PostingDetail({ entries, posting }: { entries: BookEntry[]; posting: Omit<Posting, 'kind'> }) {
   const chart = new Map(accounts(entries).map(a => [a.code, a.name]))
@@ -19,6 +20,7 @@ function PostingDetail({ entries, posting }: { entries: BookEntry[]; posting: Om
 }
 
 export function Summary({ change, entries }: { change: BookChange; entries: BookEntry[] }) {
+  if (change.kind === 'lock') return <LockSummary entries={entries} lock={change}/>
   if (change.kind === 'reverse') {
     const opposite = reversedPosting(entries, change)
     return <><p>Reversal of #{change.original}</p>

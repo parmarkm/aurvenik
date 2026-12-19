@@ -2,7 +2,7 @@ import { ReversalFields } from './Reversal'
 import { Summary } from './Entries'
 import { PostingFields, postingDraft } from './PostingFields'
 import { AccountFields } from './Chart'
-import { PeriodFields } from './Periods'
+import { PeriodFields, LockFields } from './Periods'
 import { home, type Editor } from './useBooks'
 
 function Actions({ editor: e }: { editor: Editor }) {
@@ -23,11 +23,11 @@ export function Review({ editor: e }: { editor: Editor }) {
     event.preventDefault()
     if (e.status === 'editing' && !e.review) submitDraft(e)
   }}>
-    <h2>{e.review ? 'Review ' : 'New '}{e.view === 'reverse' ? 'reversal' : e.view}</h2>
-    {e.view === 'journal' && !e.books!.entries.some(row => ['journal', 'opening'].includes(row.change.kind)) &&
-      <p className="workspace-error">Posting this first journal starts the books from zero. Enter opening balances first if needed.</p>}
-    {e.view === 'opening' && <p>Opening balances post once, on the first day of the first accounting period.</p>}
+    <h2>{e.view === 'lock' ? 'Lock accounting period' :
+      (e.review ? 'Review ' : 'New ') + (e.view === 'reverse' ? 'reversal' : e.view)}</h2>
+    <ReviewNotice editor={e}/>
     {e.review ? <Summary change={e.review.change} entries={e.books!.entries}/> :
+      e.view === 'lock' ? <LockFields editor={e}/> :
       e.view === 'reverse' ? <ReversalFields editor={e}/> :
       e.view === 'opening' || e.view === 'journal' ? <PostingFields editor={e}/> :
       e.view === 'period' ? <PeriodFields editor={e}/> : <AccountFields editor={e}/>}
@@ -43,4 +43,14 @@ function submitDraft(e: Editor) {
   const draft = postingDraft(e)
   if (draft.lines.some(l => !l.paise)) return e.report('Use positive rupee amounts with at most two decimal places.')
   e.preview(draft)
+}
+
+function ReviewNotice({ editor: e }: { editor: Editor }) {
+  return <>
+    {e.view === 'lock' && <p className="workspace-error">This lock is permanent. It closes the selected period and
+      prevents adding earlier periods. Future corrections must use a later open period.</p>}
+    {e.view === 'journal' && !e.books!.entries.some(row => ['journal', 'opening'].includes(row.change.kind)) &&
+      <p className="workspace-error">Posting this first journal starts the books from zero. Enter opening balances first if needed.</p>}
+    {e.view === 'opening' && <p>Opening balances post once, on the first day of the first accounting period.</p>}
+  </>
 }
