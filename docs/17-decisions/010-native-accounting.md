@@ -3,6 +3,8 @@
 **19 December 2026 · Planning decision**
 This records the owner’s direction and the proposed controls for [P01–P14](../15-roadmap/development.md). The [v0.1.59 review](../18-progress/v0.1.59-baseline.md) describes the running product. No tax rate, filing obligation, ledger opening or live rollout is approved by this record.
 
+[Decision 011](011-company-profile.md) extends F01, F03 and F07 with P01-A before P02.
+
 ## Owner direction
 
 | ID | Business requirement | Delivery |

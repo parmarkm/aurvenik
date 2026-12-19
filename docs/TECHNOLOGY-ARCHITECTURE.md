@@ -16,6 +16,10 @@ A [local background check](17-decisions/009-background-intelligence.md) runs in 
 
 The remaining architecture describes the target system. Test simultaneous terminals, database recovery and physical devices before rollout.
 
+## Profile boundary
+
+[Decision 011](17-decisions/011-company-profile.md) extends the existing Owner operations with a private, revisioned record per change. Reuse the P01 identity, brand, sites and GST intervals. Use additive storage, local prompt routing, strict schemas, actor-bound retries and a redacted activity summary. Keep confidential attachments out of the public branding path and extract certificate proposals locally.
+
 ## Planned financial boundaries
 
 [Decision 010](17-decisions/010-native-accounting.md) defines the business requirements. The [roadmap](15-roadmap/development.md) introduces them in small increments in the current TypeScript, React, Fastify, Drizzle and PGlite application. The following boundaries are design targets.

@@ -4,6 +4,8 @@
 
 The Owner needs to identify the legal company that will keep the books. Today's [General settings](../../../web/settings/General.tsx) store what customers see on receipts. Keep that field independent. The name on a shop sign, logo or receipt cannot establish a legal company name.
 
+Continue to the [private company profile](profile.md) for P01-A.
+
 ## ORG-001 · Create the company in v0.1.60
 
 Open **Workspaces → Settings → General** as Owner and scroll to **Legal company** below **Business details**. Leave it blank to continue existing practice sales. Use only sample data for a trial. Once confirmed, this record is read-only. To recover a lost reply choose **Retry company** or reopen General to inspect the saved identity.

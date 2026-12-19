@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.64 · ORG-005 · Preview existing records without changing them. Run `pnpm dev:demo` with practice data. [Release evidence](p01-evidence.md) records the checks and limitations. Previous “next” notes below are historical.
 
-**Next development task** — P01 is verified on practice data. No implementation is active. The next proposed step in [P02](../15-roadmap/development.md) is to write a brief for creating one account in the company chart of accounts. Define the accounts and an open practice period before the first balanced opening entry.
+**Next development task** — [P01-A · PRO-001](../16-tasks/foundation/P01-A.md) is active. Begin with company information in v0.1.65. The [Owner’s decision](../17-decisions/011-company-profile.md) inserts the profile phase before P02.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
