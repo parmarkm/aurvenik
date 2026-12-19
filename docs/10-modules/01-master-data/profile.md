@@ -7,7 +7,7 @@ Start with `pnpm dev:demo` and fictional data. Under **Workspaces → Settings �
 | Version | Screen action | Ask AI example |
 | --- | --- | --- |
 | [0.1.65](../../18-progress/p01a-evidence.md) | Review company information. Enter abbreviation, CIN, PAN, TAN, incorporation date, nature of business and financial year start. | Set company abbreviation to EFP |
-| 0.1.66 | Enter registered, corporate and correspondence addresses, primary, alternate and WhatsApp numbers, official and accounts emails and website. | Set company phone to 9876543210 |
+| [0.1.66](../../18-progress/p01a-evidence.md) | Enter registered, corporate and correspondence addresses, primary, alternate and WhatsApp numbers, official and accounts emails and website. | Set company phone to 9876543210 |
 | 0.1.67 | Add a director, DIN, designation, appointment, contact details and optional staff link. Review signing authority and record resignation when applicable. | Add director Asha Rao · Show authorised signatories |
 | 0.1.68 | Review registrations by site, add licences, check upcoming expiry dates and follow up on gaps. | Show all company registrations · Which GSTIN applies to the bakery? · Which licences are expiring in the next 60 days? · Identify missing statutory information in our company profile |
 | 0.1.69 | Register multiple bank accounts with branch, holder, number, IFSC, type, UPI, gateway reference and default uses. | Add bank account · Show company bank accounts |

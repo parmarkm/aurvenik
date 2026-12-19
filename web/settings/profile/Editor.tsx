@@ -9,12 +9,22 @@ function Control({ field, edit }: { field: Field; edit: Editor }) {
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       edit.change({ ...edit.values, [key]: event.target.value }),
   }
-  return <label>{label}
+  const caption = field.group ? label.slice(label.indexOf(' ') + 1) : label
+  return <label>{caption[0].toUpperCase() + caption.slice(1)}
     {options ? <select {...props}>
       <option value="">Choose…</option>
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
     </select> : <input type={type ?? 'text'} {...props}/>}
   </label>
+}
+
+function FieldsGrid({ fields, edit }: { fields: Field[]; edit: Editor }) {
+  const groups: Record<string, Field[]> = {}
+  for (const field of fields) (groups[field.group ?? ''] ??= []).push(field)
+  return Object.entries(groups).map(([name, items]) => <div key={name} className="profile-group">
+    {name && <h3>{name}</h3>}
+    <div className="period-fields">{items?.map(field => <Control key={field.key} field={field} edit={edit}/>)}</div>
+  </div>)
 }
 
 function display(field: Field, values: Fields) {
@@ -55,7 +65,7 @@ export function ProfileEditor(props: EditProps) {
     <div className="settings-body">
       <h3>{title}</h3>
       {edit.review ? <Summary edit={edit} fields={fields}/> :
-        <div className="period-fields">{fields.map(field => <Control key={field.key} field={field} edit={edit}/>)}</div>}
+        <FieldsGrid fields={fields} edit={edit}/>}
       {edit.message && <p role="alert">{edit.message}</p>}
       {edit.status === 'stale' && <button className="secondary" onClick={() => props.refresh(false)}>Reload profile</button>}
       {edit.status === 'uncertain' && <p role="alert">Save unconfirmed. Retry to check the original request.</p>}

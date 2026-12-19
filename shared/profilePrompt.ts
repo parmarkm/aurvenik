@@ -8,8 +8,8 @@ export function mentionsProfile(text: string) {
   const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
   const compact = request.replace(/[\s\p{P}]+/gu, '')
   return /\b(?:cin|pan|tan|din|upi|ifsc|otp|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
-    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
-    || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{8}/i.test(compact)
+    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
+    || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{7}/i.test(compact)
     || /\S+@\S+/.test(request)
 }
 
@@ -38,13 +38,36 @@ function details(request: string): ProfileIntent | undefined {
   return { section: 'details', action: 'edit', values: { [field]: detailValue(field, set[2]) } }
 }
 
+const contactFields: Record<string, string> = {
+  phone: 'phone', 'primary phone': 'phone', 'alternate phone': 'alternate', whatsapp: 'whatsapp',
+  email: 'email', 'official email': 'email', 'accounts email': 'accountsEmail', website: 'website',
+}
+
+function contactField(key: string) {
+  if (Object.hasOwn(contactFields, key)) return contactFields[key]
+  const address = /^(registered|corporate|correspondence) (?:office )?(street|city|district|state|pin|country)$/.exec(key)
+  if (address) return address[1] + address[2][0].toUpperCase() + address[2].slice(1)
+}
+
+function contacts(request: string): ProfileIntent | undefined {
+  const open = /^(show|open|view|edit) (?:the |our )?company (?:contacts|addresses)$/iu.exec(request)
+  if (open) return { section: 'contacts', action: open[1].toLowerCase() === 'edit' ? 'edit' : 'show' }
+  const set = /^(?:set|change) (?:the |our )?company (.+?) to (.+)$/iu.exec(request)
+  if (!set) return
+  const key = contactField(set[1].toLowerCase())
+  if (key) return { section: 'contacts', action: 'edit', values: { [key]: set[2] } }
+}
+
+// Only an explicitly addressed postal code can pass the credential guard.
+const postal = /^(?:set|change) (?:the |our )?company (?:registered|corporate|correspondence) (?:office )?pin to \d{6}$/iu
+
 const chained = /\b(?:and|then|also) (?:save|confirm|approve|submit|set|change|update|add|create|show|open|edit|remove|print|delete|link)\b/iu
 
 export function profilePrompt(text: string): ProfileIntent | undefined {
-  if (text.length > 500 || /[\r\n;]/u.test(text) || privatePrompt(text)) return
+  if (text.length > 500 || /[\r\n;]/u.test(text)) return
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
-  if (chained.test(request)) return
-  return details(request)
+  if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
+  return details(request) ?? contacts(request)
 }
 
 export function profileOperation(text: string) {

@@ -19,6 +19,7 @@ const management = {
     'Record site BAK as registered with GSTIN 27ABCDE1234F1Z5 from 2026-04-01 through 2027-03-31',
     'Preview existing record mapping', 'Show existing record mapping',
     'Show company profile', 'Set company abbreviation to EFP', 'Set company financial year start to April',
+    'Show company contacts', 'Set company phone to 9876543210',
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
     'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
     'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',

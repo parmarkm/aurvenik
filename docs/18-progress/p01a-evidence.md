@@ -20,3 +20,14 @@ A01 → P01-A → [PRO-001](../16-tasks/foundation/P01-A.md) · Owner · `profil
 | PRO-001-B | [API tests](../../server/profile.test.ts) covered permission denial, races, conflicts, redacted activity and stale input. The same approved request recovered a lost reply. [Interrupted activity](../../server/store/profile.test.ts) rolled back and replay after restart returned the original result. |
 
 **2/2 passed.** 98 focused tests passed. The first Chromium pass timed out finding the year selector. After adding its explicit accessible label all four profile and checkout tests passed. Two existing Settings prompt checks passed separately. Build, lint, upgrade and separate restore passed.
+
+## v0.1.66 · Addresses and contacts
+
+A02 → P01-A → [PRO-002](../16-tasks/foundation/P01-A.md) · Owner · `profile.contacts`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-002-A | [Address form](../../web/settings/profile/contactFields.ts) and [validation](../../shared/profileContacts.test.ts) covered three independent addresses, two emails, three phone purposes, URL and invalid entries. |
+| PRO-002-B | [320 px browser test](../../tests/profile-contacts.spec.ts) compared all 24 entries with a prompted and retyped phone number. Reopening showed the three addresses. The prior abbreviation and receipt settings remained unchanged. |
+
+**2/2 passed.** 132 focused checks and 5 Chromium cases passed. Build, lint, upgrade and separate restore passed.

@@ -100,7 +100,7 @@ function SettingsSections({ section, select, prefs }: Props) {
 
 function SettingsContent({section, prefs, preview, proposal}: Editor & { proposal?: CompanyRequest }) {
   if (prefs.profile) return <Suspense fallback={<p role="status">Loading company profile…</p>}>
-    <Profile intent={prefs.profile} mark={prefs.markProfile} open={prefs.openProfile}/>
+    <Profile dirty={prefs.privateDirty} intent={prefs.profile} mark={prefs.markProfile} open={prefs.openProfile}/>
   </Suspense>
   return <>
     <SettingsForm section={section} prefs={prefs} preview={preview}/>

@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import type { Company } from './company'
+import { contacts } from './profile/contacts'
 import { details } from './profile/details'
 
-const sections = { details }
+const sections = { details, contacts }
 export type ProfileSection = keyof typeof sections
 export type Fields = Record<string, string>
 export type ProfileRecord = {
@@ -29,5 +30,5 @@ export const profileInputSchema = command.transform((input, ctx): ProfileInput =
     ctx.addIssue({ code: 'custom', message: first.message, path: ['values', ...first.path] })
     return z.NEVER
   }
-  return { ...input, values: result.data }
+  return { ...input, values: result.data as Fields }
 })

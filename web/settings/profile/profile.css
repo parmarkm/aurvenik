@@ -5,3 +5,9 @@
 .profile-summary dt { color: var(--subtle); font-size: 13px; }
 .profile-summary dd { font-weight: 620; }
 .profile-summary del { margin-right: 6px; font-weight: 400; }
+
+.profile-nav { padding: 20px var(--inset) 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-nav button { font-size: 14px; min-height: 40px; padding: 8px 12px; }
+.profile-nav button[aria-pressed=true] { background: var(--mint); color: var(--green); border-color: var(--green); }
+.profile-group + .profile-group { border-top: 1px solid var(--line); padding-top: 18px; }
+.profile-group h3 { margin-bottom: 14px; }

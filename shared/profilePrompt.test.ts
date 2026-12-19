@@ -12,6 +12,8 @@ const show = 'Show company profile'
 test.each([
   [show, 'profile.show.details', 'read'],
   [edit, 'profile.details', 'review'],
+  ['Show company contacts', 'profile.show.contacts', 'read'],
+  ['Set company phone to 9876543210', 'profile.contacts', 'review'],
 ])('only the Owner can open %s', (text, id, policy) => {
   expect(localOperation(text)).toEqual({ task: 'general', access: 'admin', policy, id })
   expect(checkRoute('', text, 'admin')).toEqual({ destination: 'general' })
@@ -37,6 +39,8 @@ test.each([
 
 test.each([
   edit + ' and save', edit + '\nconfirm', 'Change company constructor to test', 'Set company TAN to secret',
+  'Set company phone to 9876543210 and save', 'Set company PIN to 123456', 'Set company registered PIN to 1234',
+  'Set company email to secret password', 'Set company address to Main Road', 'Show correspondence contacts',
   'Add company with password', 'Show bank PIN', 'Director DIN', '9876 5432', 'AAACA1234A',
   'abcd 12345 e', 'U12345MH2025PTC123456', 'example@bank', 'ABCD0AB1234', 'CIN?', 'Check signature',
 ])('keeps unsupported profile instructions and private data local (%s)', text => {
@@ -54,4 +58,24 @@ test('profile requests do not call inference', async () => {
     await expect(askAssistant('AAACA1234A', vi.fn(), config)).rejects.toMatchObject({ statusCode: 422 })
     expect(fetch).not.toHaveBeenCalled()
   } finally { vi.unstubAllGlobals() }
+})
+
+test.each([
+  ['phone', 'phone', '9876543210'],
+  ['alternate phone', 'alternate', '9876543211'],
+  ['WhatsApp', 'whatsapp', '9876543212'],
+  ['official email', 'email', 'hello@example.org'],
+  ['accounts email', 'accountsEmail', 'accounts@example.org'],
+  ['website', 'website', 'https://example.org'],
+  ['registered office street', 'registeredStreet', '12 Café Road'],
+  ['registered city', 'registeredCity', 'Pune'],
+  ['registered office PIN', 'registeredPin', '411001'],
+  ['corporate district', 'corporateDistrict', 'Pune'],
+  ['corporate state', 'corporateState', 'Maharashtra'],
+  ['correspondence country', 'correspondenceCountry', 'India'],
+])('sets the private company %s without touching receipt settings', (field, key, value) => {
+  const text = 'Set company ' + field + ' to ' + value
+  expect(profilePrompt(text)).toEqual({ section: 'contacts', action: 'edit', values: { [key]: value } })
+  expect(localOperation(text)?.id).toBe('profile.contacts')
+  expect(localOnly(text)).toBe(true)
 })

@@ -1,3 +1,4 @@
+import { contacts } from './contactFields'
 import type { ProfileSection } from '../../../shared/profile'
 
 export type Field = {
@@ -25,4 +26,5 @@ const details: Field[] = [
 
 export const sections: Record<ProfileSection, { title: string; fields: Field[] }> = {
   details: { title: 'Company information', fields: details },
+  contacts: { title: 'Addresses and contacts', fields: contacts },
 }
