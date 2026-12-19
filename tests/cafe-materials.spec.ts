@@ -38,7 +38,7 @@ async function charge(page: Page) {
 
 async function trace(page: Page) {
   await ask(page, 'Show stock of Coffee beans')
-  await expect(page.getByText('64 g available')).toBeVisible()
+  await expect(page.getByText('64 g available', { exact: true })).toBeVisible()
   const summary = page.getByLabel('Material trace')
   await expect(summary).toContainText('Cappuccino · v1 · 2 sold')
   await expect(summary).toContainText('36 g used')
@@ -59,7 +59,7 @@ async function issue(page: Page) {
   }, { times: 1 })
   await button(page, 'Confirm issue').click()
   await button(page, 'Retry issue').click()
-  await expect(page.getByText('59 g available')).toBeVisible()
+  await expect(page.getByText('59 g available', { exact: true })).toBeVisible()
   await expect(page.getByText('Stock issued')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 }

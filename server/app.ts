@@ -1,3 +1,4 @@
+import { registerAdvice } from './advice'
 import { CartError } from '../shared/carts'
 import { registerCarts } from './carts'
 import { registerActivity } from './activity'
@@ -128,6 +129,7 @@ export function buildApp(
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)
   const currentAI = registerSettings(app, store.settings, keys, assistant, store.logos)
+  if (store.productionAdvice) registerAdvice(app, store.productionAdvice, currentAI, keys)
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
   if (store.carts) registerCarts(app, store.carts)
   registerStock(app, store)

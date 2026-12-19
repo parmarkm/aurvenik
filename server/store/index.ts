@@ -1,3 +1,4 @@
+import { readAdviceInputs } from './advice/inputs'
 import { prepareSaleMaterials } from './saleMaterials'
 import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
 import { createPlanningCalendar, planningCalendarStore } from './planningCalendar'
@@ -206,6 +207,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materials: materialsStore(db, clock),
     materialCatalog: materialCatalogStore(db, clock),
     materialBook: materialBook(db, clock),
+    productionAdvice: () => db.transaction(tx => readAdviceInputs(tx, clock())),
     procurement: procurementStore(db, clock),
     planningCalendar: planningCalendarStore(db, clock),
     materialSettlements: materialSettlementStore(db, clock),

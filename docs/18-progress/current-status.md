@@ -1,3 +1,15 @@
+# v0.1.57 · Production advice
+
+**19 December 2026** — Run `pnpm dev:demo`, sign in as Owner, Executive Chef or Bakery and open **Workspaces → Batches → Production advice**. Try “What should I bake today?” or the [14-croissant exercise](../10-modules/12-batches/production-advice.md). The example needs 18 in complete mixes at ₹204. Available ingredients support a draft of 12 at ₹136. A café product shows how many servings its supplies can cover.
+
+**How it works** — A local [forecast](../07-ai/05-intelligence/production-advice.md) combines paid sales, weekday patterns, comparable festivals and seasons, today’s supply, recipe yields and invoice prices. Review missing ingredients, transfer opportunities, recent waste and surplus. The estimate refreshes every minute while the Batches view is active. The [planning decision](../17-decisions/007-production-advice.md) explains the order of allocation. A sales target is temporary. Only the existing production and checkout actions use stock.
+
+**Model review** — **Ask AI to prioritise** uses the model selected in **Settings → AI** to rank verified checks. The advice stays available without a model. An isolated HTTP service exercised the integration, including the default model selection. The shop’s LAN model, ranking quality and forecast accuracy on shop data remain unverified.
+
+**Checks** — TypeScript and the production build passed. The full Vitest run passed 1,939 of 1,940 tests, with a draft-cost assertion failing during the change. All 85 advice tests including that case passed on a fresh run. Across the browser runs, 35 distinct Chromium checks in 16 files passed after narrowing a café balance assertion. These included the practice shift and restart, manual drafts, prompt routing, café deductions and a changed-stock warning. Checked layouts at 1,380, 375 and 320 pixels. ESLint reported 16 length warnings and no errors. Vite still reports a large bundle.
+
+**Next practice check** — Record each morning’s estimate and the chef’s chosen quantity for a small set of items. Compare them with sales, waste and any time out of stock at close. Review the model’s top checks with the chef. The app does not yet save forecast history or measure unfilled demand.
+
 # v0.1.56 · Recipe quantities, bakery batches and café servings
 
 **19 December 2026** — Start with `pnpm dev:demo` and open **Workspaces → Recipes**. The [walkthrough](../10-modules/06-recipes/recipe-quantities.md) includes exact quantities for a practice croissant batch and a made-to-order latte. Existing recipes and plans are preserved. Enter missing yields before new production.

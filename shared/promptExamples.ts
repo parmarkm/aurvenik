@@ -28,6 +28,8 @@ function counterExamples(day: (offset: number) => string) {
       'Show dashboard', 'Show stock in transit', 'Show requests for bread', 'Show expiry alerts', 'Show production status',
     ],
     Production: [
+      'What should I bake today?', 'Show production advice for Butter Croissant',
+      'Show production advice for Butter Croissant with a sales target of 14',
       'Show recipe for Pineapple Cake', 'Set recipe yield for Sourdough Loaf to 10 units',
       'Set packaging for Sourdough Loaf to 1 Bread bag per unit', 'Remove Bread bag from packaging for Sourdough Loaf',
       'Set batch #1 stage to proofing', 'Record 8 units completed for batch #1, expiry +3 days',

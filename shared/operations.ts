@@ -1,5 +1,6 @@
 import { permits, register, resolveOperation, route, type Access } from '../modules/operations/index'
 import { activityPrompt } from './activity'
+import { advicePrompt, mentionsAdvice } from './advice/prompt'
 import { mentionsTransfer, transferOperation } from './transferPrompt'
 import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
@@ -41,6 +42,8 @@ const counter = [
     return route('closing', read ? 'read' : 'review', admin ? 'admin' : 'counter')
   }),
 ]
+
+const productionAdvice = register('productionAdvice', advicePrompt, () => route('batch', 'read', 'production'))
 
 const stockOperation = register('stock', stockPrompt, intent =>
   route('batch', intent.action === 'pending' ? 'read' : 'review', stockPermission(intent)))
@@ -90,6 +93,7 @@ const configuration = [
 const handlers = [...configuration, ...production, ...counter]
 
 export function localOperation(text: string) {
+  if (mentionsAdvice(text)) return productionAdvice(text)
   const shipment = transferOperation(text)
   if (shipment) return shipment
   if (mentionsExpiredTransfer(text)) return stockOperation(text)
@@ -100,6 +104,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
+    || mentionsAdvice(text)
     || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)

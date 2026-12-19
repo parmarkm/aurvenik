@@ -31,6 +31,8 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Receive products | Receive products · Receive 7 units from batch 1 | Outlet staff check dispatched quantities and confirm the amount received. The owner uses Batches. |
 | Receive products → Receive resale product | Receive resale product · Receive 6 of item Lime Soda or Receive 6 of barcode 00123456 | Cashier, receiving helper or admin checks the lot, quantity and dates before confirming receipt |
 | Menu items → Archived | Show archived menu items | Choose an item to edit or restore |
+| Batches → Production advice | What should I bake today? | Open the [local forecast](../10-modules/12-batches/production-advice.md). **Ask AI to prioritise** sends selected metrics to the configured model. Review all checks locally. |
+| Batches → Production advice → Sales target today | Show production advice for Butter Croissant with a sales target of 14 | Recalculate a temporary full-day target. **Draft batch** carries feasible whole mixes to the planner. Confirm shelf life and review before saving. |
 | Recipes → Create recipe | Generate a recipe for Butter Croissant for 6 units | Model proposes ingredient totals. Verify inventory names, weights and the six-unit yield before saving the [recipe](../10-modules/06-recipes/recipe-quantities.md). |
 | Recipes → Set recipe yield | Set recipe yield for Sourdough Loaf to 8 units | Local shortcut. Confirm that the existing total weights make eight units. |
 | Recipes → Plan batch | Plan 16 bread packets, mfg today, exp +7 days | A plan for an eight-unit yield uses two recipes. Review and save. Stock changes at production. |

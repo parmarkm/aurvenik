@@ -1,3 +1,4 @@
+import { advicePrompt, mentionsAdvice } from '../../shared/advice/prompt'
 import { lookupTransfer } from './lookupTransfer'
 import type { BatchPlan } from '../../shared/batches'
 import { lookupReceiving } from './lookupReceiving'
@@ -23,6 +24,7 @@ type Props = {
   data: Basis
   purchase: PurchaseState
   open?: (suggestion: Suggestion) => void
+  advice?: (product?: string, target?: number) => void
 }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
@@ -59,6 +61,15 @@ function lookupStock(text: string, props: Props, access: Access, warn: (message:
     const error = props.lookup(target)
     if (error) warn(error)
   }
+  return true
+}
+
+function lookupAdvice(text: string, open: Props['advice'], warn: (message: string) => void) {
+  const request = advicePrompt(text)
+  if (!request && !mentionsAdvice(text)) return false
+  if (!open) warn('Only production staff can see production advice.')
+  else if (!request) warn('Try “Show production advice for Butter Croissant with a sales target of 14”. Use a whole number from 0 to 9,999.')
+  else open(request.product, request.target)
   return true
 }
 
@@ -109,10 +120,12 @@ function useInstructions() {
 
 function useSuggestion(props: Props) {
   const access = { reviewStock: usePermission('reviewStock'), dispatch: usePermission('dispatch'), receive: usePermission('receive') }
+  const advice = usePermission('production') ? props.advice : undefined
   const { current, wait, warn, ...instructions } = useInstructions()
   async function submit(instructions: string) {
     const id = ++current.current
     warn('')
+    if (lookupAdvice(instructions, advice, warn)) return
     if (lookupReceiving(instructions, props, access.receive, warn) || lookupTransfer(instructions, props, access, warn)) return
     if (lookupProduction(instructions, props, warn)) return
     if (lookupStock(instructions, props, access, warn) || lookupPlan(instructions, props, access, warn)) return
@@ -136,6 +149,7 @@ export function BatchPrompt(props: Props) {
     <Prompt task="batch" label="Batch instructions" value={text} busy={busy} change={change}
       submit={submit} placeholder={props.open ? 'Plan 10 bread packets, mfg today, exp +7 days' : example} action="Review suggestion"/>
     <p>Try “{example}” or “{access.receive ? 'Receive resale product' : 'Show batch plan #0001'}”. Review before confirming.</p>
+    {props.advice && <p>For production advice, ask “What should I bake today?”</p>}
     {error && <p role="alert">{error}</p>}
   </div>
 }

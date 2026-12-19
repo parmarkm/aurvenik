@@ -1,3 +1,5 @@
+import type { AdviceDraft } from './AdviceEntry'
+import { getAdvice } from '../api/advice'
 import { useState } from 'react'
 import type { BatchInput } from '../../shared/batches'
 import { Modal } from '../Modal'
@@ -9,6 +11,7 @@ import { available, displayDate, minimumDraft, planDraft, review, type Basis, ty
 type Props = {
   data: Basis
   suggestion?: Suggestion
+  advice?: AdviceDraft
   openRecipes?: () => void
   startProductId?: string
   close: () => void
@@ -54,8 +57,18 @@ export function RecipeSetup({ openRecipes, missingYield }: Pick<Props, 'openReci
   </section>
 }
 
-function useDraft({ data, suggestion, startProductId }: Props) {
-  const [draft, set] = useState(() => planDraft(data, suggestion, startProductId))
+async function recheck(advice: AdviceDraft | undefined, draft: Draft) {
+  if (!advice || advice.productId !== draft.productId) return
+  const latest = await getAdvice(advice.scenario)
+  if (latest.revision !== advice.revision) {
+    throw new Error('Sales, stock or plans changed. Close this draft and reopen Production advice.')
+  }
+}
+
+function useDraft({ data, suggestion, startProductId, advice }: Props) {
+  const [draft, set] = useState(() => advice
+    ? { productId: advice.productId, quantity: String(advice.quantity), days: '' }
+    : planDraft(data, suggestion, startProductId))
   const [preview, show] = useState<Review>()
   const [checking, wait] = useState(false)
   const [error, warn] = useState('')
@@ -66,8 +79,10 @@ function useDraft({ data, suggestion, startProductId }: Props) {
   async function check() {
     wait(true)
     warn('')
-    try { show(await review(data, draft)) }
-    catch (err) { warn(err instanceof Error ? err.message : 'Check the plan and retry.') }
+    try {
+      await recheck(advice, draft)
+      show(await review(data, draft))
+    } catch (err) { warn(err instanceof Error ? err.message : 'Check the plan and retry.') }
     finally { wait(false) }
   }
   return { preview, draft, update, checking, check, error, back: () => show(undefined) }

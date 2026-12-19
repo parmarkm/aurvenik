@@ -1,4 +1,5 @@
-import { AISettingsButton } from '../AISettingsButton'
+import type { AdviceDraft } from './AdviceEntry'
+import { BatchTools } from './BatchTools'
 import { batchWorkspace } from './workspace'
 import { usePermission, useStaff } from '../StaffGate'
 import { useEffect, useRef, useState } from 'react'
@@ -9,11 +10,10 @@ import type { Recipe } from '../../shared/recipes'
 import { getBatches, getRecipes } from '../api'
 import type { MenuState } from '../products/useMenu'
 import { useComposer } from '../PromptRoute'
-import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
 import { Purchase } from './Purchase'
 import { usePurchase } from './usePurchase'
-import { Planner, RecipeSetup } from './Planner'
+import { Planner } from './Planner'
 import { Ticket } from './Ticket'
 import { useTicket } from './useTicket'
 import { WasteQueue } from './WasteDetails'
@@ -58,7 +58,7 @@ function savedNotice(plan: BatchPlan) {
 
 function usePlanner(menu: MenuState, startProductId?: string) {
   const [ai, show] = useComposer('batch')
-  const [editor, edit] = useState<{ suggestion?: Suggestion; startProductId?: string } | undefined>(
+  const [editor, edit] = useState<{ suggestion?: Suggestion; startProductId?: string; advice?: AdviceDraft } | undefined>(
     () => startProductId ? { startProductId } : undefined,
   )
   const [message, notify] = useState('')
@@ -75,14 +75,14 @@ function usePlanner(menu: MenuState, startProductId?: string) {
     save.warn('')
   }
   const purchase = usePurchase(state.data, done, reset)
-  function open(suggestion?: Suggestion) {
+  function open(suggestion?: Suggestion, advice?: AdviceDraft) {
     reset()
-    edit({ suggestion })
+    edit({ suggestion, advice })
   }
   return { ...state, purchase, reset, message, ai, show, editor, open, close: () => edit(undefined), save }
 }
 
-type Controls = ReturnType<typeof usePlanner>
+export type Controls = ReturnType<typeof usePlanner>
 
 function Heading({ state }: { state: Controls }) {
   const { data, loading, failed, save, ai, show, reset, refresh, open } = state
@@ -97,7 +97,7 @@ function Heading({ state }: { state: Controls }) {
       <RefreshCw size={17} className={loading ? 'animate-spin' : ''}/>
     </button>
     <button className="order-toggle" aria-expanded={ai} onClick={() => show(!ai)}
-      disabled={blocked || (!canPlan && !receive && !state.book?.plans.length)}>
+      disabled={blocked || (!produce && !receive && !state.book?.plans.length)}>
       <Sparkles size={17}/>Batch AI
     </button>
     {receive && <button className="secondary purchase-button" disabled={blocked || !!state.purchase.pending}
@@ -119,19 +119,15 @@ function Recovery({ save }: { save: Controls['save'] }) {
 }
 
 function Content({ state, enabled, settings, openRecipes }: Props & { state: Controls }) {
-  const { loading, failed, data, book, ai, open, editor, save, close } = state
+  const { loading, failed, data, book, editor, save, close } = state
   const produce = usePermission('production')
   const { ticket, target, view, lookup, refresh } = useTicket(state)
   const queue = useRef<HTMLElement>(null)
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
-    {produce && !available(data).length && <RecipeSetup openRecipes={openRecipes}/>}
-    {ai && !save.pending && (enabled ? <BatchPrompt showProducts={() => { state.reset(); state.refresh() }}
-      lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
-      data={data} open={produce ? open : undefined} purchase={state.purchase}/> : <div className="order-ai setup-ai">
-      <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
-    </div>)}
+    <BatchTools state={state} enabled={enabled} settings={settings} openRecipes={openRecipes}
+      idle={!ticket && !editor} lookup={lookup} focus={() => queue.current?.focus()}/>
     <ReplenishmentQueue plans={book.plans} today={book.today} open={plan => view({ number: plan.number, section: 'Requests' })}/>
     <WasteQueue anchor={queue} plans={book.plans} open={plan => view({ number: plan.number, section: 'Waste', pendingOnly: true })}/>
     <Plans plans={book.plans} today={book.today} open={plan => view({ number: plan.number })}/>

@@ -1,0 +1,26 @@
+# Production decision support
+
+**ADV-001 · Project today’s demand and compare it with supply.** The operator owns the decision. See the [shift walkthrough](../../10-modules/12-batches/production-advice.md) and the [boundary between forecasting and model review](../../17-decisions/007-production-advice.md).
+
+## Read the evidence
+
+`POST /api/production-advice` accepts an empty object or one optional scenario containing a product ID and integer full-day target from 0 to 9,999. Only production accounts can read it. The server reads one database snapshot and one clock value. It returns one row per active bakery or made-to-order product, the calculation time, day and a revision of the evidence. A refresh or repeated request cannot reserve ingredients. The active Batches view refreshes once per minute, pauses while hidden and refreshes on return. No background model requests run.
+
+The day is the India calendar day used for batch expiry and material planning. A trading-day close with a night cutoff can report different totals. Paid line quantities are grouped by stable product ID and day across up to two years. No customer records are used.
+
+- **Baseline.** Exclude today’s incomplete sales. Average the last seven and last 28 daily rates with equal weight. Count no-sale days as zero from the first recorded trading day and shorten windows for a new counter. With at least two matching prior weekdays in the window, average their mean with the baseline.
+- **Calendar.** The inventory festival and season calendar supplies comparable periods. Use a single matching active event, preferring festivals. Apply the same evidence thresholds, neutral sample and 0.7–1.5 multiplier bounds as [material forecasting](../../10-modules/08-inventory/stock-alerts.md). Round once to whole units. A known holiday without comparable records has no automatic uplift.
+- **Confidence.** High means 28 days of history with at least 14 selling days. Medium needs seven days and at least three selling days. Other cases are low. This describes data coverage. A new item, closure or stockout can make the estimate too low. Use a target to test a promotion or local demand.
+- **Remaining need.** Subtract paid units, stock backing open reservations, other free outlet and bakery units, eligible units in transit, valid plans made for today and started quantities expected today. Do not count a reservation a second time as free stock. Expired or blocked units are ineligible. The list flags recent approved waste reported in the last seven calendar days. It does not silently cut quantities for waste.
+- **Shared materials.** Budget all of today’s pending mixes at their saved recipe versions, including packaging. Flag shortfalls in that pool. For additional needs, allocate eligible material balances to projected café demand first and then new bakery mixes. Within each group, larger gaps precede smaller ones and product ID breaks ties. Only feasible production draws down the simulated pool. A started mix is already in the ledger. This simulation never writes stock.
+- **Portions and price.** Assume separate café tickets to allow whole-gram rounding for each serving. For the bakery round up to whole mixes and bound a single draft at 999 units. Recheck after each saved plan. Use the quantity-weighted pre-tax rate for each material across its last invoice date. Calculate the total for all required mixes and separately for the proposed draft. Missing prices stay unknown. This is a purchase-price estimate. It excludes overhead and does not establish margin.
+
+## Optional model review
+
+`POST /api/production-advice/review` accepts the revision, selected product ID and the same optional scenario. The server derives the evidence again. A changed revision rejects a stale request before or after inference. The configured chat API sees selected numeric aggregates, product mode, the presence of comparable calendar evidence and the allowed findings. Product and supplier names, prices, recipes, customer details, event text and record identifiers stay local. The default model may rank one to three distinct supported findings. Aurvenik renders the text and quantities. Unsupported IDs, invented fields or malformed answers fail safely. Local estimates remain available. Connection setup is under [Settings → AI](../02-providers/api-configuration.md).
+
+## Limits and checks
+
+The active view reads live data. It does not run an unattended service while the app is closed. Forecasts and scenario targets are not saved. Advance-order due times, oven schedules, customer occasions, marketing campaigns, document retrieval and forecast accuracy tracking need their own evidence sources and workflows. Ingredient checks use recorded availability. The chef still verifies staff, capacity, food safety and ready times.
+
+Run `pnpm test` and `pnpm build`, then `pnpm exec playwright test tests/production-advice.spec.ts`. Check [sales, reservations and expiry](../../../server/store/advice/inputs.test.ts), [weekday and event effects](../../../shared/advice/demand.test.ts), [shared supply and prices](../../../shared/advice/forecast.test.ts), [role and stale checks](../../../server/advice.test.ts) and [model validation](../../../server/assistant/advice.test.ts).

@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.56 counter demo
+# Aurvenik · v0.1.57 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -16,6 +16,8 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
 
 **Materials** — Open **Workspaces → Inventory management** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+
+**Production advice** — In **Workspaces → Batches**, choose **Production advice** or ask “What should I bake today?” Compare sales forecasts with finished stock, work underway and ingredient shortages. Try the [14-croissant exercise](docs/10-modules/12-batches/production-advice.md) to see what you can bake and what it would cost. Forecasts work offline. **Ask AI to prioritise** uses the configured model on request.
 
 **Recipes and production** — In **Workspaces → Recipes**, save the finished quantity and total weights together. A recipe for six croissants can make 6, 12 or 18 at a time. A four-serving latte recipe can be sold one cup at a time. Try the [bakery and café walkthrough](docs/10-modules/06-recipes/recipe-quantities.md) or see the [stock preview](docs/05-ux-design/counter/recipe-stock.png).
 
@@ -42,6 +44,7 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Take an order, hold it or charge cash | **Point of sale** → **Order with AI**, **Held orders** or **Charge** |
 | Recover an interrupted order | **Point of sale → Held orders → Open carts** |
 | See today's receipts and product totals | **Workspaces → Sales** → **Receipts** or **Products** |
+| Check how much to bake and how many drinks the café can serve | **Workspaces → Batches → Production advice** |
 | See production, transfers, sellable units, expiry and requests live | **Workspaces → Dashboard** |
 | Trace changes by batch, receipt or staff member | Sign in as an admin → **Workspaces → Activity log** |
 | Add staff and manage roles | Sign in as Owner → **Workspaces → Staff** |

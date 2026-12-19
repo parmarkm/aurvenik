@@ -1,5 +1,7 @@
 # BAT-001 · Plan a batch for today
 
+**Current workflow** — Use [Production advice](production-advice.md) for a suggested quantity or open the planner directly. Since v0.1.56, new bakery plans require [whole recipes](../06-recipes/recipe-quantities.md). The exercise below records the original planning workflow.
+
 **v0.1.13 · Practice data, one operator.** Review and save the same dated packet plan from the screen or the default AI model. Keep the ingredient list available even if the recipe changes later.
 
 ## First exercise
