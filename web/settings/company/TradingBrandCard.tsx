@@ -46,14 +46,14 @@ export function TradingBrandCard(props: Props) {
   const state = useCompanyRecord<TradingBrand, BrandInput>('/api/company/brand')
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (props.proposal?.brand || (!state.record && props.proposal?.site)) ref.current?.scrollIntoView({ block: 'nearest' })
+    if (props.proposal?.brand || (!state.record && (props.proposal?.site || props.proposal?.registration))) ref.current?.scrollIntoView({ block: 'nearest' })
   }, [props.proposal, state.status])
   return <><section ref={ref} aria-label="Trading brand" className="settings-card company">
     <header><Store size={22} aria-hidden/>
       <div><h2>Trading brand</h2><p>Connect the receipt name to its legal company.</p></div>
     </header>
     <div className="settings-body">
-      {!state.record && props.proposal?.site && <p>Link the brand before adding sites.</p>}
+      {!state.record && (props.proposal?.site || props.proposal?.registration) && <p>Link the brand before adding sites.</p>}
       {state.message && <p role="alert">{state.message}</p>}
       {state.status === 'loading' ? <p role="status">Loading brand…</p> :
         state.status === 'failed' ? <button className="secondary" onClick={state.reload}>Reload brand</button> :

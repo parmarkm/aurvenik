@@ -14,7 +14,7 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 | [ORG-002](../16-tasks/foundation/ORG-002.md) | Link the current trading brand to that company. | A logo or trading-name change leaves the legal identity and historical documents intact. |
 | [ORG-003](../16-tasks/foundation/ORG-003.md) | Define one operating site with location and activities. Repeat for the bakery and café as appropriate. | A physical stock location can share premises with another. No GST registration is inferred. |
 | [ORG-004](../16-tasks/foundation/ORG-004.md) | Associate a reviewed registration status with a site for a dated interval. | Multiple sites may share one GSTIN. Conflicting intervals stop for review. An unknown status cannot mean exempt. |
-| ORG-005 | Preview how existing records would map to company, site and registration. | List unmapped records, counts and control totals. A second preview leaves the records untouched. Any actual migration needs its own brief and recovery test. |
+| [ORG-005](../16-tasks/foundation/ORG-005.md) | Preview how existing records would map to company, site and registration. | List unmapped records, counts and control totals. A second preview leaves the records untouched. Any actual migration needs its own brief and recovery test. |
 
 After ORG-005, demonstrate one company, one brand, two operating areas and the reviewed registration mapping on sample data. Carry the verified identity into P02. The first accounting exercise is one balanced opening entry on a practice ledger after defining its accounts and open period.
 

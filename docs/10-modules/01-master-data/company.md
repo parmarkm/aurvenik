@@ -37,3 +37,11 @@ After linking the brand, choose **Add site**. Enter a short unique code (2–12 
 Try “Add site BAK at Basement in Maharashtra for bakery production” and “Add site CAF at Ground floor in Maharashtra for café service and retail”. These are examples only. Select the real state when configuring a business. An ambiguous activity or incomplete location needs manual input.
 
 [Task and checks](../../16-tasks/foundation/ORG-003.md) · [Results](../../18-progress/p01-evidence.md)
+
+## ORG-004 · Registrations in v0.1.63
+
+After adding sites, choose **Add registration**. Select a site, choose Registered or Unregistered, supply the GSTIN when registered and enter the inclusive dates covered by the review. Check against your records before confirmation. The dates define the period you reviewed. They do not set an expiry date on a government registration. You can add the next period starting the following day. Overlapping records are rejected. Confirmed periods cannot be edited in this release.
+
+Use **Status on** to compare operating sites on a date. Without coverage, status is Unknown. Two sites can share a GSTIN within its state or union territory. Format and state checks run locally. This does not establish eligibility, verify an identifier with the GST portal, calculate GST or authorize claims.
+
+[Task and checks](../../16-tasks/foundation/ORG-004.md) · [Results](../../18-progress/p01-evidence.md)

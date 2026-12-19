@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.62 · ORG-003 · Define operating sites. Run `pnpm dev:demo` with practice data. [Release evidence](p01-evidence.md) records the checks and limitations. Previous “next” notes below are historical.
+**Last runnable release** — v0.1.63 · ORG-004 · Record GST status by site and period. Run `pnpm dev:demo` with practice data. [Release evidence](p01-evidence.md) records the checks and limitations. Previous “next” notes below are historical.
 
-**Next development task** — [ORG-004](../16-tasks/foundation/ORG-004.md), candidate v0.1.63. Record site registration status for a reviewed date interval. This is the only active brief.
+**Next development task** — [ORG-005](../16-tasks/foundation/ORG-005.md), candidate v0.1.64. Preview legacy sales, supplier bills and completed production without changing any records. This is the only active brief.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.63 · Record GST status by site and period
+
+**19 December 2026** — All four date and access checks passed. The reviewed intervals remain independent of fiscal calculations. See [ORG-004](../16-tasks/foundation/ORG-004.md) and the [P01 results](p01-evidence.md).
 
 # v0.1.62 · Define operating sites
 

@@ -6,6 +6,7 @@ import type { SiteDraft } from '../../../shared/sitePrompt'
 import type { CompanyRequest } from './companyRequest'
 import { newId } from '../../operation'
 import { useCompanyList } from './useCompany'
+import { Registrations } from './Registrations'
 import { SiteDetails, SiteFields } from './SiteFields'
 
 const blank: SiteDraft = { location: '', code: '', stateCode: '', activities: [] }
@@ -58,11 +59,12 @@ export function SitesCard(props: Props) {
   const data = useSites(props)
   const ref = useRef<HTMLElement>(null)
   useEffect(() => { if (data.draft) ref.current?.scrollIntoView({ block: 'nearest' }) }, [props.proposal, data.status, !!data.draft])
-  return <section ref={ref} aria-label="Operating sites" className="settings-card company">
+  return <><section ref={ref} aria-label="Operating sites" className="settings-card company">
     <header><MapPin size={22} aria-hidden/>
       <div><h2>Operating sites</h2><p>Record where {props.company.legalName} prepares and sells products.</p></div>
     </header>
     <div className="settings-body">
+      {props.proposal?.registration && data.record?.length === 0 && <p role="alert">Add an operating site first.</p>}
       {data.message && <p role="alert">{data.message}</p>}
       {data.record?.map(site => <SiteDetails key={site.id} site={site}/>)}
       {data.status === 'loading' ? <p role="status">Loading sites…</p> :
@@ -70,4 +72,6 @@ export function SitesCard(props: Props) {
         <SiteEditor data={data}/>}
     </div>
   </section>
+    {!!data.record?.length && <Registrations sites={data.record} proposal={props.proposal}/>}
+  </>
 }

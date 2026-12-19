@@ -47,3 +47,16 @@ Each version below uses isolated practice data. Run `pnpm dev:demo` with Node 24
 | ORG-003-D | The browser compared the full sample batch list before and after site creation. Stock did not change. The signed-in counter and receipt regression passed. |
 
 **Result.** 4/4 practice criteria passed. `pnpm exec vitest run` passed 292 focused company, site, access and prompt checks. `pnpm exec playwright test` passed 14 company, settings-prompt and checkout cases. Build, lint, upgrade and restore passed with the existing bundle and 17 length warnings.
+
+## v0.1.63 · ORG-004 · Reviewed registration periods
+
+**F01, F03 → P01 → [ORG-004](../16-tasks/foundation/ORG-004.md)**. Owner-only [General settings](../../web/settings/company/Registrations.tsx) and [local prompts](../../shared/registrationPrompt.ts) use `company.recordRegistration`. The [store](../../server/store/registrations.ts) checks dates and site state again within the transaction.
+
+| Acceptance | Observed practice result |
+| --- | --- |
+| ORG-004-A | [Keyboard and prompt reviews](../../tests/company-registration.spec.ts) saved one sample GSTIN at two Maharashtra sites with distinct records. Reopening preserved both and the company. |
+| ORG-004-B | Status on both endpoints was Unregistered for the reviewed site and Unknown on the next day. Reversed dates and overlaps failed. Adjacent records succeeded. |
+| ORG-004-C | [API and storage checks](../../server/registrations.test.ts) rejected incorrect format, state, site and access. Editing a reviewed date removed confirmation. |
+| ORG-004-D | Duplicate and conflicting submissions, dropped response, restart and one audit per interval passed. Operational stock and receipt values were unchanged. |
+
+**Result.** 4/4 practice criteria passed. `pnpm exec vitest run` passed 330 focused tests. The final shared rules also passed 69 server and access tests. An initial Chromium run overlapped a rebuild and one page returned 404. With a stable build, `pnpm exec playwright test` passed all 17 company, settings-prompt and checkout checks. Build, lint, upgrade and restore passed with the existing bundle and 17 length warnings. No official GST verification was performed.

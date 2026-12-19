@@ -8,6 +8,7 @@ import { closingPrompt } from './closingPrompt'
 import { companyPrompt, mentionsCompany } from './companyPrompt'
 import { tradingBrandOperation } from './tradingBrandPrompt'
 import { mentionsSite, sitePrompt } from './sitePrompt'
+import { mentionsRegistration, registrationPrompt } from './registrationPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { intelligencePrompt, mentionsIntelligence } from './intelligence/prompt'
@@ -85,6 +86,8 @@ const production = [
   register('yield', requestedRecipeYield, () => route('recipe', 'review')),
 ]
 
+const registration = register('company.recordRegistration', registrationPrompt, () => route('general', 'review'))
+
 const configuration = [
   register('company.create', companyPrompt, () => route('general', 'review')),
   register('company.addSite', sitePrompt, () => route('general', 'review')),
@@ -101,6 +104,7 @@ const configuration = [
 const handlers = [...configuration, ...production, ...counter]
 
 export function localOperation(text: string) {
+  if (mentionsRegistration(text)) return registration(text)
   if (mentionsIntelligence(text)) return intelligence(text)
   if (mentionsAdvice(text)) return productionAdvice(text)
   const shipment = transferOperation(text)
@@ -113,7 +117,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
-    || mentionsCompany(text) || mentionsSite(text) || mentionsIntelligence(text) || mentionsAdvice(text)
+    || mentionsCompany(text) || mentionsSite(text) || mentionsRegistration(text) || mentionsIntelligence(text) || mentionsAdvice(text)
     || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)
