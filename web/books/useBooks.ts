@@ -65,11 +65,11 @@ function useApprovalState() {
 export type View = BookIntent['action']
 
 export function isDraft(view: View) {
-  return view === 'account' || view === 'period' || view === 'opening' || view === 'journal'
+  return view === 'reverse' || view === 'account' || view === 'period' || view === 'opening' || view === 'journal'
 }
 
 export function home(view: View): View {
-  if (view === 'opening' || view === 'journal') return 'entries'
+  if (view === 'reverse' || view === 'opening' || view === 'journal') return 'entries'
   return view === 'period' ? 'periods' : 'chart'
 }
 

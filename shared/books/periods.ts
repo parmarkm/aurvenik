@@ -18,3 +18,8 @@ export function checkPeriod(entries: BookEntry[], value: Period) {
   const overlap = periods(entries).find(p => value.start <= p.end && p.start <= value.end)
   if (overlap) return 'Dates overlap the period ' + overlap.start + ' – ' + overlap.end + '.'
 }
+
+export function postingDateError(entries: BookEntry[], date: string) {
+  const period = periods(entries).find(p => p.start <= date && date <= p.end)
+  if (!period) return 'Choose a posting date in an open accounting period.'
+}

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { BookEntry } from './index'
-import { day, periods } from './periods'
+import { day, periods, postingDateError } from './periods'
 
 export const codeSchema = z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9.-]{0,19}$/, 'Use a short account code.')
 const line = z.strictObject({
@@ -42,10 +42,7 @@ function checkLines(entries: BookEntry[], lines: Line[]) {
 
 export function checkPosting(entries: BookEntry[], change: Posting) {
   if (change.kind === 'journal') {
-    if (!periods(entries).some(p => p.start <= change.date && change.date <= p.end)) {
-      return 'Choose a posting date in an open accounting period.'
-    }
-    return checkLines(entries, change.lines)
+    return postingDateError(entries, change.date) ?? checkLines(entries, change.lines)
   }
   const first = periods(entries)[0]
   if (!first) return 'Open an accounting period before posting.'

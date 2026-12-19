@@ -6,7 +6,7 @@ const management = {
   Books: ['Show chart of accounts', 'Add asset account 1100 Bank', 'Add equity account 3000 Capital',
     'Show accounting periods', 'Open accounting period from 2026-04-01 to 2026-04-30', 'Show books history',
     'Show book entries', 'Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000',
-    'Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50'],
+    'Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50', 'Reverse entry 6'],
   Management: [
     'Show activity log', 'Show activity for batch 1', 'Show activity for receipt 1', 'Show activity by sam',
     'Edit item Cappuccino', 'Set stock rule for item Lime Soda to bought for resale',

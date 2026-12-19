@@ -53,3 +53,14 @@ F02 and F07 → P02 → [ACC-004](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-004-B | [The two workflows](../../tests/books-journal.spec.ts) showed the recorded actor and exact amount. Lost responses were recoverable. A competing change required reload. Period gaps, one-paisa differences and late openings failed. |
 
 **2/2 passed.** 402 focused checks passed. The first type check found the two posting kinds could not be narrowed to account fields. Checking for posting lines fixed it. All 24 Books checks passed again, along with 12 browser cases, build, lint, upgrade and separate restore.
+
+## v0.1.75 · Linked reversals
+
+F02 and F07 → P02 → [ACC-005](../16-tasks/foundation/P02.md) · Owner · `books.reverse`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-005-A | [The two browser paths](../../tests/books-reversal.spec.ts) showed that reversal 7 credited Packaging and debited Bank, offsetting entry 6. The original stayed intact. A lost reply recovered one entry with the reason and date. |
+| ACC-005-B | [Domain rules](../../shared/books/reverse.ts) and [transaction tests](../../server/booksReverse.test.ts) rejected supplied lines, invalid targets and dates, repeated reversals and blank reasons. Two competing approvals yielded one correction. |
+
+**2/2 passed.** 402 focused checks and 14 browser cases passed. Build, lint, upgrade and separate restore passed. Before ACC-006, the lock brief now specifies chronological locking so an earlier insertion cannot alter a later locked balance.

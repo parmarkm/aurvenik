@@ -1,3 +1,4 @@
+import { checkReversal, reversal } from './reverse'
 import { checkPosting, codeSchema, posting } from './posting'
 import { period, checkPeriod } from './periods'
 import { z } from 'zod'
@@ -14,7 +15,7 @@ const account = z.strictObject({
 
 export const bookInputSchema = z.strictObject({
   id: z.uuid(), companyId: z.uuid(), revision: z.int32().nonnegative(),
-  change: z.discriminatedUnion('kind', [account, period, posting]),
+  change: z.discriminatedUnion('kind', [account, period, posting, reversal]),
 })
 
 export type BookInput = z.infer<typeof bookInputSchema>
@@ -28,6 +29,7 @@ export function accounts(entries: BookEntry[]) {
 }
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
+  if (change.kind === 'reverse') return checkReversal(entries, change)
   if ('lines' in change) return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)
   const chart = accounts(entries)
