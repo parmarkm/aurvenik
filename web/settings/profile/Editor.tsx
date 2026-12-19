@@ -1,0 +1,65 @@
+import type { Fields } from '../../../shared/profile'
+import { sections, type Field } from './fields'
+import { useReview, type EditProps, type Editor } from './useReview'
+
+function Control({ field, edit }: { field: Field; edit: Editor }) {
+  const { key, label, type, options } = field
+  const props = {
+    'aria-label': label, autoComplete: 'off', value: edit.values[key] ?? '',
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      edit.change({ ...edit.values, [key]: event.target.value }),
+  }
+  return <label>{label}
+    {options ? <select {...props}>
+      <option value="">Choose…</option>
+      {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+    </select> : <input type={type ?? 'text'} {...props}/>}
+  </label>
+}
+
+function display(field: Field, values: Fields) {
+  const value = values[field.key]
+  return field.options?.find(([key]) => key === value)?.[1] ?? value
+}
+
+function Summary({ edit, fields }: { edit: Editor; fields: Field[] }) {
+  const values = edit.review!.values
+  return <div className="company-review">
+    <h3>Review your changes</h3>
+    <dl className="profile-summary">
+      {fields.filter(f => values[f.key] !== edit.original[f.key]).map(f => <div key={f.key}>
+        <dt>{f.label}</dt>
+        <dd>{edit.original[f.key] && <del>{display(f, edit.original)} </del>}{display(f, values) || 'Clear value'}</dd>
+      </div>)}
+    </dl>
+  </div>
+}
+
+function Actions({ edit }: { edit: Editor }) {
+  const locked = edit.status !== 'draft'
+  return <footer className="settings-actions">
+    {!locked && edit.dirty && <button className="secondary" onClick={() => edit.change()}>Cancel</button>}
+    {edit.review ? <>
+      {!locked && <button className="secondary" onClick={() => edit.approve(undefined)}>Edit draft</button>}
+      <button className="primary" disabled={edit.status === 'saving'} onClick={edit.confirm}>
+        {edit.status === 'uncertain' ? 'Retry save' : locked ? 'Saving…' : 'Confirm changes'}
+      </button>
+    </> : <button className="primary" disabled={!edit.dirty || locked} onClick={edit.preview}>Review changes</button>}
+  </footer>
+}
+
+export function ProfileEditor(props: EditProps) {
+  const edit = useReview(props)
+  const { title, fields } = sections[props.intent.section]
+  return <>
+    <div className="settings-body">
+      <h3>{title}</h3>
+      {edit.review ? <Summary edit={edit} fields={fields}/> :
+        <div className="period-fields">{fields.map(field => <Control key={field.key} field={field} edit={edit}/>)}</div>}
+      {edit.message && <p role="alert">{edit.message}</p>}
+      {edit.status === 'stale' && <button className="secondary" onClick={() => props.refresh(false)}>Reload profile</button>}
+      {edit.status === 'uncertain' && <p role="alert">Save unconfirmed. Retry to check the original request.</p>}
+    </div>
+    <Actions edit={edit}/>
+  </>
+}

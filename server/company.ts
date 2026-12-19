@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify'
 import type { CompanyInput } from '../shared/company'
 import { staffActor } from './staff'
 import type { BrandInput } from '../shared/tradingBrand'
+import type { ProfileInput } from '../shared/profile'
 import type { RegistrationInput } from '../shared/registration'
 import type { SiteInput } from '../shared/site'
 import type { organizationStore } from './store/organization'
@@ -13,6 +14,9 @@ const mappingQuery = z.strictObject({
 })
 
 export function registerCompany(app: FastifyInstance, company: ReturnType<typeof organizationStore>) {
+  app.get('/api/company/profile', async () => company.profile())
+  app.put<{ Body: ProfileInput }>('/api/company/profile', async request =>
+    company.saveProfile(request.body, staffActor(request)))
   app.get('/api/company/mapping', async request => {
     const input = mappingQuery.safeParse(request.query)
     if (!input.success) throw new CompanyError('Choose a valid preview page.', 400)

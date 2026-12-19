@@ -1,0 +1,22 @@
+# P01-A · Owner profile practice evidence
+
+[Decision 011](../17-decisions/011-company-profile.md) · [Tasks and acceptance](../16-tasks/foundation/P01-A.md) · [Walkthrough](../10-modules/01-master-data/profile.md) · [Current status](current-status.md)
+
+The documentation-first [scope revision](https://github.com/parmarkm/aurvenik/commit/4a54f74) preserved v0.1.64 and updated the roadmap, decision, architecture, workflow and briefs. All 821 local links and 24 anchors were checked across 85 Markdown files. No software changed in that revision.
+
+Use fictional details in `pnpm dev:demo` with Node 24, pnpm 11.25 and Chromium. Each candidate uses the same [Owner request and review](../../web/settings/profile/Editor.tsx), [prompt routing](../../shared/profilePrompt.ts), [validated command](../../shared/profile.ts), [private server store](../../server/store/profile.ts) and [access tests](../../server/profile.test.ts). The browser fixture uses the default route with inference offline. Each candidate runs `pnpm build`, `pnpm lint`, focused `pnpm exec vitest run` and `pnpm exec playwright test` including the [checkout restart trial](../../tests/company-counter.spec.ts). The existing bundle size warning and 17 length warnings remain. Additional warnings or failed checks are recorded below.
+
+**Upgrade and recovery.** For each version prepare two isolated copies of a stopped [v0.1.64 counter](https://github.com/parmarkm/aurvenik/tree/3294e2d) with three users, one ₹180 sale, one reserved cart, 10 available loaves, settings, company, brand, two sites and two registrations. Compare those records and materials after opening one copy in the candidate. Save the abbreviation, retry, restart and replay. Verify one redacted audit. A second intentional sale and retry must yield ₹360. Open the other untouched copy on the original build to verify the starting records. Never downgrade in place. Use the individual task checks for the additional sections.
+
+**Rollout limits.** Shop LAN inference, physical printing, real files, registry verification, compliance, protected backup storage and live approval remain unverified. These records have no posting, tax, stock, staff permission or payment effects.
+
+## v0.1.65 · Company information
+
+A01 → P01-A → [PRO-001](../16-tasks/foundation/P01-A.md) · Owner · `profile.details`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-001-A | [Browser tests](../../tests/profile.spec.ts) required a legal identity. At 320 and 1280 px the prompt and manual form showed the saved P01 names and identical confirmed details after cancellation, correction and reload. [Validation](../../shared/profile.test.ts) rejected invalid identifiers and dates. Receipt settings were unchanged. |
+| PRO-001-B | [API tests](../../server/profile.test.ts) covered permission denial, races, conflicts, redacted activity and stale input. The same approved request recovered a lost reply. [Interrupted activity](../../server/store/profile.test.ts) rolled back and replay after restart returned the original result. |
+
+**2/2 passed.** 98 focused tests passed. The first Chromium pass timed out finding the year selector. After adding its explicit accessible label all four profile and checkout tests passed. Two existing Settings prompt checks passed separately. Build, lint, upgrade and separate restore passed.

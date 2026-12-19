@@ -1,0 +1,57 @@
+import { expect, test, vi } from 'vitest'
+import { askAssistant } from '../server/assistant'
+import { checkRoute } from '../server/assistant/promptAccess'
+import { localOnly, localOperation } from './operations'
+import { profilePrompt } from './profilePrompt'
+import { promptLibrary } from './promptExamples'
+import { staffRoles } from './staff'
+
+const edit = 'Set company abbreviation to EFP'
+const show = 'Show company profile'
+
+test.each([
+  [show, 'profile.show.details', 'read'],
+  [edit, 'profile.details', 'review'],
+])('only the Owner can open %s', (text, id, policy) => {
+  expect(localOperation(text)).toEqual({ task: 'general', access: 'admin', policy, id })
+  expect(checkRoute('', text, 'admin')).toEqual({ destination: 'general' })
+  expect(checkRoute('/order', text, 'admin')).toEqual({ invalid: true })
+  for (const role of staffRoles) {
+    const visible = promptLibrary(role, 0).flatMap(group => group.rows).some(row => row.text === text && row.policy === policy)
+    expect(visible).toBe(role === 'admin')
+    if (role !== 'admin') expect(() => checkRoute('', text, role)).toThrow(/account/)
+  }
+})
+
+test.each([
+  ['abbreviation to EFP', 'abbreviation', 'EFP'],
+  ['CIN to u12345mh2025ptc123456', 'cin', 'U12345MH2025PTC123456'],
+  ['PAN to aaaca1234a', 'pan', 'AAACA1234A'],
+  ['TAN to abcd12345e', 'tan', 'ABCD12345E'],
+  ['incorporation date to 2026-02-01', 'incorporationDate', '2026-02-01'],
+  ['nature of business to Bakery and café', 'nature', 'Bakery and café'],
+  ['financial year start to April', 'yearStart', '04'],
+])('sets just one editable company detail for %s', (request, key, value) => {
+  expect(profilePrompt('Please set company ' + request)).toEqual({ section: 'details', action: 'edit', values: { [key]: value } })
+})
+
+test.each([
+  edit + ' and save', edit + '\nconfirm', 'Change company constructor to test', 'Set company TAN to secret',
+  'Add company with password', 'Show bank PIN', 'Director DIN', '9876 5432', 'AAACA1234A',
+  'abcd 12345 e', 'U12345MH2025PTC123456', 'example@bank', 'ABCD0AB1234', 'CIN?', 'Check signature',
+])('keeps unsupported profile instructions and private data local (%s)', text => {
+  expect(localOnly(text)).toBe(true)
+  expect(profilePrompt(text)).toBeUndefined()
+  expect(checkRoute('', text, 'admin')).toEqual({ invalid: true })
+})
+
+test('profile requests do not call inference', async () => {
+  const fetch = vi.fn()
+  const config = { baseUrl: 'http://localhost:4000', requiresKey: false, model: 'default' }
+  vi.stubGlobal('fetch', fetch)
+  try {
+    await expect(askAssistant(edit, vi.fn(), config)).resolves.toEqual({ task: 'general' })
+    await expect(askAssistant('AAACA1234A', vi.fn(), config)).rejects.toMatchObject({ statusCode: 422 })
+    expect(fetch).not.toHaveBeenCalled()
+  } finally { vi.unstubAllGlobals() }
+})

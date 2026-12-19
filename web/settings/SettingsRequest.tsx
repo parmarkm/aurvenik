@@ -1,3 +1,4 @@
+import { profilePrompt } from '../../shared/profilePrompt'
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { companyRequest, type CompanyRequest } from './company/companyRequest'
@@ -40,6 +41,13 @@ function useSubmission(props: Props) {
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
+    const intent = section === 'general' && profilePrompt(value)
+    if (intent && !prefs.dirty && (!prefs.privateDirty || intent.section === prefs.profile?.section)) {
+      warn(false)
+      return prefs.openProfile(intent)
+    }
+    if (intent || prefs.privateDirty) return warn(true)
+    prefs.openProfile(undefined)
     const company = section === 'general' && companyRequest(value)
     if (company) return props.propose(company)
     const request = settingsPrompt(value)
@@ -64,7 +72,7 @@ export function SettingsRequest(props: Props) {
     {visible && <div className="order-ai">
       <Prompt task={section} label="Settings instructions" busy={prefs.busy} placeholder={example}
         {...input} action="Preview"/>
-      {invalid ? <p role="alert">Try “{example}” in this section.</p>
+      {invalid ? <p role="alert">{prefs.privateDirty || prefs.dirty ? 'Finish or cancel this draft first.' : `Try “${example}” in this section.`}</p>
         : <p>Review the draft below. Company details require a separate confirmation.</p>}
     </div>}
   </>

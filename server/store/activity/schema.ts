@@ -68,6 +68,10 @@ export const projections = {
   company_brands: `
     PERFORM record_activity('Trading brand linked', NEW.result->>'nameAtLink',
       ARRAY[NEW.operation_id, NEW.result->>'companyId'], NEW.actor);`,
+  company_profile_history: `
+    PERFORM record_activity('Company profile updated',
+      format('%s · revision %s', NEW.section, NEW.revision),
+      ARRAY[NEW.operation_id, NEW.company_id, NEW.record_id], NEW.actor);`,
   legal_company: `
     PERFORM record_activity('Legal company created',
       concat_ws(' · ', NEW.result->>'legalName', NEW.result->>'companyType'),

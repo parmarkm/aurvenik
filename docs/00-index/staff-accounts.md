@@ -15,7 +15,7 @@ Finish, hold or clear the current cart first. Save or discard changes on all tab
 
 | Role | Responsibilities |
 | --- | --- |
-| Owner (`admin`) | Full access. Only the Owner can use [company setup and historical preview](../10-modules/01-master-data/company.md). Manages accounts, settings, menu, activity log, supplier payments and price credits, shortage decisions and second signer selection. |
+| Owner (`admin`) | Full access. Only the Owner can use [company setup and historical preview](../10-modules/01-master-data/company.md) and [private profile](../10-modules/01-master-data/profile.md). Manages accounts, settings, menu, activity log, supplier payments and price credits, shortage decisions and second signer selection. |
 | Executive Chef (`executive-chef`) | Bakery operations, approval or rejection of stock and waste reports, supplier returns with the related credit. |
 | Bakery (`chef`) | Recipes, supplier deliveries and bills, material issues with a reason, stock counts, disposal reports, production and dispatch. |
 | Café (`cafe`) and Barista (`cashier`) | Same counter rights. Orders, sales, finished product receipts, restock requests, outlet waste reports, counts and night close. |

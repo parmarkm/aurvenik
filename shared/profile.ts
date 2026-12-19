@@ -1,0 +1,33 @@
+import { z } from 'zod'
+import type { Company } from './company'
+import { details } from './profile/details'
+
+const sections = { details }
+export type ProfileSection = keyof typeof sections
+export type Fields = Record<string, string>
+export type ProfileRecord = {
+  recordId: string
+  section: ProfileSection
+  values: Fields
+  revision: number
+  at: string
+}
+export type ProfileSnapshot = { company: Company | null; revision: number; records: ProfileRecord[] }
+
+const command = z.strictObject({
+  id: z.uuid(), companyId: z.uuid(), revision: z.int().nonnegative(), recordId: z.uuid(),
+  section: z.enum(Object.keys(sections) as ProfileSection[]),
+  values: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/), z.string().trim()),
+})
+export type ProfileInput = z.infer<typeof command>
+
+// Both entry points validate the identical approved replacement, including cleared fields.
+export const profileInputSchema = command.transform((input, ctx): ProfileInput => {
+  const result = sections[input.section].safeParse(input.values)
+  if (!result.success) {
+    const first = result.error.issues[0]
+    ctx.addIssue({ code: 'custom', message: first.message, path: ['values', ...first.path] })
+    return z.NEVER
+  }
+  return { ...input, values: result.data }
+})

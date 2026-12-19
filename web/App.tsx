@@ -36,7 +36,7 @@ function useNavigation(prefs: Preferences) {
     if (!staffPage(role, next)) return
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
-    if (!sameEditor && prefs.dirty && !window.confirm('Discard unsaved changes?')) return
+    if (!sameEditor && (prefs.dirty || prefs.privateDirty) && !window.confirm('Discard unsaved changes?')) return
     chooseBatch(undefined)
     queue(request)
     if (!sameEditor) prefs.discard()

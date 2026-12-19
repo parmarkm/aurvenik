@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.64 counter demo
+# Aurvenik · v0.1.65 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -7,6 +7,8 @@ Practice a cash sale, reopen the receipt and check today's takings. The counter 
 **Company setup** — Run `pnpm dev:demo` and sign in as Owner. Open **Workspaces → Settings → General**. Follow the [practice guide](docs/10-modules/01-master-data/company.md) to record a fictional legal company, link the saved trading name, add the bakery and café, and record each site’s reviewed registration periods. Check carefully before confirming. The legal company, sites and periods are read-only once saved.
 
 Choose **Preview mapping** or ask “Preview existing record mapping”. Review proposed matches and unresolved sales, bills and batches without changing any records. See the [P01 test results and limits](docs/18-progress/p01-evidence.md).
+
+**Private company profile** — In Settings, choose **Company profile** as Owner after recording the legal company in General. Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional values. [Practice evidence](docs/18-progress/p01a-evidence.md) covers the available sections and rollout limits. Protect the local data directory and backups.
 
 ## Run locally
 

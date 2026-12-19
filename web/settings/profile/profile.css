@@ -1,0 +1,7 @@
+.profile header { border-bottom: 1px solid var(--line); padding-bottom: 20px; }
+.profile header h2 { letter-spacing: -.02em; font-size: 21px; }
+.profile-success { margin: 16px var(--inset) 0; font-weight: 650; color: var(--green); }
+.profile-summary > div { padding: 7px 0; }
+.profile-summary dt { color: var(--subtle); font-size: 13px; }
+.profile-summary dd { font-weight: 620; }
+.profile-summary del { margin-right: 6px; font-weight: 400; }

@@ -73,8 +73,8 @@
   .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
   .settings-page { padding-top: 20px; }
   .settings-page h1 { font-size: 26px; }
-  .settings-list { display: flex; }
-  .settings-list button { flex: 1; justify-content: center; padding: 11px 4px; gap: 8px; }
+  .settings-list { display: flex; flex-wrap: wrap; }
+  .settings-list button { white-space: nowrap; flex: 1; justify-content: center; padding: 11px 4px; gap: 8px; }
   .section-arrow { display: none; }
 }
 @media (max-width: 600px) {

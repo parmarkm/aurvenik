@@ -1,3 +1,4 @@
+import type { ProfileIntent } from '../../shared/profilePrompt'
 import { useCallback, useEffect, useState } from 'react'
 import { defaultSettings, settingsSchema, type Section, type Settings } from '../../shared/settings'
 import type { LogoSlot } from '../../shared/branding'
@@ -43,6 +44,17 @@ function changed(current: Settings, draft: Settings) {
   })
 }
 
+function usePrivateProfile(dirty: boolean) {
+  const [profile, openProfile] = useState<ProfileIntent>()
+  const [privateDirty, markProfile] = useState(false)
+  useLeaveWarning(dirty || privateDirty)
+  function close() {
+    openProfile(undefined)
+    markProfile(false)
+  }
+  return { profile, openProfile, privateDirty, markProfile, close }
+}
+
 function useDraft(current: Settings) {
   const [draft, edit] = useState<Settings>()
   const [message, notify] = useState<Message>()
@@ -50,8 +62,9 @@ function useDraft(current: Settings) {
   const [revision, reset] = useState(0)
   const values = draft ?? current
   const dirty = !!apiKey || (!!draft && changed(current, draft))
-  useLeaveWarning(dirty)
+  const { close, ...profile } = usePrivateProfile(dirty)
   const discard = () => {
+    close()
     edit(undefined)
     notify(undefined)
     setKey('')
@@ -65,7 +78,7 @@ function useDraft(current: Settings) {
     setKey(key)
     change('ai', ai)
   }
-  return { values, change, changeAI, dirty, discard, message, notify, apiKey, revision }
+  return { values, change, changeAI, dirty, ...profile, discard, message, notify, apiKey, revision }
 }
 
 async function validateSection(key: Section, values: Settings) {

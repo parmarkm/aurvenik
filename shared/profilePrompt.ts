@@ -1,0 +1,55 @@
+import type { ProfileSection } from './profile'
+import { privatePrompt } from './staffPrompt'
+
+export type ProfileIntent = { section: ProfileSection; action: 'show' | 'edit'; values?: Record<string, string> }
+
+// Restrict partial requests as well as pasted identifiers to the local application.
+export function mentionsProfile(text: string) {
+  const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
+  const compact = request.replace(/[\s\p{P}]+/gu, '')
+  return /\b(?:cin|pan|tan|din|upi|ifsc|otp|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
+    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
+    || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{8}/i.test(compact)
+    || /\S+@\S+/.test(request)
+}
+
+const fields: Record<string, string> = {
+  abbreviation: 'abbreviation', cin: 'cin', pan: 'pan', tan: 'tan',
+  'nature of business': 'nature', 'incorporation date': 'incorporationDate', 'financial year start': 'yearStart',
+}
+const months = 'january february march april may june july august september october november december'.split(' ')
+
+function detailValue(field: string, value: string) {
+  if (field === 'yearStart') {
+    const number = months.indexOf(value.toLowerCase()) + 1
+    return number ? String(number).padStart(2, '0') : value.padStart(2, '0')
+  }
+  return ['cin', 'pan', 'tan'].includes(field) ? value.toUpperCase() : value
+}
+
+function details(request: string): ProfileIntent | undefined {
+  const open = /^(show|open|view|edit) (?:the |our )?company (?:profile|information|details)$/iu.exec(request)
+  if (open) return { section: 'details', action: open[1].toLowerCase() === 'edit' ? 'edit' : 'show' }
+  const set = /^(?:set|change) (?:the |our )?company (.+?) to (.+)$/iu.exec(request)
+  if (!set) return
+  const key = set[1].toLowerCase()
+  if (!Object.hasOwn(fields, key)) return
+  const field = fields[key]
+  return { section: 'details', action: 'edit', values: { [field]: detailValue(field, set[2]) } }
+}
+
+const chained = /\b(?:and|then|also) (?:save|confirm|approve|submit|set|change|update|add|create|show|open|edit|remove|print|delete|link)\b/iu
+
+export function profilePrompt(text: string): ProfileIntent | undefined {
+  if (text.length > 500 || /[\r\n;]/u.test(text) || privatePrompt(text)) return
+  const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
+  if (chained.test(request)) return
+  return details(request)
+}
+
+export function profileOperation(text: string) {
+  const intent = profilePrompt(text)
+  if (!intent) return
+  const read = intent.action === 'show'
+  return { action: read ? 'show.' + intent.section : intent.section, read }
+}
