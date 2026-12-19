@@ -89,7 +89,7 @@ const production = [
   register('yield', requestedRecipeYield, () => route('recipe', 'review')),
 ]
 
-const books = register('books', bookPrompt, ({ action }) => route('books', action === 'chart' ? 'read' : 'review'))
+const books = register('books', bookPrompt, ({ action }) => route('books', ['chart', 'periods', 'history'].includes(action) ? 'read' : 'review'))
 const profile = register('profile', profileOperation, ({ read }) => route('general', read ? 'read' : 'review'))
 const registration = register('company.recordRegistration', registrationPrompt, () => route('general', 'review'))
 

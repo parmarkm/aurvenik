@@ -20,3 +20,14 @@ F02 and F07 → P02 → [ACC-001](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-001-B | [Owner tests](../../server/books.test.ts) denied mismatched actors, stale drafts, changed proposals and company mismatch. The switch trial blocked a pending approval. Retry after response loss and concurrent submission produced one row. Forced audit failure rolled back the account. |
 
 **2/2 passed.** 473 focused checks passed. Two initial browser cases timed out on the account class. An explicit select label resolved both. An overlapping rebuild interrupted a reload. With a stable build all seven Books, switch and checkout cases passed. The six existing routing cases also passed. Build, lint, upgrade and separate restore passed.
+
+## v0.1.72 · Accounting periods
+
+F02 and F07 → P02 → [ACC-002](../16-tasks/foundation/P02.md) · Owner · `books.period`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-002-A | [Calendar tests](../../shared/books/periods.test.ts) rejected invalid dates and shared endpoints. [The form](../../web/books/Periods.tsx) accepted April and May, including manual repair of an overlap. |
+| ACC-002-B | [Both screen paths](../../tests/books-periods.spec.ts) exercised cancellation, correction, retry, history and unchanged close and profile settings. One April period survived a lost reply. |
+
+**2/2 passed.** 387 focused checks and seven browser cases passed. Type checking exposed an account test assuming all entries have codes. The corrected assertion passed both account tests and lint. Build, lint, upgrade and separate restore passed.

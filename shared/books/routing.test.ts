@@ -8,6 +8,9 @@ import { promptLibrary } from '../promptExamples'
 import { staffRoles } from '../staff'
 
 const examples = [
+  ['Show books history', 'books.history', 'read'],
+  ['Show accounting periods', 'books.periods', 'read'],
+  ['Open accounting period from 2026-04-01 to 2026-04-30', 'books.period', 'review'],
   ['Show chart of accounts', 'books.chart', 'read'],
   ['Add asset account 1100 Bank', 'books.account', 'review'],
   ['Add equity account 3000 Capital', 'books.account', 'review'],

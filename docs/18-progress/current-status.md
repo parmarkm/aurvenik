@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.71 · ACC-001 · Chart of accounts. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.72 · ACC-002 · Accounting periods. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P02 · ACC-002](../16-tasks/foundation/P02.md) is active. Continue with accounting periods in v0.1.72.
+**Next development task** — [P02 · ACC-003](../16-tasks/foundation/P02.md) is active. Continue with opening balances in v0.1.73.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.72 · Accounting periods
+
+**19 December 2026** — ACC-002 passed both [practice checks](p02-evidence.md). Review both dates, confirm and inspect the open period. Add May separately.
 
 # v0.1.71 · Chart of accounts
 

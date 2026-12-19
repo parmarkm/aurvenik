@@ -1,7 +1,8 @@
 import { BookOpenCheck, RefreshCw } from 'lucide-react'
 import { Chart } from './Chart'
 import { History, Review } from './Review'
-import { useBooks, type Editor, type Guards } from './useBooks'
+import { Periods } from './Periods'
+import { useBooks, isDraft, type Editor, type Guards } from './useBooks'
 import './books.css'
 
 function Page({ editor: e }: { editor: Editor }) {
@@ -11,14 +12,16 @@ function Page({ editor: e }: { editor: Editor }) {
   </section>
   if (!e.books) return <p role="status">Loading books…</p>
   if (!e.books.company) return <p className="workspace-card">Record the legal company in General first.</p>
-  if (e.view === 'account') return <Review editor={e}/>
+  if (isDraft(e.view)) return <Review editor={e}/>
   return <>
     <nav aria-label="Books views" className="books-tabs">
       <button aria-pressed={e.view === 'chart'} onClick={() => e.open('chart')}>Accounts</button>
+      <button aria-pressed={e.view === 'periods'} onClick={() => e.open('periods')}>Periods</button>
       <button aria-pressed={e.view === 'history'} onClick={() => e.open('history')}>History</button>
       <button aria-label="Refresh books" onClick={() => e.reload()}><RefreshCw size={16}/></button>
     </nav>
     {e.view === 'history' ? <History entries={e.books.entries}/> :
+      e.view === 'periods' ? <Periods editor={e}/> :
       <Chart entries={e.books.entries} add={() => e.open('account')}/>}
   </>
 }

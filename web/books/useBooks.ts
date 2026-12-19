@@ -62,25 +62,33 @@ function useApprovalState() {
   return { review, approve, status, set, report, message, reset }
 }
 
-export type View = BookIntent['action'] | 'history'
+export type View = BookIntent['action']
+
+export function isDraft(view: View) {
+  return view === 'account' || view === 'period'
+}
+
+export function home(view: View): View {
+  return view === 'period' ? 'periods' : 'chart'
+}
 
 export function useBooks(guards: Guards) {
   const data = useData()
   const [view, select] = useState<View>('chart')
   const [fields, edit] = useState<Record<string, string>>({})
   const approval = useConfirmation(guards, number => {
-    open('chart')
+    open(home(view))
     data.reload('Saved · Entry #' + number)
   })
   function open(next: View, values: Record<string, string> = {}) {
-    guards.mark(next === 'account' && Boolean(data.books?.company))
+    guards.mark(isDraft(next) && Boolean(data.books?.company))
     select(next)
     edit(values)
     approval.reset()
     data.notify('')
   }
   useEffect(() => {
-    if (data.books?.company && view === 'account') guards.mark(true)
+    if (data.books?.company && isDraft(view)) guards.mark(true)
   }, [view, data.books])
   usePromptRoute({ task: 'books', submit: text => {
     const intent = bookPrompt(text)

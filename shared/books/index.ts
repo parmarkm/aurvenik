@@ -1,3 +1,4 @@
+import { period, checkPeriod } from './periods'
 import { z } from 'zod'
 import type { Company } from '../company'
 
@@ -12,7 +13,7 @@ const account = z.strictObject({
 
 export const bookInputSchema = z.strictObject({
   id: z.uuid(), companyId: z.uuid(), revision: z.int32().nonnegative(),
-  change: z.discriminatedUnion('kind', [account]),
+  change: z.discriminatedUnion('kind', [account, period]),
 })
 
 export type BookInput = z.infer<typeof bookInputSchema>
@@ -26,6 +27,7 @@ export function accounts(entries: BookEntry[]) {
 }
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
+  if (change.kind === 'period') return checkPeriod(entries, change)
   const chart = accounts(entries)
   if (chart.some(a => a.code === change.code)) return 'This account code is already in use.'
   if (chart.some(a => a.name.toLowerCase() === change.name.toLowerCase())) return 'Choose a distinct account name.'
