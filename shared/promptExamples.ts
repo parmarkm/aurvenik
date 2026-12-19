@@ -13,6 +13,8 @@ const management = {
   Settings: [
     'Set the legal company to Example Foods Private Limited, a private limited company.',
     'Link the current trading brand to my company', 'Show which company runs this café',
+    'Add site BAK at Basement in Maharashtra for bakery production',
+    'Add site CAF at Ground floor in Maharashtra for café service and retail',
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
     'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
     'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',

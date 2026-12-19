@@ -7,6 +7,7 @@ import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
 import { companyPrompt, mentionsCompany } from './companyPrompt'
 import { tradingBrandOperation } from './tradingBrandPrompt'
+import { mentionsSite, sitePrompt } from './sitePrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { intelligencePrompt, mentionsIntelligence } from './intelligence/prompt'
@@ -86,6 +87,7 @@ const production = [
 
 const configuration = [
   register('company.create', companyPrompt, () => route('general', 'review')),
+  register('company.addSite', sitePrompt, () => route('general', 'review')),
   register('company', tradingBrandOperation, ({ action }) => route('general', action === 'linkBrand' ? 'review' : 'read')),
   register('activity', activityPrompt, () => route('activity', 'read')),
   register('menuStock', menuStockPrompt, () => route('menu', 'review')),
@@ -111,7 +113,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
-    || mentionsCompany(text) || mentionsIntelligence(text) || mentionsAdvice(text)
+    || mentionsCompany(text) || mentionsSite(text) || mentionsIntelligence(text) || mentionsAdvice(text)
     || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)

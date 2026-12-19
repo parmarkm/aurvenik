@@ -29,3 +29,11 @@ After recording the legal company, save your receipt name under **Business detai
 Ask “Show which company runs this café” to see the company and brand again. The link follows the current General profile. After a rename, the original name remains visible. Previously issued receipts keep their own snapshots.
 
 [Task and checks](../../16-tasks/foundation/ORG-002.md) · [Results](../../18-progress/p01-evidence.md)
+
+## ORG-003 · Operating sites in v0.1.62
+
+After linking the brand, choose **Add site**. Enter a short unique code (2–12 letters, digits or hyphens), the location, state or union territory and one or more activities. Review and confirm. Repeat once per operating area. Two areas may share one address. This list identifies operating sites for review. It does not change the movement of goods.
+
+Try “Add site BAK at Basement in Maharashtra for bakery production” and “Add site CAF at Ground floor in Maharashtra for café service and retail”. These are examples only. Select the real state when configuring a business. An ambiguous activity or incomplete location needs manual input.
+
+[Task and checks](../../16-tasks/foundation/ORG-003.md) · [Results](../../18-progress/p01-evidence.md)

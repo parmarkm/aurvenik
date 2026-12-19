@@ -21,6 +21,11 @@ export const createBrands = sql`
   )
 `
 
+export async function linkedCompanyId(tx: Pick<PgliteDatabase, 'select'>) {
+  const [record] = await tx.select().from(brands)
+  return record?.result.companyId
+}
+
 async function currentName(tx: Pick<PgliteDatabase, 'select'>) {
   return ((await readSettings(tx)).general ?? defaultSettings.general).businessName
 }

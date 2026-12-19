@@ -57,6 +57,10 @@ const materials = `
 
 export const projections = {
   ...orderActivity,
+  company_sites: `
+    PERFORM record_activity('Operating site added',
+      concat_ws(' · ', NEW.code, NEW.result->>'location', NEW.result->>'stateCode'),
+      ARRAY[NEW.operation_id, NEW.result->>'companyId', NEW.result->>'id'], NEW.actor);`,
   company_brands: `
     PERFORM record_activity('Trading brand linked', NEW.result->>'nameAtLink',
       ARRAY[NEW.operation_id, NEW.result->>'companyId'], NEW.actor);`,

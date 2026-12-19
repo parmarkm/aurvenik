@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.61 counter demo
+# Aurvenik · v0.1.62 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 

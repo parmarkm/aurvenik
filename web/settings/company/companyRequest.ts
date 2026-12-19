@@ -1,9 +1,13 @@
 import { companyPrompt, type CompanyDraft } from '../../../shared/companyPrompt'
 import { tradingBrandPrompt } from '../../../shared/tradingBrandPrompt'
 
-export type CompanyRequest = { create?: CompanyDraft; brand?: 'link' | 'show' }
+import { sitePrompt, type SiteDraft } from '../../../shared/sitePrompt'
+
+export type CompanyRequest = { site?: SiteDraft; create?: CompanyDraft; brand?: 'link' | 'show' }
 
 export function companyRequest(text: string): CompanyRequest | undefined {
+  const site = sitePrompt(text)
+  if (site) return { site }
   const create = companyPrompt(text)
   if (create) return { create }
   const brand = tradingBrandPrompt(text)
