@@ -24,6 +24,7 @@ const management = {
     'Show all company registrations', 'Show company licences', 'Add licence', 'Add FSSAI licence',
     'Which GSTIN applies to the bakery?', 'Which licences are expiring in the next 60 days?',
     'Identify missing statutory information in our company profile',
+    'Add bank account', 'Show company bank accounts',
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
     'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
     'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',

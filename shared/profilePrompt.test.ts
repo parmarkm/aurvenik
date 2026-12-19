@@ -12,6 +12,8 @@ const show = 'Show company profile'
 test.each([
   [show, 'profile.show.details', 'read'],
   [edit, 'profile.details', 'review'],
+  ['Add bank account', 'profile.banks', 'review'],
+  ['Show company bank accounts', 'profile.show.banks', 'read'],
   ['Show all company registrations', 'profile.show.licences', 'read'],
   ['Show company licences', 'profile.show.licences', 'read'],
   ['Add licence', 'profile.licences', 'review'],

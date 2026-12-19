@@ -1,3 +1,4 @@
+import { maskedAccount } from '../../../shared/profile/banks'
 import type { Fields } from '../../../shared/profile'
 import { sections, type Field } from './fields'
 import { useReview, type EditProps, type Editor } from './useReview'
@@ -37,6 +38,7 @@ function Summary({ edit, fields }: { edit: Editor; fields: Field[] }) {
   const values = edit.review!.values
   return <div className="company-review">
     <h3>Review your changes</h3>
+    {edit.original.bank && <strong>{edit.original.bank} · {maskedAccount(edit.original.number)}</strong>}
     <dl className="profile-summary">
       {fields.filter(f => values[f.key] !== edit.original[f.key]).map(f => <div key={f.key}>
         <dt>{f.label}</dt>

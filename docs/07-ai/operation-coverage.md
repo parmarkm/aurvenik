@@ -87,6 +87,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Settings → Company profile → Addresses and contacts | Set company phone to 9876543210 | Review the private company contacts and three office addresses. |
 | Settings → Company profile → Directors and signatories | Add director Asha Rao | Review one term and authority. Ask “Show authorised signatories” for current signers. |
 | Settings → Company profile → Statutory review | Show all company registrations | Check P01 GST records, missing details, site licences and expiry reminders. |
+| Settings → Company profile → Bank accounts | Add bank account | Review bank details and default uses. No payment is initiated. |
 | Settings → General → Record mapping | Preview existing record mapping | Owner only. Inspect proposed matches and unresolved records. No migration is performed. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |

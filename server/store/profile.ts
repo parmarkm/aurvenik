@@ -4,6 +4,7 @@ import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { profileInputSchema, singleRecord, type ProfileInput, type ProfileRecord, type ProfileSnapshot } from '../../shared/profile'
 import type { Directory } from '../../shared/directory'
+import { checkBank } from './profileBanks'
 import { checkLicence } from './profileLicences'
 import { checkDirector } from './profileDirectors'
 import { write } from './activity/context'
@@ -64,6 +65,7 @@ async function checkProfile(tx: Reader, input: ProfileInput, external?: Director
       (input.recordId !== input.id && !records.some(row => row.recordId === input.recordId))) {
     throw new CompanyError('Check the selected profile record.', 400)
   }
+  if (input.section === 'banks') checkBank(records, input)
   if (input.section === 'licences') await checkLicence(tx, records, input)
   if (input.section === 'directors') await checkDirector(tx, records, input, external)
 }

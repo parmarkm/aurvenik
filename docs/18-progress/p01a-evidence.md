@@ -53,3 +53,14 @@ A04 → P01-A → [PRO-004](../16-tasks/foundation/P01-A.md) · Owner · `profil
 | PRO-004-B | [Date and site checks](../../shared/profileLicences.test.ts) covered ambiguity, missing periods, expired, undated, today, day 60 and day 61. The [licence list](../../web/settings/profile/Licences.tsx) showed the same upcoming FSSAI renewal by prompt and button and flagged missing CIN. |
 
 **2/2 passed.** 194 focused checks and 10 Chromium cases passed. Build, lint, upgrade and separate restore passed. A second two-case Chromium run included direct entry in the profile and proved General then showed one saved period with no duplicate profile record.
+
+## v0.1.69 · Bank accounts
+
+A05 → P01-A → [PRO-005](../16-tasks/foundation/P01-A.md) · Owner · `profile.banks`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-005-A | [Bank checks](../../server/profileBanks.test.ts) kept different collection and payment accounts and rejected duplicate identifiers and competing defaults. A previous default was released before reassignment. [Format checks](../../shared/profileBanks.test.ts) covered malformed IFSC and leading zeros. |
+| PRO-005-B | [The masked list](../../web/settings/profile/Banks.tsx) showed only the last four digits on both paths. [The mobile retry trial](../../tests/profile-banks.spec.ts) saved two revisions, preserved receipt settings and checked a new sale and audit for unintended disclosure. The Owner policy and [provider isolation](../../shared/profile/bankPrompt.test.ts) checks passed. |
+
+**2/2 passed.** 230 focused checks and 9 Chromium cases passed. Build, lint, upgrade and separate restore passed.

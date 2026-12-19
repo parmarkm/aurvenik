@@ -1,3 +1,4 @@
+import { banks } from './Banks'
 import { licences } from './Licences'
 import { directors } from './Directors'
 import { contacts } from './contactFields'
@@ -34,6 +35,10 @@ export const sections: Record<ProfileSection, { title: string; fields: Field[]; 
   licences: {
     title: 'Tax and licences', add: 'Add licence', fields: licences,
     hint: 'Leave the site blank for company-wide records. Enter a validity date for expiry reminders.',
+  },
+  banks: {
+    title: 'Bank accounts', fields: banks, add: 'Add bank account',
+    hint: 'Enter a public merchant reference only. Never enter API keys, PINs or passwords. Account number and IFSC stay fixed.',
   },
   directors: {
     title: 'Directors and signatories', fields: directors, add: 'Add director',

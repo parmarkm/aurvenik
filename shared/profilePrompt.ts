@@ -12,12 +12,18 @@ export type ProfileIntent = {
   recordId?: string
 }
 
+function mentionsBank(request: string) {
+  return /\b(?:banks?|banking|net ?banking|ifsc|upi|vpa|otp|cvv|mpin|iban|swift code|payment gateway|merchant id)(?:\b|(?=\d))/i.test(request)
+    || /\b(?:a\/c|acct|account (?:holder|no|number|details)|(?:savings?|current|payment|collection) accounts?)\b/i.test(request)
+}
+
 // Restrict partial requests as well as pasted identifiers to the local application.
 export function mentionsProfile(text: string) {
   const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
   const compact = request.replace(/[\s\p{P}]+/gu, '')
-  return /\b(?:cin|pan|tan|din|upi|ifsc|otp|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
-    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|registrations?|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
+  return mentionsBank(request)
+    || /\b(?:cin|pan|tan|din|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
+    || /\b(?:profile|directors?|signator(?:y|ies)|registrations?|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
     || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{7}/i.test(compact)
     || /\S+@\S+/.test(request)
 }
@@ -81,6 +87,14 @@ function directors(request: string): ProfileIntent | undefined {
   return { section: 'directors', action: 'edit', values: { name: add[1] } }
 }
 
+// Bank prompts can open the empty form or the masked list. Only the Owner selects an existing record.
+function banks(request: string): ProfileIntent | undefined {
+  if (/^add (?:a )?(?:company )?bank account$/iu.test(request)) return { section: 'banks', action: 'edit' }
+  if (/^(?:show|list|view|edit) (?:the |our )?(?:company )?bank accounts?$/iu.test(request)) {
+    return { section: 'banks', action: 'show' }
+  }
+}
+
 // Only an explicitly addressed postal code can pass the credential guard.
 const postal = /^(?:set|change) (?:the |our )?company (?:registered|corporate|correspondence) (?:office )?pin to \d{6}$/iu
 
@@ -90,6 +104,7 @@ export function profilePrompt(text: string): ProfileIntent | undefined {
   if (text.length > 500 || /[\r\n;]/u.test(text)) return
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
   if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
+  if (mentionsBank(request)) return banks(request)
   return details(request) ?? contacts(request) ?? directors(request) ?? licencePrompt(request)
 }
 
