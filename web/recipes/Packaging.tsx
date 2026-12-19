@@ -52,6 +52,5 @@ export function PackagingPreview({ before, after }: { before?: PackagingLine[]; 
     {before?.length ? <><p>Current packaging per item</p><List lines={before}/></> : null}
     {after.length ? <><p>New packaging per item</p><List lines={after}/></>
       : <p className="recipe-notice">Remove all packaging from this recipe.</p>}
-    <p>Changes apply to new batch plans.</p>
   </>
 }

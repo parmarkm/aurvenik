@@ -15,9 +15,9 @@ Both methods open the same editable form. Choose **Review plan**. If today is 29
 
 ## What the plan records
 
-- Enter 1–999 whole packets and an interval of 1–365 calendar days. These are input limits. The business must independently validate shelf life. Manufacture is planned for the current counter day in Asia/Kolkata.
+- Enter 1–999 whole packets in complete multiples of the [recipe yield](../06-recipes/recipe-quantities.md) and an interval of 1–365 calendar days. These are input limits. The business must independently validate shelf life. Manufacture is planned for the current counter day in Asia/Kolkata.
 - The assistant proposes one item, a quantity and a number of days. Aurvenik checks the prompt, resolves the item and supplies the date and versions. Ask for one active item by full name if the short name is ambiguous.
-- The local batch store checks the day and menu and recipe revisions again, then assigns a plan number and saves an immutable copy of the name and ingredients. Displayed weights are for **one recipe**. Calculating required stock for ten packets needs a verified yield.
+- The local batch store checks the day and menu and recipe revisions again, then assigns a plan number and saves an immutable copy of the name and ingredients. New plans require a yield and show ingredient totals for the planned mixes. A pre-existing plan without a yield still shows weights for one recipe.
 - Approval uses one operation ID. If the reply is lost, reopen **Batches** in the same tab and choose **Retry save**. Check the saved list before creating a new plan after closing that tab.
 - A plan cannot record production, consume stock, approve shelf life or issue a retail label. Ingredient names and suggested dates are for practice only. Never use the samples as food safety or allergen advice.
 

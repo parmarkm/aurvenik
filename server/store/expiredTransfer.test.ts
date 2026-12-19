@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { batchLocations, receivedUnits } from '../../shared/batches'
 import { expiredDispatchLinks } from './expiredTransfer'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 const afterExpiry = new Date('2026-12-16T00:00:00+05:30')
 const lastSecond = new Date(+afterExpiry - 1000)
@@ -13,7 +13,7 @@ const report = (quantity: number) => ({
 
 async function setup() {
   let now = new Date('2026-12-14T08:00:00+05:30')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   onTestFinished(store.close)
   const { batches, waste } = store
   const { number } = await batches.save({

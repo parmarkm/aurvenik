@@ -1,9 +1,9 @@
 import { openWorkspace } from './workspace'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { defaultSettings } from '../shared/settings'
 import { button, manual, preview, setup } from './batch-fixture'
 
-test('a prompt fills the ready time and manual entry can update it', async ({ page }) => {
+async function savePlan(page: Page) {
   const { book } = await setup(page)
   await manual(page)
   await preview(page)
@@ -19,12 +19,18 @@ test('a prompt fills the ready time and manual entry can update it', async ({ pa
     }
     return route.fulfill({ json: book.plans[0] })
   })
+  return writes
+}
+
+test('a prompt fills the ready time and manual entry can update it', async ({ page }) => {
+  const writes = await savePlan(page)
   await button(page, 'Batch AI').click()
   await page.getByLabel('Batch instructions').fill('Start batch #1, ready 2026-12-29 16:30 IST')
   await button(page, 'Review suggestion').click()
   const ready = page.getByLabel('Expected ready time (IST)')
   await expect(ready).toHaveValue('2026-12-29T16:30')
   expect(writes).toEqual([])
+  await expect(page.getByRole('region', { name: 'Stock to deduct' })).toContainText('450 g needed')
   await button(page, 'Start production').click()
   await expect(page.getByRole('region', { name: 'Production status' })).toContainText('In progress')
   await page.route('**/api/settings', route => route.fulfill({ json: defaultSettings }))

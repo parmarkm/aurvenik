@@ -38,7 +38,7 @@ If a save reply is lost, **retry the existing operation** in the same tab. Check
 
 - Choose **Adjust a recipe** in Ask AI. On an unchanged sample Pineapple Cake, the Egg line starts at 250 g. Verify 300 g in the suggestion. Choose **Review recipe**, then close it.
 - Choose **Plan a batch**. Review the ten packets, date in India and projected expiry seven days later. Check the ingredients and close the review. To test the internal Code 39 barcode, deliberately save one plan and [open the ticket](../10-modules/12-batches/planning.md).
-- An interval of seven days is an example supplied by the operator. The app has no validated shelf-life rules or recipe yield for these sample items. Keep the exercise separate from retail labelling and stock movements.
+- An interval of seven days is an example supplied by the operator. The sample shelf life and [recipe quantities](../10-modules/06-recipes/recipe-quantities.md) need independent verification. New sample loaves have a yield of one. For a recipe saved without a yield, enter its actual yield before planning. Keep the exercise separate from retail labelling and stock movements.
 
 ![An internal ticket showing ten packets, projected expiry, ingredient details and Code 39 barcode](../05-ux-design/counter/batch-plan.png)
 

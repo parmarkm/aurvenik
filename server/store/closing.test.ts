@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { askAssistant } from '../assistant'
 import { defaultSettings } from '../../shared/settings'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 test('close reconciles 10 produced, 5 sold, 3 in bakery and 2 at outlet', async () => {
   let now = new Date('2026-12-13T20:00:00Z') // 01:30 IST the following date
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   try {
     await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
     const { number } = await store.batches.save({

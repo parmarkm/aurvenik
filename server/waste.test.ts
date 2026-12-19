@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { approvedWaste, blockedWaste } from '../shared/waste'
 import { buildSignedInApp as buildApp } from '../tests/fixture-app'
-import { openStore } from './store'
+import { openBakeryFixture } from '../tests/bakery-store'
 
 const photo = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEElEQVR4AWJiAAKhdNf/AAAAAP//'
   + 'j9KUcAAAAAZJREFUAwADIQHAHycbpgAAAABJRU5ErkJggg=='
 const day = '2026-12-13'
 
-async function stocked(store: Awaited<ReturnType<typeof openStore>>) {
+async function stocked(store: Awaited<ReturnType<typeof openBakeryFixture>>) {
   const batch = await store.batches.save({
     productId: 'bread', operationId: randomUUID(), menuRevision: 0, recipeRevision: 1,
     quantity: 10, manufactured: day, days: 7,
@@ -20,7 +20,7 @@ async function stocked(store: Awaited<ReturnType<typeof openStore>>) {
 }
 
 test('photo evidence blocks stock pending review and approval deducts exactly once', async () => {
-  const store = await openStore(undefined, () => new Date(day + 'T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(day + 'T09:00:00Z'))
   const app = buildApp(store)
   try {
     const number = await stocked(store)
@@ -49,7 +49,7 @@ test('photo evidence blocks stock pending review and approval deducts exactly on
 }, 30000)
 
 test('waste protects reserved stock and rejection releases the blocked bakery quantity', async () => {
-  const store = await openStore(undefined, () => new Date(day + 'T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(day + 'T09:00:00Z'))
   try {
     const number = await stocked(store)
     await store.stock.reserve({ orderId: randomUUID(), command: randomUUID(), items: [{ productId: 'bread', quantity: 6 }] })

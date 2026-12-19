@@ -2,9 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
-import { outletReceiptSchema } from '../../shared/batches'
-import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { batchStore, createBatches, plans } from './batches'
+import { receiveBreadIngredients } from '../../tests/bakery-store'
 import { openStore } from './index'
 
 const now = '2026-12-13T08:00:00.000Z'
@@ -21,8 +20,8 @@ async function setup(yieldUnits?: number) {
   const recipe = yieldUnits ? await store.recipes.save({
     ...bread, operationId: randomUUID(), revision, change: { action: 'yield', units: yieldUnits },
   }) : { revision }
-  const plan = () => store.batches.save({
-    ...bread, operationId: randomUUID(), recipeRevision: recipe.revision, quantity: 10, manufactured: '2026-12-13', days: 7,
+  const plan = (quantity = 10) => store.batches.save({
+    ...bread, operationId: randomUUID(), recipeRevision: recipe.revision, quantity, manufactured: '2026-12-13', days: 7,
   })
   const bags = (quantity: number) => store.materials.receive({
     operationId: randomUUID(), kind: 'packaging', name: 'Bread bag', quantity,
@@ -32,24 +31,26 @@ async function setup(yieldUnits?: number) {
 
 test('first production uses the reviewed recipe once, even after editing, retries, ETA changes and lower output', async () => {
   const { store, plan, bags } = await setup(8)
-  const batch = await plan()
+  const batch = await plan(16)
   await store.recipes.save({ ...bread, revision: 3, operationId: randomUUID(), change: { action: 'packaging', packaging: [] } })
   for (const { name, grams } of batch.ingredients) {
     await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name, quantity: grams }, 'chef')
   }
   await bags(20)
-  const schedule = () => store.batches.schedule(batch.number, { ...start, startQuantity: 6 }, 'chef')
+  await expect(store.batches.schedule(batch.number, { ...start, startQuantity: 6 }, 'chef')).rejects.toThrow('whole recipes')
+  expect((await store.inventory.read()).movements.some(row => row.type === 'use')).toBe(false)
+  const schedule = () => store.batches.schedule(batch.number, { ...start, startQuantity: 8 }, 'chef')
   const [first, retry] = await Promise.all([schedule(), schedule()])
   expect(retry).toEqual(first)
-  expect(first.materialUse).toEqual({ quantity: 6, at: now, actor: 'chef' })
+  expect(first.materialUse).toEqual({ quantity: 8, at: now, actor: 'chef' })
   const updated = await store.batches.schedule(batch.number, { revision: 1, expectedReadyAt: '2026-12-13T12:00Z' }, 'owner')
-  expect(updated.production?.startQuantity).toEqual(6)
+  expect(updated.production?.startQuantity).toEqual(8)
   await store.batches.complete(batch.number, 5, 'owner')
   const { movements, balances } = await store.inventory.read()
   expect(movements.filter(row => row.type === 'use')).toHaveLength(5)
-  expect(balances).toContainEqual(expect.objectContaining({ name: 'Bread bag', used: 12, available: 8 }))
-  expect(balances).toContainEqual(expect.objectContaining({ name: 'Wheat flour', used: 375, available: 125 }))
-  expect(balances).toContainEqual(expect.objectContaining({ name: 'Water', used: 263 }))
+  expect(balances).toContainEqual(expect.objectContaining({ name: 'Bread bag', used: 16, available: 4 }))
+  expect(balances).toContainEqual(expect.objectContaining({ name: 'Wheat flour', used: 500, available: 0 }))
+  expect(balances).toContainEqual(expect.objectContaining({ name: 'Water', used: 350 }))
 }, 30_000)
 
 test('an unapproved shortage rolls back the whole start, explicit exception retains reason and is actor-bound', async () => {
@@ -74,7 +75,7 @@ test('an unapproved shortage rolls back the whole start, explicit exception reta
   }))
 }, 30_000)
 
-test('direct output uses actual units once, even without a yield, with no guessed ingredient usage', async () => {
+test('direct output consumes full planned runs once, even with a lower finished count', async () => {
   const { store, plan, bags } = await setup()
   const { number } = await plan()
   await bags(10)
@@ -86,27 +87,24 @@ test('direct output uses actual units once, even without a yield, with no guesse
   expect(first).toEqual(replay)
   await expect(finish('owner')).rejects.toMatchObject({ statusCode: 409 })
   await expect(store.batches.complete(number, 6, 'chef')).rejects.toMatchObject({ statusCode: 409 })
-  expect((await store.inventory.read()).balances).toMatchObject([{ used: 12, onHand: -2 }])
+  expect(first.materialUse?.quantity).toBe(10)
+  const { balances } = await store.inventory.read()
+  expect(balances.find(row => row.name === 'Bread bag')).toMatchObject({ used: 20, onHand: -10 })
+  expect(balances.find(row => row.name === 'Wheat flour')).toMatchObject({ used: 5000, onHand: -5000 })
 }, 30_000)
 
 test('two batches competing for the last packaging cannot both start by default', async () => {
   const { store, plan, bags } = await setup()
+  await receiveBreadIngredients(store)
   const batches = await Promise.all([plan(), plan()])
   await bags(20)
   const results = await Promise.allSettled(batches.map(b => store.batches.schedule(b.number, start)))
   expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1)
   expect(results.find(r => r.status === 'rejected')?.reason).toMatchObject({ statusCode: 409 })
-  expect((await store.inventory.read()).balances).toMatchObject([{ used: 20, available: 0 }])
+  const { balances } = await store.inventory.read()
+  expect(balances.find(row => row.name === 'Bread bag')).toMatchObject({ used: 20, available: 0 })
   expect((await store.batches.read()).plans.filter(p => p.production)).toHaveLength(1)
 }, 30_000)
-
-test('the local start prompt accepts a smaller run, while updates and transfers cannot change usage', () => {
-  const request = 'Start batch #12 for 6 units, ready 2026-12-13 16:30 IST'
-  expect(productionSchedulePrompt(request)).toEqual({ number: 12, startQuantity: 6, expectedReadyAt: start.expectedReadyAt })
-  expect(productionSchedulePrompt(request.replace('Start', 'Update'))).toBeUndefined()
-  expect(productionSchedulePrompt(request.replace('6 units', '0 units'))).toBeUndefined()
-  expect(outletReceiptSchema.safeParse({ quantity: 1, operationId: randomUUID(), shortageReason: 'Wrong endpoint' }).success).toBe(false)
-})
 
 test('resuming a pre-ledger production does not backfill ingredient use', async () => {
   const client = new PGlite()
@@ -130,7 +128,7 @@ test('resuming a pre-ledger production does not backfill ingredient use', async 
   expect(result.materialUse).toBeUndefined()
 }, 30_000)
 
-test('an exception for missing bags cannot authorize another terminal’s new ingredient shortage', async () => {
+test('a prior revision cannot authorize another terminal’s new ingredient shortage', async () => {
   const { store, plan, bags } = await setup(10)
   const batch = await plan()
   const other = await plan()
@@ -138,9 +136,9 @@ test('an exception for missing bags cannot authorize another terminal’s new in
     await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name, quantity: grams }, 'chef')
   }
   await bags(19)
-  const shortageReason = 'One additional bag just arrived'
+  const shortageReason = 'New supplies just arrived'
   const inventoryRevision = (await store.inventory.read()).revision
-  await store.batches.complete(other.number, 1, 'owner')
+  await store.batches.complete(other.number, 1, 'owner', 'One bag just arrived', inventoryRevision)
   const after = await store.inventory.read()
   const schedule = (revision: string) => store.batches.schedule(batch.number, { ...start, shortageReason, inventoryRevision: revision })
   await expect(schedule(inventoryRevision)).rejects.toMatchObject({ statusCode: 409 })

@@ -47,7 +47,7 @@ export function RecipePrompt({ open, lookup }: Props) {
   return <div className="order-ai">
     <Prompt task="recipe" label="Recipe instructions" value={text} busy={busy} submit={submit} change={change}
       placeholder="Change Egg in Pineapple Cake from 250g to 300g" action="Review suggestion"/>
-    <p>Try “Show recipe for Pineapple Cake” or “Generate ingredients for Butter Croissant recipe”.</p>
+    <p>Try “Show recipe for Pineapple Cake” or “Generate a recipe for Butter Croissant for 6 units”.</p>
     <p>For packaging, try “Set packaging for Sourdough Loaf to 1 Bread bag per unit”.</p>
     {error && <p role="alert">{error}</p>}
   </div>

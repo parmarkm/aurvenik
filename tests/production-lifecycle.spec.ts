@@ -3,12 +3,12 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button } from './batch-fixture'
 import { ask } from './practice-day/setup'
 import { openWorkspace } from './workspace'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function plan(store: Store) {
   return store.batches.save({
@@ -119,7 +119,7 @@ for (const prompt of [true, false]) {
   test('actual production dates and label survive reload and reprint via ' + (prompt ? 'local prompts' : 'manual forms'), async ({ page }) => {
     test.setTimeout(90_000)
     let now = new Date('2026-12-13T08:00Z')
-    const store = await openStore(undefined, () => now)
+    const store = await openBakeryFixture(undefined, () => now)
     const app = buildApp(store, prompt ? { baseUrl: 'http://127.0.0.1:1', model: 'default' } : undefined)
     try {
       await plan(store)

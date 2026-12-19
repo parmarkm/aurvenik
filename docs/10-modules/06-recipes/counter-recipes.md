@@ -1,5 +1,7 @@
 # v0.1.9 · Ingredient weights for a menu item
 
+For v0.1.56, see [recipe quantities, bakery runs and café portions](recipe-quantities.md).
+
 **REC-001 through REC-008** — The first [recipe tasks](../../PLAN.md) cover changing the weight of one ingredient, with explicit review, approval and safe retries. Use **Recipes** with one trusted operator. Choose an available item from the list, or use the selector on a phone. The demo starts with a sample Pineapple Cake recipe.
 
 | Path | Steps | Expected outcome |

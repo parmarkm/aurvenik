@@ -19,7 +19,7 @@ function result({ change, productId, revision }: RecipeEdit): Recipe {
   if (change.action === 'yield') return { productId, revision: revision + 1, ingredients: [egg], yieldUnits: change.units }
   const ingredients = change.action === 'set' ? [{ ...egg, grams: change.grams }] :
     change.ingredients.map((item, i) => ({ ...item, id: String(i) }))
-  return { productId, revision: revision + 1, ingredients }
+  return { productId, revision: revision + 1, ingredients, yieldUnits: change.action === 'create' ? change.yieldUnits : undefined }
 }
 
 async function setup(page: Page, loseReply = false) {
@@ -82,10 +82,12 @@ const create = { productId: 'croissant', revision: 0, menuRevision: 5, change: {
 test('a generated recipe can be corrected and reviewed on mobile before saving', async ({ page }) => {
   await page.setViewportSize({ width: 365, height: 740 })
   const writes = await setup(page)
-  await page.route('**/api/assistant/recipe', route => route.fulfill({ json: create }))
-  await ask(page, 'Generate ingredients for Butter Croissant recipe')
+  const proposal = { ...create, change: { ...create.change, yieldUnits: 6 } }
+  await page.route('**/api/assistant/recipe', route => route.fulfill({ json: proposal }))
+  await ask(page, 'Generate ingredients for Butter Croissant recipe for 6 units')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toContainText('Unverified AI suggestion')
+  await expect(dialog.getByLabel('Finished units per recipe')).toHaveValue('6')
   await dialog.getByLabel('Grams 1').fill('120')
   await button(page, 'Review recipe').click()
   await expect(dialog).toContainText('120 g')
@@ -93,7 +95,7 @@ test('a generated recipe can be corrected and reviewed on mobile before saving',
   await button(page, 'Save recipe').click()
   await expect(page.getByText('Recipe saved.')).toBeVisible()
   expect(writes[0]).toMatchObject({ ...create, change: {
-    action: 'create', ingredients: [{ name: 'Flour', grams: 120 }, ingredients[1]],
+    action: 'create', yieldUnits: 6, ingredients: [{ name: 'Flour', grams: 120 }, ingredients[1]],
   } })
 })
 

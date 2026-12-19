@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { outletReceiptSchema } from './batches'
+import { productionSchedulePrompt } from './productionSchedule'
 import { expect, test } from 'vitest'
 import { hasStaffPermission, staffRoles } from './staff'
 import { mutationPermission } from '../server/staff-policy'
@@ -34,4 +37,12 @@ test.each([
 ])('incomplete production commands never reach another model operation · %s', text => {
   expect(localOperation(text)).toBeUndefined()
   expect(checkRoute('', text, 'chef')).toEqual({ invalid: true })
+})
+
+test('the local start prompt accepts a smaller run, while updates and transfers cannot change usage', () => {
+  const request = 'Start batch #12 for 6 units, ready 2026-12-13 16:30 IST'
+  expect(productionSchedulePrompt(request)).toEqual({ number: 12, startQuantity: 6, expectedReadyAt: '2026-12-13T16:30+05:30' })
+  expect(productionSchedulePrompt(request.replace('Start', 'Update'))).toBeUndefined()
+  expect(productionSchedulePrompt(request.replace('6 units', '0 units'))).toBeUndefined()
+  expect(outletReceiptSchema.safeParse({ quantity: 1, operationId: randomUUID(), shortageReason: 'Wrong endpoint' }).success).toBe(false)
 })

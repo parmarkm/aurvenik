@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 const day = '2026-12-13'
 const defaultItems = [{ productId: 'bread', quantity: 1 }]
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function stockBatch(store: Store, received: number, days = 7) {
   const batch = await store.batches.save({
@@ -22,7 +22,7 @@ function request(orderId: string = randomUUID(), items = defaultItems, previous?
 }
 
 test('two cashiers compete, clearing releases the unit and checkout deducts it once', async () => {
-  const store = await openStore(undefined, () => new Date(day + 'T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(day + 'T09:00:00Z'))
   try {
     const batch = await stockBatch(store, 1)
     const contenders = [request(), request()]
@@ -45,7 +45,7 @@ test('two cashiers compete, clearing releases the unit and checkout deducts it o
 }, 30000)
 
 test('held tracked stock stays reserved until discard and cannot be drawn from a different scanned batch', async () => {
-  const store = await openStore(undefined, () => new Date(day + 'T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(day + 'T09:00:00Z'))
   try {
     const batch = await stockBatch(store, 1)
     await stockBatch(store, 2)
@@ -66,7 +66,7 @@ test('held tracked stock stays reserved until discard and cannot be drawn from a
 
 test('expiry blocks new scans and a previously reserved checkout without discarding physical stock', async () => {
   let now = new Date(day + 'T09:00:00Z')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   try {
     const batch = await stockBatch(store, 7)
     now = new Date('2026-12-20T18:29:00Z') // 23:59 IST on the expiry date
@@ -85,7 +85,7 @@ test('expiry blocks new scans and a previously reserved checkout without discard
 
 test('editing another product cannot move a scanned loaf to a fresh batch after midnight', async () => {
   let now = new Date(day + 'T09:00:00Z')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   try {
     const original = await stockBatch(store, 1, 1)
     const fresh = await stockBatch(store, 2, 3)

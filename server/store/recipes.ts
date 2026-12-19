@@ -22,7 +22,7 @@ const versions = pgTable('counter_recipe_history', {
 })
 
 const cake: Recipe = {
-  productId: 'pineapple', revision: 1,
+  productId: 'pineapple', revision: 1, yieldUnits: 1,
   ingredients: [
     { id: 'egg', name: 'Egg', grams: 250 },
     { id: 'flour', name: 'Flour', grams: 500 },
@@ -33,7 +33,7 @@ const cake: Recipe = {
 }
 
 const bread: Recipe = {
-  productId: 'bread', revision: 1,
+  productId: 'bread', revision: 1, yieldUnits: 1,
   ingredients: [
     { id: 'sample-bread-flour', name: 'Wheat flour', grams: 500 },
     { id: 'sample-bread-water', name: 'Water', grams: 350 },
@@ -100,6 +100,7 @@ function checkProduct(menu: MenuData, edit: RecipeEdit) {
   }
   const product = menu.products.find(item => item.id === edit.productId)
   if (!product) throw new RecipeError('Choose an existing menu item.', 400)
+  if (product.stockMode === 'purchased') throw new RecipeError('Resale items use purchased stock. Choose a prepared product.', 400)
   if (!product.active) throw new RecipeError('Restore this item before editing its recipe.', 409)
 }
 
@@ -119,7 +120,8 @@ function nextVersion(edit: RecipeEdit, current?: Recipe): Recipe {
     ? change.ingredients.map(line => ({ ...line, id: randomUUID() }))
     : (current?.ingredients ?? []).map(line => change.action === 'set' && line.id === change.ingredientId
       ? setIngredientMass(line, change.grams) : line)
-  return { ...current, productId, ingredients, revision: edit.revision + 1 }
+  const yieldUnits = change.action === 'create' ? change.yieldUnits : current?.yieldUnits
+  return { ...current, productId, ingredients, revision: edit.revision + 1, ...(yieldUnits && { yieldUnits }) }
 }
 
 function replay(prior: typeof versions.$inferSelect, fingerprint: string) {

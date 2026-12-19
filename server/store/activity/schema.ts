@@ -113,8 +113,8 @@ export const projections = {
       CASE WHEN NEW.product->>'active' = 'true' THEN 'active' ELSE 'archived' END, NEW.revision),
       ARRAY[NEW.operation_id, NEW.product->>'id']);`,
   counter_recipe_history: `
-    PERFORM record_activity('Recipe saved', format('%s · v%s · %s ingredients', NEW.product_id, NEW.revision,
-      jsonb_array_length(NEW.ingredients)), ARRAY[NEW.operation_id, NEW.product_id]);`,
+    PERFORM record_activity('Recipe saved', format('%s · v%s · %s ingredients · %s', NEW.product_id, NEW.revision,
+      jsonb_array_length(NEW.ingredients), coalesce('Yield ' || NEW.yield_units, 'Yield unset')), ARRAY[NEW.operation_id, NEW.product_id]);`,
   closing_settings: `
     PERFORM record_activity('Close settings saved', concat_ws(' · ', 'Cutoff ' || (NEW.value->>'cutoff') || ' IST',
       'signer ' || coalesce(nullif(NEW.value->>'secondSigner',''), 'unassigned')), ARRAY[]::text[]);`,

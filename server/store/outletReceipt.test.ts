@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { batchLocations, receivedUnits } from '../../shared/batches'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 test('outlet receipt supports partial arrivals and safe retries across sessions', async () => {
   let clock = new Date('2026-12-13T09:00:00Z')
-  const store = await openStore(undefined, () => clock)
+  const store = await openBakeryFixture(undefined, () => clock)
   try {
     const { number } = await store.batches.save({
       operationId: randomUUID(), productId: 'bread', menuRevision: 0, recipeRevision: 1,

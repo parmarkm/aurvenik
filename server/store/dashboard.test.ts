@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
-let store: Awaited<ReturnType<typeof openStore>>
+let store: Awaited<ReturnType<typeof openBakeryFixture>>
 let now: Date
 
 beforeEach(async () => {
   now = new Date('2026-12-13T09:00Z')
-  store = await openStore(undefined, () => now)
+  store = await openBakeryFixture(undefined, () => now)
 }, 30_000)
 afterEach(async () => { await store.close() })
 

@@ -29,7 +29,7 @@ A [cutoff change](../10-modules/32-shifts/trading-cutoff.md) preserves the activ
 
 The original steps below are a record of delivery order. The current build adds [individual staff access](staff-accounts.md), a [shared live dashboard](../10-modules/34-dashboard/DASH-001.md), [production material accounting](../10-modules/08-inventory/production-inputs.md) and [reviewed prompts by role](../07-ai/operation-coverage.md). Both terminals must connect to the same Aurvenik instance. Start from **Point of sale** for a cashier or **Batches** for a chef.
 
-**Stock to deduct** uses net material balances. **Compare ingredient receipts** is a separate historical comparison with all deliveries. Use the former for deciding how much to start. Production needs recipe yield to track ingredient usage and per-unit packaging to track bags, labels and boxes. Confirmed usage is kept separately from actual finished output.
+**Stock to deduct** uses net material balances. **Compare ingredient receipts** is a separate historical comparison with all deliveries. Use the former for deciding how much to start. New plans and starts require [whole recipe multiples](../10-modules/06-recipes/recipe-quantities.md). Packaging is per unit. Café drinks use ingredients at payment. Confirmed usage is kept separately from actual finished output.
 
 ## Dependencies and limits of the first increment
 

@@ -39,27 +39,32 @@ function useChecks() {
       if (id === sequence.current) apply()
     } catch (failure) {
       const error = failure instanceof ApiError ? failure.message : 'Couldn’t reach the counter. Try again.'
-      if (id === sequence.current) report({ error, needsKey: state.needsKey })
+      if (id === sequence.current) {
+        const previous = busy === 'model' ? { connected: state.connected, limit: state.limit } : {}
+        report({ ...previous, error, needsKey: state.needsKey })
+      }
     }
   }
   return { state, report, reset, run }
+}
+
+// An open catalogue can front a protected chat endpoint. A model test determines
+// whether the existing chat credential is still needed for this exact route.
+export function discoveredModel(value: AI, baseUrl: string, data: ApiCheck): AI {
+  const model = data.state === 'ready' && defaultModel(data)
+  const draft = { enabled: value.enabled, baseUrl }
+  if (!model || data.state !== 'ready') return { ...draft, model: '' }
+  const same = value.baseUrl === baseUrl && value.catalog === data.catalog && value.model === model
+  const requiresKey = data.requiresKey || (same && !!value.requiresKey)
+  return { ...draft, model, catalog: data.catalog, requiresKey }
 }
 
 function useProbe({ value, change }: Props, key: string, checks: ReturnType<typeof useChecks>) {
   return async (input: ApiProbe) => {
     const data = await checkApi(input)
     return () => {
-      const result = interpret(data)
-      checks.report(result)
-      const model = data.state === 'ready' && defaultModel(data)
-      if (!model || data.state !== 'ready') {
-        change({ enabled: value.enabled, baseUrl: input.baseUrl, model: '' }, key)
-        return
-      }
-      change({
-        enabled: value.enabled, baseUrl: input.baseUrl, model,
-        catalog: data.catalog, requiresKey: data.requiresKey,
-      }, key)
+      checks.report(interpret(data))
+      change(discoveredModel(value, input.baseUrl, data), key)
     }
   }
 }

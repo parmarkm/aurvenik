@@ -46,7 +46,7 @@ export const ingredientListSchema = z.array(ingredientInputSchema).min(1).max(40
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)
 
 export const recipeChangeSchema = z.discriminatedUnion('action', [
-  z.strictObject({ action: z.literal('create'), ingredients: ingredientListSchema }),
+  z.strictObject({ action: z.literal('create'), ingredients: ingredientListSchema, yieldUnits: yieldUnitsSchema.optional() }),
   z.strictObject({ action: z.literal('yield'), units: yieldUnitsSchema }),
   z.strictObject({ action: z.literal('packaging'), packaging: packagingListSchema }),
   z.strictObject({

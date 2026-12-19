@@ -41,7 +41,8 @@ test.each([
 test.each([
   { quantity: 0 }, { quantity: 1000 }, { quantity: 1.5 }, { days: 0 }, { days: 366 }, { days: '7' },
   { manufactured: '2026-02-29' }, { manufactured: '2026-12-31T00:00Z' }, { expiry: '2027-01-15' },
-  { ingredients: [] }, { name: 'Override' }, { operationId: 'bad' }, { menuRevision: -1 }, { recipeRevision: 0 },
+  { ingredients: [] }, { recipeRuns: 5 }, { yieldUnits: 2 }, { name: 'Override' },
+  { operationId: 'bad' }, { menuRevision: -1 }, { recipeRevision: 0 },
 ])('rejects malformed batch fields %j', patch => {
   expect(batchInputSchema.safeParse({ ...input(), ...patch }).success).toBe(false)
 })
@@ -54,7 +55,7 @@ test('a reviewed snapshot saves once without scaling ingredient amounts or chang
   const [first, retry] = await Promise.all([batches.save(request), batches.save(request)])
   expect(retry).toEqual(first)
   expect(first).toEqual({
-    ...request, number: 1, name: bread.name, ingredients: recipe.ingredients, expiry: '2027-01-07',
+    ...request, number: 1, name: bread.name, yieldUnits: 1, recipeRuns: 10, ingredients: recipe.ingredients, expiry: '2027-01-07',
   })
   await expect(batches.save({ ...request, days: 8 })).rejects.toMatchObject(conflict)
   const next = await batches.save(input())

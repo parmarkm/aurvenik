@@ -6,6 +6,7 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 import { activityPrompt } from '../shared/activity'
 import { defaultSettings } from '../shared/settings'
 import { buildApp } from './app'
+import { openBakeryFixture } from '../tests/bakery-store'
 import { openStore } from './store'
 
 const password = randomUUID()
@@ -70,7 +71,7 @@ test('audit reads only route locally, in full, for signed-in admins', async () =
 
 test('the batch timeline survives restart and never stores the photo, credentials, hold name or raw settings', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'activity-test-'))
-  let store = await openStore(dir, clock)
+  let store = await openBakeryFixture(dir, clock)
   onTestFinished(async () => { await store.close(); await rm(dir, { recursive: true, force: true }) })
   const batch = await store.batches.save({ operationId: randomUUID(), productId: 'bread', menuRevision: 0,
     recipeRevision: 1, manufactured: '2026-12-14', days: 7, quantity: 10 })
@@ -88,6 +89,6 @@ test('the batch timeline survives restart and never stores the photo, credential
   store = await openStore(dir, clock)
   const timeline = await store.activity.read({ search: 'batch #1' })
   expect(timeline.events.map(row => row.action)).toEqual(['Disposal approved', 'Waste reported', 'Received at outlet',
-    'Dispatched from bakery', 'Output confirmed', 'Batch planned'])
+    'Dispatched from bakery', 'Output confirmed', 'Materials used', 'Batch planned'])
   expect(JSON.stringify(await store.activity.read({ search: '' }))).not.toContain(password.slice(0, 10))
 }, 60_000)

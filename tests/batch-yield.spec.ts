@@ -1,15 +1,52 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { button, manual, setup } from './batch-fixture'
 
-test('a plan preview and saved ticket show scaled ingredient requirements', async ({ page }) => {
-  await setup(page, false, 8)
+async function twoRecipes(page: Page) {
   await manual(page)
   await button(page, 'Review plan').click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toContainText('recipe yield of 8')
-  await expect(dialog).toContainText('563 g')
-  await expect(dialog).toContainText('300 g')
+  await expect(dialog.getByRole('alert')).toContainText('Try 8 or 16 units')
+  await expect(button(page, 'Save plan')).toHaveCount(0)
+  await button(page, 'Add one recipe').click()
+  await expect(page.getByLabel('Packets')).toHaveValue('16')
+  await button(page, 'Review plan').click()
+  await expect(dialog).toContainText('2 recipes using a recipe yield of 8')
+  await expect(dialog).toContainText('900 g')
+  await expect(dialog).toContainText('480 g')
   await button(page, 'Save plan').click()
   await button(page, 'View Plan #0001').click()
-  await expect(dialog).toContainText('563 g')
+  await expect(dialog).toContainText('900 g')
+}
+
+test('an eight-unit recipe accepts whole mixes and shows the same requirements at start and direct output', async ({ page }) => {
+  await page.setViewportSize({ width: 340, height: 740 })
+  const { writes } = await setup(page, false, 8)
+  await twoRecipes(page)
+  expect(writes.map(edit => edit.quantity)).toEqual([16])
+  const stock = page.getByRole('region', { name: 'Stock to deduct' })
+  await expect(stock).toContainText('900 g needed')
+  await page.getByLabel('Expected ready time (IST)').fill('2026-12-29T16:30')
+  await page.getByLabel('Units to start').fill('12')
+  await expect(button(page, 'Start production')).toBeDisabled()
+  await expect(page.getByRole('alert')).toContainText('Try 8 or 16 units')
+  await button(page, 'Remove one recipe').click()
+  await expect(button(page, 'Start production')).toBeEnabled()
+  await expect(stock).toContainText('450 g needed')
+  await expect(button(page, 'Remove one recipe')).toBeDisabled()
+  await button(page, 'Record output').click()
+  await page.getByLabel('Actual units produced').fill('15')
+  await expect(stock).toContainText('900 g needed')
+  await expect(page.getByRole('dialog')).toContainText('all 16 planned units')
+  expect(await page.getByRole('dialog').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
+})
+
+test('a recipe with an unknown yield links to Recipes and cannot create a plan', async ({ page }) => {
+  const { writes } = await setup(page, false, null)
+  await button(page, 'Plan batch').click()
+  await page.getByLabel('Menu item', { exact: true }).selectOption('bread')
+  await expect(page.getByLabel('Packets')).toBeDisabled()
+  await expect(button(page, 'Review plan')).toBeDisabled()
+  await button(page, 'Open Recipes').click()
+  await expect(page.getByRole('heading', { name: 'Recipes', exact: true })).toBeVisible()
+  expect(writes).toEqual([])
 })

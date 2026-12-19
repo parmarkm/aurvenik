@@ -23,6 +23,7 @@ type LocalRequest = NonNullable<ReturnType<typeof requestedRecipeYield | typeof 
 
 function localProposal(request: LocalRequest, menu: MenuData, recipes: Recipe[]): Omit<RecipeEdit, 'operationId'> {
   const product = menu.products.find(item => item.active && menuKey(item.name) === request.product)
+  if (product?.stockMode === 'purchased') throw new RecipeError('Resale items use purchased stock. Choose a prepared product.', 400)
   const recipe = recipes.find(item => item.productId === product?.id)
   if (!recipe) throw new RecipeError('Use the full menu item name for an active product with a saved recipe.', 400)
   const change: RecipeEdit['change'] = 'units' in request

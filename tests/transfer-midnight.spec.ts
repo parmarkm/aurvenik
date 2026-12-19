@@ -3,12 +3,12 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { batchLocations } from '../shared/batches'
 import { button } from './batch-fixture'
 import { openWorkspace } from './workspace'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 const midnight = new Date('2026-12-16T00:00:00+05:30')
 
 async function dispatch(store: Store) {
@@ -65,7 +65,7 @@ for (const accepted of [false, true]) {
   test('a pre-midnight receipt lost ' + (accepted ? 'after' : 'before') + ' acceptance resolves before counting expired units', async ({ page }) => {
     test.setTimeout(90_000)
     let now = new Date('2026-12-14T08:00:00+05:30')
-    const store = await openStore(undefined, () => now)
+    const store = await openBakeryFixture(undefined, () => now)
     const app = buildApp(store)
     try {
       await dispatch(store)

@@ -1,0 +1,26 @@
+.recipe-quantity { min-width: 0; display: grid; gap: 6px; align-content: end; }
+.recipe-quantity > div {
+  display: grid; grid-template-columns: 38px minmax(0,1fr) 38px; min-height: 45px;
+  border-radius: 10px; background: white; border: 1px solid #cfd8d2;
+}
+.recipe-quantity button { display: grid; place-items: center; color: var(--green); border-radius: 9px; }
+.recipe-quantity button:disabled { color: var(--subtle); opacity: .46; }
+.recipe-quantity button:enabled:hover { background: var(--mint); }
+.recipe-quantity input[type=number] {
+  appearance: textfield; width: 100%; height: 100%; border: 0; padding: 0 3px;
+  text-align: center; font-variant-numeric: tabular-nums; font-weight: 630;
+}
+.recipe-quantity input::-webkit-inner-spin-button,
+.recipe-quantity input::-webkit-outer-spin-button { appearance: none; }
+.recipe-quantity:has([aria-invalid=true]) > div { border-color: var(--warning-ink); }
+.run-summary, .batch-setup {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: space-between; align-items: center;
+  background: var(--mint); color: var(--green); padding: 11px 14px; border-radius: 11px; font-size: 14px;
+}
+.batch-setup { margin-block: 12px; }
+.batch-setup p { flex: 1 1 200px; }
+.batch-setup .secondary { font-size: 14px; min-height: 38px; }
+@media (max-width: 440px) {
+  .batch-fields > .batch-run-fields { grid-template-columns: minmax(0,1fr); }
+  .recipe-quantity > div { grid-template-columns: 44px minmax(0,1fr) 44px; }
+}

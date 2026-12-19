@@ -3,14 +3,14 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildApp } from '../server/app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button, draft, ingredients, setup } from './batch-fixture'
 import { openWorkspace } from './workspace'
 
 const password = 'test-only-movement-password'
 
 async function startShift() {
-  const store = await openStore(undefined, () => new Date('2026-12-13T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-13T09:00:00Z'))
   const salt = Buffer.alloc(16, 3)
   const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toString('hex')
   const app = buildApp(store, { baseUrl: 'http://127.0.0.1:4000', catalog: 'info', model: 'default' }, undefined, {
@@ -76,7 +76,7 @@ test('a cashier can request stock by prompt but cannot dispatch it', async ({ pa
     json: { required: true, user: { username: 'cashier', role: 'cashier' } },
   }))
   await page.reload()
-  await openWorkspace(page, 'Batches')
+  await openWorkspace(page, 'Receive products')
   await button(page, 'Batch AI').click()
   const prompt = page.getByLabel('Batch instructions')
   await prompt.fill('Dispatch 7 units from batch 1')

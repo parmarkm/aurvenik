@@ -103,7 +103,7 @@ export async function start(chef: Page) {
   await openWorkspace(chef, 'Batches')
   await button(chef, 'Plan batch').click()
   await chef.getByLabel('Menu item', { exact: true }).selectOption({ label: 'Practice Loaf' })
-  await chef.getByLabel('Packets').fill('10')
+  await expect(chef.getByLabel('Packets')).toHaveValue('10')
   await chef.getByLabel('Expiry after (days)').fill('1')
   await button(chef, 'Review plan').click()
   await button(chef, 'Save plan').click()

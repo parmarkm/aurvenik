@@ -3,13 +3,13 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildApp } from '../server/app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button } from './batch-fixture'
 
 const password = 'practice-close-test'
 const salt = Buffer.alloc(16, 4)
 const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toString('hex')
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function enter(page: Page, username: string) {
   await page.getByLabel('Username').fill(username)
@@ -95,7 +95,7 @@ async function sign(page: Page, store: Store) {
 test('manual and prompt close edits share counts, version checks and explicit sign-off', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 375, height: 740 })
-  const store = await openStore(undefined, () => new Date('2026-12-13T14:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-13T14:00:00Z'))
   const assistant = { baseUrl: 'http://127.0.0.1:4000', model: 'default' }
   const app = buildApp(store, assistant, undefined, { secure: false, accounts: [
     { username: 'owner', role: 'admin', verifier }, { username: 'cashier', role: 'cashier', verifier },

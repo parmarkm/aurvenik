@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises'
 import { expect, onTestFinished, test } from 'vitest'
 import { batchLocations } from '../shared/batches'
 import { buildApp } from './app'
-import { openStore } from './store'
+import { openBakeryFixture } from '../tests/bakery-store'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function dispatch({ batches }: Store) {
   const { number } = await batches.save({
@@ -38,7 +38,7 @@ function accounts(store: Store) {
 
 async function fixture() {
   let now = new Date('2026-12-14T12:00:00+05:30')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   const api = accounts(store)
   onTestFinished(async () => { await api.app.close(); await store.close() })
   const plan = await dispatch(store)

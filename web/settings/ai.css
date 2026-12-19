@@ -3,17 +3,25 @@
 .api-check { display: grid; gap: 8px; justify-items: start; }
 .api-check button, .api-result button { color: var(--green); }
 .api-result {
-  padding: 18px 20px; border: 1px solid #d5e8db; background: #f1f8f3; border-radius: 14px;
+  padding: 18px 20px; border: 1px solid var(--line); background: var(--paper); border-radius: 14px;
 }
-.api-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.api-result[data-passed=true] { border-color: var(--focus); background: var(--mint); }
+.api-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.api-summary > div { min-width: 0; }
 .api-summary span { font-size: 13px; color: var(--subtle); }
 .api-summary strong { display: block; font-size: 18px; color: var(--green); overflow-wrap: anywhere; }
 .api-summary button { flex-shrink: 0; }
 .api-result p, .api-details, .api-details span { display: flex; align-items: center; gap: 6px; }
+.api-details span { overflow-wrap: anywhere; min-width: 0; }
 .api-details { flex-wrap: wrap; font-size: 13px; gap: 8px 16px; margin-block: 14px; }
-.api-result p { color: var(--green); border-top: 1px solid #d5e8db; padding-top: 12px; }
+.api-result p { color: var(--ink); border-top: 1px solid var(--line); padding-top: 12px; }
+.api-result[data-passed=true] p { color: var(--green); }
 .api-result svg { flex-shrink: 0; }
+.model-scope { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.model-scope > div { border-left: 3px solid var(--line); padding-left: 14px; }
+.model-scope > div:first-child { border-color: var(--focus); }
 @media (max-width: 600px) {
+  .model-scope { grid-template-columns: minmax(0, 1fr); }
   .api-address { grid-template-columns: minmax(0, 1fr) 78px; gap: 10px; }
   .api-check button { width: 100%; }
   .api-result { padding: 14px; }

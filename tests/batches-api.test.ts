@@ -7,10 +7,12 @@ const prompt = 'Generate a new batch of 10 bread packets, mfg today, exp +7 days
 const ask = { method: 'POST', url: '/api/assistant/batch', payload: { prompt } } as const
 const today = '2026-12-29'
 const book = { today, plans: [] }
-const recipe = { productId: 'bread', revision: 2, ingredients: [{ id: 'flour', name: 'Flour', grams: 500 }] }
+const recipe = { productId: 'bread', revision: 2, yieldUnits: 5, ingredients: [{ id: 'flour', name: 'Flour', grams: 500 }] }
 const suggestion = { productId: 'bread', menuRevision: 0, recipeRevision: 2, manufactured: today, quantity: 10, days: 7 }
 const input = { operationId: randomUUID(), ...suggestion }
-const plan = { ...input, number: 1, name: 'Sourdough Loaf', ingredients: recipe.ingredients, expiry: '2027-01-05' }
+const plan = {
+  ...input, number: 1, name: 'Sourdough Loaf', yieldUnits: 5, recipeRuns: 2, ingredients: recipe.ingredients, expiry: '2027-01-05',
+}
 const save = { method: 'PUT', url: '/api/batches', payload: input } as const
 
 function counter() {
@@ -43,6 +45,13 @@ it('proposes one plan from server time and current recipe, then saves only after
   expect(store.batches.save).not.toHaveBeenCalled()
   expect((await app.inject(save)).json()).toEqual(plan)
   expect(store.batches.save).toHaveBeenCalledExactlyOnceWith(input)
+})
+
+it.each([undefined, 6, 12])('rejects an AI proposal of 10 loaves against a recipe yield of %s', async yieldUnits => {
+  const { app, store } = counter()
+  store.recipes.list.mockResolvedValue([{ ...recipe, yieldUnits }])
+  expect((await app.inject(ask)).statusCode).toBe(400)
+  expect(store.batches.save).not.toHaveBeenCalled()
 })
 
 it('rejects products without a recipe', async () => {

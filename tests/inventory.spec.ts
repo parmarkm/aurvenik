@@ -10,7 +10,7 @@ type Store = Awaited<ReturnType<typeof openStore>>
 
 async function prepare(store: Store) {
   const base = { menuRevision: 0, productId: 'bread' }
-  await store.recipes.save({ ...base, operationId: randomUUID(), revision: 1, change: { action: 'yield', units: 10 } })
+  await store.recipes.save({ ...base, operationId: randomUUID(), revision: 1, change: { action: 'yield', units: 2 } })
   await store.recipes.save({ ...base, operationId: randomUUID(), revision: 2, change: {
     action: 'packaging', packaging: [{ name: 'Bread bag', units: 1 }],
   } })
@@ -18,7 +18,7 @@ async function prepare(store: Store) {
     ...base, operationId: randomUUID(), recipeRevision: 3, quantity: 10, manufactured: '2026-12-13', days: 7,
   })
   for (const { name, grams } of plan.ingredients) {
-    await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name, quantity: grams }, 'chef')
+    await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name, quantity: grams * 5 }, 'chef')
   }
   await store.materials.receive({ operationId: randomUUID(), kind: 'packaging', name: 'Bread bag', quantity: 9 }, 'chef')
 }
@@ -34,7 +34,12 @@ async function produce(page: Page, store: Store) {
   const start = button(page, 'Start production')
   await expect(page.getByLabel('Reason for proceeding')).toBeVisible()
   await expect(start).toBeDisabled()
-  await page.getByLabel('Units to start').fill('8')
+  const units = page.getByLabel('Units to start')
+  await units.fill('7')
+  await expect(page.getByText(/Use whole recipes of 2 units/)).toBeVisible()
+  await expect(start).toBeDisabled()
+  await button(page, 'Add one recipe').click()
+  await expect(units).toHaveValue('8')
   await expect(start).toBeEnabled()
   expect((await store.inventory.read()).movements.filter(row => row.type === 'use')).toHaveLength(0)
   await start.click()
@@ -44,7 +49,7 @@ async function produce(page: Page, store: Store) {
   await button(page, 'Done').click()
   const view = await store.inventory.read()
   expect(view.movements.filter(row => row.type === 'use')).toHaveLength(5)
-  expect(view.balances.find(row => row.name === 'Wheat flour')).toMatchObject({ available: 100, used: 400 })
+  expect(view.balances.find(row => row.name === 'Wheat flour')).toMatchObject({ available: 500, used: 2000 })
 }
 
 async function disposal(page: Page, store: Store) {
@@ -88,13 +93,15 @@ async function reviewDirectOutput(page: Page) {
   await expect(button(page, 'Confirm output')).toBeDisabled()
   await reason.fill('A stock recount is underway')
   await quantity.fill('9')
-  await expect(reason).toHaveCount(0)
-  await expect(button(page, 'Confirm output')).toBeEnabled()
+  await expect(reason).toHaveValue('')
+  await expect(button(page, 'Confirm output')).toBeDisabled()
+  await expect(page.getByLabel('Stock to deduct')).toContainText('10 units needed · 9 units available')
   await button(page, 'Done').click()
   await button(page, 'View Plan #0001').click()
   await button(page, 'Record output').click()
   await expect(quantity).toHaveValue('10')
   await expect(reason).toHaveValue('')
+  await quantity.fill('9')
   await reason.fill('One bag came from a delivery awaiting entry')
 }
 
@@ -109,8 +116,10 @@ test('a direct-output prompt and the manual form require the same shortage revie
     await reviewDirectOutput(page)
     expect((await store.inventory.read()).movements.some(row => row.type === 'use')).toBe(false)
     await button(page, 'Confirm output').click()
-    await expect(page.getByRole('dialog')).toContainText('10 produced in the bakery')
+    await expect(page.getByRole('dialog')).toContainText('9 produced in the bakery')
+    expect((await store.batches.read()).plans[0]).toMatchObject({ materialUse: { quantity: 10 }, output: { quantity: 9 } })
     const view = await store.inventory.read()
+    expect(view.balances.find(row => row.name === 'Wheat flour')).toMatchObject({ available: 0, used: 2500 })
     expect(view.balances.find(row => row.name === 'Bread bag')).toMatchObject({ available: -1, used: 10 })
     expect(view.movements.filter(row => row.type === 'use' && row.name === 'Bread bag')).toMatchObject([
       { batch: 1, quantity: -10, reason: 'One bag came from a delivery awaiting entry' },

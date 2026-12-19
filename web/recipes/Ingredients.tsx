@@ -2,6 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { MaterialPicker } from '../materials/MaterialPicker'
 import { useRecipeStock } from './RecipeStock'
 import { PackagingFields } from './Packaging'
+import { unitsLabel } from './portion'
 import type { Fields } from './draft'
 
 type Inputs = Extract<Fields['draft'], { action: 'create' }>['lines']
@@ -26,13 +27,29 @@ function CreateLines({ lines, set }: { lines: Inputs; set: (lines: Inputs) => vo
   </>
 }
 
-export function Ingredients({ draft, update }: Fields) {
+type YieldDraft = Extract<Fields['draft'], { action: 'create' | 'yield' }>
+
+function YieldInput({ draft, update, cafe }: { draft: YieldDraft; update: Fields['update']; cafe: boolean }) {
+  const units = Number(draft.units)
+  const valid = Number.isInteger(units) && units >= 1 && units <= 999
+  const amount = valid ? unitsLabel(units) : 'the whole recipe'
+  return <div className="recipe-basis">
+    <label>Finished units per recipe
+      <input autoFocus inputMode="numeric" value={draft.units} placeholder="1–999"
+        onChange={event => update({ ...draft, units: event.target.value })}/>
+    </label>
+    <p>{draft.action === 'create' ? 'Enter total ingredient weights for ' + amount + '.' : 'Ingredient weights stay unchanged.'}
+      {' '}{cafe ? 'Each sale uses the portion sold.' : 'This is the minimum batch size.'}</p>
+  </div>
+}
+
+export function Ingredients({ draft, update, cafe }: Fields & { cafe: boolean }) {
   if (draft.action === 'packaging') return <PackagingFields lines={draft.lines} set={lines => update({ ...draft, lines })}/>
-  if (draft.action === 'yield') return <label>Finished units per recipe
-    <input autoFocus inputMode="numeric" value={draft.units} onChange={event => update({ ...draft, units: event.target.value })}/>
-  </label>
-  if (draft.action === 'create') {
-    return <CreateLines lines={draft.lines} set={lines => update({ ...draft, lines })}/>
+  if (draft.action === 'yield' || draft.action === 'create') {
+    return <>
+      <YieldInput draft={draft} update={update} cafe={cafe}/>
+      {draft.action === 'create' && <CreateLines lines={draft.lines} set={lines => update({ ...draft, lines })}/>}
+    </>
   }
   return <>
     <div className="recipe-before"><b>{draft.line.name}</b><span>Currently {draft.line.grams} g</span></div>

@@ -1,6 +1,7 @@
 import {
   batchOutputSchema, BatchError, expiryDate, type BatchOutputInput, type BatchPlan,
 } from '../../shared/batches'
+import { batchQuantityIssue, deductionUnits } from '../../shared/recipeYield'
 import { materialNeeds } from '../../shared/inventory'
 import { productionScheduleSchema, type ProductionScheduleInput } from '../../shared/productionSchedule'
 import { consume } from './inventory'
@@ -43,7 +44,11 @@ function verifyStart(batch: BatchPlan, input: ProductionScheduleInput, actor: st
   const prior = batch.production
   const quantity = input.startQuantity ?? batch.quantity
   if (quantity > batch.quantity) throw new BatchError('Start no more than the planned quantity.', 400)
-  if (!prior) return
+  if (!prior) {
+    const issue = batch.recipeRuns && batchQuantityIssue(quantity, batch.yieldUnits)
+    if (issue) throw new BatchError(issue, 400)
+    return
+  }
   assertActor(batch, actor)
   if (quantity !== (prior.startQuantity ?? batch.quantity) || !sameReview(prior, input)) {
     throw new BatchError('Production has already started. Review the batch.', 409)
@@ -115,7 +120,8 @@ export function complete(request: BatchOutputInput, { actor, clock }: Context): 
     }
     const finished = { output, labelJob: labelJob(batch.number, output.completedAt) }
     if (batch.production) return finished
-    const use = { quantity, actor, at: output.completedAt }
+    // A direct completion confirms the full planned mix, even when some units were lost.
+    const use = { quantity: deductionUnits(batch, quantity), actor, at: output.completedAt }
     return { ...finished, ...await deduct(tx, batch, use, parsed.data) }
   }
 }

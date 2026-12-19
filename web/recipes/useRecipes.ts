@@ -4,9 +4,9 @@ import type { Recipe } from '../../shared/recipes'
 import { getRecipes } from '../api'
 import type { Card } from './draft'
 
-function library({ products }: MenuData, recipes: Recipe[]): Card[] {
+export function library({ products }: MenuData, recipes: Recipe[]): Card[] {
   const index = new Map(recipes.map(recipe => [recipe.productId, recipe]))
-  return products.filter(product => product.active)
+  return products.filter(product => product.active && product.stockMode !== 'purchased')
     .map(product => ({ product, recipe: index.get(product.id) }))
     .sort((a, b) => Number(!!b.recipe) - Number(!!a.recipe))
 }

@@ -1,19 +1,29 @@
 import { useState } from 'react'
 import { BookOpen, ChevronRight, Pencil, Plus, Search } from 'lucide-react'
 import type { Ingredient } from '../../shared/recipes'
+import { Preparation, RecipeUse } from './RecipeUse'
+import { unitsLabel } from './portion'
 import { StockReference } from './RecipeStock'
 import { PackagingSummary } from './Packaging'
 import { Photo } from '../Photo'
 import type { Card } from './draft'
 
 type Library = { cards: Card[]; current: Card; select: (productId: string) => void }
-type Details = { card: Card; open: (line?: Ingredient) => void; editYield: () => void; editPackaging: () => void }
+type Details = {
+  card: Card; open: (line?: Ingredient) => void; editYield: () => void; editPackaging: () => void
+  openBatch?: (productId: string) => void
+}
+
+function status({ recipe, product }: Card) {
+  const source = product.stockMode === 'made-to-order' ? 'Café' : 'Bakery'
+  return source + ' · ' + (!recipe ? 'No recipe' : recipe.yieldUnits ? unitsLabel(recipe.yieldUnits) : 'Set yield')
+}
 
 function MenuChoice({ current, cards, select }: Library) {
   return <label className="recipe-choice">Menu item
     <select aria-label="Menu item" value={current.product.id} onChange={event => select(event.target.value)}>
       {cards.map(({ product, recipe }) => <option key={product.id} value={product.id}>
-        {product.name}{recipe ? '' : ' · No recipe'}
+        {product.name} · {status({ product, recipe })}
       </option>)}
     </select>
   </label>
@@ -35,7 +45,7 @@ export function Book(props: Library) {
         {visible.map(({ product, recipe }) => <button key={product.id} aria-pressed={current.product.id === product.id}
           aria-label={product.name + ' recipe'} onClick={() => select(product.id)}>
           <Photo id={product.id} name={product.name}/>
-          <span><b>{product.name}</b><small>{recipe ? 'Recipe saved' : 'No recipe'}</small></span>
+          <span><b>{product.name}</b><small>{status({ product, recipe })}</small></span>
           <ChevronRight size={16}/>
         </button>)}
         {!visible.length && <p>No matching items.</p>}
@@ -58,46 +68,56 @@ function List({ lines, edit }: { lines: Ingredient[]; edit: (line: Ingredient) =
   </>
 }
 
-function Yield({ units, edit }: { units?: number; edit: () => void }) {
+function Yield({ card, editYield, openBatch }: Pick<Details, 'card' | 'editYield' | 'openBatch'>) {
+  const { product, recipe } = card
+  if (!recipe) return null
+  const units = recipe.yieldUnits
+  const cafe = product.stockMode === 'made-to-order'
   return <>
-    <div className="recipe-sum">
-      <span>Recipe yield <strong>{units ? units + (units === 1 ? ' unit' : ' units') : 'Not set'}</strong></span>
-      <button className="secondary" onClick={edit}>Set recipe yield</button>
+    <div className="recipe-sum recipe-output">
+      <span>Recipe yield <strong>{units ? unitsLabel(units) : 'Not set'}</strong></span>
+      <button className="secondary" onClick={editYield}>Set recipe yield</button>
+      {units && !cafe && openBatch &&
+        <button className="primary" onClick={() => openBatch(product.id)}>Plan batch</button>}
     </div>
-    {!units && <p className="recipe-yield-help">Set a yield so production can deduct ingredients from stock.</p>}
+    <RecipeUse recipe={recipe} cafe={cafe}/>
   </>
 }
 
-function SaleNotice({ product, recipe }: Card) {
-  return <>
-    {recipe?.revision === 1 && recipe.ingredients[0]?.id === 'sample-coffee-beans' &&
-      <p className="recipe-notice">Sample recipe. Check the weights per cup before your first sale.</p>}
-    {product.stockMode === 'made-to-order' && <p className="recipe-yield-help">
-      {!recipe ? 'Add a recipe to track materials at checkout.' : recipe.yieldUnits
-        ? 'Each sale deducts ingredients and packaging according to this recipe.'
-        : 'Set the recipe yield before selling this item.'}
-    </p>}
-  </>
+function Sample({ product, recipe }: Card) {
+  if (!recipe) return null
+  if (recipe.revision === 1 && recipe.ingredients[0]?.id === 'sample-coffee-beans') {
+    return <p className="recipe-notice">Sample recipe. Check the weights per cup before your first sale.</p>
+  }
+  if (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') {
+    return <p className="recipe-notice">Sample recipe for practice only.</p>
+  }
+  return null
 }
 
-export function RecipeDetails({ card: { product, recipe }, open, editYield, editPackaging }: Details) {
+function Empty({ cafe, open }: { cafe: boolean; open: () => void }) {
+  return <div className="recipe-new">
+    <BookOpen size={32}/>
+    <h3>No recipe yet</h3>
+    <p>{cafe ? 'Sales currently leave ingredient stock unchanged. Add a recipe to deduct each serving at checkout.' :
+      'Set the smallest batch size and the ingredients for that quantity.'}</p>
+    <button className="primary" onClick={() => open()}><Plus size={17}/>Create recipe</button>
+  </div>
+}
+
+export function RecipeDetails({ card, open, editYield, editPackaging, openBatch }: Details) {
+  const { product, recipe } = card
+  const cafe = product.stockMode === 'made-to-order'
   return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
     <div className="recipe-product">
       <Photo id={product.id} name={product.name}/>
-      <div><p>{product.category}</p><h2>{product.name}</h2>
-        {recipe && <p>Version {recipe.revision} · {recipe.ingredients.length} {recipe.ingredients.length === 1 ? 'ingredient' : 'ingredients'}</p>}
+      <div><Preparation cafe={cafe}/><h2>{product.name}</h2>
+        <p>{product.category}{recipe && ' · Version ' + recipe.revision}</p>
       </div>
     </div>
-    {recipe && (product.id === 'pineapple' || recipe.ingredients[0]?.id === 'sample-bread-flour') && <p className="recipe-notice">Sample recipe for practice only.</p>}
-    <SaleNotice product={product} recipe={recipe}/>
-    {recipe && <Yield units={recipe.yieldUnits} edit={editYield}/>}
-    {recipe ? <List lines={recipe.ingredients} edit={open}/> :
-      <div className="recipe-new">
-        <BookOpen size={32}/>
-        <h3>No recipe yet</h3>
-        <p>Enter ingredients in grams or ask AI for a draft.</p>
-        <button className="primary" onClick={() => open()}><Plus size={17}/>Create recipe</button>
-      </div>}
+    <Sample {...card}/>
+    <Yield card={card} editYield={editYield} openBatch={openBatch}/>
+    {recipe ? <List lines={recipe.ingredients} edit={open}/> : <Empty cafe={cafe} open={open}/>}
     {recipe && <PackagingSummary lines={recipe.packaging} edit={editPackaging}/>}
   </section>
 }

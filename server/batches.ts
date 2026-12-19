@@ -4,6 +4,7 @@ import { productionScheduleSchema } from '../shared/productionSchedule'
 import type { FastifyInstance } from 'fastify'
 import { BatchError, batchInputSchema, batchOutputSchema, outletReceiptSchema, type BatchInput } from '../shared/batches'
 import type { ModelConfig } from '../shared/settings'
+import { batchQuantityIssue } from '../shared/recipeYield'
 import { proposeBatch } from './assistant/batch'
 import type { openStore } from './store'
 
@@ -77,6 +78,8 @@ export async function batchProposal(
   const target = (recipe: { productId: string }) => recipe.productId === proposal.productId
   const recipe = recipes.find(target)
   if (!recipe) throw new BatchError('Save a recipe for this item before planning a batch.', 400)
+  const issue = batchQuantityIssue(proposal.quantity, recipe.yieldUnits)
+  if (issue) throw new BatchError(issue, 400)
   const current = await planningContext(store)
   if (current.today !== today || current.menu.revision !== menu.revision ||
     current.recipes.find(target)?.revision !== recipe.revision) {

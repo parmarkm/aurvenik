@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.55 counter demo
+# Aurvenik · v0.1.56 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -16,6 +16,8 @@ Open the address printed in the terminal. The default is loopback on port 3000. 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
 
 **Materials** — Open **Workspaces → Inventory management** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
+
+**Recipes and production** — In **Workspaces → Recipes**, save the finished quantity and total weights together. A recipe for six croissants can make 6, 12 or 18 at a time. A four-serving latte recipe can be sold one cup at a time. Try the [bakery and café walkthrough](docs/10-modules/06-recipes/recipe-quantities.md) or see the [stock preview](docs/05-ux-design/counter/recipe-stock.png).
 
 **Stock alerts** — In **Inventory management → Stock alerts**, check which materials may run out and when to request a delivery. See the [planning guide](docs/10-modules/08-inventory/stock-alerts.md) for shelf life, waste, supplier credit and festival dates. Try “What should I order today?” or “Show forecast for Coffee beans”. Review the proposed indent before saving.
 
@@ -128,11 +130,11 @@ Edit Cappuccino in **Menu items**, select **Made to order**, enter `00123456` in
 
 ## Try a recipe change
 
-Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **Recipe AI** and type “Change pineapple cake recipe, change egg qty from 250g to 300g”. Check the editable suggestion, choose **Review recipe** and confirm **Save change**. The previous mass must match. For a menu item without a recipe, try “Generate ingredients for a Butter Croissant recipe”. The sample recipe and AI suggestions are unverified practice data. See [recipe limits and checks](docs/10-modules/06-recipes/counter-recipes.md).
+Open **Recipes → Pineapple Cake**. Select the pencil beside Egg, or choose **Recipe AI** and type “Change pineapple cake recipe, change egg qty from 250g to 300g”. Check the editable suggestion, choose **Review recipe** and confirm **Save change**. The previous mass must match. For a menu item without a recipe, try “Generate a recipe for Butter Croissant for 6 units”. The sample recipe and AI suggestions are unverified practice data. See [recipe limits and checks](docs/10-modules/06-recipes/counter-recipes.md).
 
 ## Plan a batch of bread
 
-For scaled ingredient quantities, open **Workspaces → Recipes → Sourdough Loaf → Set recipe yield** before creating the plan. Without a yield the plan shows one recipe and flags that ingredient usage is untracked. Packaging is specified per finished item. **Inventory management** tracks deliveries, use, counts and disposal. See [material accounting](docs/10-modules/08-inventory/production-inputs.md) for a trial with weighed ingredients and bags.
+Open **Workspaces → Recipes → Sourdough Loaf**. Check the recipe yield or set it if missing, then choose **Plan batch**. The new sample makes one loaf. Plans and production starts require whole multiples of that quantity. Packaging is specified per finished item. **Inventory management** tracks deliveries, use, counts and disposal. See [material accounting](docs/10-modules/08-inventory/production-inputs.md) for a trial with weighed ingredients and bags.
 
 Open **Workspaces → Batches → Plan batch** and choose Sourdough Loaf, 10 packets and 7 days. Or try “Plan 10 bread packets, mfg today, exp +7 days” in **Ask AI**. Choose **Review plan** to see the projected dates and saved ingredients. Select **Save plan** to keep a snapshot. The [planning brief](docs/10-modules/12-batches/planning.md) covers ingredient weights, retries and limits.
 
@@ -142,7 +144,7 @@ Select a saved plan or ask “Print batch plan #0001”. Check the internal barc
 
 Use a fresh `pnpm dev` database for these exact balances. The separate demo already has its own bread delivery. Each confirmation changes the saved records. The same workflow works with [separate staff accounts](docs/00-index/staff-accounts.md).
 
-1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, lower the number of units, or explain why you can proceed. Choose **Start production**, update the stage as work progresses, then check the actual expiry and **Confirm output** with 10 good units. The finished label carries the batch code.
+1. **Chef** — Open the saved plan. Set the expected ready time. If a material is short, record a delivery, reduce the number of whole recipes, or explain why you can proceed. Starting deducts the mix once. If you skip Start and record output directly, the full planned mix is deducted. Choose **Start production**, update the stage as work progresses, then check the actual expiry and **Confirm output** with 10 good units. The finished label carries the batch code.
 2. **Chef or dispatch helper** — In **Transfers**, send 7. The batch now has 3 in the bakery and 7 in transit. None can be sold yet.
 3. **Cashier or receiving helper** — Open **Workspaces → Receive products** and select the batch under **Incoming from bakery**. Refresh if necessary. Enter 7 under **Outlet receiving** and confirm. **POS** shows 10 available, 7 at the outlet and 3 in the bakery. Use **Restock** (truck icon on small screens) to request remaining bakery stock. The bakery sees it under **Requests**.
 4. **Cashier** — Scan the displayed code in **Search menu** and press Enter for each piece. On a fresh database the first code is `P000001`. Sell 5 loaves for ₹300 cash. The outlet now has 2. The first cart reserves available outlet units until sale or release. Expired units stay in the physical count and are blocked from sale.
@@ -198,7 +200,7 @@ Open **Workspaces → Settings**. Each section has its own **Save changes** butt
 4. Select **Test model**. It sends one sample question and checks the reply without reading any sales. Some APIs require a key only for chat. If prompted, enter it and repeat the checks.
 5. Turn on **Enable AI** and **Save changes**. Ask “What are today's sales?” and compare the amount and count with **Sales**. If the API is offline, choose **View today’s sales directly**.
 
-For discovery, the counter checks `/model/info`, `/v1/models` and `/api/tags`. The first two use `/v1/chat/completions`. The last uses `/api/chat` and also accepts `default:latest`. The model classifies your question. Aurvenik reads the figures locally. A list of models cannot confirm which one is in memory.
+For discovery, the counter checks `/model/info`, `/v1/models` and `/api/tags`. The first two use `/v1/chat/completions`. The last uses `/api/chat` and also accepts `default:latest`. The language model interprets free-text requests and can propose ingredients. Aurvenik handles supported shortcuts locally, checks quantities and calculates stock and sales. Only the reviewed business operation can change records. A list of models cannot confirm which one is in memory.
 
 ### Check the default model
 

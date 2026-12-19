@@ -3,11 +3,11 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button } from './batch-fixture'
 import { openWorkspace } from './workspace'
 
-async function prepare(store: Awaited<ReturnType<typeof openStore>>) {
+async function prepare(store: Awaited<ReturnType<typeof openBakeryFixture>>) {
   const batch = await store.batches.save({
     productId: 'bread', operationId: randomUUID(), menuRevision: 0, recipeRevision: 1,
     quantity: 10, days: 7, manufactured: '2026-12-13',
@@ -43,7 +43,7 @@ async function checkTransfers(page: Page, url: string) {
 
 test('the dashboard updates after another terminal dispatches and receives stock', async ({ page }) => {
   test.setTimeout(60000)
-  const store = await openStore(undefined, () => new Date('2026-12-13T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-13T09:00:00Z'))
   const app = buildApp(store, { baseUrl: 'http://127.0.0.1:4000', model: 'default' })
   try {
     await prepare(store)

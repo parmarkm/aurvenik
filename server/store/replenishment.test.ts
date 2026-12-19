@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { batchLocations } from '../../shared/batches'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 const date = '2026-12-13'
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 const input = (quantity: number) => ({ operationId: randomUUID(), quantity })
 
 async function produce(store: Store) {
@@ -15,7 +15,7 @@ async function produce(store: Store) {
 }
 
 test('a replenishment request becomes dispatched without adding outlet stock before receipt', async () => {
-  const store = await openStore(undefined, () => new Date(date + 'T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(date + 'T09:00:00Z'))
   try {
     const batch = await produce(store)
     const command = input(6)

@@ -3,12 +3,12 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button } from './batch-fixture'
 import { ask } from './practice-day/setup'
 import { openWorkspace } from './workspace'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 const photo = 'public/branding/nuark.png'
 const move = (quantity: number) => ({ operationId: randomUUID(), quantity })
 
@@ -109,7 +109,7 @@ for (const ai of [false, true]) {
   test('expired arrival and return with ' + (ai ? 'offline prompt review' : 'AI off'), async ({ page }) => {
     test.setTimeout(90_000)
     let clock = new Date('2026-12-14T09:00:00Z')
-    const store = await openStore(undefined, () => clock)
+    const store = await openBakeryFixture(undefined, () => clock)
     const app = buildApp(store, ai ? { baseUrl: 'http://127.0.0.1:1', model: 'default' } : undefined)
     try {
       await dispatch(store)

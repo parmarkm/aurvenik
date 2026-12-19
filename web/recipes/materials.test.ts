@@ -14,12 +14,12 @@ const bag: MaterialItem = {
 const items = [flour, bag]
 const product = { id: 'loaf', name: 'Loaf', price: 5000, active: true, category: 'Bakery' }
 const create = (...names: string[]): Fields['draft'] => ({
-  action: 'create', lines: names.map(name => ({ name, grams: '500' })),
+  action: 'create', units: '1', lines: names.map(name => ({ name, grams: '500' })),
 })
 
 test('name and code lead to a single canonical ingredient for manual and suggested drafts', () => {
   const editor = manual({ product }, 1)
-  const expected = { action: 'create', ingredients: [{ name: flour.name, grams: 500 }] }
+  const expected = { action: 'create', yieldUnits: 1, ingredients: [{ name: flour.name, grams: 500 }] }
   const ai = suggested([{ product }], 1, {
     productId: product.id, menuRevision: 1, revision: 0,
     change: { action: 'create', ingredients: [{ name: flour.code, grams: 500 }] },

@@ -13,7 +13,7 @@ import { BatchPrompt } from './BatchPrompt'
 import { available, displayDate, planNumber, type Suggestion } from './model'
 import { Purchase } from './Purchase'
 import { usePurchase } from './usePurchase'
-import { Planner } from './Planner'
+import { Planner, RecipeSetup } from './Planner'
 import { Ticket } from './Ticket'
 import { useTicket } from './useTicket'
 import { WasteQueue } from './WasteDetails'
@@ -22,7 +22,9 @@ import { Plans } from './Plans'
 import { useSave } from './save'
 import './batches.css'
 
-type Props = { menu: MenuState; enabled: boolean; settings: () => void }
+type Props = {
+  menu: MenuState; enabled: boolean; settings: () => void; openRecipes?: () => void; startProductId?: string
+}
 
 function useBook(menu: MenuState) {
   const production = usePermission('production')
@@ -54,9 +56,11 @@ function savedNotice(plan: BatchPlan) {
     : planNumber(plan.number) + ' saved. Open the plan to set a ready time or confirm output.'
 }
 
-function usePlanner(menu: MenuState) {
+function usePlanner(menu: MenuState, startProductId?: string) {
   const [ai, show] = useComposer('batch')
-  const [editor, edit] = useState<{ suggestion?: Suggestion }>()
+  const [editor, edit] = useState<{ suggestion?: Suggestion; startProductId?: string } | undefined>(
+    () => startProductId ? { startProductId } : undefined,
+  )
   const [message, notify] = useState('')
   const state = useBook(menu)
   function done(plan?: BatchPlan) {
@@ -114,7 +118,7 @@ function Recovery({ save }: { save: Controls['save'] }) {
   </>
 }
 
-function Content({ state, enabled, settings }: Props & { state: Controls }) {
+function Content({ state, enabled, settings, openRecipes }: Props & { state: Controls }) {
   const { loading, failed, data, book, ai, open, editor, save, close } = state
   const produce = usePermission('production')
   const { ticket, target, view, lookup, refresh } = useTicket(state)
@@ -122,7 +126,7 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
   if (loading) return <p role="status">Loading plans…</p>
   if (failed || !book || !data) return <p role="alert">Could not load plans. Check the connection and refresh.</p>
   return <>
-    {produce && !available(data).length && <p>Add a recipe to an available menu item to start planning.</p>}
+    {produce && !available(data).length && <RecipeSetup openRecipes={openRecipes}/>}
     {ai && !save.pending && (enabled ? <BatchPrompt showProducts={() => { state.reset(); state.refresh() }}
       lookup={lookup} plans={book.plans} showQueue={() => queue.current?.focus()}
       data={data} open={produce ? open : undefined} purchase={state.purchase}/> : <div className="order-ai setup-ai">
@@ -134,12 +138,13 @@ function Content({ state, enabled, settings }: Props & { state: Controls }) {
     {ticket && target && <Ticket key={ticket.number} plan={ticket} target={target}
       onLabel={job => state.label(ticket.number, job)} stock={data.menu.stock?.[ticket.productId]} today={book.today}
       select={section => view({ number: ticket.number, section })} saved={refresh} close={() => view(undefined)}/>}
-    {editor && <Planner data={data} suggestion={editor.suggestion} save={save.send} close={close} saving={save.busy}/>}
+    {produce && editor && !save.pending && <Planner data={data} {...editor} openRecipes={openRecipes}
+      save={save.send} close={close} saving={save.busy}/>}
   </>
 }
 
 export function Batches(props: Props) {
-  const state = usePlanner(props.menu)
+  const state = usePlanner(props.menu, props.startProductId)
   return <main className="workspace-scroll"><div className="workspace-page batches-page">
     <Heading state={state}/>
     {state.message && !state.loading && <p role="status">{state.message}</p>}

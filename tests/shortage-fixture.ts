@@ -3,9 +3,9 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { test, type Browser, type Page } from '@playwright/test'
 import { buildApp } from '../server/app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 
-export type Store = Awaited<ReturnType<typeof openStore>>
+export type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 export const day = '2026-12-15'
 export const password = randomUUID()
 const salt = Buffer.alloc(16, 6)
@@ -37,7 +37,7 @@ type Exercise = (owner: Page, store: Store, url: string) => Promise<void>
 
 export async function practice(browser: Browser, prompt: boolean, exercise: Exercise) {
   test.setTimeout(90_000)
-  const store = await openStore(undefined, () => new Date(day + 'T15:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date(day + 'T15:00:00Z'))
   const app = practiceApp(store, prompt)
   const owner = await browser.newPage()
   try {

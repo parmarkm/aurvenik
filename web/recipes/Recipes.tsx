@@ -13,7 +13,10 @@ import { useRecipes } from './useRecipes'
 import { RecipeStock, useStockLookup } from './RecipeStock'
 import './recipes.css'
 
-type Props = { menu: MenuState; enabled: boolean; settings: () => void; openMaterial?: (code: string) => void }
+type Props = {
+  menu: MenuState; enabled: boolean; settings: () => void
+  openMaterial?: (code: string) => void; openBatch?: (productId: string) => void
+}
 type Header = { ai: boolean; busy: boolean; toggle: () => void; refresh: () => void }
 
 function Header({ ai, busy, toggle, refresh }: Header) {
@@ -54,7 +57,7 @@ function useBook(menu: MenuState) {
 
 type View = Props & { book: ReturnType<typeof useBook> }
 
-function Library({ menu, enabled, settings, book }: View) {
+function Library({ menu, enabled, settings, book, openBatch }: View) {
   const { ai, cards, current, choose, open } = book
   function lookup(name: string) {
     const matches = cards.filter(card => menuKey(card.product.name) === menuKey(name))
@@ -65,14 +68,14 @@ function Library({ menu, enabled, settings, book }: View) {
   function proposal(value: Proposal) {
     open(suggested(cards, menu.data.revision, value))
   }
-  if (!current) return <p>Add an available menu item before creating a recipe.</p>
+  if (!current) return <p>Add an active bakery batch or made-to-order menu item to create a recipe.</p>
   return <>
     {ai && (enabled ? <RecipePrompt open={proposal} lookup={lookup}/> : <div className="order-ai setup-ai">
       <p>Enable AI for recipe suggestions.</p><AISettingsButton open={settings}/>
     </div>)}
     <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>
-      <RecipeDetails card={current} open={line => open(manual(current, menu.data.revision, line))}
+      <RecipeDetails card={current} openBatch={openBatch} open={line => open(manual(current, menu.data.revision, line))}
         editYield={() => open(manualYield(current, menu.data.revision))}
         editPackaging={() => open(manualPackaging(current, menu.data.revision))}/>
     </div>

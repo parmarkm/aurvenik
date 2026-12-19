@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import type { ClosingStock } from '../../shared/closing'
 import { StockError } from '../../shared/stock'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
-let store: Awaited<ReturnType<typeof openStore>>
+let store: Awaited<ReturnType<typeof openBakeryFixture>>
 let now: Date
 let batch: number
 
@@ -15,7 +15,7 @@ const expired = (quantity: number) => ({
 
 beforeEach(async () => {
   now = new Date('2026-12-16T09:00:00+05:30')
-  store = await openStore(undefined, () => now)
+  store = await openBakeryFixture(undefined, () => now)
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
   const plan = await store.batches.save({
     ...move(10), productId: 'bread', menuRevision: 0, recipeRevision: 1, manufactured: '2026-12-16', days: 1,

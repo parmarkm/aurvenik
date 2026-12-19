@@ -9,11 +9,12 @@ type Stock = {
   items: MaterialItem[]
   balances?: InventoryBalance[]
   loading: boolean
+  checking?: boolean
   failed?: boolean
   openMaterial?: (code: string) => void
 }
 
-const initial: Stock = { items: [], loading: true }
+const initial: Stock = { items: [], loading: true, checking: true }
 export const RecipeStock = createContext<Stock>(initial)
 export const useRecipeStock = () => useContext(RecipeStock)
 
@@ -26,8 +27,8 @@ export function useStockLookup(openMaterial: Stock['openMaterial']) {
       .then(items => { if (active) set(prev => ({ ...prev, items, loading: false })) })
       .catch(() => { if (active) set(prev => ({ ...prev, failed: true, loading: false })) })
     getInventory()
-      .then(({ balances }) => { if (active) set(prev => ({ ...prev, balances })) })
-      .catch(() => { if (active) set(prev => ({ ...prev, balances: undefined })) })
+      .then(({ balances }) => { if (active) set(prev => ({ ...prev, balances, checking: false })) })
+      .catch(() => { if (active) set(prev => ({ ...prev, balances: undefined, checking: false })) })
     return () => { active = false }
   }, [request])
   function refresh() {
@@ -40,8 +41,8 @@ export function useStockLookup(openMaterial: Stock['openMaterial']) {
 type Props = { name: string; kind: MaterialItem['kind']; link?: boolean }
 
 export function StockReference({ name, kind, link }: Props) {
-  const { items, balances, loading, failed, openMaterial } = useRecipeStock()
-  if (loading) return <small className="recipe-stock">Checking stock…</small>
+  const { items, balances, loading, checking, failed, openMaterial } = useRecipeStock()
+  if (loading || checking) return <small className="recipe-stock">Checking stock…</small>
   const item = findMaterial(items, kind, name)
   if (!item) return <small className="recipe-stock">
     {failed ? 'Material list unavailable' : 'Unlisted · linked by name when saved'}

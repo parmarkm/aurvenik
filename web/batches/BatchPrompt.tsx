@@ -12,7 +12,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { requestedPlan } from '../../shared/planCode'
 import { ApiError, reviewBatch } from '../api'
 import { Prompt } from '../Prompt'
-import { snapshot, type Basis, type Suggestion } from './model'
+import { matchingRecipe, type Basis, type Suggestion } from './model'
 import type { TicketTarget } from './Ticket'
 
 type Props = {
@@ -27,7 +27,7 @@ type Props = {
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
   try {
-    snapshot(data, suggestion)
+    matchingRecipe(data, suggestion)
     open?.(suggestion)
   } catch { warn('The date, menu or recipe changed. Refresh batches and ask again.') }
 }

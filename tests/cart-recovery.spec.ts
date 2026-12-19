@@ -3,13 +3,13 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildApp } from '../server/app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import type { RecoverableCart } from '../shared/carts'
 import { cartCode } from '../shared/cartPrompt'
 import { button } from './batch-fixture'
 import { ask, login } from './practice-day/setup'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 const password = randomUUID()
 const salt = Buffer.alloc(16, 1)
 const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toString('hex')
@@ -102,7 +102,7 @@ async function release(owner: Page, old: Page, store: Store) {
 for (const ai of [true, false]) for (const action of ['Recover', 'Release'] as const) {
   test(action + ' a cart on another device via ' + (ai ? 'local prompt' : 'manual controls'), async ({ page, browser }) => {
     test.setTimeout(90_000)
-    const store = await openStore(undefined, () => new Date('2026-12-18T09:00:00Z'))
+    const store = await openBakeryFixture(undefined, () => new Date('2026-12-18T09:00:00Z'))
     const app = await setup(store, ai)
     const other = await browser.newPage()
     try {
@@ -127,7 +127,7 @@ for (const ai of [true, false]) for (const action of ['Recover', 'Release'] as c
 
 test('expired reserved stock prevents the cash dialog before payment', async ({ page }) => {
   let now = new Date('2026-12-18T09:00:00Z')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   const app = await setup(store, false)
   try {
     const url = await app.listen({ host: '127.0.0.1', port: 0 })

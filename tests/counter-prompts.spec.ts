@@ -3,13 +3,13 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button } from './batch-fixture'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function counter(page: Page, run: (store: Store) => Promise<void>, prepare?: (store: Store) => Promise<void>) {
-  const store = await openStore(undefined, () => new Date('2026-12-13T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-13T09:00:00Z'))
   const app = buildApp(store, { baseUrl: 'http://127.0.0.1:4000', model: 'default' })
   try {
     await prepare?.(store)

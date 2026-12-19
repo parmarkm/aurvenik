@@ -1,3 +1,17 @@
+# v0.1.56 · Recipe quantities, bakery batches and café servings
+
+**19 December 2026** — Start with `pnpm dev:demo` and open **Workspaces → Recipes**. The [walkthrough](../10-modules/06-recipes/recipe-quantities.md) includes exact quantities for a practice croissant batch and a made-to-order latte. Existing recipes and plans are preserved. Enter missing yields before new production.
+
+**Bakery** — Save the finished quantity with the ingredient totals. The [stock check](../05-ux-design/counter/recipe-stock.png) highlights shortages for one recipe. **Plan batch** opens the [planner](../05-ux-design/counter/recipe-planner.png) at the minimum. Plans and starts accept whole multiples only. Starting deducts ingredients and per-unit packaging once. Direct output assumes the full mix. Enter actual output separately, including when some pieces were lost.
+
+**Café** — The [serving view](../05-ux-design/counter/recipe-cafe.png) shows the ingredients for one cup. Checkout applies the paid quantity, rounding each line’s ingredient amounts up to whole grams. Products without recipes still have no ingredient tracking. A missing yield on a saved recipe or an ingredient shortage blocks payment. See the [accounting decision](../17-decisions/006-recipe-yield.md).
+
+**AI** — **Settings → AI** distinguishes API discovery from a successful language model response. Try “Generate a recipe for Butter Croissant for 6 units”. The model proposes ingredients. Verify quantities and material names before confirming. A direct lookup such as “Show recipe for Cappuccino” runs locally. The API test used an isolated HTTP service. The shop’s actual model and the quality of its suggestions still need an on-site check.
+
+**Checks** — The TypeScript and production build passed. All 1,852 tests in 156 Vitest files passed, along with 74 distinct Chromium checks across 33 browser test files. The checks include mobile recipe creation, manual operation during an AI outage, concurrent payment retries, legacy recipes, partial production starts and lower actual output. ESLint reported 16 length warnings and no errors. Vite still reports a large bundle.
+
+**Next practice check** — Run a small batch and a drink against the shop’s own measured recipes. Compare the posted movements with the physical quantities used, particularly recipes that divide into fractional grams.
+
 # v0.1.55 · Material stock alerts
 
 **18 December 2026** — Start with `pnpm dev:demo`. Owner, Executive Chef and Bakery can open **Workspaces → Inventory management → [Stock alerts](../05-ux-design/counter/stock-alerts.png)**. Select a row to see [daily demand, the expected gap and supplier credit](../05-ux-design/counter/stock-forecast.png). The [planning guide](../10-modules/08-inventory/stock-alerts.md) explains the timing, defaults and assumptions. Existing accounts, bills and stock carry forward.

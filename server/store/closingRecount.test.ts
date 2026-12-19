@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import type { ClosingInput, ClosingPreview } from '../../shared/closing'
+import { receiveBreadIngredients } from '../../tests/bakery-store'
 import { openStore } from './index'
 
 let store: Awaited<ReturnType<typeof openStore>>
@@ -124,6 +125,7 @@ test('recounts use the original trading window after settings change and exclude
 })
 
 async function receiveLoaves() {
+  await receiveBreadIngredients(store)
   const { number } = await store.batches.save({
     productId: 'bread', operationId: randomUUID(), menuRevision: 0, recipeRevision: 1,
     quantity: 10, manufactured: '2026-12-14', days: 7,

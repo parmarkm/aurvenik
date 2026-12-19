@@ -1,0 +1,40 @@
+.recipe-preparation {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 14px;
+  font-weight: 650; color: var(--green); line-height: 1.3;
+}
+.recipe-preparation svg { flex: none; }
+.recipe-output.recipe-sum { gap: 8px; margin-bottom: 10px; }
+.recipe-output > span { margin-right: auto; }
+.recipe-output button { padding-inline: 13px; min-height: 42px; font-size: 14px; }
+.recipe-product + .recipe-notice { margin-top: 12px; font-size: 14px; }
+.recipe-basis {
+  padding: 14px; display: grid; gap: 8px; border-radius: 12px;
+  background: var(--paper); border: 1px solid var(--line);
+}
+.recipe-basis label { display: flex; justify-content: space-between; align-items: center; }
+.recipe-basis input { width: 80px; background: white; }
+.recipe-basis p, .recipe-use p { font-size: 14px; }
+.recipe-check {
+  background: var(--paper); color: var(--green); margin-top: 10px;
+  border-radius: 12px; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.recipe-check summary {
+  font-weight: 600; cursor: pointer; padding: 12px; line-height: 1.4; border-radius: 12px;
+}
+.recipe-check summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.recipe-check summary strong { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; vertical-align: middle; }
+.recipe-check[data-short=true] summary strong, .recipe-check dd strong { color: var(--warning-ink); }
+.recipe-check dl { color: var(--ink); padding: 0 12px 5px; }
+.recipe-check dl > div {
+  display: flex; gap: 8px; justify-content: space-between;
+  padding-block: 7px; border-top: 1px solid var(--line);
+}
+.recipe-check dd { text-align: right; flex-shrink: 0; max-width: 60%; }
+.recipe-check dd strong, .recipe-check dd small { display: block; }
+.recipe-check dd small { color: var(--subtle); }
+@media (max-width: 510px) {
+  .recipe-output > span { width: 100%; }
+  .recipe-output button { flex: 1 1 auto; min-height: 44px; padding-inline: 8px; }
+  .recipe-check summary strong { display: flex; margin: 3px 0 0; }
+  .recipe-preparation { font-size: 13px; }
+}

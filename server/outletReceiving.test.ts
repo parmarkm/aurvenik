@@ -3,6 +3,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import { batchLocations } from '../shared/batches'
 import type { StaffRole } from '../shared/staff'
 import { buildApp } from './app'
+import { receiveBreadIngredients } from '../tests/bakery-store'
 import { openStore } from './store'
 
 const day = '2026-12-14'
@@ -53,6 +54,7 @@ async function checkMaterials({ put, ask, store }: Outlet, role: StaffRole) {
 }
 
 async function checkProducts({ put, ask, store }: Outlet) {
+  await receiveBreadIngredients(store)
   const { number } = await store.batches.save({
     productId: 'bread', operationId: randomUUID(), menuRevision: 0, recipeRevision: 1,
     quantity: 10, manufactured: day, days: 7,

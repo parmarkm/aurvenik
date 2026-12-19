@@ -3,6 +3,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import type { Checkout } from '../../shared/contracts'
 import type { MenuProduct } from '../../shared/products'
 import { StockError } from '../../shared/stock'
+import { receiveBreadIngredients } from '../../tests/bakery-store'
 import { openStore } from './index'
 import { preparePracticeStock } from './practiceStock'
 import { stockItems, summarizeStock } from './stockAllocation'
@@ -35,6 +36,7 @@ test('a stocked product is unavailable before its first plan, through transit, a
   const sale = order([coffee, bread])
   expect((await store.stock.read()).bread).toEqual(blank)
   await blocked(store, sale)
+  await receiveBreadIngredients(store)
   const { number } = await store.batches.save({
     productId: 'bread', operationId: randomUUID(), quantity: 1, days: 7, manufactured: day, menuRevision: 0, recipeRevision: 1,
   })

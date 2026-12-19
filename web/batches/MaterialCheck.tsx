@@ -3,7 +3,7 @@ import { materialQuantity } from '../materials/stockAction'
 import type { compareMaterials, useMaterialCheck } from './useMaterialCheck'
 import './materialCheck.css'
 
-type Props = { check: ReturnType<typeof useMaterialCheck>; busy: boolean }
+type Props = { check: ReturnType<typeof useMaterialCheck>; busy: boolean; fixed?: boolean }
 
 function Requirements({ rows }: { rows: ReturnType<typeof compareMaterials> }) {
   return <dl>
@@ -15,9 +15,10 @@ function Requirements({ rows }: { rows: ReturnType<typeof compareMaterials> }) {
   </dl>
 }
 
-function Shortage({ check, busy }: Props) {
+function Shortage({ check, busy, fixed }: Props) {
   return <div className="shortage-decision">
-    <p>Adjust units or choose Done to leave the plan pending. Proceeding records a shortage for review.</p>
+    <p>{!fixed && 'Adjust units or wait for supplies. '}Choose Done to leave the plan pending.
+      Proceeding records a shortage for review.</p>
     <label>Reason for proceeding
       <textarea rows={2} maxLength={240} required value={check.reason} disabled={busy}
         onChange={event => check.change(event.target.value)}/>
@@ -25,7 +26,7 @@ function Shortage({ check, busy }: Props) {
   </div>
 }
 
-export function MaterialCheck({ check, busy }: Props) {
+export function MaterialCheck({ check, busy, fixed }: Props) {
   if (!check.tracked) return null
   const { rows, failed, refresh, short } = check
   return <section className="material-check" aria-label="Stock to deduct">
@@ -37,7 +38,7 @@ export function MaterialCheck({ check, busy }: Props) {
     {failed ? <p role="alert">Stock unavailable. Check the connection and refresh.</p>
       : !rows ? <p role="status">Checking stock…</p> : !rows.length ? <p>Check the number of units.</p>
       : <Requirements rows={rows}/>}
-    {check.blocked && <p role="alert">Held or expired stock cannot cover this shortage. Reduce units or receive fresh supplies and refresh.</p>}
-    {short && !check.blocked && <Shortage check={check} busy={busy}/>}
+    {check.blocked && <p role="alert">Held or expired stock cannot cover this shortage. Receive fresh supplies and refresh.</p>}
+    {short && !check.blocked && <Shortage check={check} busy={busy} fixed={fixed}/>}
   </section>
 }

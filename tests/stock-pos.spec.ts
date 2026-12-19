@@ -24,7 +24,10 @@ async function stockItem(api: APIRequestContext) {
   const productId = updated.products.find(item => item.name === name)!.id
   await put(api, '/api/recipes', {
     productId, operationId: randomUUID(), menuRevision: updated.revision, revision: 0,
-    change: { action: 'create', ingredients: [{ name: 'Flour', grams: 100 }] },
+    change: { action: 'create', yieldUnits: 10, ingredients: [{ name: 'Flour', grams: 100 }] },
+  })
+  await put(api, '/api/materials/receipts', {
+    operationId: randomUUID(), kind: 'ingredient', name: 'Flour', quantity: 100,
   })
   const { today }: BatchBook = await (await api.get('/api/batches')).json()
   const batch = await put<BatchPlan>(api, '/api/batches', {

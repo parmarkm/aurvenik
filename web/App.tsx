@@ -25,6 +25,7 @@ const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ d
 const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: module.Staff })))
 
 function useNavigation(prefs: Preferences) {
+  const [startProductId, chooseBatch] = useState<string>()
   const [pending, queue] = useState<Request>()
   const role = useStaff().user?.role
   const [page, setPage] = useState<Page>(staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
@@ -36,13 +37,15 @@ function useNavigation(prefs: Preferences) {
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
     if (!sameEditor && prefs.dirty && !window.confirm('Discard unsaved changes?')) return
+    chooseBatch(undefined)
     queue(request)
     if (!sameEditor) prefs.discard()
     setPage(next)
     if (request || (page === 'Point of sale' && next === page)) setMobileCart(false)
     return true
   }
-  return { page, go, mobileCart, setMobileCart, route: { pending, clear: () => queue(undefined) } }
+  const openBatch = (id: string) => { if (go('Batches')) chooseBatch(id) }
+  return { page, go, mobileCart, setMobileCart, openBatch, startProductId, route: { pending, clear: () => queue(undefined) } }
 }
 
 const workspaces = { Batches, Recipes, 'Menu items': Products }
@@ -55,7 +58,7 @@ function useMenuFilters() {
 
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
-  const { page, go, mobileCart, setMobileCart, route } = useNavigation(prefs)
+  const { page, go, mobileCart, setMobileCart, openBatch, startProductId, route } = useNavigation(prefs)
   const [assistant, setAssistant] = useState(false)
   const filters = useMenuFilters()
   const Workspace = page === 'Batches' || page === 'Recipes' || page === 'Menu items' ? workspaces[page] : null
@@ -77,7 +80,7 @@ function Session({ menu }: { menu: MenuState }) {
       page === 'Inventory management' ? <Suspense fallback={<p role="status">Loading inventory…</p>}><Materials settings={prefs.current}/></Suspense> :
       page === 'Night close' ? <NightClose/> :
       page === 'Sales' ? <Sales/> :
-      Workspace ? <Workspace menu={menu} enabled={enabled} settings={settings}
+      Workspace ? <Workspace openRecipes={() => go('Recipes')} openBatch={openBatch} startProductId={startProductId} menu={menu} enabled={enabled} settings={settings}
         openMaterial={(code: string) => go('Inventory management', { task: 'inventory', text: 'Show material ' + code })}/> :
       <main className={mobileCart ? 'counter show-cart' : 'counter'}>
         <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>

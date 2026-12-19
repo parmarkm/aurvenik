@@ -69,6 +69,26 @@ it.each([
   await expect(propose(prompt, edit)).resolves.toMatchObject({ change: { ingredientId: 'eggs-01', grams: 300 } })
 })
 
+it.each([
+  'Generate a recipe for Butter Croissant for 6 units',
+  'Suggest ingredients for 6 pieces of Butter Croissant',
+  'Draft Butter Croissant recipe for 6 servings.',
+])('only the explicit serving count sets the recipe yield for %s', async prompt => {
+  const proposal = await propose(prompt, create)
+  expect(proposal.change).toEqual({ action: 'create', ingredients, yieldUnits: 6 })
+  const sent = JSON.parse(String(request.mock.calls[1][1]?.body))
+  expect(sent.model).toBe('default')
+  expect(sent.messages[1]).toEqual({ role: 'user', content: prompt })
+})
+
+it.each(['0', '1.5', '1000', '-5', '5 units and order 2'])('rejects invalid or mixed recipe counts %s', async count => {
+  await expect(propose(createPrompt + ' for ' + count + ' units', create)).rejects.toMatchObject({ statusCode: 400 })
+})
+
+it('rejects an invented model yield even when the operator requested six', async () => {
+  await expect(propose(createPrompt + ' for 6 units', { ...create, yieldUnits: 6 })).rejects.toMatchObject({ statusCode: 400 })
+})
+
 it.each([createPrompt, 'Generate ingredients for recipes of Butter Croissant', 'Suggest a Butter Croissant recipe'])(
   'proposes a new ingredient list for %s without assigning IDs', async prompt => {
     await expect(propose(prompt, create)).resolves.toEqual({

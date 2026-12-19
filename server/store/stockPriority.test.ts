@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import type { RecoverableCart } from '../../shared/carts'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 import { reserveClaims, stockPriority } from './stockPriority'
 
 const productId = 'bread'
@@ -46,7 +46,7 @@ test('added picks queue behind the other cart and reductions retain the earliest
   expect(reserveClaims(edited, pick(1), queue.next)).toEqual(a.change.claims)
 })
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 
 async function setup(store: Store) {
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
@@ -66,7 +66,7 @@ async function countOne(store: Store, batch: number) {
 }
 
 test('the first cart keeps its covered pick after an edit and the later cart waits for recovery', async () => {
-  const store = await openStore(undefined, () => new Date('2026-12-15T22:30:00+05:30'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-15T22:30:00+05:30'))
   const pay = ({ orderId, items }: ReturnType<typeof cart>) =>
     store.checkout({ operationId: orderId, items, service: 'Takeaway' })
   try {
@@ -92,7 +92,7 @@ test('the first cart keeps its covered pick after an edit and the later cart wai
 }, 30_000)
 
 test('Charge checks shortages on the original queue after another operator recovers the first cart', async () => {
-  const store = await openStore(undefined, () => new Date('2026-12-15T22:30:00+05:30'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-15T22:30:00+05:30'))
   const service = 'Takeaway' as const
   const claim = ({ orderId, command, items }: Pick<RecoverableCart, 'orderId' | 'command' | 'items'>, actor: string) =>
     store.carts.claim({ operationId: orderId, items, service, cartCommand: command, menuRevision: 0, claimId: randomUUID() }, actor)

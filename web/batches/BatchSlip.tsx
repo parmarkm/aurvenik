@@ -18,7 +18,7 @@ function ProductionLabel({ plan }: { plan: BatchPlan }) {
       <div>Expiry<strong>{displayDate(output.expiry)}</strong></div>
     </div>
     <b>Ingredients</b>
-    <p>{units ? 'Stock deducted for ' + units + ' units' : 'Recipe weights for one recipe'}</p>
+    <p>{units ? 'Stock deducted for ' + units + (units === 1 ? ' unit' : ' units') : 'Recipe weights for one recipe'}</p>
     <ul>{ingredients.map(line => <li key={line.id}><span>{line.name}</span>
       <b>{units && yieldUnits ? scaledGrams(line.grams, units, yieldUnits) : line.grams} g</b></li>)}</ul>
   </section>

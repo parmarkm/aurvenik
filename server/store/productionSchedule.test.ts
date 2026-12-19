@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { askAssistant } from '../assistant'
 import { defaultSettings } from '../../shared/settings'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
 test('starting and rescheduling production preserves stock and rejects stale estimates', async () => {
   let now = new Date('2026-12-13T08:00:00Z')
-  const store = await openStore(undefined, () => now)
+  const store = await openBakeryFixture(undefined, () => now)
   try {
     const { number } = await store.batches.save({
       operationId: randomUUID(), productId: 'bread', menuRevision: 0, recipeRevision: 1,

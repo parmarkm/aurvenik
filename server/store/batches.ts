@@ -12,6 +12,7 @@ import {
 import { batchBalances } from './shortageRows'
 import { moveStock } from './stockMovement'
 import type { MenuData } from '../../shared/products'
+import { batchQuantityIssue } from '../../shared/recipeYield'
 import type { Recipe } from '../../shared/recipes'
 import { readMenu } from './products'
 import { readRecipe } from './recipes'
@@ -52,13 +53,14 @@ function snapshot(input: BatchInput, name: string, recipe?: Recipe): Snapshot {
   if (recipe.revision !== recipeRevision) {
     throw new BatchError('The recipe changed. Review the latest ingredients.', 409)
   }
-  // Keep the reviewed recipe revision and yield with the plan.
+  const issue = batchQuantityIssue(quantity, recipe.yieldUnits)
+  if (issue || !recipe.yieldUnits) throw new BatchError(issue ?? 'Set the recipe yield.', 400)
   return {
     productId, menuRevision, recipeRevision, quantity, manufactured, days, name,
     expiry: expiryDate(manufactured, days),
     ingredients: recipe.ingredients,
     ...(recipe.packaging ? { packaging: recipe.packaging } : {}),
-    ...(recipe.yieldUnits ? { yieldUnits: recipe.yieldUnits } : {}),
+    yieldUnits: recipe.yieldUnits, recipeRuns: quantity / recipe.yieldUnits,
   }
 }
 

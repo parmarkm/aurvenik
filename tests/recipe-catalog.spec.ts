@@ -22,7 +22,7 @@ async function addIngredient(page: Page) {
   await expect(review).toContainText('ING-0001 · 0 g available')
   await button(page, 'Save recipe').click()
   await expect(review).toBeHidden()
-  await expect(page.getByText(/Set a yield so production/)).toBeVisible()
+  await expect(page.getByText('1 unit', { exact: true })).toBeVisible()
 }
 
 async function setYieldAndPackaging(page: Page) {

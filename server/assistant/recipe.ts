@@ -5,6 +5,7 @@ import {
   RecipeError, validateRecipeChange, type Recipe, type RecipeEdit,
 } from '../../shared/recipes'
 import type { ModelConfig } from '../../shared/settings'
+import { requestedIngredients, recipeWording } from './recipeRequest'
 import { complete } from './completion'
 import { ApiFailure } from './transport'
 
@@ -28,7 +29,9 @@ const instructions = [
   'For a change, copy the two explicit whole gram quantities in order. Do not calculate or convert units.',
   '“Change flour in Lemon Cake from 500g to 550g” becomes',
   '{"action":"set","product":"Lemon Cake","ingredient":"flour","expectedGrams":500,"grams":550}.',
-  'For ingredient generation, propose 1 to 40 distinct ingredients for one small batch, each in positive whole grams.',
+  'Propose 1 to 40 distinct ingredients. Give total whole grams for the exact number of finished units or servings requested.',
+  'If no count is given, propose one finished unit. Exclude the yield and serving count from the product name and JSON.',
+  'For example, a recipe for Iced Latte for 2 servings uses product "Iced Latte" and amounts for both drinks together.',
   '“Generate ingredients for a Rice Pudding recipe” could return',
   '{"action":"create","product":"Rice Pudding","ingredients":[{"name":"Rice","grams":50},',
   '{"name":"Milk","grams":500},{"name":"Sugar","grams":40}]}.',
@@ -42,16 +45,6 @@ function unclear(): never {
 // Treat names as literal text even when the menu uses parentheses or other pattern characters.
 function literal(value: string) {
   return menuKey(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-function requestsIngredients(text: string, name: string) {
-  const item = '(?:a |an |the )?' + literal(name)
-  const forms = [
-    '(?:the )?(?:recipe )?ingredients (?:for|of) (?:recipes? (?:of|for) )?' + item + '(?: recipe)?',
-    '(?:a |the )?recipe (?:for|of) ' + item,
-    item + ' recipe',
-  ]
-  return forms.some(form => new RegExp('^(?:generate|suggest|create|draft) ' + form + '$', 'u').test(text))
 }
 
 function requestsAdjustment(text: string, edit: Adjustment) {
@@ -71,22 +64,26 @@ function requestsAdjustment(text: string, edit: Adjustment) {
 }
 
 function verifyWording(prompt: string, request: Intent) {
-  const text = menuKey(prompt).replace(/^(?:(?:can|could|would) you )?(?:please )?/, '').replace(/[.!]$/, '')
-  const matches = request.action === 'set'
-    ? requestsAdjustment(text, request)
-    : requestsIngredients(text, request.product)
-  if (!matches) unclear()
+  const text = recipeWording(prompt)
+  if (request.action === 'set') {
+    if (!requestsAdjustment(text, request)) unclear()
+    return
+  }
+  const match = requestedIngredients(text, '(?:a |an |the )?' + literal(request.product))
+  if (!match) unclear()
+  return match.units
 }
 
 function productIdFor(name: string, menu: MenuData) {
   const matches = menu.products.filter(item => menuKey(item.name) === menuKey(name))
   if (matches.length !== 1) throw new RecipeError('Use the full name of one menu item.', 400)
   if (!matches[0].active) throw new RecipeError('Restore this menu item before editing its recipe.', 409)
+  if (matches[0].stockMode === 'purchased') throw new RecipeError('Resale items use purchased stock. Choose a prepared product.', 400)
   return matches[0].id
 }
 
-function changeFor(request: Intent, recipe?: Recipe): RecipeEdit['change'] {
-  if (request.action === 'create') return { action: 'create', ingredients: request.ingredients }
+function changeFor(request: Intent, recipe?: Recipe, yieldUnits?: number): RecipeEdit['change'] {
+  if (request.action === 'create') return { action: 'create', ingredients: request.ingredients, ...(yieldUnits && { yieldUnits }) }
   const name = ingredientKey(request.ingredient)
   const matches = recipe?.ingredients.filter(item => ingredientKey(item.name) === name)
   if (matches?.length !== 1) throw new RecipeError('Name one existing ingredient in this recipe.', 400)
@@ -112,12 +109,12 @@ export async function proposeRecipe(
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
   const intent = await interpret(prompt, config, key)
   if (!intent.success || intent.data.action === 'unsupported') unclear()
-  verifyWording(prompt, intent.data)
+  const units = verifyWording(prompt, intent.data)
   const productId = productIdFor(intent.data.product, menu)
   const matches = recipes.filter(recipe => recipe.productId === productId)
   if (matches.length > 1) throw new RecipeError('Multiple recipes found for this item. Review the recipes.', 409)
   const current = matches[0]
-  const change = changeFor(intent.data, current)
+  const change = changeFor(intent.data, current, units)
   const result = proposalSchema.safeParse({ productId, menuRevision: menu.revision, revision: current?.revision ?? 0, change })
   if (!result.success) unclear()
   validateRecipeChange(current, change)

@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { batchLocations } from '../../shared/batches'
 import { dispatchBalances } from '../../shared/transfer'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
-let store: Awaited<ReturnType<typeof openStore>>
+let store: Awaited<ReturnType<typeof openBakeryFixture>>
 let now: Date
 const day = '2026-12-16'
 const move = (quantity: number, pieces?: number[]) => ({ quantity, pieces, operationId: randomUUID() })
@@ -21,7 +21,7 @@ async function produce() {
 
 beforeEach(async () => {
   now = new Date(day + 'T09:00:00+05:30')
-  store = await openStore(undefined, () => now)
+  store = await openBakeryFixture(undefined, () => now)
   await produce()
 }, 30_000)
 afterEach(() => store.close())

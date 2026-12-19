@@ -62,6 +62,10 @@ test('starting the practice counter again never replenishes sold bread', async (
   const store = await shop()
   expect((await store.stock.read()).bread.outlet).toBe(0)
   await preparePracticeStock(store)
+  const inventory = await store.inventory.read()
+  expect(inventory.balances.find(row => row.name === 'Wheat flour')).toMatchObject({
+    received: 6_000, used: 6_000, available: 0,
+  })
   const items = [{ productId: 'bread', quantity: 1 }]
   const orderId = randomUUID()
   await store.stock.reserve({ orderId, command: randomUUID(), items })
@@ -69,4 +73,5 @@ test('starting the practice counter again never replenishes sold bread', async (
   await preparePracticeStock(store)
   expect((await store.batches.read()).plans).toHaveLength(1)
   expect((await store.stock.read()).bread.outlet).toBe(11)
+  expect(await store.inventory.read()).toEqual(inventory)
 })

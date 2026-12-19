@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildApp } from '../server/app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { button, manual } from './batch-fixture'
 import { openWorkspace } from './workspace'
 
@@ -118,7 +118,7 @@ async function reconcile(page: Page, owner: Page) {
 
 test('separate staff produce 10, transfer 7, sell 5, approve one damaged unit and sign the close', async ({ browser, page }) => {
   test.setTimeout(90000)
-  const store = await openStore(undefined, () => new Date('2026-12-13T09:00:00Z'))
+  const store = await openBakeryFixture(undefined, () => new Date('2026-12-13T09:00:00Z'))
   const app = buildApp(store, undefined, undefined, { secure: false, accounts: [
     { username: 'baker', role: 'chef', verifier }, { username: 'cashier', role: 'cashier', verifier },
     { username: 'owner', role: 'admin', verifier },

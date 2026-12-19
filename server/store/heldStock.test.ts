@@ -6,6 +6,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import type { Held } from '../../shared/holds'
 import { StockError } from '../../shared/stock'
+import { receiveBreadIngredients } from '../../tests/bakery-store'
 import { openStore } from './index'
 import { preparePracticeStock } from './practiceStock'
 
@@ -66,6 +67,7 @@ async function newDelivery(store: Store) {
 }
 
 async function secondBatch(store: Store) {
+  await receiveBreadIngredients(store)
   const { batches } = store
   const { number } = await batches.save({
     productId: 'bread', operationId: randomUUID(), quantity: 1, days: 8, manufactured: day, menuRevision: 0, recipeRevision: 1,

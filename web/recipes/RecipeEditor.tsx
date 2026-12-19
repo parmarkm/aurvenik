@@ -6,6 +6,8 @@ import { Modal } from '../Modal'
 import { resolveRecipe } from './materials'
 import { StockReference, useRecipeStock } from './RecipeStock'
 import { PackagingPreview } from './Packaging'
+import { proposedRecipe } from './portion'
+import { Preparation, RecipeUse } from './RecipeUse'
 import { Ingredients } from './Ingredients'
 import { review, type Editor } from './draft'
 import './editor.css'
@@ -47,7 +49,9 @@ function Preview({ change, editor }: { change: RecipeEdit['change']; editor: Edi
   if (change.action === 'packaging') {
     return <PackagingPreview before={editor.recipe?.packaging} after={change.packaging}/>
   }
-  if (change.action === 'yield') return <p>Recipe yield · {editor.recipe?.yieldUnits ?? 'Not set'} → {change.units} finished units</p>
+  if (change.action === 'yield') return <p>
+    Recipe yield · {editor.recipe?.yieldUnits ?? 'Not set'} → {change.units} finished {change.units === 1 ? 'unit' : 'units'}
+  </p>
   const ingredient = editor.recipe?.ingredients.find(item => item.id === change.ingredientId)
   return <div className="recipe-before">
     {ingredient && <div className="recipe-material">
@@ -55,6 +59,18 @@ function Preview({ change, editor }: { change: RecipeEdit['change']; editor: Edi
     </div>}
     <span>{change.expectedGrams} g <ArrowRight size={17}/> <strong>{change.grams} g</strong></span>
   </div>
+}
+
+function Review({ edit, editor }: { edit: RecipeEdit; editor: Editor }) {
+  const recipe = proposedRecipe(editor.recipe, edit.change)
+  const cafe = editor.product.stockMode === 'made-to-order'
+  return <>
+    {edit.change.action === 'create' && recipe?.yieldUnits &&
+      <p>Recipe yield · <strong>{recipe.yieldUnits} finished {recipe.yieldUnits === 1 ? 'unit' : 'units'}</strong></p>}
+    <Preview editor={editor} change={edit.change}/>
+    {recipe && <RecipeUse recipe={recipe} cafe={cafe}/>}
+    <p className="recipe-picker-help">Saving leaves stock unchanged. {cafe ? 'Changes apply at checkout.' : 'Changes apply to new batch plans.'}</p>
+  </>
 }
 
 type Actions = { checking: boolean; busy: boolean; retry: boolean; edit?: RecipeEdit; back: () => void; send: () => void }
@@ -104,16 +120,15 @@ export function RecipeEditor(props: Props) {
   const { editor, close } = props
   const { edit, draft, update, busy, error, retry, back, submit } = useEditor(props)
   const title = titles[draft.action]
+  const cafe = editor.product.stockMode === 'made-to-order'
   const { loading } = useRecipeStock()
   const picking = !edit && (draft.action === 'create' || draft.action === 'packaging')
   return <Modal title={edit ? 'Review recipe' : title} close={busy ? undefined : close}>
     <div className="recipe-editor">
-      <h3>{editor.product.name}</h3>
-      {editor.ai && (draft.action === 'create' || draft.action === 'set') && <p className="recipe-notice">Unverified AI suggestion. Have your kitchen check every ingredient and weight.</p>}
+      <div><Preparation cafe={cafe}/><h3>{editor.product.name}</h3></div>
+      {editor.ai && (draft.action === 'create' || draft.action === 'set') && <p className="recipe-notice">Unverified AI suggestion. Check the yield, ingredients and weights.</p>}
       {picking && <PickerHelp/>}
-      {edit ? <Preview editor={editor} change={edit.change}/> : <Ingredients draft={draft} update={update}/>}
-      {edit?.change.action === 'create' &&
-        <p className="recipe-picker-help">After saving, set the recipe yield to track ingredient use during production.</p>}
+      {edit ? <Review editor={editor} edit={edit}/> : <Ingredients draft={draft} update={update} cafe={cafe}/>}
       {error && <p role="alert">{error}</p>}
       <Buttons checking={picking && loading} busy={busy} retry={retry} edit={edit} back={back} send={submit}/>
     </div>

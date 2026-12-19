@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
-import { openStore } from './index'
+import { openBakeryFixture } from '../../tests/bakery-store'
 
-let store: Awaited<ReturnType<typeof openStore>>
+let store: Awaited<ReturnType<typeof openBakeryFixture>>
 let now: Date
 const conflict = { statusCode: 409 }
 const move = (quantity: number) => ({ operationId: randomUUID(), quantity })
 
 beforeEach(async () => {
   now = new Date('2026-12-15T15:00:00Z')
-  store = await openStore(undefined, () => now)
+  store = await openBakeryFixture(undefined, () => now)
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
   await store.batches.save({
     ...move(4), productId: 'bread', menuRevision: 0, recipeRevision: 1, manufactured: '2026-12-15', days: 7,

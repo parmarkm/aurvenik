@@ -3,13 +3,13 @@ import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import { expect, test, type Page } from '@playwright/test'
 import { buildSignedInApp as buildApp } from './fixture-app'
-import { openStore } from '../server/store'
+import { openBakeryFixture } from './bakery-store'
 import { dispatchBalances } from '../shared/transfer'
 import { button } from './batch-fixture'
 import { ask } from './practice-day/setup'
 import { openWorkspace } from './workspace'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Awaited<ReturnType<typeof openBakeryFixture>>
 const read = async (store: Store) => (await store.batches.read()).plans[0]
 const done = async (page: Page) => button(page, 'Done').click()
 
@@ -129,7 +129,7 @@ for (const ai of [true, false]) {
   test('mixed transfers, labels, retry and exact expired pieces via ' + (ai ? 'local prompts' : 'manual entry'), async ({ page }) => {
     test.setTimeout(110_000)
     let now = new Date('2026-12-16T10:00:00+05:30')
-    const store = await openStore(undefined, () => now)
+    const store = await openBakeryFixture(undefined, () => now)
     const app = buildApp(store, ai ? { baseUrl: 'http://127.0.0.1:1', model: 'default' } : undefined)
     try {
       await produce(store)

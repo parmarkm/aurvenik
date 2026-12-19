@@ -89,6 +89,8 @@ export type BatchPlan = BatchInput & {
   name: string
   ingredients: Recipe['ingredients']
   yieldUnits?: number
+  // Absent on legacy plans, which retain their original consumption rules.
+  recipeRuns?: number
   packaging?: Recipe['packaging']
   materialUse?: { quantity: number; at: string; actor: string }
   expiry: string

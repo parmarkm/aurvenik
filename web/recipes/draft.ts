@@ -1,3 +1,4 @@
+import { yieldUnitsSchema } from '../../shared/recipeYield'
 import type { MenuProduct } from '../../shared/products'
 import { recipeChangeSchema, validateRecipeChange, type Ingredient, type PackagingLine, type Recipe, type RecipeEdit } from '../../shared/recipes'
 import { newId } from '../operation'
@@ -7,7 +8,7 @@ export type Proposal = Omit<RecipeEdit, 'operationId'>
 type Line = { name: string; grams: string }
 type PackagingDraft = { action: 'packaging'; lines: { name: string; units: string }[] }
 type Draft = PackagingDraft
-  | { action: 'create'; lines: Line[] }
+  | { action: 'create'; units: string; lines: Line[] }
   | { action: 'set'; line: Ingredient; grams: string }
   | { action: 'yield'; units: string }
 export type Editor = Card & { menuRevision: number; ai: boolean; draft: Draft }
@@ -15,7 +16,7 @@ export type Fields = { draft: Draft; update: (draft: Draft) => void }
 
 export function manual(card: Card, menuRevision: number, line?: Ingredient): Editor {
   const draft: Draft = line ? { action: 'set', line, grams: '' } :
-    { action: 'create', lines: [{ name: '', grams: '' }] }
+    { action: 'create', units: '1', lines: [{ name: '', grams: '' }] }
   return { ...card, menuRevision, ai: false, draft }
 }
 
@@ -44,7 +45,7 @@ export function suggested(cards: Card[], menuRevision: number, proposal: Proposa
   if (change.action === 'packaging') return { ...card, menuRevision, ai: true, draft: packagingDraft(change.packaging) }
   if (change.action === 'create') {
     const lines = change.ingredients.map(({ name, grams }) => ({ name, grams: String(grams) }))
-    return { ...card, menuRevision, ai: true, draft: { action: 'create', lines } }
+    return { ...card, menuRevision, ai: true, draft: { action: 'create', units: String(change.yieldUnits ?? 1), lines } }
   }
   if (change.action === 'yield') return { ...card, menuRevision, ai: true, draft: { action: 'yield', units: String(change.units) } }
   const line = card.recipe?.ingredients.find(item => item.id === change.ingredientId)
@@ -70,14 +71,23 @@ function readPackaging({ lines }: PackagingDraft) {
   return { action: 'packaging', packaging }
 }
 
+function readYield(text: string) {
+  const units = yieldUnitsSchema.safeParse(/^\d+$/.test(text) ? Number(text) : 0)
+  if (!units.success) throw new Error('Enter 1 to 999 whole finished units per recipe.')
+  return units.data
+}
+
 function readChange(draft: Draft) {
   if (draft.action === 'packaging') return readPackaging(draft)
-  if (draft.action === 'yield') return { action: 'yield', units: /^\d+$/.test(draft.units) ? Number(draft.units) : 0 }
+  if (draft.action === 'yield') return { action: 'yield', units: readYield(draft.units) }
   if (draft.action === 'set') {
     return { action: 'set', ingredientId: draft.line.id, expectedGrams: draft.line.grams, grams: grams(draft.grams) }
   }
   if (draft.lines.some(line => !line.name.trim())) throw new Error('Name every ingredient.')
-  return { action: 'create', ingredients: draft.lines.map(line => ({ name: line.name, grams: grams(line.grams) })) }
+  return {
+    action: 'create', yieldUnits: readYield(draft.units),
+    ingredients: draft.lines.map(line => ({ name: line.name, grams: grams(line.grams) })),
+  }
 }
 
 export function review({ product, recipe, menuRevision }: Editor, draft: Draft): RecipeEdit {

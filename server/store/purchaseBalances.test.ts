@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
+import { openBakeryFixture } from '../../tests/bakery-store'
 import { openStore } from './index'
 
 type Store = Awaited<ReturnType<typeof openStore>>
@@ -51,7 +52,7 @@ test('receiving uncoded products keeps separate balances and replays the selecte
 }, 30_000)
 
 test('a supplier lot reconciles in the outlet alongside bakery output without increasing production', async () => {
-  const store = await openStore(undefined, clock)
+  const store = await openBakeryFixture(undefined, clock)
   onTestFinished(() => store.close())
   const bakery = await store.batches.save({
     operationId: randomUUID(), productId: 'bread', quantity: 3, manufactured: day, days: 7, menuRevision: 0, recipeRevision: 1,
