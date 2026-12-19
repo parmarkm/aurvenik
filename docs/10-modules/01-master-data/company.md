@@ -21,3 +21,11 @@ Start with a practice Owner, an existing Nu’Ark trading name and one saved cas
 Both paths use the `company.create` operation and the same Owner permission. A failed save shows how to retry safely. A second, different proposal cannot replace an existing company. Reopen the saved record after a conflict. Preserve the working cart and existing account setup. Use the shared settings layout and keep POS the default workspace.
 
 [ORG-001](../../16-tasks/foundation/ORG-001.md) owns the contract, failures, evidence and stopping point. Brand links, operating sites, registration mapping and any correction to a confirmed legal identity need subsequent tasks. This module does not establish a tax position.
+
+## ORG-002 · Trading brand in v0.1.61
+
+After recording the legal company, save your receipt name under **Business details**. Choose **Review brand link** in the Trading brand card. Check both names before confirming. You can also ask “Link the current trading brand to my company”. A changed receipt name requires a fresh review. A lost response can be recovered with **Retry brand link**.
+
+Ask “Show which company runs this café” to see the company and brand again. The link follows the current General profile. After a rename, the original name remains visible. Previously issued receipts keep their own snapshots.
+
+[Task and checks](../../16-tasks/foundation/ORG-002.md) · [Results](../../18-progress/p01-evidence.md)

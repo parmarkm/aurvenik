@@ -14,3 +14,6 @@
 .company-review h3 { color: var(--green); margin-bottom: 6px; }
 .company .settings-actions { flex-wrap: wrap; }
 .company [role=alert] { padding: 12px var(--inset); }
+
+.brand-link-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.company .settings-body > button { align-self: flex-start; }

@@ -33,12 +33,12 @@ function replay(prior: typeof company.$inferSelect, input: CompanyInput, actor: 
   return prior.result
 }
 
-export function companyStore(db: PgliteDatabase, clock: () => Date) {
-  async function read(): Promise<Company | null> {
-    const [record] = await db.select().from(company)
-    return record?.result ?? null
-  }
+export async function readCompany(db: Pick<PgliteDatabase, 'select'>): Promise<Company | null> {
+  const [record] = await db.select().from(company)
+  return record?.result ?? null
+}
 
+export function companyStore(db: PgliteDatabase, clock: () => Date) {
   async function create(command: CompanyInput, actor: string): Promise<Company> {
     const checked = companyInputSchema.safeParse(command)
     if (!checked.success || !actor.trim()) throw new CompanyError('Check the legal name, type and request details.', 400)
@@ -52,5 +52,5 @@ export function companyStore(db: PgliteDatabase, clock: () => Date) {
       return result
     })
   }
-  return { read, create }
+  return { read: () => readCompany(db), create }
 }

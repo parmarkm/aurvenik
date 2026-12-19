@@ -4,7 +4,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/intelligence' || url === '/api/production-advice' || url === '/api/production-advice/review') return 'production'
   if (url === '/api/carts/release') return 'admin'
   if (url === '/api/carts' || url === '/api/carts/recover' || url === '/api/carts/claim' || url === '/api/carts/unclaim') return 'counter'
-  if (url === '/api/activity' || url === '/api/company') return 'admin'
+  if (url === '/api/activity' || url === '/api/company' || url.startsWith('/api/company/')) return 'admin'
   if (url === '/api/closing/shortages') return method === 'GET' || method === 'HEAD' ? 'counter' : 'admin'
   if (url === '/api/staff' || url === '/api/assistant/menu' || url === '/api/closing/settings') return 'admin'
   if (url === '/api/sales/today' || url === '/api/holds' || url.startsWith('/api/holds/')) return 'counter'

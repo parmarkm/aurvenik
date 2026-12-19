@@ -21,3 +21,16 @@ Each version below uses isolated practice data. Run `pnpm dev:demo` with Node 24
 **Upgrade rehearsal.** On a disposable instance of [the previous build](https://github.com/parmarkm/aurvenik/tree/f3dda55), create three users, save a trading name, take a ₹180 sale and reserve one loaf in a second cart. Stop the server. Copy the data directory twice. Open one copy with the new build and compare the stored receipt, sales, settings, menu, staff, carts, batches and materials. Repeat after company creation and restart. Replay the original request, then make a separate sale. Open the untouched second copy with the old build and compare starting records. Keep live directories separate. Never downgrade a database in place.
 
 **Result.** 7/7 practice criteria passed. `pnpm dev:demo` on a fresh copy opened the Owner setup, the local General prompt and the POS after confirmation. `pnpm test --maxWorkers=3` passed 2,020 tests in 175 files. `pnpm exec playwright test` used an isolated port and three workers. 188/194 passed initially. All six failures involved outdated notice fixtures. The [fixture repair](../13-testing/pos-fixtures.md) and reruns of all affected specs passed 25/25, covering all 194 distinct cases across the runs. `pnpm build` passed with the existing large bundle warning. `pnpm lint` had zero errors, 16 prior length warnings and one added length warning in the barcode test. Chromium captured the print call without a physical printer.
+
+## v0.1.61 · ORG-002 · Trading brand
+
+**F01 → P01 → [ORG-002](../16-tasks/foundation/ORG-002.md)**. [Owner review](../../web/settings/company/TradingBrandCard.tsx) and [prompts](../../shared/tradingBrandPrompt.ts) read or link the same [trading profile](../../server/store/tradingBrand.ts) through `company.showBrand` and `company.linkBrand`.
+
+| Acceptance | Observed practice result |
+| --- | --- |
+| ORG-002-A | [Keyboard and prompt](../../tests/company-brand.spec.ts) reached the same preview. Cancelling left the brand unlinked. Restart preserved the confirmed link. |
+| ORG-002-B | The [access policy](../../server/staff-policy.test.ts) restricts the read and write to Owner. Missing company and stale name failed. Unsaved General edits blocked review. |
+| ORG-002-C | [Server tests](../../server/tradingBrand.test.ts) covered races, conflicting input and actor, one audit and exact replay. The browser recovered a lost response using the same request. |
+| ORG-002-D | Changing the name and logo retained the original link, company and issued sale. After reload the Owner saw both names. |
+
+**Result.** 4/4 practice criteria passed. `pnpm exec vitest run` passed 250 focused access, operation and prompt checks. The separate server run passed 63 checks including the brand tests, with some overlap. `pnpm exec playwright test` passed all 12 company, settings-prompt and checkout checks. The upgrade and restore rehearsal passed. Build and lint passed with the bundle warning and 17 length warnings.

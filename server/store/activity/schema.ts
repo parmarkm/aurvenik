@@ -57,6 +57,9 @@ const materials = `
 
 export const projections = {
   ...orderActivity,
+  company_brands: `
+    PERFORM record_activity('Trading brand linked', NEW.result->>'nameAtLink',
+      ARRAY[NEW.operation_id, NEW.result->>'companyId'], NEW.actor);`,
   legal_company: `
     PERFORM record_activity('Legal company created',
       concat_ws(' · ', NEW.result->>'legalName', NEW.result->>'companyType'),

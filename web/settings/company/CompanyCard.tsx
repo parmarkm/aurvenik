@@ -4,9 +4,11 @@ import { companyInputSchema, legalNameSchema, type CompanyInput } from '../../..
 import type { CompanyDraft as Draft } from '../../../shared/companyPrompt'
 import { newId } from '../../operation'
 import { useCompany } from './useCompany'
+import { TradingBrandCard } from './TradingBrandCard'
+import type { CompanyRequest } from './companyRequest'
 import './company.css'
 
-export type Proposal = Draft | undefined
+type Proposal = Draft | undefined
 const blank: Draft = { legalName: '', companyType: '' }
 type Props = { proposal: Proposal; receiptName: string }
 
@@ -75,12 +77,14 @@ function saveLabel(status: string, reviewing: boolean) {
   return reviewing ? 'Confirm company' : 'Review company'
 }
 
-export function CompanyCard(props: Props) {
+type PanelProps = { proposal?: CompanyRequest; receiptName: string; dirty: boolean }
+
+export function CompanyCard(props: PanelProps) {
   const state = useCompany()
   const ref = useRef<HTMLElement>(null)
-  const { company, status } = state
+  const { record: company, status } = state
   useEffect(() => { if (props.proposal) ref.current?.scrollIntoView({ block: 'nearest' }) }, [props.proposal, status])
-  return <section ref={ref} className="settings-card company" aria-label="Legal company">
+  return <><section ref={ref} className="settings-card company" aria-label="Legal company">
     <header>
       <Building2 size={22} aria-hidden/>
       <div><h2>Legal company</h2><p>Keep the registered company separate from your receipt name.</p></div>
@@ -92,6 +96,8 @@ export function CompanyCard(props: Props) {
       company ? <div className="company-saved" role="status">
         <CheckCircle2 size={20} aria-hidden/>
         <div><strong>{company.legalName}</strong><p>Private limited company · Read only</p></div>
-      </div> : <CompanyEditor {...props} state={state}/>}
+      </div> : <CompanyEditor receiptName={props.receiptName} proposal={props.proposal?.create} state={state}/>}
   </section>
+    {company && <TradingBrandCard {...props} company={company}/>}
+  </>
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CompanyCard, type Proposal } from './company/CompanyCard'
+import { CompanyCard } from './company/CompanyCard'
+import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { WorkflowChecks } from './WorkflowChecks'
 import { BrandingPanel } from '../branding/BrandingPanel'
@@ -72,7 +73,7 @@ function SettingsForm({section, prefs, preview}: Editor) {
 
 function SettingsEditor({section, prefs, select}: Props) {
   const preview = useBrandReview()
-  const [proposal, propose] = useState<Proposal>()
+  const [proposal, propose] = useState<CompanyRequest>()
   return <main className="settings-scroll">
     <div className="settings-page" data-section={section}>
       <header className="settings-heading">
@@ -89,7 +90,7 @@ function SettingsEditor({section, prefs, select}: Props) {
         <div className="settings-stack">
           <SettingsForm section={section} prefs={prefs} preview={preview}/>
           {section === 'general' && prefs.load === 'ready' &&
-            <CompanyCard proposal={proposal} receiptName={prefs.current.general.businessName}/>}
+            <CompanyCard proposal={proposal} dirty={prefs.dirty || prefs.busy} receiptName={prefs.current.general.businessName}/>}
         </div>
       </div>
     </div>

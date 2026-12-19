@@ -6,6 +6,7 @@ import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
 import { companyPrompt, mentionsCompany } from './companyPrompt'
+import { tradingBrandOperation } from './tradingBrandPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { intelligencePrompt, mentionsIntelligence } from './intelligence/prompt'
@@ -85,6 +86,7 @@ const production = [
 
 const configuration = [
   register('company.create', companyPrompt, () => route('general', 'review')),
+  register('company', tradingBrandOperation, ({ action }) => route('general', action === 'linkBrand' ? 'review' : 'read')),
   register('activity', activityPrompt, () => route('activity', 'read')),
   register('menuStock', menuStockPrompt, () => route('menu', 'review')),
   register('settings', settingsPrompt, ({ task, action }) => {

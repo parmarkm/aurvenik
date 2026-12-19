@@ -80,6 +80,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Night close → Confirm missing | Confirm shortage #1 as missing | Admin checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
 | Staff → Add account | Create barista sam · Create executive chef ravi | The owner supplies a password in the form and confirms |
 | Settings → General → [Legal company](../10-modules/01-master-data/company.md) | Set the legal company to Example Foods Private Limited, a private limited company. | Owner only. Review the name and explicit type. Confirm once. A name alone leaves type unselected. |
+| Settings → General → Trading brand | Link the current trading brand to my company | Owner reviews both names. Ask “Show which company runs this café” to reopen. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |
 | Settings → Branding | Upload secondary logo | Choose the file locally, inspect the preview and save |

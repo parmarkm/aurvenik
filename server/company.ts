@@ -1,9 +1,12 @@
 import type { FastifyInstance } from 'fastify'
 import type { CompanyInput } from '../shared/company'
 import { staffActor } from './staff'
-import type { companyStore } from './store/company'
+import type { BrandInput } from '../shared/tradingBrand'
+import type { openStore } from './store'
 
-export function registerCompany(app: FastifyInstance, company: ReturnType<typeof companyStore>) {
+export function registerCompany(app: FastifyInstance, company: Awaited<ReturnType<typeof openStore>>['company']) {
+  app.get('/api/company/brand', async () => company.brand())
+  app.put<{ Body: BrandInput }>('/api/company/brand', async request => company.linkBrand(request.body, staffActor(request)))
   app.get('/api/company', async () => company.read())
   app.put<{ Body: CompanyInput }>('/api/company', async request => company.create(request.body, staffActor(request)))
 }

@@ -2,32 +2,31 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Company, CompanyInput } from '../../../shared/company'
 import { ApiError, request } from '../../request'
 
-const path = '/api/company'
 type State = 'loading' | 'failed' | 'ready' | 'saving' | 'uncertain'
 
-function useStoredCompany() {
-  const [company, set] = useState<Company | null>(null)
+function useStoredRecord<T>(path: string) {
+  const [record, set] = useState<T | null>(null)
   const [status, mark] = useState<State>('loading')
   const [message, report] = useState('')
   const reload = useCallback(async () => {
     mark('loading')
     try {
-      set(await request<Company | null>(path))
+      set(await request<T | null>(path))
       mark('ready')
     } catch { mark('failed') }
-  }, [])
+  }, [path])
   useEffect(() => { void reload() }, [reload])
 
-  return { company, set, status, mark, message, report, reload }
+  return { record, set, status, mark, message, report, reload }
 }
 
-export function useCompany() {
-  const { company, set, status, mark, message, report, reload } = useStoredCompany()
-  async function save(input: CompanyInput) {
+export function useCompanyRecord<T, I>(path: string) {
+  const { record, set, status, mark, message, report, reload } = useStoredRecord<T>(path)
+  async function save(input: I) {
     mark('saving')
     report('')
     try {
-      set(await request<Company>(path, input, 'PUT'))
+      set(await request<T>(path, input, 'PUT'))
       mark('ready')
     } catch (error) {
       if (error instanceof ApiError && error.status < 500) {
@@ -38,5 +37,9 @@ export function useCompany() {
       mark('uncertain')
     }
   }
-  return { company, save, status, reload, message }
+  return { record, save, status, reload, message }
+}
+
+export function useCompany() {
+  return useCompanyRecord<Company, CompanyInput>('/api/company')
 }

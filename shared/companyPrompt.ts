@@ -4,7 +4,7 @@ export type CompanyDraft = { legalName: string; companyType: 'private-limited' |
 
 export function mentionsCompany(text: string) {
   const request = text.normalize('NFKC').replace(/[_\s-]+/g, ' ')
-  return /\b(?:company|legal (?:name|entity)|registered name|(?:private|pvt\.?) (?:limited|ltd))\b/i.test(request)
+  return /\b(?:company|trading brand|link (?:the |my |our )?(?:current )?brand|legal (?:name|entity)|registered name|(?:private|pvt\.?) (?:limited|ltd))\b/i.test(request)
 }
 
 const create = /^(?:please +)?(?:set|record|register|create) +(?:the +)?legal +company(?: +name)?(?: +(?:to|as|called)(?: +(.+))?)?$/iu
