@@ -3,6 +3,7 @@ import type { StaffRole } from './staff'
 import { localOperation, permits } from './operations'
 
 const management = {
+  Books: ['Show chart of accounts', 'Add asset account 1100 Bank', 'Add equity account 3000 Capital'],
   Management: [
     'Show activity log', 'Show activity for batch 1', 'Show activity for receipt 1', 'Show activity by sam',
     'Edit item Cappuccino', 'Set stock rule for item Lime Soda to bought for resale',

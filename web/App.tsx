@@ -1,6 +1,7 @@
 import './workspace.css'
 import { lazy, Suspense } from 'react'
 import { NightClose } from './closing/NightClose'
+import { useBooksGuard } from './useBooksGuard'
 import { useStaff, useSwitchGuard } from './StaffGate'
 import { useEffect, useState } from 'react'
 import { destination, PromptRoute, type Request } from './PromptRoute'
@@ -20,11 +21,12 @@ import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
 
 const Materials = lazy(() => import('./materials/Materials').then(module => ({ default: module.Materials })))
+const Books = lazy(() => import('./books/Books'))
 const Activity = lazy(() => import('./activity/Activity'))
 const Dashboard = lazy(() => import('./dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
 const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: module.Staff })))
 
-function useNavigation(prefs: Preferences) {
+function useNavigation(prefs: Preferences, books: ReturnType<typeof useBooksGuard>) {
   const [startProductId, chooseBatch] = useState<string>()
   const [pending, queue] = useState<Request>()
   const role = useStaff().user?.role
@@ -33,7 +35,7 @@ function useNavigation(prefs: Preferences) {
   const title = page === 'Batches' ? batchWorkspace(role).title : isSettings(page) ? 'Settings' : page
   useEffect(() => { document.title = 'Aurvenik · ' + title }, [title])
   function go(next: Page, request?: Request) {
-    if (!staffPage(role, next)) return
+    if (!staffPage(role, next) || !books.leave()) return
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
     if (!sameEditor && (prefs.dirty || prefs.privateDirty) && !window.confirm('Discard unsaved changes?')) return
@@ -58,24 +60,28 @@ function useMenuFilters() {
 
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
-  const { page, go, mobileCart, setMobileCart, openBatch, startProductId, route } = useNavigation(prefs)
+  const books = useBooksGuard()
+  const { page, go, mobileCart, setMobileCart, openBatch, startProductId, route } = useNavigation(prefs, books)
   const [assistant, setAssistant] = useState(false)
   const filters = useMenuFilters()
   const Workspace = page === 'Batches' || page === 'Recipes' || page === 'Menu items' ? workspaces[page] : null
   const enabled = prefs.current.ai.enabled
   const settings = () => go('ai')
   const order = useOrder(prefs.current.general.defaultService, menu)
-  useSwitchGuard(order, prefs)
+  useSwitchGuard(order, prefs, books.pending)
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
   function launch(request: Request) {
     if (enabled && go(destination[request.task], request)) setAssistant(false)
   }
   return <PromptRoute.Provider value={route}>
-    <Header count={order.count} logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
+    <Header blocked={books.busy} count={order.count} logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
     {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
       page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
       page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
+      page === 'Books' ? <Suspense fallback={<p role="status">Loading books…</p>}>
+        <Books key={books.editor} mark={books.mark} block={books.block}/>
+      </Suspense> :
       page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
       page === 'Inventory management' ? <Suspense fallback={<p role="status">Loading inventory…</p>}><Materials settings={prefs.current}/></Suspense> :
       page === 'Night close' ? <NightClose/> :

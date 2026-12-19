@@ -10,6 +10,7 @@ const counter: StaffRole[] = [...owner, 'cafe', 'cashier']
 const receiving: StaffRole[] = [...counter, 'receiving-helper']
 
 test.each<[string, string, StaffRole[]]>([
+  ['GET', '/api/company/books', owner], ['HEAD', '/api/company/books', owner], ['PUT', '/api/company/books', owner],
   ['GET', '/api/company/documents', owner], ['HEAD', '/api/company/documents', owner],
   ['GET', '/api/company/documents/:revision', owner], ['HEAD', '/api/company/documents/:revision', owner],
   ['GET', '/api/company/profile', owner], ['HEAD', '/api/company/profile', owner], ['PUT', '/api/company/profile', owner],

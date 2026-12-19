@@ -2,7 +2,7 @@ import { Notice } from './intelligence/Notice'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import {
-  History, BookOpen, ChartNoAxesCombined, ChefHat, ChevronRight, ClipboardCheck,
+  History, BookOpen, BookOpenCheck, ChartNoAxesCombined, ChefHat, ChevronRight, ClipboardCheck,
   LayoutDashboard, LayoutGrid, Package, Settings, Sparkles, Store, Users, Warehouse, X,
 } from 'lucide-react'
 import { version } from '../package.json'
@@ -21,6 +21,7 @@ const workspaces = [
   ['Inventory management', Warehouse, 'Materials, purchasing, suppliers and stock'],
   ['Recipes', ChefHat, 'Ingredients, yield and packaging'],
   ['Menu items', BookOpen, 'Prices, availability and barcodes'],
+  ['Books', BookOpenCheck, 'Company chart of accounts'],
   ['Activity log', History, 'Sales, stock and staff changes'],
   ['Staff', Users, 'Accounts, roles and permissions'],
   ['general', Settings, 'Business, branding, receipts and AI'],
@@ -60,7 +61,7 @@ function WorkspaceList({ page, go }: Navigation) {
   </nav>
 }
 
-function WorkspaceMenu({ page, go }: Navigation) {
+function WorkspaceMenu({ page, go, blocked }: Navigation & { blocked?: boolean }) {
   const [open, setOpen] = useState(false)
   const { user } = useStaff()
   function select(next: Page) {
@@ -68,7 +69,7 @@ function WorkspaceMenu({ page, go }: Navigation) {
     if (next !== page) go(next)
   }
   return <Dialog.Root open={open} onOpenChange={setOpen}>
-    <Dialog.Trigger className="workspace-trigger"><LayoutGrid/>Workspaces</Dialog.Trigger>
+    <Dialog.Trigger className="workspace-trigger" disabled={blocked}><LayoutGrid/>Workspaces</Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="shade workspace-shade"/>
       <Dialog.Content className="workspace-drawer" aria-describedby={undefined}>
@@ -92,21 +93,21 @@ function CounterBrand({ logo }: { logo: string }) {
   </div>
 }
 
-type Props = Navigation & { ask: () => void; logo: string; count: number }
+type Props = Navigation & { blocked?: boolean; ask: () => void; logo: string; count: number }
 
-export function Header({ page, go, ask, logo, count }: Props) {
+export function Header({ page, go, ask, logo, count, blocked }: Props) {
   const role = useStaff().user?.role
   const selling = page === 'Point of sale'
   return <header className="app-header">
     <CounterBrand logo={logo}/>
-    {staffPage(role, 'Point of sale') && <button className="pos-link" aria-pressed={selling}
+    {staffPage(role, 'Point of sale') && <button className="pos-link" disabled={blocked} aria-pressed={selling}
       aria-label="Point of sale" onClick={() => go('Point of sale')}>
       <Store/><span className="pos-full">Point of sale</span><span className="pos-short">POS</span>
       {!selling && count > 0 && <span className="basket-count">{count}</span>}
     </button>}
     <div className="header-end">
-      <button className="ask" onClick={ask}><Sparkles/> Ask AI</button>
-      <WorkspaceMenu page={page} go={go}/>
+      <button className="ask" disabled={blocked} onClick={ask}><Sparkles/> Ask AI</button>
+      <WorkspaceMenu page={page} go={go} blocked={blocked}/>
     </div>
   </header>
 }

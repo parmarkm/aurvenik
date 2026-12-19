@@ -1,0 +1,55 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { askAssistant } from '../../server/assistant'
+import { checkRoute } from '../../server/assistant/promptAccess'
+import { staffPage } from '../../web/Header'
+import { destination } from '../../web/PromptRoute'
+import { localOperation, localOnly } from '../operations'
+import { promptLibrary } from '../promptExamples'
+import { staffRoles } from '../staff'
+
+const examples = [
+  ['Show chart of accounts', 'books.chart', 'read'],
+  ['Add asset account 1100 Bank', 'books.account', 'review'],
+  ['Add equity account 3000 Capital', 'books.account', 'review'],
+]
+
+test.each(examples)('Books navigation, prompts and the server agree on Owner access for %s', (text, id, policy) => {
+  expect(localOperation(text)).toEqual({ id, task: 'books', policy, access: 'admin' })
+  expect(destination.books).toBe('Books')
+  expect(checkRoute('', text, 'admin')).toEqual({ destination: 'books' })
+  expect(() => checkRoute('', text)).toThrow(/account/)
+  for (const role of staffRoles) {
+    const rows = promptLibrary(role, 0).find(({ group }) => group === 'Books')?.rows ?? []
+    expect(rows.some(row => row.text === text && row.policy === policy)).toBe(role === 'admin')
+    expect(staffPage(role, destination.books)).toBe(role === 'admin')
+    if (role !== 'admin') expect(() => checkRoute('', text, role)).toThrow(/account/)
+  }
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+test('a Books prompt never leaves the application or invokes another workspace proposal', async () => {
+  const send = vi.fn()
+  const read = vi.fn()
+  const config = { baseUrl: 'http://localhost:4000', requiresKey: false, model: 'default' }
+  vi.stubGlobal('fetch', send)
+  for (const [text] of examples) {
+    await expect(askAssistant(text, read, config)).resolves.toEqual({ task: 'books' })
+    for (const path of ['/order', '/menu', '/hold', '/recipe', '/batch']) {
+      expect(checkRoute(path, text, 'admin')).toEqual({ invalid: true })
+    }
+  }
+  for (const text of ['Add expense account 4500', 'Delete ledger account 1100', 'Show chart of accounts and save']) {
+    expect(localOnly(text)).toBe(true)
+    expect(checkRoute('', text, 'admin')).toEqual({ invalid: true })
+    await expect(askAssistant(text, read, config)).rejects.toMatchObject({ statusCode: 422 })
+  }
+  expect(send).not.toHaveBeenCalled()
+  expect(read).not.toHaveBeenCalled()
+})
+
+test('a bank account, staff account and ledger account use distinct editors', () => {
+  expect(localOperation('Add bank account')?.task).toBe('general')
+  expect(localOperation('Show staff accounts')?.task).toBe('staff')
+  expect(localOperation('Add ledger account')?.task).toBe('books')
+})

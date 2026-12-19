@@ -7,7 +7,7 @@ export type Policy = 'read' | 'review' | 'manual'
 const permissions = {
   order: 'counter', menu: 'admin', hold: 'counter', recipe: 'production', batch: 'shared',
   branding: 'admin', closing: 'counter', materials: 'production', staff: 'admin', dashboard: 'shared',
-  activity: 'admin', inventory: 'production', ai: 'admin', receipt: 'admin', general: 'admin', sales: 'counter',
+  books: 'admin', activity: 'admin', inventory: 'production', ai: 'admin', receipt: 'admin', general: 'admin', sales: 'counter',
 } as const satisfies Record<string, Access>
 
 export type AssistantTask = keyof typeof permissions

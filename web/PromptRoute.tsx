@@ -6,7 +6,7 @@ export type Request = { task: AssistantTask; text: string; adviceProductId?: str
 export const destination: Record<AssistantTask, Page> = {
   order: 'Point of sale', hold: 'Point of sale', menu: 'Menu items', recipe: 'Recipes', batch: 'Batches',
   branding: 'branding', closing: 'Night close', materials: 'Inventory management', staff: 'Staff', dashboard: 'Dashboard', inventory: 'Inventory management',
-  activity: 'Activity log', general: 'general', receipt: 'receipt', ai: 'ai', sales: 'Sales',
+  books: 'Books', activity: 'Activity log', general: 'general', receipt: 'receipt', ai: 'ai', sales: 'Sales',
 }
 
 type Delivery = { pending?: Request; clear: () => void }

@@ -10,6 +10,7 @@ import { tradingBrandOperation } from './tradingBrandPrompt'
 import { mentionsSite, sitePrompt } from './sitePrompt'
 import { mentionsRegistration, registrationPrompt } from './registrationPrompt'
 import { mappingPrompt, mentionsMapping } from './mappingPrompt'
+import { bookPrompt, mentionsBooks } from './books/prompt'
 import { profileOperation, mentionsProfile } from './profilePrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
@@ -88,6 +89,7 @@ const production = [
   register('yield', requestedRecipeYield, () => route('recipe', 'review')),
 ]
 
+const books = register('books', bookPrompt, ({ action }) => route('books', action === 'chart' ? 'read' : 'review'))
 const profile = register('profile', profileOperation, ({ read }) => route('general', read ? 'read' : 'review'))
 const registration = register('company.recordRegistration', registrationPrompt, () => route('general', 'review'))
 
@@ -108,7 +110,7 @@ const configuration = [
 const handlers = [...configuration, ...production, ...counter]
 
 export function localOperation(text: string) {
-  const proposal = profile(text)
+  const proposal = books(text) ?? profile(text)
   if (proposal) return proposal
   if (mentionsRegistration(text)) return registration(text)
   if (mentionsIntelligence(text)) return intelligence(text)
@@ -123,7 +125,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
-    || mentionsProfile(text) || mentionsCompany(text) || mentionsSite(text) || mentionsRegistration(text) || mentionsMapping(text)
+    || mentionsBooks(text) || mentionsProfile(text) || mentionsCompany(text) || mentionsSite(text) || mentionsRegistration(text) || mentionsMapping(text)
     || mentionsIntelligence(text) || mentionsAdvice(text)
     || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)

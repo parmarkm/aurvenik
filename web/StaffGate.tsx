@@ -19,16 +19,17 @@ export function usePermission(permission: StaffPermission) {
   return !!user && hasStaffPermission(user.role, permission)
 }
 
-function switchBlock(order: Order, prefs: Preferences) {
+function switchBlock(order: Order, prefs: Preferences, books: boolean) {
+  if (books) return 'Save or discard your Books changes before switching accounts.'
   if (order.stockBusy || order.payment !== 'editing') return 'Finish the current transaction before switching accounts.'
   if (order.count) return 'Hold, finish or clear the current order before switching accounts.'
   if (prefs.busy || prefs.dirty || prefs.privateDirty) return 'Save or discard your settings changes before switching accounts.'
   return ''
 }
 
-export function useSwitchGuard(order: Order, prefs: Preferences) {
+export function useSwitchGuard(order: Order, prefs: Preferences, books: boolean) {
   const guard = useContext(SwitchGuard)
-  const reason = switchBlock(order, prefs)
+  const reason = switchBlock(order, prefs, books)
   useLayoutEffect(() => {
     guard(reason)
     return () => guard('')

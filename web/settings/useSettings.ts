@@ -1,3 +1,4 @@
+import { useLeaveWarning } from '../useLeaveWarning'
 import type { ProfileIntent } from '../../shared/profilePrompt'
 import { useCallback, useEffect, useState } from 'react'
 import { defaultSettings, settingsSchema, type Section, type Settings } from '../../shared/settings'
@@ -21,18 +22,6 @@ function useStoredSettings() {
   }, [])
   useEffect(() => { void reload() }, [reload])
   return { current, load, reload, setCurrent }
-}
-
-function useLeaveWarning(dirty: boolean) {
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      event.returnValue = true
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
 }
 
 function changed(current: Settings, draft: Settings) {

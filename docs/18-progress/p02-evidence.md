@@ -1,0 +1,22 @@
+# P02 · Company books practice evidence
+
+[Decision](../17-decisions/012-practice-books.md) · [Briefs](../16-tasks/foundation/P02.md) · [Owner guide](../10-modules/30-finance/books.md) · [Current handoff](current-status.md)
+
+[Planning revision](https://github.com/parmarkm/aurvenik/commit/1b4c48a) preserved v0.1.70 and checked 923 local links and 24 heading targets across 89 Markdown files. All seven release briefs and 14 acceptance examples preceded the first code change.
+
+Use Node 24, pnpm 11.25 and Chromium with fictional records. For each version run `pnpm build`, `pnpm lint`, `pnpm exec vitest run books server/staff-policy.test.ts modules/operations tests/assistant-routing.test.ts` and `pnpm exec playwright test tests/books*.spec.ts tests/company-counter.spec.ts`. Some runs include additional regressions. [Owner access](../../server/books.test.ts), [local routing](../../shared/books/routing.test.ts), [account switch](../../tests/books-switch.spec.ts), [transaction and restart](../../server/store/books.test.ts) and [checkout](../../tests/company-counter.spec.ts) are shared controls. The [editor](../../web/books/Books.tsx), [validation](../../shared/books/index.ts) and [history store](../../server/store/books.ts) operate on the same reviewed company revision.
+
+**Upgrade and recovery on each candidate.** Archive [v0.1.70](https://github.com/parmarkm/aurvenik/tree/2543c4a). Prepare a stopped practice counter with three users, a ₹180 sale, a reserved cart, stock, material records, two sites, registrations and a profile including two file versions. Open a copy in the candidate. Compare records, create Bank, retry, restart, verify replay and a single redacted audit. Replay checkout then deliberately sell again for ₹360 total. Restore a second untouched copy using the original build and verify the original data. No in-place downgrade.
+
+**Limits.** These checks cover a single practice company with manual inputs. No source automation, legal or valuation policy, external inference, live filing or bank activity. A physical printer, the shop LAN model and live operation remain unverified. The existing bundle size warning and 17 code-length warnings are tracked separately from failures.
+
+## v0.1.71 · Chart of accounts
+
+F02 and F07 → P02 → [ACC-001](../16-tasks/foundation/P02.md) · Owner · `books.account`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-001-A | [Manual and prompt trials](../../tests/books.spec.ts) created Bank and Capital at 1280 and 320 px. Both survived reload. [Validation](../../shared/books/accounts.test.ts) and the API rejected missing identity, duplicates and invalid fields. |
+| ACC-001-B | [Owner tests](../../server/books.test.ts) denied mismatched actors, stale drafts, changed proposals and company mismatch. The switch trial blocked a pending approval. Retry after response loss and concurrent submission produced one row. Forced audit failure rolled back the account. |
+
+**2/2 passed.** 473 focused checks passed. Two initial browser cases timed out on the account class. An explicit select label resolved both. An overlapping rebuild interrupted a reload. With a stable build all seven Books, switch and checkout cases passed. The six existing routing cases also passed. Build, lint, upgrade and separate restore passed.

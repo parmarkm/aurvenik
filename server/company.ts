@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { registerBooks } from './books'
 import { CompanyError } from './store/company'
 import type { FastifyInstance } from 'fastify'
 import type { StaffSource } from './directory'
@@ -28,6 +29,7 @@ function registerDocuments(app: FastifyInstance, company: ReturnType<typeof orga
 }
 
 export function registerCompany(app: FastifyInstance, company: ReturnType<typeof organizationStore>, staff: StaffSource) {
+  registerBooks(app, company)
   registerDocuments(app, company)
   app.get('/api/company/profile', async () => company.profile())
   app.put<{ Body: ProfileInput }>('/api/company/profile', { bodyLimit: 9 * 1024 * 1024 }, async request =>

@@ -95,6 +95,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Settings → Company profile → Tax and licences | Which licences are expiring in the next 60 days? | Review validity dates before arranging renewals. |
 | Settings → Company profile → Tax and licences | Identify missing statutory information in our company profile | Confirm legal applicability manually. |
 | Settings → Company profile → Documents | Extract the company details from this incorporation certificate | Choose a local file, check extracted details and explicitly confirm any change. |
+| Books → Chart of accounts | Add asset account 1100 Bank | Review the code, name and class. Confirm. Repeat with “Add equity account 3000 Capital”. |
 | Settings → General → Record mapping | Preview existing record mapping | Owner only. Inspect proposed matches and unresolved records. No migration is performed. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |

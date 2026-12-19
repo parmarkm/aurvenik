@@ -1,0 +1,22 @@
+.books { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.books header p { margin-top: 6px; }
+.books-row, .books-actions, .books-tabs, .books-list li, .books-tag {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.books-row, .books-list li { justify-content: space-between; }
+.books-tag, .books-tabs button { font-weight: 650; color: var(--green); }
+.books-tag { background: var(--mint); padding: 6px 12px; border-radius: 24px; font-size: 14px; text-transform: capitalize; }
+.books-tabs button { padding: 10px 15px; border-radius: 10px; min-height: 44px; }
+.books-tabs button:hover { background: var(--mint); }
+.books-tabs button[aria-pressed=true] { background: var(--green); color: white; }
+.books-tabs button:last-child { margin-left: auto; }
+.books-list li, .books-event, .books-actions { padding: 14px 0; border-top: 1px solid var(--line); }
+.books-list small { display: inline-block; min-width: 70px; margin-right: 10px; color: var(--subtle); }
+.books-event p { margin: 4px 0 12px; }
+.books-actions { justify-content: end; padding-bottom: 0; }
+.books .workspace-label { flex: 1 1 165px; }
+@media (max-width: 540px) {
+  .books-tabs { gap: 3px; }
+  .books-tabs button { font-size: 14px; padding: 8px 10px; }
+  .books-actions button { flex: auto; }
+}

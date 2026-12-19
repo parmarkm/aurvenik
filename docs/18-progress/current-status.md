@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.70 · PRO-006 · Company documents. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.71 · ACC-001 · Chart of accounts. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P02 · ACC-001](../16-tasks/foundation/P02.md) is active. Create one chart account through [Books](../10-modules/30-finance/books.md) or a prompt. [Decision 012](../17-decisions/012-practice-books.md) records the Owner request and limits. v0.1.70 has company setup and no general ledger. This planning revision checks the baseline, scope, links and release order only. Software checks start with v0.1.71.
+**Next development task** — [P02 · ACC-002](../16-tasks/foundation/P02.md) is active. Continue with accounting periods in v0.1.72.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.71 · Chart of accounts
+
+**19 December 2026** — ACC-001 passed both [practice checks](p02-evidence.md). Review the code, name and class. Confirm. Repeat with “Add equity account 3000 Capital”.
 
 # v0.1.70 · Company documents
 
