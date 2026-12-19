@@ -128,7 +128,7 @@ export function buildApp(
 ) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
-  if (store.company) registerCompany(app, store.company)
+  if (store.company) registerCompany(app, store.company, directory)
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)

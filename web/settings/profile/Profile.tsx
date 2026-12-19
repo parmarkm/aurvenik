@@ -5,7 +5,7 @@ import type { ProfileSection, ProfileSnapshot } from '../../../shared/profile'
 import type { ProfileIntent } from '../../../shared/profilePrompt'
 import type { TradingBrand } from '../../../shared/tradingBrand'
 import { request } from '../../request'
-import { ProfileEditor } from './Editor'
+import { Register } from './Register'
 import './profile.css'
 
 type Props = { dirty: boolean; intent: ProfileIntent; mark: (dirty: boolean) => void; open: (intent: ProfileIntent) => void }
@@ -45,7 +45,7 @@ function useProfile({ open, mark, intent }: Props) {
 function Navigation({ intent, open, dirty }: Props & { dirty: boolean }) {
   return <nav className="profile-nav" aria-label="Company sections">
     {(Object.keys(sections) as ProfileSection[]).map(section =>
-      <button key={section} className="secondary" disabled={dirty && section !== intent.section}
+      <button key={section} className="secondary" disabled={dirty}
         aria-pressed={intent.section === section} onClick={() => open({ section, action: 'show' })}>
         {sections[section].title}
       </button>)}
@@ -68,6 +68,6 @@ export default function Profile(props: Props) {
       <p role="alert">Unable to load company profile.</p><button className="secondary" onClick={read}>Retry</button>
     </div> : !loaded ? <p className="settings-body" role="status">Loading profile…</p> :
       !company ? <p className="settings-body">Record the legal company in General first.</p> :
-        <ProfileEditor key={props.intent.section} {...props} mark={flag} data={loaded.data} refresh={refresh}/>}
+        <Register key={props.intent.section + props.intent.recordId} {...props} mark={flag} data={loaded.data} refresh={refresh}/>}
   </section>
 }

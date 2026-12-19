@@ -1,3 +1,4 @@
+import { directors } from './Directors'
 import { contacts } from './contactFields'
 import type { ProfileSection } from '../../../shared/profile'
 
@@ -7,6 +8,8 @@ export type Field = {
   type?: 'date' | 'email' | 'tel' | 'url'
   options?: [string, string][]
   group?: string
+  required?: boolean
+  fixed?: boolean
 }
 
 const months: [string, string][] = Array.from({ length: 12 }, (_, month) => [
@@ -24,7 +27,11 @@ const details: Field[] = [
   { key: 'nature', label: 'Nature of business' },
 ]
 
-export const sections: Record<ProfileSection, { title: string; fields: Field[] }> = {
+export const sections: Record<ProfileSection, { title: string; fields: Field[]; add?: string; hint?: string }> = {
   details: { title: 'Company information', fields: details },
   contacts: { title: 'Addresses and contacts', fields: contacts },
+  directors: {
+    title: 'Directors and signatories', fields: directors, add: 'Add director',
+    hint: 'DIN and appointment date identify this term. Signing stops on the resignation date. Linking staff grants no access.',
+  },
 }

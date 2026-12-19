@@ -3,6 +3,8 @@ import { desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { profileInputSchema, type ProfileInput, type ProfileRecord, type ProfileSnapshot } from '../../shared/profile'
+import type { Directory } from '../../shared/directory'
+import { checkDirector } from './profileDirectors'
 import { write } from './activity/context'
 import { CompanyError, readCompany } from './company'
 
@@ -47,15 +49,25 @@ function replay(prior: typeof changes.$inferSelect, input: ProfileInput, actor: 
   return record(prior)
 }
 
-function checkProfile(state: ProfileSnapshot, input: ProfileInput) {
+async function checkProfile(tx: Reader, input: ProfileInput, external?: Directory) {
+  const state = await snapshot(tx)
   if (state.company?.id !== input.companyId || input.revision !== state.revision) {
     throw new CompanyError('Reopen the current company profile and review your change again.', 409)
   }
-  if (input.recordId !== input.companyId) throw new CompanyError('Check the company record.', 400)
+  if (input.section === 'details' || input.section === 'contacts') {
+    if (input.recordId !== input.companyId) throw new CompanyError('Check the company record.', 400)
+    return
+  }
+  const records = state.records.filter(row => row.section === input.section)
+  if (input.recordId === input.companyId ||
+      (input.recordId !== input.id && !records.some(row => row.recordId === input.recordId))) {
+    throw new CompanyError('Check the selected profile record.', 400)
+  }
+  if (input.section === 'directors') await checkDirector(tx, records, input, external)
 }
 
 export function profileStore(db: PgliteDatabase, clock: () => Date) {
-  async function saveProfile(command: ProfileInput, actor: string): Promise<ProfileRecord> {
+  async function saveProfile(command: ProfileInput, actor: string, external?: Directory): Promise<ProfileRecord> {
     const checked = profileInputSchema.safeParse(command)
     if (!checked.success || !actor.trim()) throw new CompanyError('Check the company profile fields.', 400)
     const input = checked.data
@@ -63,7 +75,7 @@ export function profileStore(db: PgliteDatabase, clock: () => Date) {
       await tx.execute(sql`LOCK TABLE company_profile_history IN SHARE ROW EXCLUSIVE MODE`)
       const [prior] = await tx.select().from(changes).where(eq(changes.operationId, input.id))
       if (prior) return replay(prior, input, actor)
-      checkProfile(await snapshot(tx), input)
+      await checkProfile(tx, input, external)
       const { id, ...fields } = input
       const change = { ...fields, operationId: id, actor, revision: input.revision + 1, at: clock().toISOString() }
       await tx.insert(changes).values(change)

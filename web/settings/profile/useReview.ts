@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { profileInputSchema, type Fields, type ProfileInput, type ProfileSnapshot } from '../../../shared/profile'
+import { profileInputSchema, singleRecord, type Fields, type ProfileInput, type ProfileSnapshot } from '../../../shared/profile'
 import type { ProfileIntent } from '../../../shared/profilePrompt'
 import { newId } from '../../operation'
 import { ApiError, request } from '../../request'
 
 export type EditProps = {
+  open: (intent: ProfileIntent) => void
   data: ProfileSnapshot
   intent: ProfileIntent
   mark: (dirty: boolean) => void
@@ -44,7 +45,8 @@ function useApproval(refresh: EditProps['refresh']) {
 
 function useDraft(props: EditProps, approval: ReturnType<typeof useApproval>) {
   const { intent, data, mark } = props
-  const original = data.records.find(row => row.section === intent.section)?.values ?? {}
+  const recordId = singleRecord(intent.section) ? data.company?.id : intent.recordId
+  const original = data.records.find(row => row.section === intent.section && row.recordId === recordId)?.values ?? {}
   const [draft, edit] = useState<Fields>()
   const last = useRef<ProfileIntent | undefined>(undefined)
   const change = (values?: Fields) => {
@@ -58,7 +60,11 @@ function useDraft(props: EditProps, approval: ReturnType<typeof useApproval>) {
     last.current = intent
     if (intent.values) change({ ...(draft ?? original), ...intent.values })
   }, [intent])
-  return { values: draft ?? original, original, change, dirty: !!draft }
+  function cancel() {
+    change()
+    if (!singleRecord(intent.section)) props.open({ section: intent.section, action: 'show' })
+  }
+  return { values: draft ?? original, original, change, dirty: !!draft, recordId, cancel }
 }
 
 export function useReview(props: EditProps) {
@@ -66,8 +72,9 @@ export function useReview(props: EditProps) {
   const draft = useDraft(props, approval)
   function preview() {
     const companyId = props.data.company?.id
+    const id = newId()
     const result = profileInputSchema.safeParse({
-      id: newId(), revision: props.data.revision, companyId, recordId: companyId,
+      id, revision: props.data.revision, companyId, recordId: draft.recordId ?? id,
       section: props.intent.section, values: nonempty(draft.values),
     })
     if (!result.success) return approval.report(result.error.issues[0].message)

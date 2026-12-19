@@ -8,12 +8,14 @@ Start with `pnpm dev:demo` and fictional data. Under **Workspaces → Settings �
 | --- | --- | --- |
 | [0.1.65](../../18-progress/p01a-evidence.md) | Review company information. Enter abbreviation, CIN, PAN, TAN, incorporation date, nature of business and financial year start. | Set company abbreviation to EFP |
 | [0.1.66](../../18-progress/p01a-evidence.md) | Enter registered, corporate and correspondence addresses, primary, alternate and WhatsApp numbers, official and accounts emails and website. | Set company phone to 9876543210 |
-| 0.1.67 | Add a director, DIN, designation, appointment, contact details and optional staff link. Review signing authority and record resignation when applicable. | Add director Asha Rao · Show authorised signatories |
+| [0.1.67](../../18-progress/p01a-evidence.md) | Add a director, DIN, designation, appointment, contact details and optional staff link. Review signing authority and record resignation when applicable. | Add director Asha Rao · Show authorised signatories |
 | 0.1.68 | Review registrations by site, add licences, check upcoming expiry dates and follow up on gaps. | Show all company registrations · Which GSTIN applies to the bakery? · Which licences are expiring in the next 60 days? · Identify missing statutory information in our company profile |
 | 0.1.69 | Register multiple bank accounts with branch, holder, number, IFSC, type, UPI, gateway reference and default uses. | Add bank account · Show company bank accounts |
 | 0.1.70 | Attach and renew evidence, corporate logo, seal, signature or payment QR. Choose a local certificate and review recognised fields. | Add company document · Extract the company details from this incorporation certificate |
 
 Each change requires a review and explicit confirmation. Edit the draft to correct a value, cancel to abandon it, or retry an uncertain response with the original approval. Reload after a stale edit. The manual controls remain available when inference is offline. Document prompts require the Owner to select a file. Never enter a bank password, OTP, API key or PIN.
+
+**Directors and signatories.** Use the eight-digit DIN, keeping any leading zeros. The appointment date starts a term. The resignation date is the first day the person is out of office. A new appointment can start then. DIN and start date stay fixed on confirmed terms. The signatory list shows current terms with an explicit scope. An optional staff username must already be active at the time of linking. Changing the link leaves the person's account and privileges unchanged.
 
 Keep separate registrations for applicable premises, including FSSAI, trade, shops and establishments, professional tax, EPFO, ESIC, Udyam and other local requirements. Use the existing General registration review to add GST periods. Never assume either liability or exemption from missing data. Notices are shown in the app. Check against source documents.
 

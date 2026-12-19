@@ -5,12 +5,13 @@ import { useReview, type EditProps, type Editor } from './useReview'
 function Control({ field, edit }: { field: Field; edit: Editor }) {
   const { key, label, type, options } = field
   const props = {
+    required: field.required, disabled: field.fixed && !!edit.original[key],
     'aria-label': label, autoComplete: 'off', value: edit.values[key] ?? '',
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       edit.change({ ...edit.values, [key]: event.target.value }),
   }
   const caption = field.group ? label.slice(label.indexOf(' ') + 1) : label
-  return <label>{caption[0].toUpperCase() + caption.slice(1)}
+  return <label>{caption[0].toUpperCase() + caption.slice(1)}{field.required && ' *'}
     {options ? <select {...props}>
       <option value="">Choose…</option>
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
@@ -48,7 +49,7 @@ function Summary({ edit, fields }: { edit: Editor; fields: Field[] }) {
 function Actions({ edit }: { edit: Editor }) {
   const locked = edit.status !== 'draft'
   return <footer className="settings-actions">
-    {!locked && edit.dirty && <button className="secondary" onClick={() => edit.change()}>Cancel</button>}
+    {!locked && <button className="secondary" onClick={edit.cancel}>Cancel</button>}
     {edit.review ? <>
       {!locked && <button className="secondary" onClick={() => edit.approve(undefined)}>Edit draft</button>}
       <button className="primary" disabled={edit.status === 'saving'} onClick={edit.confirm}>
@@ -60,10 +61,11 @@ function Actions({ edit }: { edit: Editor }) {
 
 export function ProfileEditor(props: EditProps) {
   const edit = useReview(props)
-  const { title, fields } = sections[props.intent.section]
+  const { title, fields, hint } = sections[props.intent.section]
   return <>
     <div className="settings-body">
       <h3>{title}</h3>
+      {hint && <p>{hint}</p>}
       {edit.review ? <Summary edit={edit} fields={fields}/> :
         <FieldsGrid fields={fields} edit={edit}/>}
       {edit.message && <p role="alert">{edit.message}</p>}

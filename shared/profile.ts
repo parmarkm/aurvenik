@@ -1,9 +1,14 @@
 import { z } from 'zod'
 import type { Company } from './company'
 import { contacts } from './profile/contacts'
+import { directors } from './profile/directors'
 import { details } from './profile/details'
 
-const sections = { details, contacts }
+const sections = { details, contacts, directors }
+
+export function singleRecord(section: ProfileSection) {
+  return section === 'details' || section === 'contacts'
+}
 export type ProfileSection = keyof typeof sections
 export type Fields = Record<string, string>
 export type ProfileRecord = {
@@ -27,7 +32,8 @@ export const profileInputSchema = command.transform((input, ctx): ProfileInput =
   const result = sections[input.section].safeParse(input.values)
   if (!result.success) {
     const first = result.error.issues[0]
-    ctx.addIssue({ code: 'custom', message: first.message, path: ['values', ...first.path] })
+    const message = first.code === 'invalid_type' ? 'Complete the required fields.' : first.message
+    ctx.addIssue({ code: 'custom', message, path: ['values', ...first.path] })
     return z.NEVER
   }
   return { ...input, values: result.data as Fields }

@@ -1,7 +1,13 @@
 import type { ProfileSection } from './profile'
 import { privatePrompt } from './staffPrompt'
 
-export type ProfileIntent = { section: ProfileSection; action: 'show' | 'edit'; values?: Record<string, string> }
+export type ProfileIntent = {
+  section: ProfileSection
+  action: 'show' | 'edit'
+  values?: Record<string, string>
+  filter?: 'signatories'
+  recordId?: string
+}
 
 // Restrict partial requests as well as pasted identifiers to the local application.
 export function mentionsProfile(text: string) {
@@ -58,6 +64,20 @@ function contacts(request: string): ProfileIntent | undefined {
   if (key) return { section: 'contacts', action: 'edit', values: { [key]: set[2] } }
 }
 
+function directors(request: string): ProfileIntent | undefined {
+  if (/^(?:show|list|view) (?:the |our )?(?:authori[sz]ed )?signatories$/iu.test(request)) {
+    return { section: 'directors', action: 'show', filter: 'signatories' }
+  }
+  if (/^(?:show|list|view|edit) (?:the |our )?(?:company )?directors?$/iu.test(request)) {
+    return { section: 'directors', action: 'show' }
+  }
+  const add = /^add (?:a )?(?:company )?director(?: (\p{L}[\p{L}\p{M} .’'-]*))?$/iu.exec(request)
+  if (!add) return
+  if (!add[1]) return { section: 'directors', action: 'edit' }
+  if (/\b(?:and|or|then|with|as|din|signatory|approve|save|confirm)\b/iu.test(add[1])) return
+  return { section: 'directors', action: 'edit', values: { name: add[1] } }
+}
+
 // Only an explicitly addressed postal code can pass the credential guard.
 const postal = /^(?:set|change) (?:the |our )?company (?:registered|corporate|correspondence) (?:office )?pin to \d{6}$/iu
 
@@ -67,7 +87,7 @@ export function profilePrompt(text: string): ProfileIntent | undefined {
   if (text.length > 500 || /[\r\n;]/u.test(text)) return
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
   if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
-  return details(request) ?? contacts(request)
+  return details(request) ?? contacts(request) ?? directors(request)
 }
 
 export function profileOperation(text: string) {

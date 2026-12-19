@@ -35,6 +35,10 @@ function apply({ prefs, preview }: Props, request: SettingsProposal) {
   change('branding', { ...values.branding, [request.slot]: 'none' })
 }
 
+function mergeable(section: string, prefs: Preferences) {
+  return (section === 'details' || section === 'contacts') && section === prefs.profile?.section
+}
+
 function useSubmission(props: Props) {
   const [text, edit] = useState('')
   const [invalid, warn] = useState(false)
@@ -42,7 +46,7 @@ function useSubmission(props: Props) {
     const { prefs, section } = props
     if (prefs.busy) return
     const intent = section === 'general' && profilePrompt(value)
-    if (intent && !prefs.dirty && (!prefs.privateDirty || intent.section === prefs.profile?.section)) {
+    if (intent && !prefs.dirty && (!prefs.privateDirty || mergeable(intent.section, prefs))) {
       warn(false)
       return prefs.openProfile(intent)
     }

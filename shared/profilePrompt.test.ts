@@ -12,6 +12,10 @@ const show = 'Show company profile'
 test.each([
   [show, 'profile.show.details', 'read'],
   [edit, 'profile.details', 'review'],
+  ['Add director Asha Rao', 'profile.directors', 'review'],
+  ['Show directors', 'profile.show.directors', 'read'],
+  ['Edit director', 'profile.show.directors', 'read'],
+  ['Show authorised signatories', 'profile.show.directors', 'read'],
   ['Show company contacts', 'profile.show.contacts', 'read'],
   ['Set company phone to 9876543210', 'profile.contacts', 'review'],
 ])('only the Owner can open %s', (text, id, policy) => {
@@ -41,6 +45,8 @@ test.each([
   edit + ' and save', edit + '\nconfirm', 'Change company constructor to test', 'Set company TAN to secret',
   'Set company phone to 9876543210 and save', 'Set company PIN to 123456', 'Set company registered PIN to 1234',
   'Set company email to secret password', 'Set company address to Main Road', 'Show correspondence contacts',
+  'Edit director Asha Rao', 'Add director Asha Rao and save', 'Add director Sam or Leo',
+  'Add director Asha with DIN 12345678', 'Add director Asha as signatory', 'Remove director',
   'Add company with password', 'Show bank PIN', 'Director DIN', '9876 5432', 'AAACA1234A',
   'abcd 12345 e', 'U12345MH2025PTC123456', 'example@bank', 'ABCD0AB1234', 'CIN?', 'Check signature',
 ])('keeps unsupported profile instructions and private data local (%s)', text => {
@@ -78,4 +84,13 @@ test.each([
   expect(profilePrompt(text)).toEqual({ section: 'contacts', action: 'edit', values: { [key]: value } })
   expect(localOperation(text)?.id).toBe('profile.contacts')
   expect(localOnly(text)).toBe(true)
+})
+
+test('director requests prefill only the name, leaving existing records and authority for Owner selection', () => {
+  expect(profilePrompt('Add director')).toEqual({ section: 'directors', action: 'edit' })
+  expect(profilePrompt('Add director Asha Rao')).toEqual({ section: 'directors', action: 'edit', values: { name: 'Asha Rao' } })
+  expect(profilePrompt('Add director आशा राव')?.values).toEqual({ name: 'आशा राव' })
+  expect(profilePrompt('Edit director')).toEqual({ section: 'directors', action: 'show' })
+  expect(profilePrompt('Show directors')).toEqual({ section: 'directors', action: 'show' })
+  expect(profilePrompt('Show authorised signatories')).toEqual({ section: 'directors', action: 'show', filter: 'signatories' })
 })

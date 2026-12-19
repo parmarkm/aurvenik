@@ -11,3 +11,10 @@
 .profile-nav button[aria-pressed=true] { background: var(--mint); color: var(--green); border-color: var(--green); }
 .profile-group + .profile-group { border-top: 1px solid var(--line); padding-top: 18px; }
 .profile-group h3 { margin-bottom: 14px; }
+
+.profile-tools, .profile-records li {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.profile-tools button { max-width: 100%; }
+.profile-records li { padding: 16px 0; border-top: 1px solid var(--line); }
+.profile .settings-body input:disabled { background: var(--paper); }

@@ -31,3 +31,14 @@ A02 → P01-A → [PRO-002](../16-tasks/foundation/P01-A.md) · Owner · `profil
 | PRO-002-B | [320 px browser test](../../tests/profile-contacts.spec.ts) compared all 24 entries with a prompted and retyped phone number. Reopening showed the three addresses. The prior abbreviation and receipt settings remained unchanged. |
 
 **2/2 passed.** 132 focused checks and 5 Chromium cases passed. Build, lint, upgrade and separate restore passed.
+
+## v0.1.67 · Directors and signatories
+
+A03 → P01-A → [PRO-003](../16-tasks/foundation/P01-A.md) · Owner · `profile.directors`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-003-A | [Director operations](../../server/profileDirectors.test.ts) confirmed two records, rejected bad dates, DIN, overlap, unknown staff and missing scope. Existing active usernames linked without changing access. [Date tests](../../shared/profileDirectors.test.ts) checked both boundaries. |
+| PRO-003-B | [Browser trial](../../tests/profile-directors.spec.ts) used [the register](../../web/settings/profile/Directors.tsx) to end one term. Both methods showed only the current signer. All directors retained the former term and leading-zero DIN. |
+
+**2/2 passed.** 154 focused checks and 6 Chromium cases passed. Build, lint, upgrade and separate restore passed.
