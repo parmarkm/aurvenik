@@ -28,6 +28,8 @@ Local [profile prompts](../shared/profilePrompt.ts) route to the same screen and
 
 The [Books contract](../shared/books/index.ts) and [posting rules](../shared/books/posting.ts) validate reviewed entries both in the workspace and in the [transaction](../server/store/books.ts). The [assistant](../shared/books/prompt.ts) supplies an editable date and optional debit and credit values. Only a confirmed ledger operation persists them. A missing period never falls back to the trading day. INR parsing converts decimal digits directly to safe integer paise. A total outside that range fails before posting.
 
+[Trial balance](../shared/books/trial.ts) reads one authorized company snapshot. The Owner’s client derives the report using exact integer sums, including totals larger than a single accepted posting. [Reversals](../shared/books/reverse.ts) reference original entry numbers. [Period checks](../shared/books/periods.ts) prevent activity through locked dates. A read can show the original opening or a selected period with source entries. Neither a report request nor an account breakdown changes the journal.
+
 ## Planned financial boundaries
 
 [Decision 010](17-decisions/010-native-accounting.md) defines the business requirements. The [roadmap](15-roadmap/development.md) introduces them in small increments in the current TypeScript, React, Fastify, Drizzle and PGlite application. The following boundaries are design targets.

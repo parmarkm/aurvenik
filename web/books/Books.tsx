@@ -3,6 +3,7 @@ import { BookOpenCheck, RefreshCw } from 'lucide-react'
 import { Chart } from './Chart'
 import { Entries, History } from './Entries'
 import { Review } from './Review'
+import { TrialBalance } from './TrialBalance'
 import { Periods } from './Periods'
 import { useBooks, isDraft, type Editor, type Guards } from './useBooks'
 import './books.css'
@@ -24,10 +25,11 @@ function Browse({ editor: e, entries }: { editor: Editor; entries: BookEntry[] }
       <button aria-pressed={e.view === 'chart'} onClick={() => e.open('chart')}>Accounts</button>
       <button aria-pressed={e.view === 'periods'} onClick={() => e.open('periods')}>Periods</button>
       <button aria-pressed={e.view === 'entries'} onClick={() => e.open('entries')}>Entries</button>
+      <button aria-pressed={e.view === 'trial'} onClick={() => e.open('trial')}>Trial balance</button>
       <button aria-pressed={e.view === 'history'} onClick={() => e.open('history')}>History</button>
       <button aria-label="Refresh books" onClick={() => e.reload()}><RefreshCw size={16}/></button>
     </nav>
-    {e.view === 'history' ? <section className="workspace-card workspace-stack">
+    {e.view === 'trial' ? <TrialBalance editor={e}/> : e.view === 'history' ? <section className="workspace-card workspace-stack">
       <h2>History</h2><History entries={entries}/>
     </section> : e.view === 'entries' ? <Entries editor={e}/> :
       e.view === 'periods' ? <Periods editor={e}/> :

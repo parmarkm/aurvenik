@@ -21,7 +21,7 @@ const workspaces = [
   ['Inventory management', Warehouse, 'Materials, purchasing, suppliers and stock'],
   ['Recipes', ChefHat, 'Ingredients, yield and packaging'],
   ['Menu items', BookOpen, 'Prices, availability and barcodes'],
-  ['Books', BookOpenCheck, 'Company accounts, periods and entries'],
+  ['Books', BookOpenCheck, 'Company accounts, entries and trial balance'],
   ['Activity log', History, 'Sales, stock and staff changes'],
   ['Staff', Users, 'Accounts, roles and permissions'],
   ['general', Settings, 'Business, branding, receipts and AI'],

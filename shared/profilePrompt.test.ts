@@ -117,3 +117,11 @@ test('an explicit product barcode does not hide other private values in a reques
   expect(localOnly('Assign barcode 00123456 to 9876543210')).toBe(true)
   expect(localOnly('My number is 00123456')).toBe(true)
 })
+
+test('a complete numbered receipt request stays available and does not exempt mixed data', () => {
+  expect(localOnly('Reprint today’s bill number 0001 please!')).toBe(false)
+  expect(localOnly('Show receipt number 0001 please')).toBe(false)
+  expect(localOnly('Show receipt number 0001 please with account number 23456789')).toBe(true)
+  expect(localOnly('Show receipt number 9876543210')).toBe(true)
+  expect(localOnly('Reprint bill number 0001 with ABCD0AB1234')).toBe(true)
+})

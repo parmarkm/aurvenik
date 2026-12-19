@@ -1,3 +1,4 @@
+import { hasCredential } from './private'
 import { checkReversal, reversal } from './reverse'
 import { checkPosting, codeSchema, posting } from './posting'
 import { period, checkPeriod, lock, checkLock } from './periods'
@@ -33,6 +34,7 @@ export function validateChange(entries: BookEntry[], change: BookChange): string
   if (change.kind === 'reverse') return checkReversal(entries, change)
   if ('lines' in change) return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)
+  if (hasCredential(change.name)) return 'Remove credentials and bank details from the account name.'
   const chart = accounts(entries)
   if (chart.some(a => a.code === change.code)) return 'This account code is already in use.'
   if (chart.some(a => a.name.toLowerCase() === change.name.toLowerCase())) return 'Choose a distinct account name.'

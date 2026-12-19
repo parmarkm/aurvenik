@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.76 counter demo
+# Aurvenik · v0.1.77 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -12,7 +12,7 @@ Choose **Preview mapping** or ask “Preview existing record mapping”. Review 
 
 Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional values. [Practice evidence](docs/18-progress/p01a-evidence.md) covers the checks and rollout limits. Protect the local data directory, backups and downloaded documents. No official registry checks or bank transactions run in the demo.
 
-**Practice books** — Sign in as Owner, record the legal company in General, then open **Workspaces → Books**. Use fictional figures. Try “Add asset account 1100 Bank” and inspect the review before confirming. See the [walkthrough](docs/10-modules/30-finance/books.md) and [test evidence](docs/18-progress/p02-evidence.md). Existing sales, bank profiles and supplier bills do not create ledger entries.
+**Practice books** — Sign in as Owner, record the legal company in General, then open **Workspaces → Books**. Use fictional figures. Try “Add asset account 1100 Bank” and inspect the review before confirming. See the [walkthrough](docs/10-modules/30-finance/books.md) and [test evidence](docs/18-progress/p02-evidence.md). Add accounting periods, enter opening balances and record manual journals. Review corrections and permanent locks in date order. Choose **Trial balance** or ask “Show the opening trial balance.” Existing sales, bank profiles and supplier bills do not create ledger entries.
 
 ## Run locally
 

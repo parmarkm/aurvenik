@@ -18,9 +18,14 @@ function mentionsBank(request: string) {
     || /\b(?:a\/c|acct|account (?:holder|no|number|details)|(?:savings?|current|payment|collection) accounts?)\b/i.test(request)
 }
 
+// Joining “number 0001 please” can mimic a tax identifier. Exempt only an entire
+// short receipt request. Mixed instructions and longer numbers still pass all checks.
+const shortReceipt = /^(?:please )?(?:show|print|reprint|find|get|open) (?:today(?:['’]s)? )?(?:bill|receipt|invoice|order) (?:number )?#?\d{1,6}(?: please)?[?!.]*$/i
+
 // Restrict partial requests as well as pasted identifiers to the local application.
 export function mentionsProfile(text: string) {
   const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
+  if (shortReceipt.test(request.trim())) return false
   // Only discount an explicitly labelled product code in established POS and menu requests.
   const withoutBarcode = request.replace(/^(?:add (?:\d+ of )?|assign |scan )barcode \d{6,18}\b/i, 'barcode ')
   const compact = withoutBarcode.replace(/[\s\p{P}]+/gu, '')

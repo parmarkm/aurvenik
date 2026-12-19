@@ -8,6 +8,8 @@ import { promptLibrary } from '../promptExamples'
 import { staffRoles } from '../staff'
 
 const examples = [
+  ['Show the opening trial balance', 'books.trial', 'read'],
+  ['Show trial balance for period starting 2026-04-01', 'books.trial', 'read'],
   ['Lock accounting period starting 2026-04-01', 'books.lock', 'review'],
   ['Reverse entry 6', 'books.reverse', 'review'],
   ['Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50', 'books.journal', 'review'],
@@ -48,6 +50,8 @@ test('a Books prompt never leaves the application or invokes another workspace p
     }
   }
   for (const text of ['Post a journal and confirm', 'Debit 5000 125 credit 1100 125',
+    'Debit 1100 ₹ 125 Credit 5000 ₹ 125', 'Debit PAY-DUE ₹750 credit OWNER-EQ ₹750',
+    'Debit PAY-DUE INR 125.55', 'Add asset account 1000 Director OTP 123456',
     'Add expense account 4500', 'Delete ledger account 1100', 'Show chart of accounts and save']) {
     expect(localOnly(text)).toBe(true)
     expect(checkRoute('', text, 'admin')).toEqual({ invalid: true })

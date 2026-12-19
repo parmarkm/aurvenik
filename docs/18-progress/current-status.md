@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.76 · ACC-006 · Period locks. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.77 · ACC-007 · Trial balance. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P02 · ACC-007](../16-tasks/foundation/P02.md) is active. Continue with trial balance in v0.1.77.
+**Next development task** — P02 passed in practice. No implementation is active. Write the [P03](../15-roadmap/development.md) brief for the first dated tax rule and its applicability evidence.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, tax and live accounting activation remain separate.
+
+# v0.1.77 · Trial balance
+
+**19 December 2026** — ACC-007 passed both [practice checks](p02-evidence.md). Check the original opening. Select a period to compare carried balances, movements and closing balances against entries.
 
 # v0.1.76 · Period locks
 

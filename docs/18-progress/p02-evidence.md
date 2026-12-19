@@ -75,3 +75,24 @@ F02 and F07 → P02 → [ACC-006](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-006-B | [Posting-date checks](../../shared/books/periods.ts) blocked an April reversal. The May correction retained the April original. Exact earlier replay returned the original result and night close remained unchanged. |
 
 **2/2 passed.** 407 focused checks and 16 browser cases passed. Build, lint, upgrade and separate restore passed. The ACC-007 brief clarifies that the opening is part of the first starting balance, separate from period movements.
+
+## v0.1.77 · Trial balance
+
+F02 and F07 → P02 → [ACC-007](../16-tasks/foundation/P02.md) · Owner · `books.trial`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-007-A | [The report](../../web/books/TrialBalance.tsx) and [browser checks](../../tests/books-trial.spec.ts) matched manual and prompt amounts at 320 and 1280 px. The ₹1,000 opening remained separate, April Bank closed at ₹874.50 and May closed at ₹1,000. Expanding Bank showed sources 5, 6 and 9. |
+| ACC-007-B | [Exact calculations](../../shared/books/trial.ts) and [store tests](../../server/booksTrial.test.ts) kept the locked April amounts intact across May and restart. Repeated reads left books, operations, activity and sales unchanged. Missing, unrelated and empty ranges stayed distinct. Cumulative 9,007,199,254,740,993 paise retained the last paisa. |
+
+**2/2 passed.** The initial 48-case Chromium regression passed. Inspection then found incomplete currency fragments and OTP text needed the [local routing protection](../../shared/books/routing.test.ts) described in the brief. All 441 targeted routing and privacy checks passed after the correction. The final build passed 37 Books checks and 31 Chromium checks including an additional missing-period case. Runs overlap. Desktop and phone visual inspection, build, lint, upgrade and separate restore passed.
+
+## Wider regression check
+
+The first repository-wide run started before the final financial prompt checks were added. It passed 2,450 of 2,453 cases. Two new privacy assertions ran against older code in that process and passed on the unchanged candidate in a fresh run. The third failure reproduced independently in [receipt lookup](../../tests/receipt-intent.test.ts). The [profile filter](../../shared/profilePrompt.ts) now distinguishes a complete short receipt lookup from a personal identifier. [Mixed requests](../../shared/profilePrompt.test.ts) stay local. The original receipt-intent tests were unchanged. All 467 targeted receipt, profile, Books and routing checks passed after that correction. A fresh production build, lint, separate upgrade and restore passed. The final Chromium run passed 43 cases including the full Books workflow, repeated invoice printing, receipt branding, barcode flow and sales reports.
+
+The complete rerun on the final source passed **2,454 tests across 211 files** with `pnpm exec vitest run --maxWorkers=4 --testTimeout=90000 --hookTimeout=90000`. Use `pnpm exec playwright test tests/books*.spec.ts tests/company-counter.spec.ts tests/receipt-credit.spec.ts tests/invoice.spec.ts tests/product-sales.spec.ts tests/barcodes.spec.ts tests/prompt-library.spec.ts` after building for the final browser set. The documentation check covered 90 Markdown files, 1,014 local links and 24 heading targets.
+
+## Phase result
+
+**14/14 criteria passed in practice.** Use v0.1.77 for the complete Books workspace and final financial prompt protections. The [posting and valuation boundary](../17-decisions/012-practice-books.md) remains in force. No automatic journal, operating tax rule or P03 implementation was enabled.

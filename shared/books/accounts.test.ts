@@ -10,6 +10,8 @@ const row: BookEntry = { id, companyId: randomUUID(), revision: 1, change, actor
 test('chart codes and names stay unique after normalisation', () => {
   const command = { id, revision: 1, companyId: row.companyId }
   expect(bookInputSchema.parse({ ...command, change: { ...change, code: 'b-1' } }).change).toMatchObject({ code: 'B-1' })
+  expect(validateChange([], { ...change, name: 'Director OTP 123456' })).toMatch(/credentials/)
+  expect(validateChange([], { ...change, name: 'UPI clearing' })).toBeUndefined()
   expect(validateChange([row], { ...change, name: 'Cash' })).toMatch(/code/)
   expect(validateChange([row], { ...change, name: 'bANK', code: '1101' })).toMatch(/name/)
   for (const fields of [{ code: ' ' }, { name: 'a\nb' }, { category: 'tax' }, { amount: 1 }]) {
