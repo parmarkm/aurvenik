@@ -30,6 +30,7 @@ test.beforeEach(async ({ page }) => {
   const ai = { ...defaultSettings.ai, enabled: true, model: 'default', catalog: 'info' }
   const general = { ...defaultSettings.general, businessName: 'Current café', phone: '1234567890' }
   const reads = new Map<string, unknown>([
+    ['/api/intelligence', { state: 'starting', stale: true, intervalMs: 60_000 }],
     ['/api/menu', { revision: 0, products: catalog.map(item => ({ ...item, active: true })) }],
     ['/api/settings', { ...defaultSettings, ai, general }], ['/api/status', { assistant: true }],
   ])

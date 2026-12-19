@@ -17,6 +17,10 @@ async function counter(page: Page, { assigned = true, enabled = false } = {}) {
   const edits: MenuEdit[] = []
   let item: MenuProduct = assigned ? { ...coffee, barcode } : coffee
   await page.route('**/api/**', route => { throw new Error('Unexpected request ' + route.request().url()) })
+  await page.route('**/api/intelligence', route => {
+    expect(route.request().method()).toBe('GET')
+    return route.fulfill({ json: { state: 'starting', stale: true, intervalMs: 60_000 } })
+  })
   await page.route('**/api/settings', route => route.fulfill({ json: { ...defaultSettings, ai } }))
   await page.route('**/api/status', route => route.fulfill({ json: { assistant: enabled } }))
   await page.route('**/api/menu', route => {

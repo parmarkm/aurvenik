@@ -23,6 +23,7 @@ async function counter(page: Page, preferences: Settings, receiptInfo?: ReceiptI
     lines: [{ productId: 'coffee', name: 'Cappuccino', quantity: 2, price: 12000 }],
   }
   const reads = new Map<string, unknown>([
+    ['/api/intelligence', { state: 'starting', stale: true, intervalMs: 60_000 }],
     ['/api/settings', preferences],
     ['/api/menu', { revision: 0, products: catalog.map(item => ({ ...item, active: true })) }],
     ['/api/sales/today', { day: '2026-12-13', total: sale.total, count: 1, sales: [sale] }],

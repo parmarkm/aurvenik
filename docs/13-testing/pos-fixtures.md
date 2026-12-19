@@ -1,0 +1,10 @@
+# QA-001 · Keep the POS regression fixtures current
+
+**Prerequisite for checking ORG-001.** The full Chromium suite on the company candidate uncovered strict browser fixtures that predate [background intelligence](../17-decisions/009-background-intelligence.md). On a separate build of [the previous revision](https://github.com/parmarkm/aurvenik/commit/f3dda55), opening Workspaces reproduced the unexpected GET to `/api/intelligence` in both barcode menu tests. That read loads the workspace notice.
+
+- **Scope.** Repair the isolated fixtures only. Keep application behaviour, the existing actions under test and their assertions intact. Do not add a catch-all that accepts arbitrary requests.
+- **QA-001-A.** The [barcode fixture](../../tests/barcodes.spec.ts) permits the notice’s specific GET and returns the starting state. Its menu edit preserves leading zeroes, and prompt correction still changes the barcode before scanning.
+- **QA-001-B.** The [invoice](../../tests/invoice.spec.ts), [receipt](../../tests/receipt-credit.spec.ts) and [navigation](../../tests/routing.spec.ts) read lists must allow the same workspace notice. In the company release the two General settings fixtures also need the empty company read. Each still rejects writes and unexpected routes.
+- **Stop.** Recheck the affected specs against the practice build and record results here. Resume the company release with its original acceptance list. No new business action, change to manual or AI routes, storage migration or version bump is involved.
+
+**Results · 19 December 2026.** QA-001-A passed all nine barcode checks with `pnpm exec playwright test tests/barcodes.spec.ts --workers=1`. The two affected cases also passed on an isolated v0.1.59 archive after the fixture change. QA-001-B passed all 16 checks with `pnpm exec playwright test tests/invoice.spec.ts tests/receipt-credit.spec.ts tests/routing.spec.ts --workers=2` on the company candidate, including its new empty company response. All assertions on writes were preserved.
