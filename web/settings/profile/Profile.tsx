@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import { sections } from './fields'
 import type { ProfileSection, ProfileSnapshot } from '../../../shared/profile'
@@ -42,12 +42,17 @@ function useProfile({ open, mark, intent }: Props) {
   return { loaded, failed, saved, refresh, read, flag }
 }
 
-function Navigation({ intent, open, dirty }: Props & { dirty: boolean }) {
+const compact: Record<ProfileSection, string> = {
+  details: 'Information', contacts: 'Contacts', directors: 'Directors',
+  banks: 'Bank accounts', licences: 'Tax & licences', documents: 'Documents',
+}
+
+function Navigation({ intent, open, dirty }: Props) {
   return <nav className="profile-nav" aria-label="Company sections">
     {(Object.keys(sections) as ProfileSection[]).map(section =>
-      <button key={section} className="secondary" disabled={dirty}
+      <button key={section} className="secondary" aria-label={sections[section].title} disabled={dirty}
         aria-pressed={intent.section === section} onClick={() => open({ section, action: 'show' })}>
-        {sections[section].title}
+        <span>{sections[section].title}</span><span className="profile-short">{compact[section]}</span>
       </button>)}
   </nav>
 }
@@ -55,7 +60,11 @@ function Navigation({ intent, open, dirty }: Props & { dirty: boolean }) {
 export default function Profile(props: Props) {
   const { loaded, failed, saved, refresh, read, flag } = useProfile(props)
   const company = loaded?.data.company
-  return <section className="settings-card company profile" aria-label="Company profile">
+  const panel = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (loaded && window.matchMedia('(max-width: 800px)').matches) panel.current?.scrollIntoView({ block: 'start' })
+  }, [loaded, props.intent])
+  return <section ref={panel} className="settings-card company profile" aria-label="Company profile">
     <header>
       <Building2 aria-hidden size={22}/>
       <div><h2>{company?.legalName ?? 'Company profile'}</h2>

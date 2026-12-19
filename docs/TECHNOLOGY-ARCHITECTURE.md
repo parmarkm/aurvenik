@@ -18,7 +18,9 @@ The remaining architecture describes the target system. Test simultaneous termin
 
 ## Profile boundary
 
-[Decision 011](17-decisions/011-company-profile.md) extends the existing Owner operations with a private, revisioned record per change. Reuse the P01 identity, brand, sites and GST intervals. Use additive storage, local prompt routing, strict schemas, actor-bound retries and a redacted activity summary. Keep confidential attachments out of the public branding path and extract certificate proposals locally.
+[Company profile](10-modules/01-master-data/profile.md) implements [Decision 011](17-decisions/011-company-profile.md) with Owner-only operations. The [history store](../server/store/profile.ts) validates one record against a shared profile revision. A competing revision requires reload and fresh review. The original operation ID, actor and normalized content govern retries. One transaction commits the revision, any [attachment bytes](../server/store/profileDocuments.ts) and a redacted activity entry. A replacement keeps the record ID. The list reads the latest metadata and a separate authorized request retrieves a specific version. The existing P01 identity, brand, sites and GST intervals remain authoritative.
+
+Local [profile prompts](../shared/profilePrompt.ts) route to the same screen and validation as manual work. [Certificate extraction](../web/settings/profile/Certificate.tsx) uses the existing PDF and English OCR reader in the browser. No profile files are sent to model endpoints or public branding storage. Reading a certificate, saving an approved field change and retaining a file are separate actions.
 
 ## Planned financial boundaries
 

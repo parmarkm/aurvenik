@@ -14,9 +14,23 @@ const mappingQuery = z.strictObject({
   page: z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().positive()).optional(),
 })
 
+const revision = z.string().regex(/^[1-9]\d{0,9}$/).transform(Number).pipe(z.int32().positive())
+
+function registerDocuments(app: FastifyInstance, company: ReturnType<typeof organizationStore>) {
+  app.get('/api/company/documents', async () => company.documents())
+  app.get<{ Params: { revision: string } }>('/api/company/documents/:revision', async (request, reply) => {
+    const parsed = revision.safeParse(request.params.revision)
+    if (!parsed.success) throw new CompanyError('Choose a valid document version.', 400)
+    const result = await company.document(parsed.data)
+    if (!result) return reply.code(404).send({ message: 'Document version not found.' })
+    return result
+  })
+}
+
 export function registerCompany(app: FastifyInstance, company: ReturnType<typeof organizationStore>, staff: StaffSource) {
+  registerDocuments(app, company)
   app.get('/api/company/profile', async () => company.profile())
-  app.put<{ Body: ProfileInput }>('/api/company/profile', async request =>
+  app.put<{ Body: ProfileInput }>('/api/company/profile', { bodyLimit: 9 * 1024 * 1024 }, async request =>
     company.saveProfile(request.body, staffActor(request), staff.managed ? undefined : await staff.read()))
   app.get('/api/company/mapping', async request => {
     const input = mappingQuery.safeParse(request.query)

@@ -1,4 +1,5 @@
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import { createDocuments } from './profileDocuments'
 import { createProfile, profileStore } from './profile'
 import { mappingStore } from './mapping'
 import { companyStore, createCompany } from './company'
@@ -9,6 +10,7 @@ import { createSites, siteStore } from './sites'
 export async function initializeOrganization(db: PgliteDatabase) {
   await db.execute(createCompany)
   await db.execute(createProfile)
+  await db.execute(createDocuments)
   await db.execute(createBrands)
   await db.execute(createSites)
   await db.execute(createRegistrations)

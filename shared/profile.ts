@@ -4,9 +4,10 @@ import { licences } from './profile/licences'
 import { banks } from './profile/banks'
 import { contacts } from './profile/contacts'
 import { directors } from './profile/directors'
+import { documents } from './profile/documents'
 import { details } from './profile/details'
 
-const sections = { details, contacts, directors, licences, banks }
+const sections = { details, contacts, directors, licences, banks, documents }
 
 export function singleRecord(section: ProfileSection) {
   return section === 'details' || section === 'contacts'

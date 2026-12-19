@@ -4,6 +4,7 @@ import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { profileInputSchema, singleRecord, type ProfileInput, type ProfileRecord, type ProfileSnapshot } from '../../shared/profile'
 import type { Directory } from '../../shared/directory'
+import { checkDocument, insertDocument, readDocument } from './profileDocuments'
 import { checkBank } from './profileBanks'
 import { checkLicence } from './profileLicences'
 import { checkDirector } from './profileDirectors'
@@ -43,9 +44,11 @@ async function snapshot(tx: Reader): Promise<ProfileSnapshot> {
   return { company, revision: records.at(-1)?.revision ?? 0, records }
 }
 
-function replay(prior: typeof changes.$inferSelect, input: ProfileInput, actor: string) {
+async function replay(tx: Reader, prior: typeof changes.$inferSelect, input: ProfileInput, actor: string) {
+  const { file, ...values } = input.values
   if (actor !== prior.actor || input.companyId !== prior.companyId || input.recordId !== prior.recordId ||
-      input.section !== prior.section || input.revision + 1 !== prior.revision || !isDeepStrictEqual(input.values, prior.values)) {
+      input.section !== prior.section || input.revision + 1 !== prior.revision || !isDeepStrictEqual(values, prior.values) ||
+      (prior.section === 'documents' && (await readDocument(tx, prior.revision))?.file !== file)) {
     throw new CompanyError('This approval belongs to a different change or operator.', 409)
   }
   return record(prior)
@@ -65,6 +68,7 @@ async function checkProfile(tx: Reader, input: ProfileInput, external?: Director
       (input.recordId !== input.id && !records.some(row => row.recordId === input.recordId))) {
     throw new CompanyError('Check the selected profile record.', 400)
   }
+  if (input.section === 'documents') checkDocument(state.records, input)
   if (input.section === 'banks') checkBank(records, input)
   if (input.section === 'licences') await checkLicence(tx, records, input)
   if (input.section === 'directors') await checkDirector(tx, records, input, external)
@@ -78,14 +82,19 @@ export function profileStore(db: PgliteDatabase, clock: () => Date) {
     return write(db, async tx => {
       await tx.execute(sql`LOCK TABLE company_profile_history IN SHARE ROW EXCLUSIVE MODE`)
       const [prior] = await tx.select().from(changes).where(eq(changes.operationId, input.id))
-      if (prior) return replay(prior, input, actor)
+      if (prior) return replay(tx, prior, input, actor)
       await checkProfile(tx, input, external)
-      const { id, ...fields } = input
-      const change = { ...fields, operationId: id, actor, revision: input.revision + 1, at: clock().toISOString() }
+      const { id, values: { file, ...values }, ...fields } = input
+      const change = { ...fields, values, operationId: id, actor, revision: input.revision + 1, at: clock().toISOString() }
       await tx.insert(changes).values(change)
+      if (input.section === 'documents') await insertDocument(tx, change.revision, file)
       return record(change)
     })
   }
   const profile = () => db.transaction(snapshot, { accessMode: 'read only', isolationLevel: 'repeatable read' })
-  return { profile, saveProfile }
+  async function documents() {
+    const rows = await db.select().from(changes).where(eq(changes.section, 'documents')).orderBy(desc(changes.revision))
+    return rows.map(record)
+  }
+  return { profile, saveProfile, documents, document: (revision: number) => readDocument(db, revision) }
 }

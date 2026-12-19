@@ -6,7 +6,7 @@
 .profile-summary dd { font-weight: 620; }
 .profile-summary del { margin-right: 6px; font-weight: 400; }
 
-.profile-nav { padding: 20px var(--inset) 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-nav { padding: 20px var(--inset) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .profile-nav button { font-size: 14px; min-height: 40px; padding: 8px 12px; }
 .profile-nav button[aria-pressed=true] { background: var(--mint); color: var(--green); border-color: var(--green); }
 .profile-group + .profile-group { border-top: 1px solid var(--line); padding-top: 18px; }
@@ -18,3 +18,21 @@
 .profile-tools button { max-width: 100%; }
 .profile-records li { padding: 16px 0; border-top: 1px solid var(--line); }
 .profile .settings-body input:disabled { background: var(--paper); }
+
+.profile-inputs, .profile-history { min-width: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.profile-inputs input[type=file] { font-size: 14px; }
+.profile-image { margin-top: 12px; max-width: 100%; max-height: 180px; object-fit: contain; }
+.profile-history { flex-basis: 100%; justify-items: start; }
+.profile-history button { margin-top: 6px; }
+
+.profile-nav .profile-short { display: none; }
+.profile-nav button { padding-inline: 7px; line-height: 1.3; }
+@media (max-width: 1000px) {
+  .profile-nav button span:first-child { display: none; }
+  .profile-nav .profile-short { display: inline; }
+}
+@media (max-width: 560px) {
+  .profile-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 14px; }
+  .profile-nav button { font-size: 13px; padding-inline: 2px; }
+  .profile header { padding-block: 14px; }
+}

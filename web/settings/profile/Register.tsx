@@ -2,6 +2,7 @@ import type { ProfileRecord } from '../../../shared/profile'
 import { SiteRegister } from './SiteRegister'
 import type { EditProps } from './useReview'
 import { Banks } from './Banks'
+import { Documents } from './Documents'
 import { Directors } from './Directors'
 import { ProfileEditor } from './Editor'
 import { sections } from './fields'
@@ -31,6 +32,7 @@ export function Register(props: Props) {
       <button disabled={props.dirty} className="primary" onClick={() => open({ section, action: 'edit' })}>{add}</button>
     </div>
     {section === 'licences' && <SiteRegister {...common}/>}
+    {section === 'documents' && <Documents {...common}/>}
     {section === 'banks' && <Banks {...common}/>}
     {section === 'directors' && <Directors {...common}/>}
   </div>

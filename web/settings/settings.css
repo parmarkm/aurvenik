@@ -103,3 +103,7 @@
 .settings-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
 .settings-heading .order-ai { flex: 1 0 100%; margin: 0; min-width: 0; }
 .settings-heading .order-ai p { margin: 8px 4px 0; font-size: 14px; }
+
+@media (min-width: 801px) {
+  .settings-list button { gap: 8px; padding-inline: 12px; text-align: left; }
+}

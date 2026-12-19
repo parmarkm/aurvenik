@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.69 · PRO-005 · Bank accounts. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.70 · PRO-006 · Company documents. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P01-A · PRO-006](../16-tasks/foundation/P01-A.md) is active. Continue with company documents in v0.1.70.
+**Next development task** — P01-A is verified in practice. No implementation is active. Write the first [P02](../15-roadmap/development.md) brief for creating one account in the company chart of accounts.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.70 · Company documents
+
+**19 December 2026** — PRO-006 passed both practice criteria. Choose a local file, check extracted details and explicitly confirm any change. See [release checks](p01a-evidence.md).
 
 # v0.1.69 · Bank accounts
 

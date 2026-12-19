@@ -86,8 +86,15 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Settings → Company profile → Company information | Set company abbreviation to EFP | Review corporate identifiers and the financial year start. |
 | Settings → Company profile → Addresses and contacts | Set company phone to 9876543210 | Review the private company contacts and three office addresses. |
 | Settings → Company profile → Directors and signatories | Add director Asha Rao | Review one term and authority. Ask “Show authorised signatories” for current signers. |
-| Settings → Company profile → Statutory review | Show all company registrations | Check P01 GST records, missing details, site licences and expiry reminders. |
+| Settings → Company profile → Tax and licences | Show all company registrations | Check P01 GST records, missing details, site licences and expiry reminders. |
 | Settings → Company profile → Bank accounts | Add bank account | Review bank details and default uses. No payment is initiated. |
+| Settings → Company profile → Documents | Add director signature | Choose a director and image. Confirm the linked file. |
+| Settings → Company profile → Documents | Add payment QR | Check the account and image before uploading. No payment occurs. |
+| Settings → Company profile → Documents | Show company documents | Select a version to download as Owner. |
+| Settings → Company profile → Tax and licences | Which GSTIN applies to the bakery? | Check current coverage and resolve any ambiguous sites. |
+| Settings → Company profile → Tax and licences | Which licences are expiring in the next 60 days? | Review validity dates before arranging renewals. |
+| Settings → Company profile → Tax and licences | Identify missing statutory information in our company profile | Confirm legal applicability manually. |
+| Settings → Company profile → Documents | Extract the company details from this incorporation certificate | Choose a local file, check extracted details and explicitly confirm any change. |
 | Settings → General → Record mapping | Preview existing record mapping | Owner only. Inspect proposed matches and unresolved records. No migration is performed. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |

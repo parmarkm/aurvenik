@@ -32,6 +32,10 @@ const details: Field[] = [
 export const sections: Record<ProfileSection, { title: string; fields: Field[]; add?: string; hint?: string }> = {
   details: { title: 'Company information', fields: details },
   contacts: { title: 'Addresses and contacts', fields: contacts },
+  directors: {
+    title: 'Directors and signatories', fields: directors, add: 'Add director',
+    hint: 'DIN and appointment date identify this term. Signing stops on the resignation date. Linking staff grants no access.',
+  },
   licences: {
     title: 'Tax and licences', add: 'Add licence', fields: licences,
     hint: 'Leave the site blank for company-wide records. Enter a validity date for expiry reminders.',
@@ -40,8 +44,8 @@ export const sections: Record<ProfileSection, { title: string; fields: Field[]; 
     title: 'Bank accounts', fields: banks, add: 'Add bank account',
     hint: 'Enter a public merchant reference only. Never enter API keys, PINs or passwords. Account number and IFSC stay fixed.',
   },
-  directors: {
-    title: 'Directors and signatories', fields: directors, add: 'Add director',
-    hint: 'DIN and appointment date identify this term. Signing stops on the resignation date. Linking staff grants no access.',
+  documents: {
+    title: 'Documents', fields: [], add: 'Add company document',
+    hint: 'Choose a PDF up to 6 MB or an image up to 5 MB. Images are resized and stored as PNG. Versions keep their type and link.',
   },
 }

@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.69 counter demo
+# Aurvenik · v0.1.70 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -8,7 +8,9 @@ Practice a cash sale, reopen the receipt and check today's takings. The counter 
 
 Choose **Preview mapping** or ask “Preview existing record mapping”. Review proposed matches and unresolved sales, bills and batches without changing any records. See the [P01 test results and limits](docs/18-progress/p01-evidence.md).
 
-**Private company profile** — In Settings, choose **Company profile** as Owner after recording the legal company in General. Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional values. [Practice evidence](docs/18-progress/p01a-evidence.md) covers the available sections and rollout limits. Protect the local data directory and backups.
+**Private company profile** — As Owner, open **Settings → Company profile** after recording the legal company in General. **Company information** holds CIN, PAN and TAN. **Tax and licences → Add registration** records a site GSTIN using the same history as General. Add private contacts, director terms, signing authority, bank defaults and supporting documents in the other sections. Try “Show authorised signatories” or “Which GSTIN applies to the bakery?”
+
+Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional values. [Practice evidence](docs/18-progress/p01a-evidence.md) covers the checks and rollout limits. Protect the local data directory, backups and downloaded documents. No official registry checks or bank transactions run in the demo.
 
 ## Run locally
 

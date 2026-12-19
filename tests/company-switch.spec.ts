@@ -83,3 +83,37 @@ test('ORG-001 discards a company review when the owner switches to a barista', a
     await store.close()
   }
 })
+
+async function discardPrivateDraft(page: Page) {
+  await button(page, 'Company profile').click()
+  await page.getByLabel('Abbreviation', { exact: true }).fill('PRIVATE')
+  await button(page, 'Review changes').click()
+  await expect(button(page, 'Confirm changes')).toBeVisible()
+  await button(page, 'Switch account').click()
+  await expect(page.getByRole('dialog')).toContainText('Save or discard your settings changes')
+  await button(page, 'Go back').click()
+  await button(page, 'Cancel').click()
+}
+
+test('P01-A prevents a pending private approval crossing a staff switch', async ({ page }) => {
+  test.setTimeout(90_000)
+  const store = await openStore()
+  const app = buildApp(store)
+  try {
+    await app.register(fastifyStatic, { root: resolve('dist') })
+    await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
+    await createOwner(page)
+    const cashier = await addCashier(page)
+    await reviewCompany(page)
+    await button(page, 'Confirm company').click()
+    await expect(page.getByRole('region', { name: 'Legal company' })).toContainText('Read only')
+    await discardPrivateDraft(page)
+    await switchTo(page, cashier)
+    await checkCashierAccess(page)
+    await expect(page.getByText('PRIVATE', { exact: true })).toHaveCount(0)
+    expect((await store.company.profile()).records).toEqual([])
+  } finally {
+    await app.close()
+    await store.close()
+  }
+})

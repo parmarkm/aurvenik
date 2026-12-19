@@ -1,4 +1,5 @@
 import type { ProfileSection } from './profile'
+import { documentPrompt, mentionsProfileDocument } from './profile/documentPrompt'
 import { licencePrompt } from './profile/licencePrompt'
 import { privatePrompt } from './staffPrompt'
 
@@ -6,7 +7,7 @@ export type ProfileIntent = {
   section: ProfileSection
   action: 'show' | 'edit'
   values?: Record<string, string>
-  filter?: 'signatories' | 'gst' | 'expiry' | 'gaps'
+  filter?: 'signatories' | 'gst' | 'expiry' | 'gaps' | 'extract'
   site?: string
   days?: number
   recordId?: string
@@ -20,10 +21,12 @@ function mentionsBank(request: string) {
 // Restrict partial requests as well as pasted identifiers to the local application.
 export function mentionsProfile(text: string) {
   const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
-  const compact = request.replace(/[\s\p{P}]+/gu, '')
-  return mentionsBank(request)
+  // Only discount an explicitly labelled product code in established POS and menu requests.
+  const withoutBarcode = request.replace(/^(?:add (?:\d+ of )?|assign |scan )barcode \d{6,18}\b/i, 'barcode ')
+  const compact = withoutBarcode.replace(/[\s\p{P}]+/gu, '')
+  return mentionsBank(request) || mentionsProfileDocument(request)
     || /\b(?:cin|pan|tan|din|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
-    || /\b(?:profile|directors?|signator(?:y|ies)|registrations?|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
+    || /\b(?:profile|directors?|signator(?:y|ies)|registrations?|licen[cs]es?|incorporation|statutory|registered office|corporate|correspondence|whatsapp|mobile|e ?mail)\b/i.test(request)
     || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{7}/i.test(compact)
     || /\S+@\S+/.test(request)
 }
@@ -105,12 +108,14 @@ export function profilePrompt(text: string): ProfileIntent | undefined {
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
   if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
   if (mentionsBank(request)) return banks(request)
+  if (mentionsProfileDocument(request)) return documentPrompt(request)
   return details(request) ?? contacts(request) ?? directors(request) ?? licencePrompt(request)
 }
 
 export function profileOperation(text: string) {
   const intent = profilePrompt(text)
   if (!intent) return
+  if (intent.filter === 'extract') return { action: 'extract', read: true }
   const read = intent.action === 'show'
   return { action: read ? 'show.' + intent.section : intent.section, read }
 }

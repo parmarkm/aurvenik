@@ -64,3 +64,18 @@ A05 → P01-A → [PRO-005](../16-tasks/foundation/P01-A.md) · Owner · `profil
 | PRO-005-B | [The masked list](../../web/settings/profile/Banks.tsx) showed only the last four digits on both paths. [The mobile retry trial](../../tests/profile-banks.spec.ts) saved two revisions, preserved receipt settings and checked a new sale and audit for unintended disclosure. The Owner policy and [provider isolation](../../shared/profile/bankPrompt.test.ts) checks passed. |
 
 **2/2 passed.** 230 focused checks and 9 Chromium cases passed. Build, lint, upgrade and separate restore passed.
+
+## v0.1.70 · Company documents
+
+A06 → P01-A → [PRO-006](../16-tasks/foundation/P01-A.md) · Owner · `profile.documents`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-006-A | [The file store](../../server/store/profileDocuments.ts) and [API tests](../../server/profileDocuments.test.ts) rejected bad bytes, wrong links and unauthorized requests. Concurrent replay, rollback and restart retained exact versions. [Browser downloads](../../tests/profile-documents.spec.ts) matched both original PDFs byte for byte and flagged renewal. [Private images](../../tests/profile-images.spec.ts) preserved receipt branding and linked the QR to a masked account. |
+| PRO-006-B | [Offline extraction](../../web/settings/profile/Certificate.tsx) rejected the wrong company. A matching PDF supplied CIN, PAN and incorporation date, kept the prior abbreviation editable and made no upload before review. [Parser checks](../../shared/profile/certificate.test.ts) covered unreadable and conflicting fields. |
+
+**2/2 passed.** The first type check found a test fixture typing error. The first broad test run passed 847 of 850 Vitest checks. The profile privacy rule intercepted three barcode commands. After narrowing the rule for explicit product barcodes and testing mixed private requests, all 882 focused tests passed across 55 files. Chromium passed 66 cases in the broad run and 45 in the final affected run, with overlap. Build, lint, type checks, upgrade and separate restore passed. Visual checks covered the desktop and a 360 px phone with CIN visible on opening.
+
+## Phase result
+
+**12/12 practice criteria passed.** Use v0.1.70 for the profile and the corrected [barcode prompt routing](../../tests/assistant-routing.test.ts). The [account switching trial](../../tests/company-switch.spec.ts) confirmed that pending Owner approval cannot carry over to a Barista. P02 remains a separate phase.

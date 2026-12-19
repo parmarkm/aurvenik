@@ -12,6 +12,13 @@ const show = 'Show company profile'
 test.each([
   [show, 'profile.show.details', 'read'],
   [edit, 'profile.details', 'review'],
+  ['Add company document', 'profile.documents', 'review'],
+  ['Show company documents', 'profile.show.documents', 'read'],
+  ['Extract the company details from this incorporation certificate', 'profile.extract', 'read'],
+  ['Add director signature', 'profile.documents', 'review'],
+  ['Add payment QR', 'profile.documents', 'review'],
+  ['Add company logo', 'profile.documents', 'review'],
+  ['Add company seal', 'profile.documents', 'review'],
   ['Add bank account', 'profile.banks', 'review'],
   ['Show company bank accounts', 'profile.show.banks', 'read'],
   ['Show all company registrations', 'profile.show.licences', 'read'],
@@ -102,4 +109,11 @@ test('director requests prefill only the name, leaving existing records and auth
   expect(profilePrompt('Edit director')).toEqual({ section: 'directors', action: 'show' })
   expect(profilePrompt('Show directors')).toEqual({ section: 'directors', action: 'show' })
   expect(profilePrompt('Show authorised signatories')).toEqual({ section: 'directors', action: 'show', filter: 'signatories' })
+})
+
+test('an explicit product barcode does not hide other private values in a request', () => {
+  expect(localOnly('Add barcode 00123456')).toBe(false)
+  expect(localOnly('Add barcode 00123456 with account number 111122223333')).toBe(true)
+  expect(localOnly('Assign barcode 00123456 to 9876543210')).toBe(true)
+  expect(localOnly('My number is 00123456')).toBe(true)
 })
