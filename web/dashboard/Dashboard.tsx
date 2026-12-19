@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { intelligencePrompt } from '../../shared/intelligence/prompt'
+import { Brief } from '../intelligence/Brief'
+import { useIntelligence } from '../intelligence/useIntelligence'
 import { ArrowUpRight, Package, RefreshCw, Sparkles } from 'lucide-react'
 import { dashboardPrompt, type DashboardData, type DashboardQuery } from '../../shared/dashboard'
 import { businessDate, money, time } from '../format'
 import { staffPage, type Page } from '../Header'
 import { Prompt } from '../Prompt'
 import { useComposer, type Request } from '../PromptRoute'
-import { useStaff } from '../StaffGate'
+import { usePermission, useStaff } from '../StaffGate'
 import { batchWorkspace } from '../batches/workspace'
 import { BatchStock } from './BatchStock'
 import { useDashboard } from './useDashboard'
@@ -40,10 +43,15 @@ function Heading({ feed, visible, toggle, go }: HeadingProps) {
   </header>
 }
 
-function DashboardPrompt({ apply }: { apply: (query: DashboardQuery) => void }) {
+function DashboardPrompt({ apply, review }: { apply: (query: DashboardQuery) => void; review?: () => void }) {
   const [text, change] = useState('')
   const [invalid, warn] = useState(false)
   function submit(value: string) {
+    if (review && intelligencePrompt(value)) {
+      warn(false)
+      review()
+      return
+    }
     const query = dashboardPrompt(value)
     warn(!query)
     if (query) apply(query)
@@ -105,13 +113,21 @@ function Overview({ data, go }: Navigation & { data: DashboardData }) {
   </div>
 }
 
+function Intelligence({ go, open, toggle }: Navigation & { open: boolean; toggle: () => void }) {
+  const feed = useIntelligence()
+  return <Brief go={go} open={open} toggle={toggle} feed={feed}/>
+}
+
 export function Dashboard({ go }: Navigation) {
+  const produce = usePermission('production')
+  const [brief, expand] = useState(false)
   const feed = useDashboard()
   const [visible, show] = useComposer('dashboard')
   const [query, apply] = useState<DashboardQuery>({ filter: 'all' })
   return <main className="workspace-scroll"><div className="workspace-page workspace-stack dashboard">
     <Heading go={go} feed={feed} visible={visible} toggle={() => show(!visible)}/>
-    {visible && <DashboardPrompt apply={apply}/>}
+    {visible && <DashboardPrompt apply={apply} review={produce ? () => expand(true) : undefined}/>}
+    {produce && <Intelligence go={go} open={brief} toggle={() => expand(!brief)}/>}
     {feed.stale && <p className="workspace-error" role="alert">
       {feed.data ? 'Updates paused. Figures may be out of date.' : 'Could not load the dashboard.'}
       {' '}Check the connection and refresh.

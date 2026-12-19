@@ -10,6 +10,8 @@ The service binds to loopback by default. Both the regular and practice counters
 
 For a [made-to-order sale](10-modules/08-inventory/materials-workspace.md), checkout checks the saved recipe and available materials before cash review. At settlement it computes the current eligible lot picks, writes the sale and records the picks together. A receipt replay runs before any new allocation. Finished goods already charged to a batch use only the existing outlet allocation. Supplier payments and credits attach to a saved invoice, while a return additionally posts a lot-specific stock movement. These workflows use the existing database and permissions.
 
+A [local background check](17-decisions/009-background-intelligence.md) runs in this same process, with one transaction for daily [forecast evidence](17-decisions/008-forecast-learning.md) and the latest report. It uses the production and inventory calculations without going through a model. The authenticated Dashboard and its prompt read the same report.
+
 The remaining architecture describes the target system. Test simultaneous terminals, database recovery and physical devices before rollout.
 
 ## How a request travels

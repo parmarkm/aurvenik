@@ -5,7 +5,7 @@ import type { AdviceInputs, AdviceRow, ProductInput } from '../../../shared/advi
 import { materialNeeds } from '../../../shared/inventory'
 import { identity } from '../inventoryBalances'
 import { forecasts, type Opening } from './history'
-import { readAdviceInputs } from './inputs'
+import { readAdviceInputs, type Materials } from './inputs'
 
 function opening(row: AdviceRow, event: boolean): Opening {
   const { mode, demand, recipeRevision, gap, canMake, quantity, findings, learning } = row
@@ -42,8 +42,8 @@ function observations(input: AdviceInputs, rows: AdviceRow[]) {
 }
 
 // The daily key is the operation identity. Only monotonic observations can change after first capture.
-export async function captureForecast(tx: PgliteDatabase, now: Date) {
-  const input = await readAdviceInputs(tx, now)
+export async function captureForecast(tx: PgliteDatabase, now: Date, book?: Materials) {
+  const input = await readAdviceInputs(tx, now, book)
   const rows = productionForecast(input)
   if (rows.length) {
     await tx.insert(forecasts).values(observations(input, rows)).onConflictDoUpdate({

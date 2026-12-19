@@ -1,5 +1,6 @@
 import type { AdviceRequest } from '../../shared/advice/prompt'
-import { useState } from 'react'
+import { useContext, useLayoutEffect, useState } from 'react'
+import { PromptRoute } from '../PromptRoute'
 import { AISettingsButton } from '../AISettingsButton'
 import { usePermission } from '../StaffGate'
 import { AdviceEntry } from './AdviceEntry'
@@ -14,10 +15,22 @@ type Props = {
   idle: boolean; lookup: ReturnType<typeof useTicket>['lookup']; focus: () => void
 }
 
+function useAdviceSelection(produce: boolean) {
+  const [selection, select] = useState<AdviceRequest & { initialId?: string }>()
+  const route = useContext(PromptRoute)
+  useLayoutEffect(() => {
+    if (produce && route?.pending?.task === 'batch' && route.pending.adviceProductId) {
+      select({ initialId: route.pending.adviceProductId })
+      route.clear()
+    }
+  }, [route, produce])
+  return [selection, select] as const
+}
+
 export function BatchTools({ state, enabled, settings, idle, lookup, focus, openRecipes }: Props) {
   const { data, book, ai, open, save } = state
   const produce = usePermission('production')
-  const [selection, select] = useState<AdviceRequest>()
+  const [selection, select] = useAdviceSelection(produce)
   const advise = (request: AdviceRequest = {}) => { state.reset(); select(request) }
   if (!data || !book) return null
   return <>

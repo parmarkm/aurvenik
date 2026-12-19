@@ -1,0 +1,49 @@
+.intelligence-brief { overflow-wrap: anywhere; padding-block: 12px; }
+.intelligence-brief h2 { margin: 0; font-size: 18px; }
+.intelligence-brief h2 button {
+  display: flex; gap: 8px 12px; flex-wrap: wrap; min-height: 44px; width: 100%;
+  padding-right: 28px; position: relative; text-align: left; align-items: center;
+}
+.intelligence-brief h2 svg { flex: none; color: var(--green); }
+.intelligence-brief h2 svg:last-child { position: absolute; right: 0; }
+.intelligence-brief h2 [aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.intelligence-brief h2 button:hover { color: var(--green); }
+.intelligence-brief h2 button span { min-width: 0; }
+.brief-badge, .brief-preview {
+  font-size: 13px; font-weight: 620; line-height: 1.4; letter-spacing: normal;
+}
+.brief-badge {
+  background: var(--mint); color: var(--green); border-radius: 16px; padding: 4px 10px;
+}
+.brief-badge[data-warning=true] { color: var(--warning-ink); background: var(--warning-paper); }
+.brief-preview { color: var(--subtle); margin-left: auto; }
+.brief-timing, .brief-checks li {
+  display: flex; justify-content: space-between; align-items: center; gap: 4px 12px; flex-wrap: wrap;
+}
+.brief-timing { margin-bottom: 4px; }
+.brief-timing p { font-size: 13px; }
+.brief-timing strong, .brief-reason[data-warning=true] { color: var(--warning-ink); }
+.brief-timing button, .brief-checks li button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 0;
+  color: var(--green); font-size: 14px; font-weight: 650; min-height: 40px;
+}
+.brief-timing button:hover, .brief-checks li button:hover { text-decoration: underline; }
+.brief-checks > p { padding: 6px 0 10px; }
+.brief-checks li { border-top: 1px solid var(--line); padding: 12px 0; }
+.brief-checks li > div {
+  flex: 1 1 350px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px;
+}
+.brief-checks li p { width: 100%; }
+.brief-reason { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 620; color: var(--green); }
+.brief-reason svg { flex: none; }
+.brief-checks .secondary { width: 100%; }
+@media (max-width: 740px) {
+  .intelligence-brief h2 button { padding-block: 6px; gap: 6px 9px; }
+  .brief-preview { width: 100%; }
+  .brief-checks li { padding-bottom: 4px; }
+}
+@media (max-width: 450px) {
+  .intelligence-brief h2 { font-size: 17px; }
+  .intelligence-brief h2 svg:first-child { display: none; }
+  .intelligence-brief h2 button span:first-of-type { width: 100%; }
+}

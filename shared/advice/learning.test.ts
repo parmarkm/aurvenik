@@ -27,6 +27,7 @@ test('saved forecasts are scored against paid sales, while learning always start
   const before = structuredClone(history)
   const result = learnForecast(10, history, false)
   expect(result).toEqual({
+    validation: { baseline: 2, proposed: 0 },
     base: 10, expected: 12, adjustment: 2, samples: 7, history: before.toReversed(), meanError: 0, baseError: 2,
   })
   expect(learnForecast(10, history.toReversed(), false)).toEqual(result)

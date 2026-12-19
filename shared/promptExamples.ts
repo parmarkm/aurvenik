@@ -25,7 +25,7 @@ function counterExamples(day: (offset: number) => string) {
       'Clear current order', 'Review cash checkout', 'List today’s receipts', 'Show average order value today',
     ],
     Dashboard: [
-      'Show dashboard', 'Show stock in transit', 'Show requests for bread', 'Show expiry alerts', 'Show production status',
+      'Show background intelligence', 'Show dashboard', 'Show stock in transit', 'Show requests for bread', 'Show expiry alerts', 'Show production status',
     ],
     Production: [
       'Show forecast accuracy for Cappuccino',

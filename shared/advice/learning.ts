@@ -21,6 +21,7 @@ export type Learning = {
   expected: number
   adjustment: number
   samples: number
+  validation?: { baseline: number; proposed: number }
   meanError?: number
   baseError?: number
   history: ForecastDay[]
@@ -48,21 +49,21 @@ function bounded(base: number, bias: number) {
 // Fit against the original baseline, never the previously adjusted forecast.
 // The newest three eligible days test the proposal without contributing to its size.
 function validatedAdjustment(base: number, days: ForecastDay[]) {
-  if (days.length < 7 || base < 5) return 0
+  if (days.length < 7 || base < 5) return { adjustment: 0 }
   const validation = days.slice(0, 3)
   const training = days.slice(3)
   const bias = Math.trunc(median(training.map(day => day.sold - day.base)))
   const proposed = meanAbsoluteError(validation, day => day.base + bounded(day.base, bias))
   const baseline = meanAbsoluteError(validation, day => day.base)
-  return proposed < baseline ? bounded(base, bias) : 0
+  return { adjustment: proposed < baseline ? bounded(base, bias) : 0, validation: { baseline, proposed } }
 }
 
 // Caller supplies one record per captured day in the previous 28 calendar days.
 export function learnForecast(base: number, history: ForecastDay[], event: boolean): Learning {
   const latest = history.toSorted((a, b) => b.day.localeCompare(a.day))
   const eligible = latest.filter(day => !exclusion(day))
-  const adjustment = event ? 0 : validatedAdjustment(base, eligible)
-  const result = { base, adjustment, expected: base + adjustment, samples: eligible.length, history: latest }
+  const change = event ? { adjustment: 0 } : validatedAdjustment(base, eligible)
+  const result = { base, ...change, expected: base + change.adjustment, samples: eligible.length, history: latest }
   if (!eligible.length) return result
   return {
     ...result,

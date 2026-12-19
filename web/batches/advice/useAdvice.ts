@@ -17,7 +17,7 @@ export async function readSnapshot(product?: string, target?: number, id?: strin
   return { book: adjusted, selected, scenario: override }
 }
 
-function useSnapshot(product?: string, target?: number) {
+function useSnapshot(product?: string, target?: number, initialId?: string) {
   const [view, set] = useState<View>({ loading: true })
   const request = useRef(0)
   const load = useCallback(async (id?: string, scenario?: Scenario) => {
@@ -31,9 +31,9 @@ function useSnapshot(product?: string, target?: number) {
     }
   }, [product, target])
   useEffect(() => {
-    void load()
+    void load(initialId)
     return () => { request.current++ }
-  }, [load])
+  }, [load, initialId])
   return { view, set, load }
 }
 
@@ -50,8 +50,8 @@ function useMinuteRefresh(refresh: () => void, loading: boolean) {
   }, [refresh, loading])
 }
 
-export function useAdvice(product?: string, target?: number) {
-  const { view, set, load } = useSnapshot(product, target)
+export function useAdvice(product?: string, target?: number, initialId?: string) {
+  const { view, set, load } = useSnapshot(product, target, initialId)
   const { book, selected, scenario, loading } = view
   const refresh = useCallback(() => void load(selected, scenario), [load, selected, scenario])
   useMinuteRefresh(refresh, loading)

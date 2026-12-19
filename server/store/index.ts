@@ -1,3 +1,4 @@
+import { createReport, intelligenceStore } from './intelligence'
 import { createForecasts } from './advice/history'
 import { captureForecast } from './advice/capture'
 import { readAdviceInputs } from './advice/inputs'
@@ -171,6 +172,7 @@ async function initializeMaterials(db: PgliteDatabase) {
 async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createSales)
   await db.execute(createForecasts)
+  await db.execute(createReport)
   await db.execute(createDirectory)
   await initializeMaterials(db)
   await db.execute(createClosing)
@@ -210,6 +212,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materials: materialsStore(db, clock),
     materialCatalog: materialCatalogStore(db, clock),
     materialBook: materialBook(db, clock),
+    intelligence: intelligenceStore(db, clock),
     captureForecast: () => db.transaction(tx => captureForecast(tx, clock())),
     productionAdvice: () => db.transaction(tx => readAdviceInputs(tx, clock())),
     procurement: procurementStore(db, clock),

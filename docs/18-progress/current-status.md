@@ -1,3 +1,15 @@
+# v0.1.59 · Background intelligence
+
+**19 December 2026** — Run `pnpm dev:demo` for practice or `pnpm dev` for the regular counter. **Workspaces → Dashboard → Background intelligence** is available to Owner, Executive Chef and Bakery. Ask “Show shift priorities” or follow the [operator guide](../10-modules/12-batches/background-intelligence.md).
+
+**Local operation** — The [same server](../17-decisions/009-background-intelligence.md) checks production and material risks on startup and one minute after each check finishes. It saves the latest complete result and daily evidence for [forecast learning](../10-modules/12-batches/forecast-learning.md). The first daily forecast survives later changes. An offline model, a closed browser or extra tabs do not control the worker. The chef still decides what to make. External model ranking remains opt-in per review.
+
+**Checks** — The production build, all 1,991 Vitest checks in 172 files and 21 distinct Chromium checks passed. These included the end-to-end practice shift, stock alerts, a stale report, role switches, checkout retries and reviewed production drafts. The six advice, intelligence and learning browser checks passed again after the last wording changes. Layouts were checked at 320, 375 and 1,380 pixels. ESLint reported the existing 16 length warnings and no errors. Vite reported the large main bundle.
+
+**Additional isolated exercises** — A v0.1.57 database retained the original receipt, menu, recipes and inventory through the upgrade. A real timer with a simulated midnight cleared a flour alert after a delivery without a browser. With 73,000 synthetic single-line receipts across 730 dates, a concurrent check and duplicate checkout produced one sale against a forecast of 100, leaving 99 units of demand. This verifies one narrow data shape.
+
+**Next practice check** — Leave the local server running through normal shifts and record stockouts between checks. Review the saved errors with the chef after at least seven comparable days. Real demand accuracy, the shop’s LAN model and POS latency under the shop’s full mix of sales, production and materials remain unverified.
+
 # v0.1.58 · Forecast learning
 
 **19 December 2026** — Start with `pnpm dev:demo`. In **Batches → Production advice** choose **Forecast accuracy**. The [guide](../10-modules/12-batches/forecast-learning.md) covers a new counter, later comparisons and prompts. The [decision](../17-decisions/008-forecast-learning.md) explains the evidence required before changing a product estimate.

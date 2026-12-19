@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import type { AssistantTask } from '../shared/tasks'
 import type { Page } from './Header'
 
-export type Request = { task: AssistantTask; text: string }
+export type Request = { task: AssistantTask; text: string; adviceProductId?: string }
 export const destination: Record<AssistantTask, Page> = {
   order: 'Point of sale', hold: 'Point of sale', menu: 'Menu items', recipe: 'Recipes', batch: 'Batches',
   branding: 'branding', closing: 'Night close', materials: 'Inventory management', staff: 'Staff', dashboard: 'Dashboard', inventory: 'Inventory management',
@@ -16,7 +16,7 @@ export function useComposer(task?: AssistantTask) {
   const [open, show] = useState(false)
   const next = useContext(PromptRoute)?.pending
   useEffect(() => {
-    if (next && next.task === task) show(true)
+    if (next && !next.adviceProductId && next.task === task) show(true)
   }, [next, task])
   return [open, show] as const
 }

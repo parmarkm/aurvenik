@@ -9,7 +9,7 @@ import { useAdvice } from './useAdvice'
 import './advice.css'
 
 type Props = {
-  product?: string; target?: number; history?: boolean; enabled: boolean; close: () => void; openRecipes?: () => void
+  initialId?: string; product?: string; target?: number; history?: boolean; enabled: boolean; close: () => void; openRecipes?: () => void
   draft: (row: AdviceRow, book: AdviceBook) => void
 }
 type View = ReturnType<typeof useAdvice>
@@ -41,7 +41,7 @@ function Content({ state, props }: { state: View; props: Props }) {
 }
 
 export function AdviceDialog(props: Props) {
-  const state = useAdvice(props.product, props.target)
+  const state = useAdvice(props.product, props.target, props.initialId)
   return <Modal title="Production advice" close={props.close}>
     <div className="production-advice">
       <Snapshot {...state}/>

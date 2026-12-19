@@ -11,12 +11,13 @@ const reasons = {
   event: 'Festival date',
 }
 
-function adjustment({ samples, base, adjustment, expected }: Learning, festival: boolean) {
+function adjustment({ samples, base, adjustment, expected, validation }: Learning, festival: boolean) {
   if (festival) return 'Today is a festival date. Aurvenik skips the usual correction on these dates.'
   if (samples < 7) return 'Aurvenik needs at least 7 comparable days to adjust the forecast.'
   if (base < 5) return 'One unit would exceed the 20% adjustment limit. Today’s base forecast stands.'
   if (!adjustment) return 'The base forecast stands. A correction must reduce average error on the latest 3 comparable days.'
-  return 'Testing the correction on the last 3 comparable days reduced average error. Today’s forecast changes from '
+  const scores = validation ? ' from ' + units(validation.baseline) + ' to ' + units(validation.proposed) + ' units' : ''
+  return 'Testing the correction on the last 3 comparable days reduced average error' + scores + '. Today’s forecast changes from '
     + base + ' to ' + expected + ' units, within the 20% limit.'
 }
 
@@ -31,7 +32,7 @@ function Scores({ data }: { data: Learning }) {
       <div><dt>Forecast error</dt><dd>{units(meanError)}</dd></div>
       <div><dt>Base error</dt><dd>{units(baseError)}</dd></div>
     </dl>
-    <p>Average distance from paid sales in units per day. Lower is better. The base is the estimate before correction.</p>
+    <p>Saved forecasts compared with paid sales in units per day. Lower is better. The base is the estimate before correction.</p>
   </>
 }
 

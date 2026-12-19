@@ -1,3 +1,4 @@
+import { Notice } from './intelligence/Notice'
 import * as Dialog from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import {
@@ -9,7 +10,7 @@ import type { Section } from '../shared/settings'
 import { hasStaffPermission, staffRoleLabels, type StaffRole } from '../shared/staff'
 import { batchWorkspace } from './batches/workspace'
 import { logoUrl } from './branding/logos'
-import { useStaff } from './StaffGate'
+import { usePermission, useStaff } from './StaffGate'
 import './navigation.css'
 
 const workspaces = [
@@ -42,6 +43,7 @@ export function staffPage(role: StaffRole | undefined, page: Page) {
 
 function WorkspaceList({ page, go }: Navigation) {
   const { user } = useStaff()
+  const canReview = usePermission('production')
   return <nav className="workspace-list" aria-label="Main">
     {workspaces.filter(([key]) => staffPage(user?.role, key)).map(([key, Icon, description]) => {
       const batch = key === 'Batches' ? batchWorkspace(user?.role) : undefined
@@ -49,7 +51,9 @@ function WorkspaceList({ page, go }: Navigation) {
       const active = key === 'general' ? isSettings(page) : page === key
       return <button key={key} aria-label={name} aria-pressed={active} onClick={() => go(active ? page : key)}>
         <Icon size={21}/>
-        <span>{name}<small>{batch?.description ?? description}</small></span>
+        <span>{name}<small>
+          {key === 'Dashboard' && canReview ? <Notice fallback={description}/> : batch?.description ?? description}
+        </small></span>
         <ChevronRight size={17}/>
       </button>
     })}

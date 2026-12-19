@@ -9,7 +9,7 @@ import './adviceEntry.css'
 export type AdviceDraft = { productId: string; quantity: number; revision: string; scenario: AdviceBook['scenario'] }
 
 type Props = {
-  selection?: AdviceRequest
+  selection?: AdviceRequest & { initialId?: string }
   open: () => void
   close: () => void
   enabled: boolean
