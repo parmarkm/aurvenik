@@ -7,6 +7,7 @@
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
 | Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
 | What does the Owner record before opening the books? | [P01-A company profile](10-modules/01-master-data/profile.md) |
+| How do we practise company accounting? | [Books](10-modules/30-finance/books.md) · [P02 release briefs](16-tasks/foundation/P02.md) |
 | What depends on what? | [Phases P01–P14 and the first five tasks](15-roadmap/development.md) |
 | How do we implement one change and prove it? | [Architecture](TECHNOLOGY-ARCHITECTURE.md), [coding rules](../AGENTS.md) and [release checklist](13-testing/release-checklist.md) |
 

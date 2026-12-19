@@ -1,0 +1,19 @@
+# Books · Owner practice workflow
+
+[Decisions](../../17-decisions/012-practice-books.md) · [Acceptance](../../16-tasks/foundation/P02.md) · [Current release](../../18-progress/current-status.md)
+
+Run `pnpm dev:demo` with fictional data. Sign in as Owner. First record the legal company under **Workspaces → Settings → General**. Open **Workspaces → Books** or use **Ask AI**. Each row is a planned release until its result is recorded. The code numbers and dates below are examples.
+
+| Task and version | Screen | Ask AI | Expected practice result |
+| --- | --- | --- | --- |
+| ACC-001 · 0.1.71 | Chart of accounts | Add asset account 1100 Bank | Review the code, name and class. Confirm. Repeat with “Add equity account 3000 Capital”. |
+| ACC-002 · 0.1.72 | Accounting periods | Open accounting period from 2026-04-01 to 2026-04-30 | Review both dates, confirm and inspect the open period. Add May separately. |
+| ACC-003 · 0.1.73 | Opening balances | Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000 | Review the two accounts and ₹1,000 on each side. Add a narration. Confirm the opening once. |
+| ACC-004 · 0.1.74 | Manual journals | Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50 | First add expense account 5000 Packaging. Check the date and lines. Enter a narration, review and confirm. |
+| ACC-005 · 0.1.75 | Linked reversals | Reverse entry 6 | Find the original by its displayed number. Choose a date and explain why. Check the opposite lines and confirm. |
+| ACC-006 · 0.1.76 | Period locks | Lock accounting period starting 2026-04-01 | Review the period and reason, then confirm the permanent lock. Check its history. |
+| ACC-007 · 0.1.77 | Trial balance | Show the opening trial balance | Check the original opening. Select a period to compare carried balances, movements and closing balances against entries. |
+
+Select the actual entry number shown in history for a reversal. Repeated reads do not change the books. Use the form to add more lines or correct the draft before confirming. Check dates carefully. A missing period, closed period, unknown code or imbalance prevents posting. Retry an uncertain submission with its existing approval. Reload after a competing change and review again. Cancel before leaving a draft. Manual entry remains available while the model is offline.
+
+For a simple reconciliation, enter ₹1,000 Bank against Capital and ₹125.50 Packaging against Bank. Before correction Bank has ₹874.50 debit, Packaging ₹125.50 debit and Capital ₹1,000 credit. Reverse the expense in May after locking April and verify April is unchanged. In May the Bank debit returns to ₹1,000. A reversal offsets the error, and a replacement is a separate intentional journal. Use only reviewed practice amounts. A book entry never transfers money, alters stock or changes the POS reports.

@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.70 · PRO-006 · Company documents. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — P01-A is verified in practice. No implementation is active. Write the first [P02](../15-roadmap/development.md) brief for creating one account in the company chart of accounts.
+**Next development task** — [P02 · ACC-001](../16-tasks/foundation/P02.md) is active. Create one chart account through [Books](../10-modules/30-finance/books.md) or a prompt. [Decision 012](../17-decisions/012-practice-books.md) records the Owner request and limits. v0.1.70 has company setup and no general ledger. This planning revision checks the baseline, scope, links and release order only. Software checks start with v0.1.71.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 

@@ -22,6 +22,10 @@ The remaining architecture describes the target system. Test simultaneous termin
 
 Local [profile prompts](../shared/profilePrompt.ts) route to the same screen and validation as manual work. [Certificate extraction](../web/settings/profile/Certificate.tsx) uses the existing PDF and English OCR reader in the browser. No profile files are sent to model endpoints or public branding storage. Reading a certificate, saving an approved field change and retaining a file are separate actions.
 
+## Practice books boundary
+
+[Decision 012](17-decisions/012-practice-books.md) scopes [P02](16-tasks/foundation/P02.md) to the same process, authorization and transaction boundary. Use an additive company-scoped, append-only record stream in PGlite. Each confirmed account, period, entry, reversal or lock advances a revision and retains the normalized command, operator, timestamp and result. Derive read models from a consistent snapshot. Reject stale proposals and protect retry identity across restarts. A single practice company and manual journal volume allow replay of the stream. Reassess indexing and read volume before automatic source posting. Keep sensitive financial requests local and amounts out of the general activity feed.
+
 ## Planned financial boundaries
 
 [Decision 010](17-decisions/010-native-accounting.md) defines the business requirements. The [roadmap](15-roadmap/development.md) introduces them in small increments in the current TypeScript, React, Fastify, Drizzle and PGlite application. The following boundaries are design targets.
