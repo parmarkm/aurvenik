@@ -2,7 +2,7 @@
 
 **Outcome** — A staff member can use **Ask AI → Browse prompts by workspace** to prepare an operation available to their role. Selecting a sample only fills the request. Edit the sample to identify a real record, then ask. A review can be corrected or cancelled. The owning screen remains available during an outage.
 
-The [company identity workflow](../10-modules/01-master-data/company.md) and [roadmap prompts](../15-roadmap/development.md) are planned acceptance examples. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
+The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
 ## What to try
 
@@ -79,6 +79,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Night close → Mark found | Mark shortage #1 as found | Admin verifies the units located, enters a reason and confirms. Any remainder stays on hold. |
 | Night close → Confirm missing | Confirm shortage #1 as missing | Admin checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
 | Staff → Add account | Create barista sam · Create executive chef ravi | The owner supplies a password in the form and confirms |
+| Settings → General → [Legal company](../10-modules/01-master-data/company.md) | Set the legal company to Example Foods Private Limited, a private limited company. | Owner only. Review the name and explicit type. Confirm once. A name alone leaves type unselected. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |
 | Settings → Branding | Upload secondary logo | Choose the file locally, inspect the preview and save |

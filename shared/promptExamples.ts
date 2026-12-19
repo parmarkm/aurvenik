@@ -11,6 +11,7 @@ const management = {
     'Change role of sam to Bakery', 'Disable staff sam', 'Reset password for sam',
   ],
   Settings: [
+    'Set the legal company to Example Foods Private Limited, a private limited company.',
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
     'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
     'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',

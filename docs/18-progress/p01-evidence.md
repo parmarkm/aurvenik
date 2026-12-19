@@ -1,0 +1,23 @@
+# P01 · Company and site practice evidence
+
+[Handoff](current-status.md) · [Phase dependencies](../15-roadmap/development.md) · [Release checks](../13-testing/release-checklist.md) · [Company guide](../10-modules/01-master-data/company.md)
+
+Each version below uses isolated practice data. Run `pnpm dev:demo` with Node 24 and pnpm 11.25.0 and sign in as Owner. The practice checks use the server’s configured default route with inference unavailable. The company prompts resolve locally. Shop LAN inference, physical devices and live operations remain separate trials.
+
+## v0.1.60 · ORG-001
+
+**F01 → P01 → [ORG-001](../16-tasks/foundation/ORG-001.md)**. Owner review of `company.create` in [General](../../web/settings/company/CompanyCard.tsx) or by [local prompt](../../shared/companyPrompt.ts) reaches the same [server operation](../../server/company.ts). The [store](../../server/store/company.ts) records one company and its audit in the same transaction.
+
+| Acceptance | Observed practice result |
+| --- | --- |
+| ORG-001-A | Fresh setup required the Owner. On an isolated v0.1.59 copy, the initial company was empty. One ₹180 receipt, three users, the open bread cart, 10 available loaves, menu, materials, batches and settings were identical after upgrade. |
+| ORG-001-B | [Keyboard and prompt](../../tests/company.spec.ts) saved the same fictional name and explicit type with one audit each. Switching between a prompt and manual fields required a fresh review. [Restart](../../tests/company-counter.spec.ts) retained the record. |
+| ORG-001-C | [Prompt tests](../../shared/companyPrompt.test.ts) kept ambiguous or incomplete fields blank and rejected mixed requests. Editing invalidated confirmation. Cancellation left no record. Both input paths worked with inference offline. |
+| ORG-001-D | [API checks](../../server/company.test.ts) denied unauthorized roles and stale sessions. [Switching](../../tests/company-switch.spec.ts) during review removed the draft, denied the Barista both API methods and let the returning Owner start fresh. |
+| ORG-001-E | [Duplicate and conflicting requests](../../server/company.test.ts) left one creation and one audit. The [dropped browser reply](../../tests/company.spec.ts) recovered with the identical approved payload. |
+| ORG-001-F | [An interrupted audit](../../server/store/company.test.ts) rolled back the write. After restart the same approval succeeded once. A separate restore on the previous release matched the pre-upgrade records. |
+| ORG-001-G | [The counter trial](../../tests/company-counter.spec.ts) dropped the checkout response, recovered a single ₹180 sale and reprinted its original brand after restart. A second sale brought takings to ₹360. The [settings trial](../../tests/company.spec.ts) covered 320 and 1280 px and keyboard confirmation. |
+
+**Upgrade rehearsal.** On a disposable instance of [the previous build](https://github.com/parmarkm/aurvenik/tree/f3dda55), create three users, save a trading name, take a ₹180 sale and reserve one loaf in a second cart. Stop the server. Copy the data directory twice. Open one copy with the new build and compare the stored receipt, sales, settings, menu, staff, carts, batches and materials. Repeat after company creation and restart. Replay the original request, then make a separate sale. Open the untouched second copy with the old build and compare starting records. Keep live directories separate. Never downgrade a database in place.
+
+**Result.** 7/7 practice criteria passed. `pnpm dev:demo` on a fresh copy opened the Owner setup, the local General prompt and the POS after confirmation. `pnpm test --maxWorkers=3` passed 2,020 tests in 175 files. `pnpm exec playwright test` used an isolated port and three workers. 188/194 passed initially. All six failures involved outdated notice fixtures. The [fixture repair](../13-testing/pos-fixtures.md) and reruns of all affected specs passed 25/25, covering all 194 distinct cases across the runs. `pnpm build` passed with the existing large bundle warning. `pnpm lint` had zero errors, 16 prior length warnings and one added length warning in the barcode test. Chromium captured the print call without a physical printer.

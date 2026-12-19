@@ -8,6 +8,7 @@ const egg = { id: 'egg', name: 'Egg', grams: 250 }
 const menu = { revision: 5, products: catalog.map(item => ({ ...item, active: true })) }
 const ai = { ...defaultSettings.ai, enabled: true, model: 'default', catalog: 'info' }
 const reads = new Map<string, unknown>([
+  ['/api/company', null],
   ['/api/intelligence', { state: 'starting', stale: true, intervalMs: 60_000 }],
   ['/api/menu', menu],
   ['/api/settings', { ...defaultSettings, ai }],

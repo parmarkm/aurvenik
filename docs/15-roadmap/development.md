@@ -11,7 +11,7 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 | Order in P01 | One independently demonstrable change | What must remain true |
 | --- | --- | --- |
 | [ORG-001](../16-tasks/foundation/ORG-001.md) | Owner records the legal company once through Settings or a prompt. | Existing brand, saved receipts, checkout and first-owner setup stay intact. |
-| ORG-002 | Link the current trading brand to that company. | A logo or trading-name change leaves the legal identity and historical documents intact. |
+| [ORG-002](../16-tasks/foundation/ORG-002.md) | Link the current trading brand to that company. | A logo or trading-name change leaves the legal identity and historical documents intact. |
 | ORG-003 | Define one operating site with location and activities. Repeat for the bakery and café as appropriate. | A physical stock location can share premises with another. No GST registration is inferred. |
 | ORG-004 | Associate a reviewed registration status with a site for a dated interval. | Multiple sites may share one GSTIN. Conflicting intervals stop for review. An unknown status cannot mean exempt. |
 | ORG-005 | Preview how existing records would map to company, site and registration. | List unmapped records, counts and control totals. A second preview leaves the records untouched. Any actual migration needs its own brief and recovery test. |

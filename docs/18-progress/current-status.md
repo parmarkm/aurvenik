@@ -1,14 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — [v0.1.59 at 8247347](https://github.com/parmarkm/aurvenik/commit/824734762a709faab76f4d58ef0662096d9ceb47). Run `pnpm dev:demo` with practice data. The [baseline review](v0.1.59-baseline.md) distinguishes implemented behaviour, missing features and field checks. Earlier “next” notes below are historical.
+**Last runnable release** — v0.1.60 · ORG-001 · Record the legal company Run `pnpm dev:demo` with practice data. [Release evidence](p01-evidence.md) records the checks and limitations. Previous “next” notes below are historical.
 
-**Next development task** — [ORG-001 · Record the first legal company](../16-tasks/foundation/ORG-001.md), candidate v0.1.60. Planned only. **0 of 7 acceptance examples verified.** Start with the [company demonstration](../10-modules/01-master-data/company.md) on a copy. Leave POS, branding and tax behaviour intact. No other task is active.
+**Next development task** — [ORG-002](../16-tasks/foundation/ORG-002.md), candidate v0.1.61. Link the saved trading profile to the existing company. This is the only active brief.
 
-**Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). For future changes update this handoff with the evidence, blockers and one next action. Preserve the [working agreement](../00-index/working-agreement.md).
+**Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Verify the shop LAN model, hardware, multi-user workflow, recovery and forecast quality on real shifts. Track the Executive Chef shortage permission in P04 and cash-only close in P09. Existing practice records remain separate from live books.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
 
-**Documentation review** — Compared the v0.1.59 source, tests and release notes with the operations record. No change to application code, data or version. The planning checks covered 19 Markdown changes, all 665 local links across 76 Markdown files including 24 heading anchors, seven requirements, 14 ordered phases, five initial tasks and seven ORG-001 acceptance IDs. The staged whitespace check passed. Historical test counts below are from the release. No app tests or legal review were performed for this plan.
+# v0.1.60 · Record the legal company
+
+**19 December 2026** — All seven acceptance IDs passed on isolated data. The legal company remains separate from receipt settings. See [ORG-001](../16-tasks/foundation/ORG-001.md) and the [P01 results](p01-evidence.md).
 
 # v0.1.59 · Background intelligence
 

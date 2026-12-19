@@ -57,6 +57,10 @@ const materials = `
 
 export const projections = {
   ...orderActivity,
+  legal_company: `
+    PERFORM record_activity('Legal company created',
+      concat_ws(' · ', NEW.result->>'legalName', NEW.result->>'companyType'),
+      ARRAY[NEW.operation_id, NEW.result->>'id'], NEW.actor);`,
   counter_batch_plans: batchActivity,
   night_closes: closing,
   production_inventory_entries: materials,

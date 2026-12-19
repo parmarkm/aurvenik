@@ -1,0 +1,16 @@
+.settings-stack { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.company { overflow-wrap: anywhere; }
+.company header, .company-saved { display: flex; align-items: flex-start; gap: 12px; padding: var(--inset); }
+.company header { padding-bottom: 0; }
+.company header p, .company-saved p { margin-top: 4px; font-size: 14px; }
+.company svg { flex: none; color: var(--green); margin-top: 3px; }
+.company .settings-body { gap: 16px; }
+.company select {
+  width: 100%; min-width: 0; color: var(--ink); font-size: 16px; font-weight: 450;
+  background: white; padding: 10px; border: 1px solid #cfd7d1; border-radius: 10px;
+}
+.company select:focus-visible { border-color: var(--green); outline: 3px solid var(--mint); }
+.company-review { display: grid; gap: 4px; border-radius: 12px; background: var(--mint); padding: 16px; }
+.company-review h3 { color: var(--green); margin-bottom: 6px; }
+.company .settings-actions { flex-wrap: wrap; }
+.company [role=alert] { padding: 12px var(--inset); }

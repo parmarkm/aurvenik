@@ -2,6 +2,8 @@ import { registerIntelligence } from './intelligence/service'
 import { registerAdvice } from './advice'
 import { CartError } from '../shared/carts'
 import { registerCarts } from './carts'
+import { registerCompany } from './company'
+import { CompanyError } from './store/company'
 import { registerActivity } from './activity'
 import { registerPlanningCalendar } from './planningCalendar'
 import { registerProcurement } from './procurement'
@@ -65,7 +67,7 @@ function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
-    if (error instanceof DirectoryError || error instanceof CartError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof DirectoryError || error instanceof CartError || error instanceof CompanyError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof RecipeError || error instanceof BatchError || error instanceof ClosingError || error instanceof MaterialError) return reply.code(error.statusCode).send({ message: error.message })
@@ -126,6 +128,7 @@ export function buildApp(
 ) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
+  if (store.company) registerCompany(app, store.company)
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)

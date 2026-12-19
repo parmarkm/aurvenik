@@ -5,6 +5,7 @@ import { mentionsTransfer, transferOperation } from './transferPrompt'
 import { batchAction, type BatchAction } from './batchAction'
 import { browsePrompt } from './browsePrompt'
 import { closingPrompt } from './closingPrompt'
+import { companyPrompt, mentionsCompany } from './companyPrompt'
 import { cartPrompt, mentionsCartPrompt } from './cartPrompt'
 import { counterPrompt } from './counterPrompt'
 import { intelligencePrompt, mentionsIntelligence } from './intelligence/prompt'
@@ -83,6 +84,7 @@ const production = [
 ]
 
 const configuration = [
+  register('company.create', companyPrompt, () => route('general', 'review')),
   register('activity', activityPrompt, () => route('activity', 'read')),
   register('menuStock', menuStockPrompt, () => route('menu', 'review')),
   register('settings', settingsPrompt, ({ task, action }) => {
@@ -107,7 +109,7 @@ export function localOperation(text: string) {
 export function localOnly(text: string) {
   return /\b(?:suppliers?|indents?|quotations?|quotes?|procurement|purchasing|purchase orders?|po|price (?:of|history|movement|chart|graph|trend)|prices for)\b/i.test(text)
     || /\b(?:read|scan|import|receive) (?:an? )?invoices?\b/i.test(text)
-    || mentionsIntelligence(text) || mentionsAdvice(text)
+    || mentionsCompany(text) || mentionsIntelligence(text) || mentionsAdvice(text)
     || mentionsAlert(text) || mentionsMaterialRequest(text) || mentionsTransfer(text) || mentionsProductionReview(text) || mentionsCartPrompt(text) || privatePrompt(text) || sensitiveSettingsPrompt(text) || mentionsExpiredTransfer(text)
     || /\b(?:activity|audit)\b/i.test(text)
     || /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close|inventory|packaging|approve|reject)\b/i.test(text)

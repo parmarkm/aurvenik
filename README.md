@@ -1,8 +1,10 @@
-# Aurvenik · v0.1.59 counter demo
+# Aurvenik · v0.1.60 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 [Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
+
+**Owner setup for the company** — Open **Workspaces → Settings → General → Legal company**. [Use fictional company details for a practice run](docs/10-modules/01-master-data/company.md). The saved legal name is read-only and independent of the name on receipts.
 
 ## Run locally
 

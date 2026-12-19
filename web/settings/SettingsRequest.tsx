@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
+import { companyPrompt, type CompanyDraft } from '../../shared/companyPrompt'
 import { requestedBranding } from '../../shared/brandingPrompt'
 import type { LogoSlot } from '../../shared/branding'
 import type { Section } from '../../shared/settings'
@@ -15,7 +16,7 @@ export function useBrandReview() {
 }
 
 export type BrandReview = ReturnType<typeof useBrandReview>
-type Props = { prefs: Preferences; section: Section; preview: BrandReview }
+type Props = { prefs: Preferences; section: Section; preview: BrandReview; propose: (draft: CompanyDraft) => void }
 
 const examples = {
   general: 'Set default order type to Takeaway',
@@ -39,6 +40,8 @@ function useSubmission(props: Props) {
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
+    const company = section === 'general' && companyPrompt(value)
+    if (company) return props.propose(company)
     const request = settingsPrompt(value)
     if (request?.task === section) return apply(props, request)
     const preset = section === 'branding' && requestedBranding(value)
@@ -62,7 +65,7 @@ export function SettingsRequest(props: Props) {
       <Prompt task={section} label="Settings instructions" busy={prefs.busy} placeholder={example}
         {...input} action="Preview"/>
       {invalid ? <p role="alert">Try “{example}” in this section.</p>
-        : <p>Review your draft below. Choose Save changes to apply it.</p>}
+        : <p>Review the draft below. Company details require a separate confirmation.</p>}
     </div>}
   </>
 }

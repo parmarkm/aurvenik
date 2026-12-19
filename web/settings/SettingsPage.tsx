@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { CompanyCard, type Proposal } from './company/CompanyCard'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { WorkflowChecks } from './WorkflowChecks'
 import { BrandingPanel } from '../branding/BrandingPanel'
@@ -70,11 +72,12 @@ function SettingsForm({section, prefs, preview}: Editor) {
 
 function SettingsEditor({section, prefs, select}: Props) {
   const preview = useBrandReview()
+  const [proposal, propose] = useState<Proposal>()
   return <main className="settings-scroll">
     <div className="settings-page" data-section={section}>
       <header className="settings-heading">
         <h1>Settings</h1>
-        <SettingsRequest section={section} prefs={prefs} preview={preview}/>
+        <SettingsRequest section={section} prefs={prefs} preview={preview} propose={propose}/>
       </header>
       <div className="settings-layout">
         <div className="settings-list" role="group" aria-label="Settings sections">
@@ -83,7 +86,11 @@ function SettingsEditor({section, prefs, select}: Props) {
               <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
             </button>)}
         </div>
-        <SettingsForm section={section} prefs={prefs} preview={preview}/>
+        <div className="settings-stack">
+          <SettingsForm section={section} prefs={prefs} preview={preview}/>
+          {section === 'general' && prefs.load === 'ready' &&
+            <CompanyCard proposal={proposal} receiptName={prefs.current.general.businessName}/>}
+        </div>
       </div>
     </div>
   </main>
