@@ -6,6 +6,8 @@ import { hasStaffPermission, staffRoles } from '../staff'
 import { advicePrompt } from './prompt'
 
 test.each([
+  ['Show forecast accuracy for Cappuccino', { history: true, product: 'Cappuccino' }],
+  ['View forecast history', { history: true }],
   ['What should I bake today?', {}],
   ['what should we make?', {}],
   ['Show production advice', {}],
@@ -37,6 +39,7 @@ test.each(staffRoles)('the production-only prompt respects %s in the library and
 })
 
 test.each([
+  'Show forecast accuracy for', 'Show forecast history for Tea and start a batch',
   'Show production advice for', 'Show production advice for ' + 'a'.repeat(65),
   'Show production advice for Butter Croissant and start batch 1',
   'Show production advice for Cookies & Cream and charge ₹100',

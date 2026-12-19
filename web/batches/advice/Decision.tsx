@@ -7,9 +7,11 @@ import { canDraft } from './projection'
 import { Priorities } from './Priorities'
 import { Evidence } from './Evidence'
 import { Materials } from './Materials'
+import { ForecastAccuracy } from './Learning'
 
 type Props = {
   row: AdviceRow; book: AdviceBook; scenario?: Scenario; enabled: boolean; busy: boolean
+  history?: boolean
   calculate: (target?: number) => void; draft: () => void; openRecipes?: () => void
 }
 type HeadingProps = Pick<Props, 'draft' | 'openRecipes' | 'row' | 'busy'>
@@ -56,11 +58,13 @@ export function Decision(props: Props) {
   const blocked = busy || goal.changed || stale === book
   return <section className="advice-detail" aria-label={row.name + ' production advice'}>
     <Heading {...props} busy={blocked}/>
+    {props.history && <ForecastAccuracy row={row} expanded/>}
     <Summary row={row}/>
     <Goal {...goal} adjusted={!!scenario} calculate={calculate} busy={busy}/>
     {row.mode === 'batch' && row.quantity > 999 && <p>Plans support up to 999 units each. Review again after each batch.</p>}
     <Materials row={row}/>
     <Evidence row={row}/>
+    {!props.history && <ForecastAccuracy row={row}/>}
     <Priorities key={book.revision} row={row} book={book} scenario={scenario} enabled={enabled}
       rejectStale={() => reject(book)} blocked={blocked}/>
   </section>

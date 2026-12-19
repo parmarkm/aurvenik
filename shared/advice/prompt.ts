@@ -1,6 +1,6 @@
 import { menuProductSchema } from '../products'
 
-type AdviceRequest = { product?: string; target?: number }
+export type AdviceRequest = { product?: string; target?: number; history?: boolean }
 
 const overview = /^what should (?:i|we) (?:bake|make|produce|prepare)(?: today)?$/i
 const open = /^(?:(?:show|view|open|check) (?:me )?)?production advice(?: for (.+))?$/i
@@ -20,6 +20,12 @@ function oneProduct(name: string) {
 export function advicePrompt(text: string): AdviceRequest | undefined {
   if (/[;\n\r]/.test(text) || text.length > 500) return
   const clean = text.trim().replace(/ +/g, ' ').replace(/[?.]$/, '')
+  const history = /^(?:(?:show|view|open|check) (?:me )?)?forecast (?:accuracy|history|learning)(?: for (.+))?$/i.exec(clean)
+  if (history) {
+    if (!history[1]) return { history: true }
+    const product = oneProduct(history[1])
+    return product ? { product, history: true } : undefined
+  }
   const view = open.exec(clean)
   if (view && (!view[1] || /^today$/i.test(view[1]))) return {}
   if (overview.test(clean)) return {}
@@ -33,6 +39,6 @@ export function advicePrompt(text: string): AdviceRequest | undefined {
 
 // Keep incomplete or mixed advice requests out of batch proposals and model inference.
 export function mentionsAdvice(text: string) {
-  return /\b(?:production\s+advice|sales?\s+targets?)\b/i.test(text)
+  return /\b(?:production\s+advice|forecast\s+(?:accuracy|history|learning)|sales?\s+targets?)\b/i.test(text)
     || /\b(?:what|how many\b[^?]*)\s+(?:should|can)\s+(?:i|we)\s+(?:bake|make|produce|prepare|serve)\b/i.test(text)
 }

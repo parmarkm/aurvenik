@@ -1,11 +1,17 @@
 import { allocateMaterials } from './capacity'
+import { learnForecast } from './learning'
+import { during } from '../planning/cycleHistory'
 import { estimateDemand } from './demand'
 import type { AdviceInputs, AdviceRow, Finding, ProductInput, Scenario } from './types'
 
 function requirements(input: AdviceInputs, product: ProductInput, scenario?: Scenario) {
   const { productId, name, mode, sales, recipe, bakery, outlet, reserved, inTransit, planned, inProgress, waste } = product
   const item = { productId, name, mode, bakery, outlet, reserved, inTransit, planned, inProgress, waste }
-  const demand = estimateDemand(input.today, sales, input.periods, input.firstTradingDay)
+  const base = estimateDemand(input.today, sales, input.periods, input.firstTradingDay)
+  const special = input.periods.some(period => period.type === 'festival' && during(period, input.today))
+  const learning = learnForecast(base.expected, product.history ?? [], special)
+  const demand = { ...base, expected: learning.expected }
+  const { capturedAt, openingForecast } = product
   const target = scenario?.productId === item.productId ? scenario.target : demand.expected
   const finished = item.bakery + item.outlet + item.reserved + item.inTransit
   const covered = demand.soldToday + finished + item.planned + item.inProgress
@@ -13,7 +19,8 @@ function requirements(input: AdviceInputs, product: ProductInput, scenario?: Sce
   const yieldUnits = recipe?.yieldUnits
   const size = item.mode === 'batch' ? yieldUnits : 1
   const quantity = yieldUnits && size ? Math.ceil(gap / size) * size : 0
-  return { ...item, demand, target, gap, quantity, yieldUnits, recipeRevision: recipe?.revision }
+  return { ...item, demand, target, gap, quantity, yieldUnits, recipeRevision: recipe?.revision,
+    learning, festival: special, capturedAt, openingForecast }
 }
 
 type Projection = Omit<AdviceRow, 'findings'>

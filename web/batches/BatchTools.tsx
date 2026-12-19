@@ -1,3 +1,4 @@
+import type { AdviceRequest } from '../../shared/advice/prompt'
 import { useState } from 'react'
 import { AISettingsButton } from '../AISettingsButton'
 import { usePermission } from '../StaffGate'
@@ -16,8 +17,8 @@ type Props = {
 export function BatchTools({ state, enabled, settings, idle, lookup, focus, openRecipes }: Props) {
   const { data, book, ai, open, save } = state
   const produce = usePermission('production')
-  const [selection, select] = useState<{ product?: string; target?: number }>()
-  const advise = (product?: string, target?: number) => { state.reset(); select({ product, target }) }
+  const [selection, select] = useState<AdviceRequest>()
+  const advise = (request: AdviceRequest = {}) => { state.reset(); select(request) }
   if (!data || !book) return null
   return <>
     {produce && idle && !save.pending && !state.purchase.editor &&

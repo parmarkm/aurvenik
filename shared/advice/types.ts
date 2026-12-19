@@ -2,6 +2,7 @@ import type { InventoryBalance, MaterialNeed } from '../inventory'
 import type { MaterialBill } from '../materialBills'
 import type { PlanningPeriod } from '../planning/calendar'
 import type { Recipe } from '../recipes'
+import type { ForecastDay, Learning } from './learning'
 import type { Demand, SalesDay } from './demand'
 
 type Supply = {
@@ -15,7 +16,8 @@ type Supply = {
 }
 
 type Product = Supply & { productId: string; name: string; mode: 'batch' | 'made-to-order' }
-export type ProductInput = Product & { sales: SalesDay[]; recipe?: Recipe; plannedNeeds?: MaterialNeed[] }
+type Opening = { capturedAt?: string; openingForecast?: number }
+export type ProductInput = Product & Opening & { history?: ForecastDay[]; sales: SalesDay[]; recipe?: Recipe; plannedNeeds?: MaterialNeed[] }
 export type AdviceInputs = {
   today: string
   asOf: string
@@ -36,7 +38,9 @@ export type AdviceLine = MaterialNeed & {
   invoiceDate?: string
 }
 
-export type AdviceRow = Product & {
+export type AdviceRow = Product & Opening & {
+  learning?: Learning
+  festival?: boolean
   demand: Demand
   target: number
   gap: number

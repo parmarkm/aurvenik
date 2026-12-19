@@ -1,3 +1,11 @@
+# v0.1.58 · Forecast learning
+
+**19 December 2026** — Start with `pnpm dev:demo`. In **Batches → Production advice** choose **Forecast accuracy**. The [guide](../10-modules/12-batches/forecast-learning.md) covers a new counter, later comparisons and prompts. The [decision](../17-decisions/008-forecast-learning.md) explains the evidence required before changing a product estimate.
+
+**Checks** — TypeScript, Vite, 165 targeted Vitest checks and 12 Chromium checks passed, including checkout, forecast review on mobile, a model outage and recovery of the original capture after restart. Vite still reports a large bundle. The data was simulated. Accuracy with the shop’s real trading patterns remains unverified.
+
+**Next** — Run the first-capture operation while the server remains up and surface production and material checks outside Batches. Starting the server is the only automatic trigger in this version.
+
 # v0.1.57 · Production advice
 
 **19 December 2026** — Run `pnpm dev:demo`, sign in as Owner, Executive Chef or Bakery and open **Workspaces → Batches → Production advice**. Try “What should I bake today?” or the [14-croissant exercise](../10-modules/12-batches/production-advice.md). The example needs 18 in complete mixes at ₹204. Available ingredients support a draft of 12 at ₹136. A café product shows how many servings its supplies can cover.

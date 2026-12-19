@@ -9,7 +9,7 @@ import { useAdvice } from './useAdvice'
 import './advice.css'
 
 type Props = {
-  product?: string; target?: number; enabled: boolean; close: () => void; openRecipes?: () => void
+  product?: string; target?: number; history?: boolean; enabled: boolean; close: () => void; openRecipes?: () => void
   draft: (row: AdviceRow, book: AdviceBook) => void
 }
 type View = ReturnType<typeof useAdvice>
@@ -34,7 +34,7 @@ function Content({ state, props }: { state: View; props: Props }) {
   return <div className="advice-columns">
     <Products items={book.rows.map(choice)} selected={row?.productId ?? ''} choose={choose}/>
     {row ? <Decision key={JSON.stringify([row.productId, scenario?.target])}
-      book={book} row={row} scenario={scenario} enabled={props.enabled} busy={loading || !!failed}
+      book={book} row={row} scenario={scenario} history={props.history} enabled={props.enabled} busy={loading || !!failed}
       calculate={calculate} draft={() => props.draft(row, book)} openRecipes={props.openRecipes}/>
       : <p role="alert" className="workspace-error">Couldn’t match that product. Choose a product to review.</p>}
   </div>

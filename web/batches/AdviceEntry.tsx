@@ -1,4 +1,5 @@
 import { ArrowUpRight, ChartNoAxesCombined } from 'lucide-react'
+import type { AdviceRequest } from '../../shared/advice/prompt'
 import type { AdviceBook, AdviceRow } from '../../shared/advice/types'
 import { useAdvice } from './advice/useAdvice'
 import { AdviceDialog } from './advice/AdviceDialog'
@@ -8,7 +9,7 @@ import './adviceEntry.css'
 export type AdviceDraft = { productId: string; quantity: number; revision: string; scenario: AdviceBook['scenario'] }
 
 type Props = {
-  selection?: { product?: string; target?: number }
+  selection?: AdviceRequest
   open: () => void
   close: () => void
   enabled: boolean
@@ -49,6 +50,6 @@ export function AdviceEntry(props: Props) {
     }
     props.draft({ productId: product.id, quantity: row.canMake, revision: book.revision, scenario: book.scenario })
   }
-  return <AdviceDialog product={selection.product} target={selection.target} enabled={props.enabled} close={close}
+  return <AdviceDialog {...selection} enabled={props.enabled} close={close}
     openRecipes={props.openRecipes} draft={draft}/>
 }

@@ -1,4 +1,4 @@
-import { advicePrompt, mentionsAdvice } from '../../shared/advice/prompt'
+import { advicePrompt, mentionsAdvice, type AdviceRequest } from '../../shared/advice/prompt'
 import { lookupTransfer } from './lookupTransfer'
 import type { BatchPlan } from '../../shared/batches'
 import { lookupReceiving } from './lookupReceiving'
@@ -24,7 +24,7 @@ type Props = {
   data: Basis
   purchase: PurchaseState
   open?: (suggestion: Suggestion) => void
-  advice?: (product?: string, target?: number) => void
+  advice?: (selection: AdviceRequest) => void
 }
 
 function accept({ data, open }: Props, suggestion: Suggestion, warn: (message: string) => void) {
@@ -69,7 +69,7 @@ function lookupAdvice(text: string, open: Props['advice'], warn: (message: strin
   if (!request && !mentionsAdvice(text)) return false
   if (!open) warn('Only production staff can see production advice.')
   else if (!request) warn('Try “Show production advice for Butter Croissant with a sales target of 14”. Use a whole number from 0 to 9,999.')
-  else open(request.product, request.target)
+  else open(request)
   return true
 }
 

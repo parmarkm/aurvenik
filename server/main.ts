@@ -37,6 +37,7 @@ async function serve(store: Awaited<ReturnType<typeof openStore>>) {
       host,
       port: Number(process.env.PORT || (practice ? '3001' : '3000')),
     })
+    await store.captureForecast().catch(() => console.error('Forecast capture failed. Live production advice remains available.'))
     console.log(`Aurvenik demo running at ${address}`)
     await new Promise<void>(stop => {
       process.once('SIGINT', () => stop())

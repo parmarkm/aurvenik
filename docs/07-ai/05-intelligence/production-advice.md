@@ -21,6 +21,6 @@ The day is the India calendar day used for batch expiry and material planning. A
 
 ## Limits and checks
 
-The active view reads live data. It does not run an unattended service while the app is closed. Forecasts and scenario targets are not saved. Advance-order due times, oven schedules, customer occasions, marketing campaigns, document retrieval and forecast accuracy tracking need their own evidence sources and workflows. Ingredient checks use recorded availability. The chef still verifies staff, capacity, food safety and ready times.
+The active view reads live data. It does not run an unattended service while the app is closed. The [learning rule](../../17-decisions/008-forecast-learning.md) saves a daily forecast separately. Scenario targets are temporary. Advance-order due times, oven schedules, customer occasions, marketing campaigns, and document retrieval need their own evidence sources and workflows. Ingredient checks use recorded availability. The chef still verifies staff, capacity, food safety and ready times.
 
 Run `pnpm test` and `pnpm build`, then `pnpm exec playwright test tests/production-advice.spec.ts`. Check [sales, reservations and expiry](../../../server/store/advice/inputs.test.ts), [weekday and event effects](../../../shared/advice/demand.test.ts), [shared supply and prices](../../../shared/advice/forecast.test.ts), [role and stale checks](../../../server/advice.test.ts) and [model validation](../../../server/assistant/advice.test.ts).

@@ -28,6 +28,7 @@ function counterExamples(day: (offset: number) => string) {
       'Show dashboard', 'Show stock in transit', 'Show requests for bread', 'Show expiry alerts', 'Show production status',
     ],
     Production: [
+      'Show forecast accuracy for Cappuccino',
       'What should I bake today?', 'Show production advice for Butter Croissant',
       'Show production advice for Butter Croissant with a sales target of 14',
       'Show recipe for Pineapple Cake', 'Set recipe yield for Sourdough Loaf to 10 units',

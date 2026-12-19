@@ -7,6 +7,7 @@ import { readPlanningCalendar } from '../planningCalendar'
 import { readMenu } from '../products'
 import { readRecipes } from '../recipes'
 import { tradingWindow } from '../tradingDay'
+import { readHistory } from './history'
 import { readSales } from './sales'
 import { emptySupply, readSupply } from './supply'
 
@@ -26,9 +27,11 @@ export async function readAdviceInputs(tx: PgliteDatabase, now: Date): Promise<A
   const active = activeProducts(menu.products)
   const { supply, pendingNeeds } = await readSupply(tx, today, asOf)
   const { sales, firstTradingDay } = await readSales(tx, today)
+  const history = await readHistory(tx, today, sales)
   const recipes = new Map((await readRecipes(tx)).map(r => [r.productId, r]))
   const products = active.map<ProductInput>(item => ({
     ...item, ...(supply.get(item.productId) ?? emptySupply()),
+    ...history.get(item.productId),
     sales: sales.get(item.productId) ?? [], recipe: recipes.get(item.productId),
   }))
   const bills = await readMaterialBills(tx)
