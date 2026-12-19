@@ -26,6 +26,8 @@ Local [profile prompts](../shared/profilePrompt.ts) route to the same screen and
 
 [Decision 012](17-decisions/012-practice-books.md) scopes [P02](16-tasks/foundation/P02.md) to the same process, authorization and transaction boundary. Use an additive company-scoped, append-only record stream in PGlite. Each confirmed account, period, entry, reversal or lock advances a revision and retains the normalized command, operator, timestamp and result. Derive read models from a consistent snapshot. Reject stale proposals and protect retry identity across restarts. A single practice company and manual journal volume allow replay of the stream. Reassess indexing and read volume before automatic source posting. Keep sensitive financial requests local and amounts out of the general activity feed.
 
+The [Books contract](../shared/books/index.ts) and [posting rules](../shared/books/posting.ts) validate reviewed entries both in the workspace and in the [transaction](../server/store/books.ts). The [assistant](../shared/books/prompt.ts) supplies an editable date and optional debit and credit values. Only a confirmed ledger operation persists them. A missing period never falls back to the trading day. INR parsing converts decimal digits directly to safe integer paise. A total outside that range fails before posting.
+
 ## Planned financial boundaries
 
 [Decision 010](17-decisions/010-native-accounting.md) defines the business requirements. The [roadmap](15-roadmap/development.md) introduces them in small increments in the current TypeScript, React, Fastify, Drizzle and PGlite application. The following boundaries are design targets.

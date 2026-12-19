@@ -1,3 +1,4 @@
+import type { BookEntry } from '../../shared/books'
 import { BookOpenCheck, RefreshCw } from 'lucide-react'
 import { Chart } from './Chart'
 import { Entries, History } from './Entries'
@@ -14,6 +15,10 @@ function Page({ editor: e }: { editor: Editor }) {
   if (!e.books) return <p role="status">Loading books…</p>
   if (!e.books.company) return <p className="workspace-card">Record the legal company in General first.</p>
   if (isDraft(e.view)) return <Review editor={e}/>
+  return <Browse editor={e} entries={e.books.entries}/>
+}
+
+function Browse({ editor: e, entries }: { editor: Editor; entries: BookEntry[] }) {
   return <>
     <nav aria-label="Books views" className="books-tabs">
       <button aria-pressed={e.view === 'chart'} onClick={() => e.open('chart')}>Accounts</button>
@@ -23,10 +28,10 @@ function Page({ editor: e }: { editor: Editor }) {
       <button aria-label="Refresh books" onClick={() => e.reload()}><RefreshCw size={16}/></button>
     </nav>
     {e.view === 'history' ? <section className="workspace-card workspace-stack">
-      <h2>History</h2><History entries={e.books.entries}/>
+      <h2>History</h2><History entries={entries}/>
     </section> : e.view === 'entries' ? <Entries editor={e}/> :
       e.view === 'periods' ? <Periods editor={e}/> :
-      <Chart entries={e.books.entries} add={() => e.open('account')}/>}
+      <Chart entries={entries} add={() => e.open('account')}/>}
   </>
 }
 

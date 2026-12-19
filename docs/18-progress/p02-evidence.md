@@ -42,3 +42,14 @@ F02 and F07 → P02 → [ACC-003](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-003-B | [Posting rules](../../shared/books/posting.ts) and [server checks](../../server/booksOpening.test.ts) accepted a balanced split, preserved the first day and rejected late or repeated openings, unknown accounts, invalid amounts, missing information and unequal totals. The activity log omitted narration. |
 
 **2/2 passed.** 394 focused checks and nine browser cases passed. Build, lint, upgrade and separate restore passed.
+
+## v0.1.74 · Manual journals
+
+F02 and F07 → P02 → [ACC-004](../16-tasks/foundation/P02.md) · Owner · `books.journal`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-004-A | [Journal tests](../../server/booksJournal.test.ts) posted ₹125.50 and replayed the original after restart. A new approval received its own entry number. Sales and stock stayed intact. |
+| ACC-004-B | [The two workflows](../../tests/books-journal.spec.ts) showed the recorded actor and exact amount. Lost responses were recoverable. A competing change required reload. Period gaps, one-paisa differences and late openings failed. |
+
+**2/2 passed.** 402 focused checks passed. The first type check found the two posting kinds could not be narrowed to account fields. Checking for posting lines fixed it. All 24 Books checks passed again, along with 12 browser cases, build, lint, upgrade and separate restore.

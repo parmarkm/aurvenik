@@ -4,7 +4,7 @@ import { time, businessDate } from '../format'
 import type { Editor } from './useBooks'
 import { inr } from './amount'
 
-const labels = { account: 'Account added', period: 'Period opened', opening: 'Opening balances' }
+const labels = { account: 'Account added', period: 'Period opened', opening: 'Opening balances', journal: 'Journal' }
 
 function PostingDetail({ entries, posting }: { entries: BookEntry[]; posting: Posting }) {
   const chart = new Map(accounts(entries).map(a => [a.code, a.name]))
@@ -18,7 +18,7 @@ function PostingDetail({ entries, posting }: { entries: BookEntry[]; posting: Po
 }
 
 export function Summary({ change, entries }: { change: BookChange; entries: BookEntry[] }) {
-  if (change.kind === 'opening') return <PostingDetail posting={change} entries={entries}/>
+  if ('lines' in change) return <PostingDetail posting={change} entries={entries}/>
   if (change.kind === 'period') return <b>{change.start} – {change.end} · Open</b>
   return <div className="books-row">
     <span><b>{change.code}</b> · {change.name}</span><span className="books-tag">{change.category}</span>
@@ -38,11 +38,12 @@ export function History({ entries, rows = entries }: { entries: BookEntry[]; row
 
 export function Entries({ editor: e }: { editor: Editor }) {
   const entries = e.books!.entries
-  const rows = entries.filter(row => row.change.kind === 'opening')
+  const rows = entries.filter(row => row.change.kind === 'opening' || row.change.kind === 'journal')
   return <section className="workspace-card workspace-stack">
     <div className="books-row">
       <h2>Entries</h2>
-      {!rows.length && <button className="primary" onClick={() => e.open('opening')}>Opening balances</button>}
+      <button className="primary" onClick={() => e.open('journal')}>New journal</button>
+      {!rows.length && <button className="secondary" onClick={() => e.open('opening')}>Opening balances</button>}
     </div>
     {!rows.length && <p>Use the first day of your first period. Check all opening amounts together before posting.</p>}
     <History entries={entries} rows={rows}/>

@@ -1,10 +1,10 @@
 import { postingPrompt } from './postingPrompt'
 import { privatePrompt } from '../staffPrompt'
 
-export type BookIntent = { action: 'chart' | 'account' | 'period' | 'periods' | 'history' | 'opening' | 'entries'; fields?: Record<string, string> }
+export type BookIntent = { action: 'chart' | 'account' | 'period' | 'periods' | 'history' | 'opening' | 'journal' | 'entries'; fields?: Record<string, string> }
 
 export function mentionsBooks(value: string) {
-  return /\b(?:books|book entries|chart of accounts|ledger accounts?|(?:asset|liability|equity|income|expense) accounts?|accounting periods?|opening balances?|open balances|journals?|reverse entry|trial balances?)\b/i.test(value.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\s_-]+/g, ' '))
+  return /\b(?:books|book entries|chart of accounts|ledger accounts?|(?:asset|liability|equity|income|expense) accounts?|accounting periods?|opening balances?|open balances|journals?|(?:debit|credit) [a-z0-9.]+ (?:₹?\d+)|reverse entry|trial balances?)\b/i.test(value.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\s_-]+/g, ' '))
 }
 
 export function bookPrompt(value: string): BookIntent | undefined {

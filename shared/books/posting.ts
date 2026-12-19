@@ -7,7 +7,7 @@ const line = z.strictObject({
   code: codeSchema, side: z.enum(['debit', 'credit']), paise: z.int().positive('Enter a positive amount.'),
 })
 export const posting = z.strictObject({
-  kind: z.literal('opening'),
+  kind: z.enum(['opening', 'journal']),
   date: day,
   narration: z.string().trim().min(1, 'Enter a narration.').max(250)
     .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u, 'Use a single line.'),
@@ -41,9 +41,16 @@ function checkLines(entries: BookEntry[], lines: Line[]) {
 }
 
 export function checkPosting(entries: BookEntry[], change: Posting) {
+  if (change.kind === 'journal') {
+    if (!periods(entries).some(p => p.start <= change.date && change.date <= p.end)) {
+      return 'Choose a posting date in an open accounting period.'
+    }
+    return checkLines(entries, change.lines)
+  }
   const first = periods(entries)[0]
   if (!first) return 'Open an accounting period before posting.'
   if (entries.some(e => e.change.kind === 'opening')) return 'Opening balances have already been recorded.'
+  if (entries.some(e => e.change.kind === 'journal')) return 'An opening cannot be added after a journal.'
   if (first.start !== change.date) return 'Post opening balances on the first day of the first period.'
   return checkLines(entries, change.lines)
 }

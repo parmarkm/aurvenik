@@ -28,7 +28,7 @@ export function accounts(entries: BookEntry[]) {
 }
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
-  if (change.kind === 'opening') return checkPosting(entries, change)
+  if ('lines' in change) return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)
   const chart = accounts(entries)
   if (chart.some(a => a.code === change.code)) return 'This account code is already in use.'

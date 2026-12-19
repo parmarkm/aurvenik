@@ -8,6 +8,7 @@ import { promptLibrary } from '../promptExamples'
 import { staffRoles } from '../staff'
 
 const examples = [
+  ['Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50', 'books.journal', 'review'],
   ['Show book entries', 'books.entries', 'read'],
   ['Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000', 'books.opening', 'review'],
   ['Show books history', 'books.history', 'read'],
@@ -44,7 +45,8 @@ test('a Books prompt never leaves the application or invokes another workspace p
       expect(checkRoute(path, text, 'admin')).toEqual({ invalid: true })
     }
   }
-  for (const text of ['Add expense account 4500', 'Delete ledger account 1100', 'Show chart of accounts and save']) {
+  for (const text of ['Post a journal and confirm', 'Debit 5000 125 credit 1100 125',
+    'Add expense account 4500', 'Delete ledger account 1100', 'Show chart of accounts and save']) {
     expect(localOnly(text)).toBe(true)
     expect(checkRoute('', text, 'admin')).toEqual({ invalid: true })
     await expect(askAssistant(text, read, config)).rejects.toMatchObject({ statusCode: 422 })

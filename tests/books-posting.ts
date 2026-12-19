@@ -45,3 +45,17 @@ export async function fillLine(page: Page, number: number, code: string, side: '
   await bookField(page, 'Side ' + number).selectOption(side)
   await bookField(page, 'Amount ' + number).fill(amount)
 }
+
+export const journal: BookChange = {
+  kind: 'journal', date: '2026-04-06', narration: 'Packaging purchase',
+  lines: [
+    { code: '5000', side: 'debit', paise: 12550 },
+    { code: '1100', side: 'credit', paise: 12550 },
+  ],
+}
+
+export async function seedJournal(store: Store) {
+  const company = await seedOpening(store)
+  await seedChange(store, journal)
+  return company
+}

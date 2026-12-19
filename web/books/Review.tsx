@@ -23,9 +23,11 @@ export function Review({ editor: e }: { editor: Editor }) {
     if (e.status === 'editing' && !e.review) submitDraft(e)
   }}>
     <h2>{e.review ? 'Review ' + e.view : 'New ' + e.view}</h2>
+    {e.view === 'journal' && !e.books!.entries.some(row => ['journal', 'opening'].includes(row.change.kind)) &&
+      <p className="workspace-error">Posting this first journal starts the books from zero. Enter opening balances first if needed.</p>}
     {e.view === 'opening' && <p>Opening balances post once, on the first day of the first accounting period.</p>}
     {e.review ? <Summary change={e.review.change} entries={e.books!.entries}/> :
-      e.view === 'opening' ? <PostingFields editor={e}/> :
+      e.view === 'opening' || e.view === 'journal' ? <PostingFields editor={e}/> :
       e.view === 'period' ? <PeriodFields editor={e}/> : <AccountFields editor={e}/>}
     {e.message && <p role="alert" className="workspace-error">{e.message}</p>}
     {e.status === 'uncertain' && <p role="alert" className="workspace-error">Save unconfirmed. Retry the original approval.</p>}
@@ -34,7 +36,7 @@ export function Review({ editor: e }: { editor: Editor }) {
 }
 
 function submitDraft(e: Editor) {
-  if (e.view !== 'opening') return e.preview({ kind: e.view, ...e.fields })
+  if (e.view !== 'opening' && e.view !== 'journal') return e.preview({ kind: e.view, ...e.fields })
   const draft = postingDraft(e)
   if (draft.lines.some(l => !l.paise)) return e.report('Use positive rupee amounts with at most two decimal places.')
   e.preview(draft)

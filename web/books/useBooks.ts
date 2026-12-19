@@ -65,11 +65,11 @@ function useApprovalState() {
 export type View = BookIntent['action']
 
 export function isDraft(view: View) {
-  return view === 'account' || view === 'period' || view === 'opening'
+  return view === 'account' || view === 'period' || view === 'opening' || view === 'journal'
 }
 
 export function home(view: View): View {
-  if (view === 'opening') return 'entries'
+  if (view === 'opening' || view === 'journal') return 'entries'
   return view === 'period' ? 'periods' : 'chart'
 }
 
@@ -91,10 +91,7 @@ export function useBooks(guards: Guards) {
   useEffect(() => {
     if (data.books?.company && isDraft(view)) guards.mark(true)
   }, [view, data.books])
-  usePromptRoute({ task: 'books', submit: text => {
-    const intent = bookPrompt(text)
-    if (intent) open(intent.action, intent.fields)
-  } })
+  useBookRequest(data, open)
   const preview = (change: unknown) => previewInput(data.books, change, approval)
   return { ...data, ...approval, open, view, fields, edit, preview }
 }
@@ -110,4 +107,14 @@ function previewInput(books: Books | undefined, change: unknown, approval: Retur
   if (issue) return approval.report(issue)
   approval.report('')
   approval.approve(input.data)
+}
+
+function useBookRequest(data: ReturnType<typeof useData>, open: Editor['open']) {
+  usePromptRoute({ task: 'books', submit: text => {
+    const intent = bookPrompt(text)
+    if (intent) {
+      open(intent.action, intent.fields)
+      if (data.books) data.reload()
+    }
+  } })
 }
