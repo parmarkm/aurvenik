@@ -12,6 +12,13 @@ const show = 'Show company profile'
 test.each([
   [show, 'profile.show.details', 'read'],
   [edit, 'profile.details', 'review'],
+  ['Show all company registrations', 'profile.show.licences', 'read'],
+  ['Show company licences', 'profile.show.licences', 'read'],
+  ['Add licence', 'profile.licences', 'review'],
+  ['Add FSSAI licence', 'profile.licences', 'review'],
+  ['Which GSTIN applies to the bakery?', 'profile.show.licences', 'read'],
+  ['Which licences are expiring in the next 60 days?', 'profile.show.licences', 'read'],
+  ['Identify missing statutory information in our company profile', 'profile.show.licences', 'read'],
   ['Add director Asha Rao', 'profile.directors', 'review'],
   ['Show directors', 'profile.show.directors', 'read'],
   ['Edit director', 'profile.show.directors', 'read'],

@@ -13,7 +13,7 @@ function Control({ field, edit }: { field: Field; edit: Editor }) {
   const caption = field.group ? label.slice(label.indexOf(' ') + 1) : label
   return <label>{caption[0].toUpperCase() + caption.slice(1)}{field.required && ' *'}
     {options ? <select {...props}>
-      <option value="">Choose…</option>
+      <option value="">{key === 'siteId' ? 'Company-wide' : 'Choose…'}</option>
       {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
     </select> : <input type={type ?? 'text'} {...props}/>}
   </label>
@@ -59,9 +59,10 @@ function Actions({ edit }: { edit: Editor }) {
   </footer>
 }
 
-export function ProfileEditor(props: EditProps) {
+export function ProfileEditor(props: EditProps & { fields?: Field[] }) {
   const edit = useReview(props)
-  const { title, fields, hint } = sections[props.intent.section]
+  const { title, fields: standard, hint } = sections[props.intent.section]
+  const fields = props.fields ?? standard
   return <>
     <div className="settings-body">
       <h3>{title}</h3>

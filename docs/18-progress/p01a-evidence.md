@@ -42,3 +42,14 @@ A03 → P01-A → [PRO-003](../16-tasks/foundation/P01-A.md) · Owner · `profil
 | PRO-003-B | [Browser trial](../../tests/profile-directors.spec.ts) used [the register](../../web/settings/profile/Directors.tsx) to end one term. Both methods showed only the current signer. All directors retained the former term and leading-zero DIN. |
 
 **2/2 passed.** 154 focused checks and 6 Chromium cases passed. Build, lint, upgrade and separate restore passed.
+
+## v0.1.68 · Statutory review
+
+A04 → P01-A → [PRO-004](../16-tasks/foundation/P01-A.md) · Owner · `profile.licences`
+
+| Acceptance | Practice evidence |
+| --- | --- |
+| PRO-004-A | [Profile GST entry and lookup](../../tests/profile-licences.spec.ts) reused the [General registration editor](../../web/settings/company/Registrations.tsx). The bakery query selected BAK. The consolidated view showed both sites. [Server checks](../../server/profileLicences.test.ts) rejected unknown sites, duplicates and reversed dates. |
+| PRO-004-B | [Date and site checks](../../shared/profileLicences.test.ts) covered ambiguity, missing periods, expired, undated, today, day 60 and day 61. The [licence list](../../web/settings/profile/Licences.tsx) showed the same upcoming FSSAI renewal by prompt and button and flagged missing CIN. |
+
+**2/2 passed.** 194 focused checks and 10 Chromium cases passed. Build, lint, upgrade and separate restore passed. A second two-case Chromium run included direct entry in the profile and proved General then showed one saved period with no duplicate profile record.

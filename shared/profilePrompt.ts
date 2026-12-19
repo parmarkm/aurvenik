@@ -1,11 +1,14 @@
 import type { ProfileSection } from './profile'
+import { licencePrompt } from './profile/licencePrompt'
 import { privatePrompt } from './staffPrompt'
 
 export type ProfileIntent = {
   section: ProfileSection
   action: 'show' | 'edit'
   values?: Record<string, string>
-  filter?: 'signatories'
+  filter?: 'signatories' | 'gst' | 'expiry' | 'gaps'
+  site?: string
+  days?: number
   recordId?: string
 }
 
@@ -14,7 +17,7 @@ export function mentionsProfile(text: string) {
   const request = text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[_\s-]+/g, ' ')
   const compact = request.replace(/[\s\p{P}]+/gu, '')
   return /\b(?:cin|pan|tan|din|upi|ifsc|otp|epfo|esic|udyam|msme|fssai|gstn)(?:\b|(?=\d))/i.test(request)
-    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
+    || /\b(?:profile|directors?|signator(?:y|ies)|bank(?:ing)?|account number|registrations?|licen[cs]es?|incorporation|certificates?|statutory|registered office|corporate|correspondence|signature|seal|whatsapp|mobile|e ?mail)\b/i.test(request)
     || /[a-z]{5}\d{4}[a-z]|[a-z]{4}\d{5}[a-z]|[a-z]{4}0[a-z\d]{6}|[ul]\d{5}[a-z]{2}\d{4}[a-z]{3}\d{6}|\d{7}/i.test(compact)
     || /\S+@\S+/.test(request)
 }
@@ -87,7 +90,7 @@ export function profilePrompt(text: string): ProfileIntent | undefined {
   if (text.length > 500 || /[\r\n;]/u.test(text)) return
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
   if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
-  return details(request) ?? contacts(request) ?? directors(request)
+  return details(request) ?? contacts(request) ?? directors(request) ?? licencePrompt(request)
 }
 
 export function profileOperation(text: string) {

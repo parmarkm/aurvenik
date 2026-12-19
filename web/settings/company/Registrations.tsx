@@ -10,16 +10,17 @@ import { RegistrationFields } from './RegistrationFields'
 const blank: RegistrationDraft = { code: '', status: '', gstin: '', from: '', through: '' }
 type Data = ReturnType<typeof useRegistrations>
 type Props = { sites: Site[]; proposal?: CompanyRequest }
-const calendar = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', dateStyle: 'short' })
+const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function History({ sites, rows }: { sites: Site[]; rows: Registration[] }) {
+export function History({ sites, rows }: { sites: Site[]; rows: Registration[] }) {
   const [day, choose] = useState(() => calendar.format(new Date()))
   return <>
     <label>Status on<input type="date" value={day} onChange={e => choose(e.target.value)}/></label>
     {sites.map(site => {
-      const status = registrationOn(rows, site.id, day)?.status
+      const current = registrationOn(rows, site.id, day)
+      const status = current?.status
       return <div key={site.id}>
-        <strong>{site.code} · {status === 'registered' ? 'Registered' : status === 'unregistered' ? 'Unregistered' : 'Unknown'}</strong>
+        <strong>{site.code} · {status === 'registered' ? 'Registered' : status === 'unregistered' ? 'Unregistered' : 'Unknown'}{current?.gstin && ' · ' + current.gstin}</strong>
         {rows.filter(row => row.siteId === site.id).map(row =>
           <p key={row.id}>{row.from} – {row.through} · {row.gstin || 'Unregistered'} · {row.actor}</p>)}
       </div>
@@ -38,7 +39,7 @@ function RegistrationReview({ data }: { data: Data }) {
   </div>
 }
 
-function RegistrationEditor({ sites, data }: { sites: Site[]; data: Data }) {
+export function RegistrationEditor({ sites, data }: { sites: Site[]; data: Data }) {
   const { draft, change, review, status, input, error, locked } = data
   if (!draft) return <button className="secondary" onClick={() => change(blank)}>
     <Plus size={16}/>Add registration

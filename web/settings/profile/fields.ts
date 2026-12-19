@@ -1,3 +1,4 @@
+import { licences } from './Licences'
 import { directors } from './Directors'
 import { contacts } from './contactFields'
 import type { ProfileSection } from '../../../shared/profile'
@@ -30,6 +31,10 @@ const details: Field[] = [
 export const sections: Record<ProfileSection, { title: string; fields: Field[]; add?: string; hint?: string }> = {
   details: { title: 'Company information', fields: details },
   contacts: { title: 'Addresses and contacts', fields: contacts },
+  licences: {
+    title: 'Tax and licences', add: 'Add licence', fields: licences,
+    hint: 'Leave the site blank for company-wide records. Enter a validity date for expiry reminders.',
+  },
   directors: {
     title: 'Directors and signatories', fields: directors, add: 'Add director',
     hint: 'DIN and appointment date identify this term. Signing stops on the resignation date. Linking staff grants no access.',

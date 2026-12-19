@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.67 · PRO-003 · Directors and signatories. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.68 · PRO-004 · Statutory review. Run `pnpm dev:demo`. [Profile guide](../10-modules/01-master-data/profile.md) · [Practice evidence](p01a-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P01-A · PRO-004](../16-tasks/foundation/P01-A.md) is active. Continue with statutory review in v0.1.68.
+**Next development task** — [P01-A · PRO-005](../16-tasks/foundation/P01-A.md) is active. Continue with bank accounts in v0.1.69.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.68 · Statutory review
+
+**19 December 2026** — PRO-004 passed both practice criteria. Check P01 GST records, missing details, site licences and expiry reminders. See [release checks](p01a-evidence.md).
 
 # v0.1.67 · Directors and signatories
 

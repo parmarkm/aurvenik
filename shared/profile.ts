@@ -1,10 +1,11 @@
 import { z } from 'zod'
 import type { Company } from './company'
+import { licences } from './profile/licences'
 import { contacts } from './profile/contacts'
 import { directors } from './profile/directors'
 import { details } from './profile/details'
 
-const sections = { details, contacts, directors }
+const sections = { details, contacts, directors, licences }
 
 export function singleRecord(section: ProfileSection) {
   return section === 'details' || section === 'contacts'

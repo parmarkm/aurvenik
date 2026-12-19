@@ -2,8 +2,9 @@ import { isDeepStrictEqual } from 'node:util'
 import { desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { profileInputSchema, type ProfileInput, type ProfileRecord, type ProfileSnapshot } from '../../shared/profile'
+import { profileInputSchema, singleRecord, type ProfileInput, type ProfileRecord, type ProfileSnapshot } from '../../shared/profile'
 import type { Directory } from '../../shared/directory'
+import { checkLicence } from './profileLicences'
 import { checkDirector } from './profileDirectors'
 import { write } from './activity/context'
 import { CompanyError, readCompany } from './company'
@@ -54,7 +55,7 @@ async function checkProfile(tx: Reader, input: ProfileInput, external?: Director
   if (state.company?.id !== input.companyId || input.revision !== state.revision) {
     throw new CompanyError('Reopen the current company profile and review your change again.', 409)
   }
-  if (input.section === 'details' || input.section === 'contacts') {
+  if (singleRecord(input.section)) {
     if (input.recordId !== input.companyId) throw new CompanyError('Check the company record.', 400)
     return
   }
@@ -63,6 +64,7 @@ async function checkProfile(tx: Reader, input: ProfileInput, external?: Director
       (input.recordId !== input.id && !records.some(row => row.recordId === input.recordId))) {
     throw new CompanyError('Check the selected profile record.', 400)
   }
+  if (input.section === 'licences') await checkLicence(tx, records, input)
   if (input.section === 'directors') await checkDirector(tx, records, input, external)
 }
 
