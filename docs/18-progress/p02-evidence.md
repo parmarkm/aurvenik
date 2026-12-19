@@ -31,3 +31,14 @@ F02 and F07 → P02 → [ACC-002](../16-tasks/foundation/P02.md) · Owner · `bo
 | ACC-002-B | [Both screen paths](../../tests/books-periods.spec.ts) exercised cancellation, correction, retry, history and unchanged close and profile settings. One April period survived a lost reply. |
 
 **2/2 passed.** 387 focused checks and seven browser cases passed. Type checking exposed an account test assuming all entries have codes. The corrected assertion passed both account tests and lint. Build, lint, upgrade and separate restore passed.
+
+## v0.1.73 · Opening balances
+
+F02 and F07 → P02 → [ACC-003](../16-tasks/foundation/P02.md) · Owner · `books.opening`
+
+| Acceptance | Practice result |
+| --- | --- |
+| ACC-003-A | [The form](../../web/books/PostingFields.tsx) and [browser tests](../../tests/books-opening.spec.ts) posted ₹1,000 Bank against Capital from keyboard and prompt. The prompt trial recovered a lost response. Reload retained entry 5 and the operator. |
+| ACC-003-B | [Posting rules](../../shared/books/posting.ts) and [server checks](../../server/booksOpening.test.ts) accepted a balanced split, preserved the first day and rejected late or repeated openings, unknown accounts, invalid amounts, missing information and unequal totals. The activity log omitted narration. |
+
+**2/2 passed.** 394 focused checks and nine browser cases passed. Build, lint, upgrade and separate restore passed.

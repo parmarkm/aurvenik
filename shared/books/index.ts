@@ -1,9 +1,10 @@
+import { checkPosting, codeSchema, posting } from './posting'
 import { period, checkPeriod } from './periods'
 import { z } from 'zod'
 import type { Company } from '../company'
 
 export const categories = ['asset', 'liability', 'equity', 'income', 'expense'] as const
-export const codeSchema = z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9.-]{0,19}$/, 'Use a short account code.')
+export { codeSchema } from './posting'
 export const labelSchema = z.string().trim().min(1, 'Enter a name.').max(100)
   .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u, 'Use a single line.').transform(s => s.replace(/ +/g, ' '))
 
@@ -13,7 +14,7 @@ const account = z.strictObject({
 
 export const bookInputSchema = z.strictObject({
   id: z.uuid(), companyId: z.uuid(), revision: z.int32().nonnegative(),
-  change: z.discriminatedUnion('kind', [account, period]),
+  change: z.discriminatedUnion('kind', [account, period, posting]),
 })
 
 export type BookInput = z.infer<typeof bookInputSchema>
@@ -27,6 +28,7 @@ export function accounts(entries: BookEntry[]) {
 }
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
+  if (change.kind === 'opening') return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)
   const chart = accounts(entries)
   if (chart.some(a => a.code === change.code)) return 'This account code is already in use.'

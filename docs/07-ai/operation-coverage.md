@@ -95,11 +95,13 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Settings → Company profile → Tax and licences | Which licences are expiring in the next 60 days? | Review validity dates before arranging renewals. |
 | Settings → Company profile → Tax and licences | Identify missing statutory information in our company profile | Confirm legal applicability manually. |
 | Settings → Company profile → Documents | Extract the company details from this incorporation certificate | Choose a local file, check extracted details and explicitly confirm any change. |
+| Books → Entries | Show book entries | Review dated postings and their confirmed lines. |
 | Books → History | Show books history | Read the company record, actor and time. |
 | Books → Accounts | Show chart of accounts | Read the chart without creating accounts. |
 | Books → Periods | Show accounting periods | Inspect explicit posting intervals. |
 | Books → Chart of accounts | Add asset account 1100 Bank | Review the code, name and class. Confirm. Repeat with “Add equity account 3000 Capital”. |
 | Books → Accounting periods | Open accounting period from 2026-04-01 to 2026-04-30 | Review both dates, confirm and inspect the open period. Add May separately. |
+| Books → Opening balances | Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000 | Review the two accounts and ₹1,000 on each side. Add a narration. Confirm the opening once. |
 | Settings → General → Record mapping | Preview existing record mapping | Owner only. Inspect proposed matches and unresolved records. No migration is performed. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |

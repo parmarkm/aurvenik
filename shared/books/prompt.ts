@@ -1,9 +1,10 @@
+import { postingPrompt } from './postingPrompt'
 import { privatePrompt } from '../staffPrompt'
 
-export type BookIntent = { action: 'chart' | 'account' | 'period' | 'periods' | 'history'; fields?: Record<string, string> }
+export type BookIntent = { action: 'chart' | 'account' | 'period' | 'periods' | 'history' | 'opening' | 'entries'; fields?: Record<string, string> }
 
 export function mentionsBooks(value: string) {
-  return /\b(?:books|chart of accounts|ledger accounts?|(?:asset|liability|equity|income|expense) accounts?|accounting periods?|opening balances?|open balances|journals?|reverse entry|trial balances?)\b/i.test(value.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\s_-]+/g, ' '))
+  return /\b(?:books|book entries|chart of accounts|ledger accounts?|(?:asset|liability|equity|income|expense) accounts?|accounting periods?|opening balances?|open balances|journals?|reverse entry|trial balances?)\b/i.test(value.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\s_-]+/g, ' '))
 }
 
 export function bookPrompt(value: string): BookIntent | undefined {
@@ -15,6 +16,9 @@ export function bookPrompt(value: string): BookIntent | undefined {
   }
   if (/^(?:show|open|view) (?:the )?books history$/i.test(text)) return { action: 'history' }
   if (/^(?:show|list|view) (?:the )?accounting periods$/i.test(text)) return { action: 'periods' }
+  if (/^(?:show|list|view) (?:the )?book entries$/i.test(text)) return { action: 'entries' }
+  const posting = postingPrompt(text)
+  if (posting) return posting
   const period = /^(?:add|open|create) (?:an )?accounting period(?: from (\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d))?$/i.exec(text)
   if (period) return { action: 'period', fields: { start: period[1] ?? '', end: period[2] ?? '' } }
   if (/^(?:add|create) (?:a )?ledger account$/i.test(text)) return { action: 'account' }

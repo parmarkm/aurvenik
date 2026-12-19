@@ -1,27 +1,8 @@
-import type { BookChange, BookEntry } from '../../shared/books'
-import { businessDate, time } from '../format'
+import { Summary } from './Entries'
+import { PostingFields, postingDraft } from './PostingFields'
 import { AccountFields } from './Chart'
 import { PeriodFields } from './Periods'
 import { home, type Editor } from './useBooks'
-
-function Summary({ change }: { change: BookChange }) {
-  if (change.kind === 'period') return <b>{change.start} – {change.end} · Open</b>
-  return <div className="books-row">
-    <span><b>{change.code}</b> · {change.name}</span><span className="books-tag">{change.category}</span>
-  </div>
-}
-
-export function History({ entries }: { entries: BookEntry[] }) {
-  return <section className="workspace-card workspace-stack">
-    <h2>History</h2>
-    {!entries.length && <p>No entries yet.</p>}
-    {entries.slice().reverse().map(row => <article key={row.id} className="books-event">
-      <h3>#{row.revision} · {row.change.kind === 'period' ? 'Period opened' : 'Account added'}</h3>
-      <p>{row.actor} · {businessDate(row.at)} · {time(row.at)} IST</p>
-      <Summary change={row.change}/>
-    </article>)}
-  </section>
-}
 
 function Actions({ editor: e }: { editor: Editor }) {
   const locked = e.status === 'saving' || e.status === 'uncertain'
@@ -39,13 +20,22 @@ function Actions({ editor: e }: { editor: Editor }) {
 export function Review({ editor: e }: { editor: Editor }) {
   return <form className="workspace-card workspace-stack" onSubmit={event => {
     event.preventDefault()
-    if (e.status === 'editing' && !e.review) e.preview({ kind: e.view, ...e.fields })
+    if (e.status === 'editing' && !e.review) submitDraft(e)
   }}>
     <h2>{e.review ? 'Review ' + e.view : 'New ' + e.view}</h2>
-    {e.review ? <Summary change={e.review.change}/> :
+    {e.view === 'opening' && <p>Opening balances post once, on the first day of the first accounting period.</p>}
+    {e.review ? <Summary change={e.review.change} entries={e.books!.entries}/> :
+      e.view === 'opening' ? <PostingFields editor={e}/> :
       e.view === 'period' ? <PeriodFields editor={e}/> : <AccountFields editor={e}/>}
     {e.message && <p role="alert" className="workspace-error">{e.message}</p>}
     {e.status === 'uncertain' && <p role="alert" className="workspace-error">Save unconfirmed. Retry the original approval.</p>}
     <Actions editor={e}/>
   </form>
+}
+
+function submitDraft(e: Editor) {
+  if (e.view !== 'opening') return e.preview({ kind: e.view, ...e.fields })
+  const draft = postingDraft(e)
+  if (draft.lines.some(l => !l.paise)) return e.report('Use positive rupee amounts with at most two decimal places.')
+  e.preview(draft)
 }

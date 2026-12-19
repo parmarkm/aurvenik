@@ -20,3 +20,12 @@
   .books-tabs button { font-size: 14px; padding: 8px 10px; }
   .books-actions button { flex: auto; }
 }
+
+.book-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(104px, 1fr) minmax(108px, 1fr); gap: 12px; }
+.book-totals { background: var(--paper); border-radius: 10px; font-size: 15px; padding: 14px; }
+.books-event ul { margin-top: 10px; }
+@media (max-width: 620px) {
+  .book-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .book-line > :first-child { grid-column: 1 / -1; }
+  .book-line .workspace-control { padding-inline: 7px; }
+}

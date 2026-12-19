@@ -1,12 +1,16 @@
 # Development handoff · 19 December 2026
 
-**Last runnable release** — v0.1.72 · ACC-002 · Accounting periods. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.73 · ACC-003 · Opening balances. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P02 · ACC-003](../16-tasks/foundation/P02.md) is active. Continue with opening balances in v0.1.73.
+**Next development task** — [P02 · ACC-004](../16-tasks/foundation/P02.md) is active. Continue with manual journals in v0.1.74.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Company setup has no live tax or accounting effect.
+
+# v0.1.73 · Opening balances
+
+**19 December 2026** — ACC-003 passed both [practice checks](p02-evidence.md). Review the two accounts and ₹1,000 on each side. Add a narration. Confirm the opening once.
 
 # v0.1.72 · Accounting periods
 

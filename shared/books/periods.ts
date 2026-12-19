@@ -12,6 +12,9 @@ export function periods(entries: BookEntry[]) {
 
 export function checkPeriod(entries: BookEntry[], value: Period) {
   if (value.start > value.end) return 'End date must be on or after the start date.'
+  if (entries.some(e => e.change.kind === 'opening' && value.start < e.change.date)) {
+    return 'Periods cannot start before the recorded opening balances.'
+  }
   const overlap = periods(entries).find(p => value.start <= p.end && p.start <= value.end)
   if (overlap) return 'Dates overlap the period ' + overlap.start + ' – ' + overlap.end + '.'
 }
