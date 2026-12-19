@@ -1,6 +1,13 @@
 # Aurvenik development plan
 
-**Product vision · First iteration** — [v0.1 counter sale](10-modules/18-pos/v0.1-counter-sale.md). The [working agreement](00-index/working-agreement.md) defines demonstration checks and rollout criteria.
+**Start with [current status](18-progress/current-status.md).** It identifies the runnable version, the one next task and open field checks. The [working agreement](00-index/working-agreement.md) governs development and rollout.
+
+| To answer | Use |
+| --- | --- |
+| What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
+| Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
+| What depends on what? | [Phases P01–P14 and the first five tasks](15-roadmap/development.md) |
+| How do we implement one change and prove it? | [Architecture](TECHNOLOGY-ARCHITECTURE.md), [coding rules](../AGENTS.md) and [release checklist](13-testing/release-checklist.md) |
 
 Aurvenik will run one food business with two or three people. A cashier should be able to correct an order during a rush, a baker should be able to label a batch, and the owner should be able to reconcile sales. All three should see the same records over the local network.
 
@@ -17,9 +24,13 @@ See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md
 
 ## Build sequence
 
-Begin with the counter sale and sales lookup in the [working agreement](00-index/working-agreement.md). Research and test subsequent workflows as they enter development. Add features one at a time to the running application. Use each demonstration to prioritize the next improvement.
+Keep the [original checkout](10-modules/18-pos/v0.1-counter-sale.md) running throughout. POS remains the primary workspace for counter staff. Place administrative work under the existing workspaces and settings. Reuse the shared design on desktop and mobile.
+
+Extend the running application in the [roadmap order](15-roadmap/development.md). The company and site records establish whose books are being kept. Balanced books, dated tax rules and staff permissions then support purchasing, billing, payments and payroll. Reconciled transactions and production costs support financial analysis.
 
 ## Recipe task breakdown
+
+This is a worked example of task size. Use the [current handoff](18-progress/current-status.md) to choose work.
 
 > Change the egg in the pineapple cake recipe from 250 g to 300 g.
 
@@ -40,8 +51,6 @@ Test the assembled workflow through the manual editor and the LAN assistant on i
 
 The later examples exercise different risks. “Today's sales by product” tests the definition of a business day and the handling of refunds. “Prepare ten bread packets” tests the boundary between planning production, recording completion and printing labels.
 
-## Decisions still open
+## Decisions and field checks
 
-Use three concurrent people as the working ceiling. Confirm how staff share devices, the trading-day cutoff and sales definitions during the shift walkthrough. Select the local model and hardware drivers after testing the available machines and peripherals.
-
-See [technology and integration decisions](TECHNOLOGY-ARCHITECTURE.md) and [the coding rules and task template](../AGENTS.md).
+Preserve [three active accounts including the Owner](00-index/staff-accounts.md), [configurable trading cutoffs](17-decisions/004-trading-cutoffs.md) and the [configured API default model](07-ai/02-providers/api-configuration.md). Test actual devices, LAN performance and shift recovery before rollout. The [accounting decision](17-decisions/010-native-accounting.md) lists the facts needed before real financial use.

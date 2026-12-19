@@ -2,6 +2,12 @@
 
 Use the [working agreement](docs/00-index/working-agreement.md) for documentation, development and rollout. See the [product plan](docs/PLAN.md) for scope and examples. Each coding task should be understandable from its brief, the relevant interfaces and its tests, even in a fresh AI session.
 
+## Start and finish against the same brief
+
+1. Read [current status](docs/18-progress/current-status.md) first. Follow its active task to the [roadmap](docs/15-roadmap/development.md), owner decisions, workflow, acceptance IDs and [architecture](docs/TECHNOLOGY-ARCHITECTURE.md). Historical “next” entries and worked examples do not authorize new scope.
+2. Compare the brief with the running implementation and tests. If the user changes scope, update the affected decisions, dependencies and acceptance examples before changing behaviour. Record discrepancies and resolve the affected requirement explicitly. Keep the original evidence.
+3. Apply the [release checklist](docs/13-testing/release-checklist.md). Trace every acceptance ID to its implementation and observed result. Update documents, tests and the handoff with each version. Leave blocked or unverified work visible. A documentation-only change follows the documentation review in that checklist and preserves the app version.
+
 ## One behavior per task
 
 - State the observable outcome in one sentence. Identify the owning feature, inputs, outputs, allowed edits and exclusions. If two outcomes can ship independently, split them.
@@ -32,7 +38,7 @@ When the workspace is set up, use ESLint to warn above 25 lines per function or 
 
 ## Task brief
 
-Use the following fields for a task that can be handed to another session. See the [worked example](docs/tasks/REC-001.md).
+Use the following fields for a task that can be handed to another session. See the [company task](docs/16-tasks/foundation/ORG-001.md) and the [recipe example](docs/tasks/REC-001.md).
 
 | Field | Include |
 | --- | --- |

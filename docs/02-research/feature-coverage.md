@@ -4,6 +4,7 @@
 
 | Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
 | --- | --- | --- | --- |
+| Distinguish the operating company from receipt branding | [Nu’Ark requirement F01](../17-decisions/010-native-accounting.md) from the owner. Vendor comparison pending. | P01 | [ORG-001](../16-tasks/foundation/ORG-001.md) is planned. Compare saved company, prior receipt and next sale after a restart. |
 | Start a counter order | [Restaurant guide][restaurant] documents direct orders without tables. | Core | [Counter test][checkout] adds items immediately. Table assignment can come later. |
 | Correct quantities and take payment | [Selling guide][selling] documents editing a quantity and validating payment. | Core | In the [order comparison][draft], switch between prompt and touch to correct ₹300 to ₹180. Only the cashier confirms cash. The [retry test][checkout] checks one sale after a lost response. |
 | Manage a menu | [POS configuration][menu] documents product availability and category assignment. | Next | Create a bakery item, change its price, then hide it. Check the next order uses the new price and the original receipt keeps its old price. |

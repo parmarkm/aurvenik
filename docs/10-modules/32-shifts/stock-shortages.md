@@ -1,6 +1,8 @@
 # CLOSE-002 · Keep missing stock off sale
 
-**Outcome in v0.1.42** — When a submitted count is short, the missing quantity at that location stays unavailable until an owner or Executive Chef using an admin account records a decision.
+**Outcome in v0.1.42** — When a submitted count is short, the missing quantity at that location stays unavailable until an admin records a decision.
+
+**Access in v0.1.59** — Only the Owner role can confirm a shortage decision. The Executive Chef can review waste. The [agreed shortage permission](../../00-index/nuark-operational-decisions.md) remains open in [P04](../../15-roadmap/development.md).
 
 ## Try the same batch with two accounts
 

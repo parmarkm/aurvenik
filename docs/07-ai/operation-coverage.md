@@ -2,6 +2,8 @@
 
 **Outcome** — A staff member can use **Ask AI → Browse prompts by workspace** to prepare an operation available to their role. Selecting a sample only fills the request. Edit the sample to identify a real record, then ask. A review can be corrected or cancelled. The owning screen remains available during an outage.
 
+The [company identity workflow](../10-modules/01-master-data/company.md) and [roadmap prompts](../15-roadmap/development.md) are planned acceptance examples. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
+
 ## What to try
 
 The examples below assume AI is enabled. The new shortcuts use local phrase matching. Exact dates, quantities, names and record numbers come from the operator. A supported read can open a screen or filter an existing list. For other wording the existing classifier and model-backed proposals cover orders, saved orders, sales, menu edits, recipe changes, batch planning and branding. Recognition depends on the configured API and model. No prompt runs SQL.

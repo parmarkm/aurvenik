@@ -1,14 +1,16 @@
 # How we document, build and roll out Aurvenik
 
-**Version 1.1 · Screen and AI workflows · 13 December 2026**
+**Version 1.2 · Evidence for each change · 19 December 2026**
 
-**One working application, one visible improvement at a time.** Start with a counter sale shared by restaurants, bakeries and cafés. Keep that sale working as we add features for up to three users. The owner can try each version and decide what matters next.
+**One working application, one visible improvement at a time.** Keep the original restaurant, bakery and café counter sale working as we add features for up to three active accounts. The owner can try each version and decide what matters next.
 
-The owner asked for the [brief and runnable v0.1 checkout](../10-modules/18-pos/v0.1-counter-sale.md). Going live is a separate decision.
+The [original v0.1 checkout](../10-modules/18-pos/v0.1-counter-sale.md) remains a regression check. Going live is a separate decision.
 
 ## 1. Write only what the next change needs
 
-Start with three short references. Reuse the [product plan](../PLAN.md) for the **product vision**, confirm the [architecture baseline](../TECHNOLOGY-ARCHITECTURE.md), and write the **v0.1 brief** with the demonstration, expected results and exclusions. Start building as soon as those checks are clear.
+Start with [current status](../18-progress/current-status.md) and follow the single active brief. Confirm the [plan](../PLAN.md), [roadmap dependencies](../15-roadmap/development.md) and [architecture](../TECHNOLOGY-ARCHITECTURE.md). Distinguish owner decisions, proposed controls, working behaviour and verified results. Only current status selects the next development task.
+
+Apply the [release checklist](../13-testing/release-checklist.md) from planning through handoff. Every acceptance ID needs evidence. If actual behaviour differs, record the conflict, resolve the relevant rule and update the brief before changing scope. Preserve the original decision and link its replacement. Keep missing evidence visible across sessions.
 
 | When | What to maintain | Where it belongs under `docs/` |
 | --- | --- | --- |

@@ -3,6 +3,8 @@
 Recorded 13 December 2026 from the completed operations questionnaire and subsequent discussion. This document records the operating rules for product design. Proposed behavior and open questions are marked below.
 See the [questionnaire and follow-up record](nuark-questionnaire.md) for the original questions, answers and where to resume.
 
+The [company and accounting decision](../17-decisions/010-native-accounting.md) extends these requirements for Nu’Ark’s private limited company, taxation, staff costs and finance. Use the [implementation review](../18-progress/v0.1.59-baseline.md) to distinguish delivered features from agreed outcomes.
+
 ## Business context
 
 - Bakery production happens in the basement. The café and sales outlet are on the ground floor. Staff work staggered shifts.
@@ -30,6 +32,8 @@ Individual-unit or bulk tracking applies to the bakery-to-outlet transfer. On re
 If two batches of ten each send eight each, the cashier can see both complete batch records. The outlet starts with eight available per batch and the bakery has two remaining per batch.
 
 Use separate accounts and permissions for the Chef, Cashier and Executive Chef or Owner. Chef permissions cover production and dispatch. Cashier permissions cover receipt, replenishment requests, sales and closing counts. Executive Chef or Owner permissions cover approvals already defined for waste, discrepancies and refunds. Give helpers their own accounts with the dispatch or receipt permissions they need. Keep second sign-off configurable.
+
+**Open permissions gap at v0.1.59.** The Executive Chef can review waste. The [shortage decision](../10-modules/32-shifts/stock-shortages.md) currently requires the Owner. Preserve the intended authority above and address it explicitly in [P04](../15-roadmap/development.md). Test scoped access without sharing an Owner login or granting unrelated privileges. Advance refunds remain planned.
 
 ## Live MIS, forecasting and AI
 

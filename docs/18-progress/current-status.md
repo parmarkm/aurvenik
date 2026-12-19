@@ -1,3 +1,15 @@
+# Development handoff · 19 December 2026
+
+**Last runnable release** — [v0.1.59 at 8247347](https://github.com/parmarkm/aurvenik/commit/824734762a709faab76f4d58ef0662096d9ceb47). Run `pnpm dev:demo` with practice data. The [baseline review](v0.1.59-baseline.md) distinguishes implemented behaviour, missing features and field checks. Earlier “next” notes below are historical.
+
+**Next development task** — [ORG-001 · Record the first legal company](../16-tasks/foundation/ORG-001.md), candidate v0.1.60. Planned only. **0 of 7 acceptance examples verified.** Start with the [company demonstration](../10-modules/01-master-data/company.md) on a copy. Leave POS, branding and tax behaviour intact. No other task is active.
+
+**Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). For future changes update this handoff with the evidence, blockers and one next action. Preserve the [working agreement](../00-index/working-agreement.md).
+
+**Open in parallel** — Verify the shop LAN model, hardware, multi-user workflow, recovery and forecast quality on real shifts. Track the Executive Chef shortage permission in P04 and cash-only close in P09. Existing practice records remain separate from live books.
+
+**Documentation review** — Compared the v0.1.59 source, tests and release notes with the operations record. No change to application code, data or version. The planning checks covered 19 Markdown changes, all 665 local links across 76 Markdown files including 24 heading anchors, seven requirements, 14 ordered phases, five initial tasks and seven ORG-001 acceptance IDs. The staged whitespace check passed. Historical test counts below are from the release. No app tests or legal review were performed for this plan.
+
 # v0.1.59 · Background intelligence
 
 **19 December 2026** — Run `pnpm dev:demo` for practice or `pnpm dev` for the regular counter. **Workspaces → Dashboard → Background intelligence** is available to Owner, Executive Chef and Bakery. Ask “Show shift priorities” or follow the [operator guide](../10-modules/12-batches/background-intelligence.md).

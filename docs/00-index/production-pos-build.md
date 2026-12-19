@@ -15,7 +15,7 @@ The server owns stock and reservations. Each business action validates and saves
 
 Record product, batch, quantity, origin, destination, event time and operation ID for each movement. Keep the operational history available to live reporting and future forecasting. Track required dispatch and outlet acceptance separately. Support individual or bulk tracking during transfer. At POS, use the shared batch barcode, reserve one unit per scan, and persist the actual batch picked. Show outlet and bakery availability separately and support replenishment requests.
 
-## Current practice build through v0.1.50
+## Practice build through v0.1.50
 
 The [operational foundation trial](../18-progress/operational-foundation.md) combines role-based production, actual expiry and labels, partial deliveries, cart recovery, one sale, approved waste and a signed close. The [admin history](../10-modules/33-reports/activity-log.md) follows the batch from plan to close. Individual pieces are tracked only during delivery. Counter staff sell from the received batch by name or code.
 
@@ -89,7 +89,7 @@ The expected counts include reserved, expired and pending-waste stock still on h
 
 In v0.1.41 [late sales](../10-modules/32-shifts/late-sales.md) require a fresh count and second sign-off. The previous counts and signatures stay available for review. Use **Refresh** or “Recount night close” on the selected trading day.
 
-In v0.1.42 [stock shortages](../10-modules/32-shifts/stock-shortages.md) reduce availability at the affected location when the count is submitted. The first cart retains priority for the units still present. The owner or Executive Chef reviews missing quantities under **Night close** and records a reason for any recovery or confirmed loss. Each confirmed loss lowers the next expected count. Waste retains its own evidence and approval.
+In v0.1.42 [stock shortages](../10-modules/32-shifts/stock-shortages.md) reduce availability at the affected location when the count is submitted. The first cart retains priority for the units still present. The Owner reviews missing quantities under **Night close** and records a reason for any recovery or confirmed loss. The [agreed Executive Chef authority](nuark-operational-decisions.md) is still pending in v0.1.59. Each confirmed loss lowers the next expected count. Waste retains its own evidence and approval.
 
 ### Production readiness
 

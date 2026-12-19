@@ -2,6 +2,8 @@
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
+[Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
+
 ## Run locally
 
 Use Node.js 24 and pnpm 11.25.0. From the repository root, install once and start the counter.

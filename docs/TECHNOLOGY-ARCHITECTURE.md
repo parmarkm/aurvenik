@@ -14,6 +14,17 @@ A [local background check](17-decisions/009-background-intelligence.md) runs in 
 
 The remaining architecture describes the target system. Test simultaneous terminals, database recovery and physical devices before rollout.
 
+## Planned financial boundaries
+
+[Decision 010](17-decisions/010-native-accounting.md) defines the business requirements. The [roadmap](15-roadmap/development.md) introduces them in small increments in the current TypeScript, React, Fastify, Drizzle and PGlite application. The following boundaries are design targets.
+
+- Company master data owns identity, sites and registration history. Staff owns role and site access. The server resolves the permitted context for every read and write, including prompts, reports and exports. Historical documents retain their issued details.
+- Tax rules own dated classification and component calculations. Purchasing and billing supply facts and retain the reviewed calculation with the source lines. Use integer paise, precise quantity and rate arithmetic and an explicit rounding policy. Preserve transaction time, trading day, statutory document date and ledger period separately.
+- Inventory owns physical movements. Accounting owns journals, periods and balances. A workflow calls each module through its public interface. For an event requiring financial posting, commit the authorized source change, associated movements, balanced journal, audit, retry result and any queued delivery together. Uniqueness includes the source event and posting purpose. A correction links to the original entry. Rebuilding a report cannot post anything.
+- Keep provider calls outside the database transaction. Authenticate incoming events, deduplicate by provider and event, correlate to the original operation and verify amount, currency and status. Reconcile uncertain outcomes before another collection. Printing and external delivery retry independently.
+- Reports and background analysis use permission-scoped reads of committed records. Show freshness and the link to source data. A model may explain a calculation or prepare a proposal. Only reviewed rules and authorized operations can determine tax, post entries, run payroll or release funds.
+- Introduce storage changes additively. Rehearse a preview, backup, upgrade, comparison and recovery on a copy. Flag unmapped records. Never infer tax or opening entries from old demo data.
+
 ## How a request travels
 
 ```text

@@ -78,3 +78,7 @@ The answers to this round are recorded below.
 The follow-up confirmed separate Chef, Cashier and Executive Chef or Owner accounts and permissions. Cashiers can see bakery quantities and request replenishment.
 
 See the [practice shift](nuark-practice-shift.md) for dependencies and expected results.
+
+## Later business direction · 19 December 2026
+
+Nu’Ark runs within a private limited company. The owner wants café and bakery accounting inside Aurvenik, including item-level supplier tax, retail and wholesale sales, same-state and interstate activity, staff cost and financial intelligence. Registration arrangements may change. Preserve the original questionnaire answers above as history. [Decision 010](../17-decisions/010-native-accounting.md) records this follow-up and the business facts still to collect. Resume development from [current status](../18-progress/current-status.md).
