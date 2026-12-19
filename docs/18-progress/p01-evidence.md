@@ -60,3 +60,24 @@ Each version below uses isolated practice data. Run `pnpm dev:demo` with Node 24
 | ORG-004-D | Duplicate and conflicting submissions, dropped response, restart and one audit per interval passed. Operational stock and receipt values were unchanged. |
 
 **Result.** 4/4 practice criteria passed. `pnpm exec vitest run` passed 330 focused tests. The final shared rules also passed 69 server and access tests. An initial Chromium run overlapped a rebuild and one page returned 404. With a stable build, `pnpm exec playwright test` passed all 17 company, settings-prompt and checkout checks. Build, lint, upgrade and restore passed with the existing bundle and 17 length warnings. No official GST verification was performed.
+
+## v0.1.64 · ORG-005 · Record mapping
+
+**F01, F03 → P01 → [ORG-005](../16-tasks/foundation/ORG-005.md)**. The [Owner preview](../../web/settings/company/MappingCard.tsx) and [local prompt](../../shared/mappingPrompt.ts) use `company.previewMapping`. The [server](../../server/store/mapping.ts) reads a consistent snapshot for each request.
+
+| Acceptance | Observed practice result |
+| --- | --- |
+| ORG-005-A | [Keyboard and prompt](../../tests/company-mapping.spec.ts) returned the same result at 320 and 1280 pixels. [The three-source check](../../server/mapping.test.ts) matched a ₹120 sale to CAF and 10 actual units from a plan of 14 to BAK. A ₹210 gross supplier bill stayed unresolved with two possible sites. |
+| ORG-005-B | [Mapping tests](../../shared/mapping.test.ts) and API tests covered empty history, unknown dates or registrations, a missing brand, multiple eligible sites and complete totals across two pages. Anonymous and Barista requests were denied. |
+| ORG-005-C | Two reads and a restart preserved sales, bills, site data, registrations, stock and activity. The read-only transaction wrote no assignments or document numbers. |
+| ORG-005-D | A second sale and retry increased the report once. Refresh showed ₹240 across two ₹120 receipts. [The complete setup](../../tests/company-phase.spec.ts) preserved the sale made before setup. |
+
+**Result.** 4/4 practice criteria passed. `pnpm exec vitest run` passed 364 focused tests in 18 files. `pnpm exec playwright test` passed all 48 selected Chromium tests, including the five-step Owner walkthrough, counter restart, receipt printing, material bills and the practice day. `pnpm build` passed with a bundle size warning. `pnpm lint` had 17 length warnings and zero errors.
+
+## P01 exit demonstration
+
+**23 of 23 acceptance criteria verified in practice.** Repeat the upgrade rehearsal above with v0.1.64 and inspect the preview before setup. Both the ₹180 receipt and the completed batch were unresolved. Follow the [Owner guide](../10-modules/01-master-data/company.md) with a fictional company and brand, sites BAK and CAF, and one sample Maharashtra GSTIN covering the record date at both sites. The receipt became a candidate for CAF and the 12 produced units for BAK. The counter still showed 10 available loaves. Produced and available quantities serve different purposes.
+
+Repeat all six approved requests with their original IDs and inspect the preview after restart. Neither replay nor preview added activity. The original records, pending cart and staff remained unchanged. A separate sale with retry brought the total to ₹360. On a separate copy the prior build recovered the original ₹180 sale and 10 available loaves. The backup held no supplier bills. The separate ORG-005-A test used a ₹200 bill plus ₹10 recorded tax and left the receiving site for human review.
+
+The preview proposes matches only. A real migration, correction of confirmed identity or site records, GST verification, accounting entries and shop-scale performance checks remain outside this practice release.

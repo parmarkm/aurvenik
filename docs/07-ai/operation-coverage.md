@@ -83,6 +83,7 @@ The examples below assume AI is enabled. The new shortcuts use local phrase matc
 | Settings → General → Trading brand | Link the current trading brand to my company | Owner reviews both names. Ask “Show which company runs this café” to reopen. |
 | Settings → General → Operating sites | Add site BAK at Basement in Maharashtra for bakery production | Owner reviews the exact site and activities. One confirmation adds one site. |
 | Settings → General → Registrations | Record site BAK as unregistered from 2026-04-01 through 2027-03-31 | Owner reviews site and dates. A registered site also needs its GSTIN. |
+| Settings → General → Record mapping | Preview existing record mapping | Owner only. Inspect proposed matches and unresolved records. No migration is performed. |
 | Settings → General | Set default order type to Takeaway | Check the draft and save |
 | Settings → Receipt | Set receipt footer to Thank you | Check the text and save |
 | Settings → Branding | Upload secondary logo | Choose the file locally, inspect the preview and save |

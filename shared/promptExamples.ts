@@ -17,6 +17,7 @@ const management = {
     'Add site CAF at Ground floor in Maharashtra for café service and retail',
     'Record site BAK as unregistered from 2026-04-01 through 2027-03-31',
     'Record site BAK as registered with GSTIN 27ABCDE1234F1Z5 from 2026-04-01 through 2027-03-31',
+    'Preview existing record mapping', 'Show existing record mapping',
     'Open AI settings', 'Set business name to Nu’Ark', 'Set business address to 3 Main Road',
     'Set default order type to Takeaway', 'Set receipt footer to Thank you', 'Hide contact details on receipts',
     'Preview A4 invoice', 'Upload secondary logo', 'Remove primary logo',

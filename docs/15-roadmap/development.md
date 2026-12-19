@@ -16,7 +16,7 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 | [ORG-004](../16-tasks/foundation/ORG-004.md) | Associate a reviewed registration status with a site for a dated interval. | Multiple sites may share one GSTIN. Conflicting intervals stop for review. An unknown status cannot mean exempt. |
 | [ORG-005](../16-tasks/foundation/ORG-005.md) | Preview how existing records would map to company, site and registration. | List unmapped records, counts and control totals. A second preview leaves the records untouched. Any actual migration needs its own brief and recovery test. |
 
-After ORG-005, demonstrate one company, one brand, two operating areas and the reviewed registration mapping on sample data. Carry the verified identity into P02. The first accounting exercise is one balanced opening entry on a practice ledger after defining its accounts and open period.
+**P01 verified in practice · v0.1.60–v0.1.64.** The [Owner walkthrough](../10-modules/01-master-data/company.md) and [23 acceptance results](../18-progress/p01-evidence.md) cover one fictional legal company, one brand, two sites and the dated registration preview. Carry the company identifier into P02. The first accounting exercise is one balanced opening entry on a practice ledger after defining its accounts and open period.
 
 ## Phase dependencies and exit demonstrations
 

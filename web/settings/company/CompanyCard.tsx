@@ -79,11 +79,21 @@ function saveLabel(status: string, reviewing: boolean) {
 
 type PanelProps = { proposal?: CompanyRequest; receiptName: string; dirty: boolean }
 
-export function CompanyCard(props: PanelProps) {
-  const state = useCompany()
+function useCompanyFocus(props: PanelProps, state: ReturnType<typeof useCompany>) {
   const ref = useRef<HTMLElement>(null)
   const { record: company, status } = state
-  useEffect(() => { if (props.proposal) ref.current?.scrollIntoView({ block: 'nearest' }) }, [props.proposal, status])
+  useEffect(() => {
+    if (props.proposal?.create || (props.proposal && !props.proposal.mapping && !company)) {
+      ref.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [props.proposal, company, status])
+  return ref
+}
+
+export function CompanyCard(props: PanelProps) {
+  const state = useCompany()
+  const ref = useCompanyFocus(props, state)
+  const { record: company, status } = state
   return <><section ref={ref} className="settings-card company" aria-label="Legal company">
     <header>
       <Building2 size={22} aria-hidden/>

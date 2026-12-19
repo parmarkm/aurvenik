@@ -1,0 +1,12 @@
+.mapping-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 12px; }
+.mapping-control { padding: 14px; border-radius: 12px; background: var(--paper); font-variant-numeric: tabular-nums; }
+.mapping-control strong { display: block; font-size: 21px; margin-top: 8px; }
+.mapping-control dl { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px;
+  display: grid; grid-template-columns: minmax(85px, 1fr) minmax(64px, auto); font-size: 13px; gap: 6px; }
+.mapping-control dd { text-align: right; font-weight: 650; }
+.mapping-records li { padding-block: 12px; border-top: 1px solid var(--line); }
+.mapping-line, .mapping-nav { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.mapping-line span { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mapping-records .needs-review { color: var(--warning-ink); }
+.mapping-records .candidate { color: var(--green); }
+.mapping-nav { align-items: center; }

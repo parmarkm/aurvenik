@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MappingCard } from './company/MappingCard'
 import { CompanyCard } from './company/CompanyCard'
 import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
@@ -71,6 +72,15 @@ function SettingsForm({section, prefs, preview}: Editor) {
   </form>
 }
 
+function SettingsSections({ section, select }: Pick<Props, 'section' | 'select'>) {
+  return <div className="settings-list" role="group" aria-label="Settings sections">
+    {sections.map(([key, Icon, name]) =>
+      <button key={key} aria-pressed={section === key} onClick={() => select(key)}>
+        <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
+      </button>)}
+  </div>
+}
+
 function SettingsEditor({section, prefs, select}: Props) {
   const preview = useBrandReview()
   const [proposal, propose] = useState<CompanyRequest>()
@@ -81,16 +91,13 @@ function SettingsEditor({section, prefs, select}: Props) {
         <SettingsRequest section={section} prefs={prefs} preview={preview} propose={propose}/>
       </header>
       <div className="settings-layout">
-        <div className="settings-list" role="group" aria-label="Settings sections">
-          {sections.map(([key, Icon, name]) =>
-            <button key={key} aria-pressed={section === key} onClick={() => select(key)}>
-              <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
-            </button>)}
-        </div>
+        <SettingsSections section={section} select={select}/>
         <div className="settings-stack">
           <SettingsForm section={section} prefs={prefs} preview={preview}/>
-          {section === 'general' && prefs.load === 'ready' &&
-            <CompanyCard proposal={proposal} dirty={prefs.dirty || prefs.busy} receiptName={prefs.current.general.businessName}/>}
+          {section === 'general' && prefs.load === 'ready' && <>
+            <CompanyCard proposal={proposal} dirty={prefs.dirty || prefs.busy} receiptName={prefs.current.general.businessName}/>
+            <MappingCard proposal={proposal}/>
+          </>}
         </div>
       </div>
     </div>

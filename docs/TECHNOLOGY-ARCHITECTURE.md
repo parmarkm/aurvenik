@@ -12,6 +12,8 @@ For a [made-to-order sale](10-modules/08-inventory/materials-workspace.md), chec
 
 A [local background check](17-decisions/009-background-intelligence.md) runs in this same process, with one transaction for daily [forecast evidence](17-decisions/008-forecast-learning.md) and the latest report. It uses the production and inventory calculations without going through a model. The authenticated Dashboard and its prompt read the same report.
 
+[Company setup](10-modules/01-master-data/company.md) runs inside the same application. The server restricts company operations to the Owner. Local prompts open the same reviews as manual entry. Each confirmed write records the operator and result in one transaction and checks the operator and original input on retry. The saved trading profile stays separate from legal identity. The [historical preview](../server/store/mapping.ts) reads a fresh, read-only repeatable-read snapshot per request, reconciles the full source totals and returns up to 20 rows. It never assigns historical records, calculates tax or posts entries.
+
 The remaining architecture describes the target system. Test simultaneous terminals, database recovery and physical devices before rollout.
 
 ## Planned financial boundaries

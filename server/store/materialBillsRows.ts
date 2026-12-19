@@ -22,3 +22,12 @@ export async function readMaterialBills(tx: Pick<PgliteDatabase, 'select'>): Pro
     .orderBy(desc(sql`${bills.bill}->>'receivedAt'`), desc(bills.id))
   return rows.map(row => row.bill)
 }
+
+export function readMaterialBillTotals(db: Pick<PgliteDatabase, 'select'>) {
+  return db.select({
+    supplier: sql<string>`${bills.bill}->>'supplier'`,
+    invoiceNumber: sql<string>`${bills.bill}->>'invoiceNumber'`,
+    invoiceDate: sql<string>`${bills.bill}->>'invoiceDate'`,
+    total: sql`${bills.bill}->>'total'`.mapWith(Number),
+  }).from(bills).orderBy(desc(sql`${bills.bill}->>'invoiceDate'`), desc(bills.id))
+}

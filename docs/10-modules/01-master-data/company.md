@@ -20,7 +20,7 @@ Start with a practice Owner, an existing Nu’Ark trading name and one saved cas
 
 Both paths use the `company.create` operation and the same Owner permission. A failed save shows how to retry safely. A second, different proposal cannot replace an existing company. Reopen the saved record after a conflict. Preserve the working cart and existing account setup. Use the shared settings layout and keep POS the default workspace.
 
-[ORG-001](../../16-tasks/foundation/ORG-001.md) owns the contract, failures, evidence and stopping point. Brand links, operating sites, registration mapping and any correction to a confirmed legal identity need subsequent tasks. This module does not establish a tax position.
+[ORG-001](../../16-tasks/foundation/ORG-001.md) owns the contract, failures, evidence and stopping point. The following sections cover the brand, sites, registration periods and historical preview. Correcting a confirmed identity requires a separate reviewed task. This module does not establish a tax position.
 
 ## ORG-002 · Trading brand in v0.1.61
 
@@ -32,7 +32,7 @@ Ask “Show which company runs this café” to see the company and brand again.
 
 ## ORG-003 · Operating sites in v0.1.62
 
-After linking the brand, choose **Add site**. Enter a short unique code (2–12 letters, digits or hyphens), the location, state or union territory and one or more activities. Review and confirm. Repeat once per operating area. Two areas may share one address. This list identifies operating sites for review. It does not change the movement of goods.
+After linking the brand, choose **Add site**. Enter a short unique code (2–12 letters, digits or hyphens), the location, state or union territory and one or more activities. Review and confirm. Repeat once per operating area. Two areas may share one address. Confirmed sites are read-only in this release. This list identifies operating sites for review. It does not change the movement of goods.
 
 Try “Add site BAK at Basement in Maharashtra for bakery production” and “Add site CAF at Ground floor in Maharashtra for café service and retail”. These are examples only. Select the real state when configuring a business. An ambiguous activity or incomplete location needs manual input.
 
@@ -42,6 +42,22 @@ Try “Add site BAK at Basement in Maharashtra for bakery production” and “A
 
 After adding sites, choose **Add registration**. Select a site, choose Registered or Unregistered, supply the GSTIN when registered and enter the inclusive dates covered by the review. Check against your records before confirmation. The dates define the period you reviewed. They do not set an expiry date on a government registration. You can add the next period starting the following day. Overlapping records are rejected. Confirmed periods cannot be edited in this release.
 
-Use **Status on** to compare operating sites on a date. Without coverage, status is Unknown. Two sites can share a GSTIN within its state or union territory. Format and state checks run locally. This does not establish eligibility, verify an identifier with the GST portal, calculate GST or authorize claims.
+For a practice run, try “Record site CAF as unregistered from 2026-01-01 through 2026-12-31”. Use **Status on** to compare operating sites on a date. Without coverage, status is Unknown. Two sites can share a GSTIN within its state or union territory. Format and state checks run locally. This does not establish eligibility, verify an identifier with the GST portal, calculate GST or authorize claims.
 
 [Task and checks](../../16-tasks/foundation/ORG-004.md) · [Results](../../18-progress/p01-evidence.md)
+
+## ORG-005 · Record mapping in v0.1.64
+
+As Owner go to **Settings → General → Record mapping → Preview mapping**. The prompt “Preview existing record mapping” opens the same read-only result. The report covers stored paid sales, supplier material bills and completed bakery output. It excludes unpaid carts, unbilled receipts, incomplete production and purchased resale lots. No record is reassigned and no opening balance is created.
+
+| Source | Date and amount | Site used for a candidate |
+| --- | --- | --- |
+| Receipt | Payment’s India calendar date and full paid amount | Exactly one site offering café service or retail |
+| Supplier bill | Invoice date and total including recorded tax | The sole site when only one exists. Multiple sites require evidence of receipt. |
+| Completed batch | Actual production date and units produced | Exactly one site with bakery production |
+
+A candidate needs the legal company, linked trading brand, a unique matching site and reviewed status on the record date. The current activities are a proposal for older history. They cannot prove historical ownership. Unresolved rows identify the missing information. Totals cover all rows, including those on other pages. Each page request takes a fresh snapshot. Choose **Refresh mapping** after a change or a new sale.
+
+This practice preview reads the full source history for totals and sends up to 20 detail rows per page. Measure response time with shop-scale data before live use. A real migration requires its own reviewed task.
+
+[Task and checks](../../16-tasks/foundation/ORG-005.md) · [Results](../../18-progress/p01-evidence.md)

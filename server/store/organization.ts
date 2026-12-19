@@ -1,4 +1,5 @@
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
+import { mappingStore } from './mapping'
 import { companyStore, createCompany } from './company'
 import { createBrands, tradingBrandStore } from './tradingBrand'
 import { createRegistrations, registrationStore } from './registrations'
@@ -17,5 +18,6 @@ export function organizationStore(db: PgliteDatabase, clock: () => Date) {
     ...tradingBrandStore(db, clock),
     ...siteStore(db, clock),
     ...registrationStore(db, clock),
+    ...mappingStore(db),
   }
 }

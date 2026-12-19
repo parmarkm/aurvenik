@@ -1,3 +1,5 @@
+import { z } from 'zod'
+import { CompanyError } from './store/company'
 import type { FastifyInstance } from 'fastify'
 import type { CompanyInput } from '../shared/company'
 import { staffActor } from './staff'
@@ -6,7 +8,16 @@ import type { RegistrationInput } from '../shared/registration'
 import type { SiteInput } from '../shared/site'
 import type { organizationStore } from './store/organization'
 
+const mappingQuery = z.strictObject({
+  page: z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().positive()).optional(),
+})
+
 export function registerCompany(app: FastifyInstance, company: ReturnType<typeof organizationStore>) {
+  app.get('/api/company/mapping', async request => {
+    const input = mappingQuery.safeParse(request.query)
+    if (!input.success) throw new CompanyError('Choose a valid preview page.', 400)
+    return company.previewMapping(input.data.page)
+  })
   app.get('/api/company/registrations', async () => company.registrations())
   app.put<{ Body: RegistrationInput }>('/api/company/registrations', async request =>
     company.recordRegistration(request.body, staffActor(request)))

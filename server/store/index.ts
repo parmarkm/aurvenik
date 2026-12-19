@@ -27,7 +27,7 @@ import { createMaterials, materialsStore } from './materials'
 import { createHash } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { desc, eq, sql } from 'drizzle-orm'
-import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
+import { createSales, sales, type Receipt } from './saleRows'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine, SalesSummary } from '../../shared/contracts'
@@ -49,26 +49,6 @@ import { createMenu, menuStore, readMenu } from './products'
 import { createSettings, readSettings, settingsStore } from './settings'
 
 type Clock = () => Date
-type Receipt = Omit<Sale, 'number' | 'operationId'>
-
-const sales = pgTable('counter_sales', {
-  number: serial('number').primaryKey(),
-  operationId: text('operation_id').notNull().unique(),
-  fingerprint: text('fingerprint').notNull(),
-  businessDay: date('business_day').notNull(),
-  receipt: jsonb('receipt').$type<Receipt>().notNull(),
-})
-
-const createSales = sql`
-  CREATE TABLE IF NOT EXISTS counter_sales (
-    number serial PRIMARY KEY,
-    operation_id text NOT NULL UNIQUE,
-    fingerprint text NOT NULL,
-    business_day date NOT NULL,
-    receipt jsonb NOT NULL
-  )
-`
-
 const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
 function fingerprint({ service, items, claimId, cartCommand }: Checkout): string {
