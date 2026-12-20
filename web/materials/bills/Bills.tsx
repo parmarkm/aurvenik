@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useDuty } from '../../StaffGate'
 import { Plus, ReceiptText, ScanLine } from 'lucide-react'
 import type { ProcurementRecord } from '../../../shared/procurement'
 import type { InventoryView } from '../../../shared/inventory'
@@ -29,11 +30,11 @@ function recovery(bills: MaterialBill[]) {
   if (bill) return { bill, action: pending.action }
 }
 
-function initialDialog({ target, bills }: Props): Dialog | undefined {
-  if (pendingPurchaseBill()) return 'new'
+function initialDialog({ target, bills }: Props, canReceive: boolean): Dialog | undefined {
+  if (canReceive && pendingPurchaseBill()) return 'new'
   const resume = recovery(bills)
   if (resume) return resume
-  if (target?.action === 'new') return 'new'
+  if (target?.action === 'new') return canReceive ? 'new' : undefined
   const bill = selectBill(bills, target)
   if (!bill) return
   const action = target?.action
@@ -42,15 +43,16 @@ function initialDialog({ target, bills }: Props): Dialog | undefined {
 
 function Header({ bills, target, open, scan }: Pick<Props, 'bills' | 'target' | 'scan'> & { open: (dialog: Dialog) => void }) {
   const resume = recovery(bills)
+  const canReceive = useDuty('materialReceipt')
   return <>
     <header className="bill-flex">
       <h2>Purchase bills</h2>
-      <div className="material-tools">
+      {canReceive && <div className="material-tools">
         <button className="secondary" onClick={scan}><ScanLine size={17}/>Read invoice</button>
         <button className="primary" onClick={() => open('new')}>
           {pendingPurchaseBill() ? <><ReceiptText size={18}/>Review pending bill</> : <><Plus size={18}/>New purchase bill</>}
         </button>
-      </div>
+      </div>}
     </header>
     {pendingSettlement() && <div className="workspace-error bill-flex" role="alert">
       {resume ? <><span>Save unconfirmed · {resume.bill.invoiceNumber}</span>
@@ -65,7 +67,8 @@ function Header({ bills, target, open, scan }: Pick<Props, 'bills' | 'target' | 
 export function Bills(props: Props) {
   const { items, bills, settlements, view, target, saved } = props
   const accounts = useMemo(() => accountsFor(bills, settlements), [bills, settlements])
-  const [dialog, open] = useState(() => initialDialog(props))
+  const canReceive = useDuty('materialReceipt')
+  const [dialog, open] = useState(() => initialDialog(props, canReceive))
   const [entry, prefill] = useState(target?.action === 'new' ? target : undefined)
   const close = () => { prefill(undefined); open(undefined) }
   const bill = dialog && dialog !== 'new' ? dialog.bill : undefined
@@ -74,7 +77,7 @@ export function Bills(props: Props) {
   return <section className="bill-panel workspace-stack" aria-label="Purchase bills">
     <Header scan={props.scan} bills={bills} target={target} open={open}/>
     <BillRegister accounts={accounts} show={bill => open({ bill })} target={target}/>
-    {dialog === 'new' && <ReceiveBill context={{ records: props.records, bills }} items={items} saved={bill => { prefill(undefined); open({ bill }); saved(bill) }}
+    {canReceive && dialog === 'new' && <ReceiveBill context={{ records: props.records, bills }} items={items} saved={bill => { prefill(undefined); open({ bill }); saved(bill) }}
       target={entry} close={close}/>}
     {dialog && dialog !== 'new' && account && <BillAccountDialog account={account} view={view}
       order={order && { number: order.number, open: () => props.showOrder(order.operationId) }}

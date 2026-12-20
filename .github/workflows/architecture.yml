@@ -35,4 +35,5 @@ jobs:
           tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
           tests/books-switch.spec.ts tests/business-assistance.spec.ts
           tests/prompt-library.spec.ts tests/browse-prompts.spec.ts
+          tests/employees.spec.ts tests/employee-shortage.spec.ts
           tests/tax-rules.spec.ts tests/tax-documents.spec.ts tests/tax-context.spec.ts

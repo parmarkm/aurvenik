@@ -53,8 +53,20 @@ const counter: Page[] = [...common, 'Point of sale', 'Sales', 'Night close']
 const all: Page[] = [...production, ...counter.slice(2), 'Staff', 'Activity log', 'Menu items', 'ai', 'general', 'branding', 'receipt']
 
 test.each<[StaffRole | undefined, Page[]]>([
-  [undefined, []], ['admin', all], ['executive-chef', production], ['chef', production],
+  [undefined, []], ['admin', all], ['executive-chef', [...production, 'Night close']], ['chef', production],
   ['cashier', counter], ['cafe', counter], ['receiving-helper', common], ['dispatch-helper', common],
 ])('shows only authorized workspaces for %s', (role, expected) => {
   expect(all.filter(page => staffPage(role, page))).toEqual(expected)
+})
+
+test('EMP-006 role eligibility alone never opens the shortage workspace for a signed-in Executive Chef', () => {
+  const user = { username: 'alex', role: 'executive-chef' as const }
+  const session = { user, required: true }
+  expect(staffPage(user.role, 'Night close', session)).toBe(false)
+  const scope = { blocked: false, materialReceipt: false, productReceipt: false, dispatch: false }
+  const restricted = { ...session, scope: { ...scope, review: [] } }
+  expect(staffPage(user.role, 'Night close', restricted)).toBe(false)
+  expect(staffPage(user.role, 'Night close', { ...session, scope: { ...scope, review: ['bakery'] } })).toBe(true)
+  expect(staffPage(user.role, 'Sales', session)).toBe(false)
+  expect(staffPage('admin', 'Night close', { required: true })).toBe(true)
 })

@@ -4,7 +4,7 @@ import { parsePurchaseDocument, type DocumentDraft, type DocumentKind } from '..
 import type { MaterialItem } from '../../../shared/materialCatalog'
 import { Modal } from '../../Modal'
 import { money } from '../../format'
-import { usePermission } from '../../StaffGate'
+import { useDuty, usePermission } from '../../StaffGate'
 import { materialQuantity } from '../stockAction'
 import { useReader } from './useReader'
 import './reader.css'
@@ -73,6 +73,7 @@ function Source({ reader }: { reader: ReturnType<typeof useReader> }) {
 
 export function ReadPurchase({ initial, items, close, continueWith }: Props) {
   const manager = usePermission('reviewStock')
+  const canReceive = useDuty('materialReceipt')
   const [kind, choose] = useState(initial)
   const reader = useReader()
   const draft = useMemo(() => parsePurchaseDocument(reader.text, kind, items), [reader.text, kind, items])
@@ -81,7 +82,7 @@ export function ReadPurchase({ initial, items, close, continueWith }: Props) {
       <label className="workspace-label">Document type
         <select className="workspace-control" value={kind} onChange={event => choose(event.target.value as DocumentKind)}>
           {Object.entries(labels).map(([key, label]) =>
-            (key !== 'order' || manager) && <option key={key} value={key}>{label}</option>)}
+            (key !== 'order' || manager) && (key !== 'invoice' || canReceive) && <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
       <Source reader={reader}/>

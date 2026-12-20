@@ -1,6 +1,7 @@
 import { CloseEntry, SubmittedClose } from './CloseEntry'
 import { EarlierSubmissions, RecountNotice } from './CloseRecords'
-import { useStaff } from '../StaffGate'
+import { usePermission, useStaff } from '../StaffGate'
+import { ShortageWorkspace } from './ShortageWorkspace'
 import { ShortagePanel } from './ShortagePanel'
 import { ClosePrompt } from './ClosePrompt'
 import { CloseSettings } from './CloseSettings'
@@ -22,7 +23,7 @@ function PeriodControls({ query, period, reload, day, setDay, history, busy }: C
   </fieldset>
 }
 
-export function NightClose() {
+function CounterClose() {
   const view = useCloseView()
   const admin = useStaff().user?.role === 'admin'
   const { query, data, error, prefs } = view
@@ -40,4 +41,16 @@ export function NightClose() {
       : data && <CloseEntry key={data.preview.version} {...view} data={data}/>}
     {data && <EarlierSubmissions data={data}/>}
   </div></main>
+}
+
+// Never load cash, close history or signer controls in a stock-only session.
+export function NightClose() {
+  const { scope } = useStaff()
+  const counter = usePermission('counter')
+  const reviewer = usePermission('reviewStock')
+  if (counter) return <CounterClose/>
+  if (reviewer && scope && !scope.blocked && scope.review.length) {
+    return <ShortageWorkspace key={scope.review.join(',')} locations={scope.review}/>
+  }
+  return <main className="workspace-page"><p role="alert">This account cannot review stock shortages.</p></main>
 }

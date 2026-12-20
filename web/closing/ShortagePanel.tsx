@@ -1,58 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import type { ClosingRequest } from '../../shared/closingPrompt'
 import type { ShortageReport } from '../../shared/shortages'
 import { businessDate, time } from '../format'
 import { ShortageReview, type ReviewControls } from './ShortageReview'
-import { useShortageFeed } from './useShortageFeed'
+import { useReview, type Choice, type Props } from './useShortageReview'
+export type { ShortageRequest } from './useShortageReview'
 import './shortages.css'
-
-type Choice = Extract<ClosingRequest, { action: 'shortage' }>
-export type ShortageRequest = Choice | { action: 'shortages' }
-type Props = ReviewControls & { revision: number; reports: ShortageReport[]; admin: boolean; request?: ShortageRequest }
-
-function unavailable({ reports, admin }: Props, choice: Choice, draft?: Choice) {
-  if (!admin) return 'Only an admin can review stock shortages.'
-  const report = reports.find(row => row.number === choice.number)
-  if (!report) return 'Shortage #' + choice.number + ' was not found. Refresh and check the report number.'
-  if (report.status !== 'pending') return 'Shortage #' + report.number + ' was already marked ' + report.status + '.'
-  if (choice.foundQuantity && choice.foundQuantity > report.quantity) return 'Units found exceed the quantity on hold.'
-  if (draft && (draft.number !== choice.number || draft.decision !== choice.decision || choice.reason || choice.foundQuantity)) {
-    return 'Finish or cancel the review of shortage #' + draft.number + ' before starting another.'
-  }
-  if (choice.decision === 'missing' && report.conflict) return 'Check the stock conflict on shortage #' + report.number + ' first.'
-}
-
-function usePromptReview(request: ShortageRequest | undefined, open: (choice: Choice) => boolean, clear: () => void) {
-  const panel = useRef<HTMLElement>(null)
-  const delivered = useRef<ShortageRequest>(undefined)
-  useEffect(() => {
-    if (!request || request === delivered.current) return
-    delivered.current = request
-    if (request.action === 'shortages') clear()
-    else if (open(request)) {
-      panel.current?.querySelector<HTMLElement>('input, textarea')?.focus()
-      return
-    }
-    panel.current?.focus()
-  })
-  return panel
-}
-
-function useReview(input: Props) {
-  const [selected, select] = useState<Choice>()
-  const feed = useShortageFeed(input, !!selected || input.busy)
-  const props = { ...input, ...feed }
-  const draft = props.reports.some(row => row.number === selected?.number && row.status === 'pending') ? selected : undefined
-  const [message, warn] = useState('')
-  function open(choice: Choice) {
-    const error = unavailable(props, choice, draft)
-    warn(error ?? '')
-    if (!error) select(choice)
-    return !error
-  }
-  const panel = usePromptReview(props.request, open, () => warn(''))
-  return { panel, draft, ...feed, message: message || feed.error, open, cancel: () => { select(undefined); warn('') } }
-}
 
 function ReportSummary({ report }: { report: ShortageReport }) {
   const { number, name, location, batch, expected, counted, quantity, status } = report
@@ -76,9 +27,9 @@ function ReportOrigin({ report }: { report: ShortageReport }) {
   return <p className="shortage-origin">Reported by {report.reportedBy} · {businessDate(at)} · {time(at)} IST</p>
 }
 
-function Resolved({ reports }: { reports: ShortageReport[] }) {
+function Resolved({ reports, focused }: { reports: ShortageReport[]; focused: boolean }) {
   if (!reports.length) return null
-  return <details className="shortage-history">
+  return <details className="shortage-history" open={focused || undefined}>
     <summary className="workspace-disclosure">Resolved shortages ({reports.length})</summary>
     {reports.map(report => <article key={report.number} aria-label={'Shortage #' + report.number}>
       <ReportSummary report={report}/>
@@ -91,7 +42,7 @@ function Resolved({ reports }: { reports: ShortageReport[] }) {
   </details>
 }
 
-type RowProps = ReviewControls & ReturnType<typeof useReview> & { report: ShortageReport; admin: boolean }
+type RowProps = ReviewControls & ReturnType<typeof useReview> & { report: ShortageReport }
 
 function ReviewButtons({ report, busy, draft, open }: RowProps) {
   const choose = (decision: Choice['decision']) => open({ action: 'shortage', number: report.number, decision })
@@ -103,39 +54,42 @@ function ReviewButtons({ report, busy, draft, open }: RowProps) {
 }
 
 function Pending(props: RowProps) {
-  const { report, admin, draft } = props
+  const { report, canReview, draft } = props
   return <article aria-label={'Shortage #' + report.number}>
     <div className="shortage-line">
       <div>
         <ReportSummary report={report}/>
         <ReportOrigin report={report}/>
       </div>
-      {admin && draft?.number !== report.number && <ReviewButtons {...props}/>}
+      {canReview && draft?.number !== report.number && <ReviewButtons {...props}/>}
     </div>
     {!!report.conflict && <p className="workspace-error" role="alert">
       Stock conflict · {report.conflict} {report.conflict === 1 ? 'unit' : 'units'} short.
       Check reservations, waste and earlier stock movements before confirming a loss.
     </p>}
-    {admin && draft?.number === report.number && <ShortageReview {...props} decision={draft.decision}
+    {canReview && draft?.number === report.number && <ShortageReview {...props} decision={draft.decision}
       initialReason={draft.reason} initialQuantity={draft.foundQuantity}/>}
   </article>
 }
 
 export function ShortagePanel(props: Props) {
   const review = useReview(props)
-  const { reports, request } = review
-  if (!reports.length && !request && !review.message) return null
+  const { reports, request, target } = review
+  if (props.locations && !review.loaded && !review.error) return <p role="status">Loading stock shortages…</p>
+  if (!props.locations && !reports.length && !request && !review.message) return null
   const pending = reports.filter(row => row.status === 'pending')
   const resolved = reports.filter(row => row.status !== 'pending')
   return <section ref={review.panel} tabIndex={-1} className="workspace-card shortage-panel" aria-labelledby="shortage-title">
     <header>
       <h2 id="shortage-title">Stock shortages</h2>
       {pending.length > 0 && <span>{pending.length} pending</span>}
+      {target && <button className="secondary" disabled={props.busy || !!review.draft}
+        onClick={() => review.show()}>Show all shortages</button>}
     </header>
     {review.message && <p role="alert" className="workspace-error">{review.message}</p>}
-    {pending.length ? <p>These units stay on hold across trading days until an admin reviews them.</p>
-      : <p>No stock shortages awaiting review.</p>}
+    {pending.length ? <p>These units stay on hold across trading days until a reviewer resolves them.</p>
+      : !target && !review.message && <p>No stock shortages awaiting review.</p>}
     {pending.map(report => <Pending key={report.number} {...props} {...review} report={report}/>)}
-    <Resolved reports={resolved}/>
+    <Resolved key={target} reports={resolved} focused={!!target}/>
   </section>
 }

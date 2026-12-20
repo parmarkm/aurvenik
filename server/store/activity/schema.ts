@@ -68,6 +68,10 @@ export const projections = {
   company_brands: `
     PERFORM record_activity('Trading brand linked', NEW.result->>'nameAtLink',
       ARRAY[NEW.operation_id, NEW.result->>'companyId'], NEW.actor);`,
+  company_workforce_history: `
+    PERFORM record_activity(CASE WHEN NEW.entry#>>'{change,kind}' = 'mapping' THEN 'Work sites confirmed' ELSE 'Employee updated' END,
+      format('Revision %s', NEW.revision), ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,employee,code}',
+        NEW.entry#>>'{change,employee,username}'], NEW.entry->>'actor');`,
   company_tax_history: `
     PERFORM record_activity('Practice GST ' || CASE WHEN NEW.entry ? 'rule' THEN 'rule approved' ELSE 'check saved' END,
       format('Revision %s', NEW.revision), ARRAY[NEW.operation_id, NEW.company_id], NEW.entry->>'actor');`,

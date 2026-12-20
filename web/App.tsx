@@ -29,13 +29,15 @@ const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: modu
 function useNavigation(prefs: Preferences, books: ReturnType<typeof useBooksGuard>) {
   const [startProductId, chooseBatch] = useState<string>()
   const [pending, queue] = useState<Request>()
-  const role = useStaff().user?.role
+  const session = useStaff()
+  const role = session.user?.role
   const [page, setPage] = useState<Page>(staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
   const [mobileCart, setMobileCart] = useState(false)
-  const title = page === 'Batches' ? batchWorkspace(role).title : isSettings(page) ? 'Settings' : page
+  const title = page === 'Batches' ? batchWorkspace(role, session.scope).title : isSettings(page) ? 'Settings'
+    : page === 'Night close' && role === 'executive-chef' ? 'Stock shortages' : page
   useEffect(() => { document.title = 'Aurvenik · ' + title }, [title])
   function go(next: Page, request?: Request) {
-    if (!staffPage(role, next) || !books.leave()) return
+    if (!staffPage(role, next, session) || !books.leave()) return
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
     if (!sameEditor && (prefs.dirty || prefs.privateDirty) && !window.confirm('Discard unsaved changes?')) return

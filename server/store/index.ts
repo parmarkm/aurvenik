@@ -1,4 +1,6 @@
 import type { Services } from '../ports'
+import { bindApproval, checkAccountLink } from './assignedAccess'
+import { createWorkforce, workforceStore } from './workforce'
 import { createTax, taxStore } from './tax'
 import { booksStore } from './books'
 import type { Checkout } from '../../shared/contracts'
@@ -64,6 +66,7 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createDirectory)
   await initializeOrganization(db)
   await db.execute(createTax)
+  await db.execute(createWorkforce)
   await initializeMaterials(db)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
@@ -90,7 +93,8 @@ function administration(db: PgliteDatabase, clock: Clock) {
     company,
     books,
     tax: taxStore(db, clock),
-    directory: directoryStore(db, clock),
+    workforce: workforceStore(db, clock),
+    directory: directoryStore(db, clock, checkAccountLink),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),
   }
@@ -139,6 +143,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
   try {
     await initialize(db, withCafeRecipe)
     await installActivity(db, clock)
+    bindApproval(db)
   } catch (error) {
     await client.close()
     throw error

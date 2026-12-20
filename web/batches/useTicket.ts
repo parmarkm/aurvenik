@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDuty } from '../StaffGate'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
 import type { TicketTarget } from './Ticket'
 import { transferIssue } from './transferReview'
@@ -21,9 +22,14 @@ function ticketIssue(plan: BatchPlan, today: string, next: TicketTarget) {
 }
 
 export function useTicket({ book, refresh: reload }: { book?: BatchBook; refresh: () => void }) {
+  const dispatch = useDuty('dispatch')
+  const receive = useDuty('productReceipt')
   const [target, view] = useState<TicketTarget>()
   const ticket = book?.plans.find(plan => plan.number === target?.number)
   function lookup(next: TicketTarget) {
+    const expiredDestination = next.expiredTransfer ? next.location : undefined
+    if (!dispatch && (next.dispatching || expiredDestination === 'bakery')) return 'Dispatch is not assigned to this account at the bakery.'
+    if (!receive && (next.receiving || expiredDestination === 'outlet')) return 'Product receipt is not assigned to this account at the outlet.'
     const plan = book?.plans.find(item => item.number === next.number)
     if (!book || !plan) return 'No plan with this number. Check the saved plans and refresh.'
     const issue = ticketIssue(plan, book.today, next)

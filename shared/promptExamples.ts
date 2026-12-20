@@ -1,7 +1,9 @@
 import { actionCatalogue, workspaces, type PromptExample } from './actions/index'
-import { allowsTask, permits } from '../modules/operations/index'
+import { permits } from './operations'
+import { allowsTask } from '../modules/operations/index'
 import { insightTopics } from './insights'
-import type { StaffRole } from './staff'
+import { assignedPrompt } from './workforce/operations'
+import type { StaffRole, StaffScope } from './staff'
 
 function groupExamples<T>(rows: PromptExample[], map: (row: PromptExample) => T) {
   return workspaces.map(group => ({
@@ -21,8 +23,9 @@ export function promptLibrary(role: StaffRole | undefined, now: number) {
   return groupExamples(local, ({ text, policy }) => ({ text, policy }))
 }
 
-export function assistantLibrary(role: StaffRole | undefined, now: number, enabled = true) {
-  const rows = actionCatalogue(now).filter(row => (enabled || row.source === 'local') && permits(role, row))
+export function assistantLibrary(role: StaffRole | undefined, now: number, enabled = true, scope?: StaffScope | null) {
+  const rows = actionCatalogue(now).filter(row => (enabled || row.source === 'local') && permits(role, row) &&
+    (scope === undefined || assignedPrompt(role, scope ?? undefined, row, row.text)))
   const groups = groupExamples(rows, ({ text, policy, source }) => ({ text, policy, source }))
   const insights = Object.values(insightTopics)
     .filter(({ task }) => allowsTask(role, task))

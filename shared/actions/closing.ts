@@ -1,12 +1,14 @@
 import { register, route } from '../../modules/operations/index'
-import { closingPrompt } from '../closingPrompt'
+import { closingPrompt, shortageReportPrompt } from '../closingPrompt'
 import { definePack } from './contract'
 
 export const closing = definePack({
   owner: 'closing', workspace: 'Night close',
   routes: [
+    register('closing', shortageReportPrompt, () => route('closing', 'read', 'reviewStock')),
     register('closing', closingPrompt, ({ action }) => {
-      const admin = ['cutoff', 'signer', 'settings', 'shortage'].includes(action)
+      if (action === 'shortage') return route('closing', 'review', 'reviewStock')
+      const admin = ['cutoff', 'signer', 'settings'].includes(action)
       const read = ['current', 'previous', 'saved', 'refresh', 'settings', 'shortages'].includes(action)
       return route('closing', read ? 'read' : 'review', admin ? 'admin' : 'counter')
     }),
@@ -21,8 +23,10 @@ export const closing = definePack({
     ['closing.saved', 'closing', 'counter', 'read', 'Open saved close for {yesterday}'],
     ['closing.refresh', 'closing', 'counter', 'read', 'Recount night close'],
     ['closing.shortages', 'closing', 'counter', 'read', 'Show stock shortages'],
-    ['closing.shortage', 'closing', 'admin', 'review', 'Mark shortage #1 as found'],
-    ['closing.shortage', 'closing', 'admin', 'review', 'Confirm shortage #1 as missing'],
+    ['closing.report', 'closing', 'reviewStock', 'read', 'Review stock shortages'],
+    ['closing.report', 'closing', 'reviewStock', 'read', 'Review shortage 12'],
+    ['closing.shortage', 'closing', 'reviewStock', 'review', 'Mark shortage #1 as found'],
+    ['closing.shortage', 'closing', 'reviewStock', 'review', 'Confirm shortage #1 as missing'],
     ['closing.cash', 'closing', 'counter', 'review', 'Set counted cash to ₹300.50'],
     ['closing.count', 'closing', 'counter', 'review', 'Set bakery count for batch 1 to 3'],
     ['closing.count', 'closing', 'counter', 'review', 'Set outlet count for batch 1 to 2'],
@@ -31,7 +35,7 @@ export const closing = definePack({
     ['closing.submit', 'closing', 'counter', 'review', 'Review night close'],
     ['closing.sign', 'closing', 'counter', 'review', 'Sign night close'],
     ['closing.settings', 'closing', 'admin', 'read', 'Open night close settings'],
-    ['closing.shortage', 'closing', 'admin', 'review', 'Mark 1 unit of shortage #1 as found because Shelf check'],
-    ['closing.shortage', 'closing', 'admin', 'review', 'Confirm shortage #1 as missing because Second count'],
+    ['closing.shortage', 'closing', 'reviewStock', 'review', 'Mark 1 unit of shortage #1 as found because Shelf check'],
+    ['closing.shortage', 'closing', 'reviewStock', 'review', 'Confirm shortage #1 as missing because Second count'],
   ],
 })

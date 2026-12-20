@@ -1,3 +1,4 @@
+import { useDuty } from '../StaffGate'
 import { useEffect, useRef } from 'react'
 import { ArrowLeft, Settings2 } from 'lucide-react'
 import type { InventoryView } from '../../shared/inventory'
@@ -24,17 +25,21 @@ function Description({ item }: { item: MaterialItem }) {
 }
 
 function Actions({ item, nav }: { item: MaterialItem; nav: Workspace }) {
+  const canReceive = useDuty('materialReceipt')
   return <div className="material-tools">
     <button className="secondary" onClick={() => nav.edit({ item })}><Settings2 size={16}/>Edit material</button>
     <button className="secondary" onClick={() => nav.alerts({ filter: 'all', item: item.code })}>Stock forecast</button>
     <button className="secondary" onClick={() => nav.prices({ item: item.code })}>Price movement</button>
-    <button className="secondary" onClick={() => nav.delivery.open(item)}>Quick receipt</button>
+    {canReceive && <button className="secondary" onClick={() => nav.delivery.open(item)}>Quick receipt</button>}
     <button className="secondary" onClick={() => nav.startIssue(item)}>Issue stock</button>
-    <button className="primary" onClick={() => nav.go('bills', { action: 'new', item: item.code })}>New purchase bill</button>
+    {canReceive && <button className="primary" onClick={() => nav.go('bills', { action: 'new', item: item.code })}>
+      New purchase bill
+    </button>}
   </div>
 }
 
 export function MaterialDetail({ row, lots, view, nav, open }: Props) {
+  const canReceive = useDuty('materialReceipt')
   const { item, balance } = row
   const back = useRef<HTMLButtonElement>(null)
   useEffect(() => { back.current?.focus() }, [item.code])
@@ -46,7 +51,7 @@ export function MaterialDetail({ row, lots, view, nav, open }: Props) {
     <section className="workspace-card workspace-stack">
       <div className="material-line"><Description item={item}/><Actions item={item} nav={nav}/></div>
       {balance ? <Balance row={balance} open={open} waiting={reviews.some(r => r.status === 'pending')}/> :
-        <p>No stock recorded yet. Add a purchase bill or a quick receipt.</p>}
+        <p>No stock recorded yet.{canReceive && ' Add a purchase bill or a quick receipt.'}</p>}
     </section>
     <StockLots lots={received} row={row}/>
     <section className="workspace-card"><MaterialTracePanel item={item} key={item.code + view.revision}/></section>

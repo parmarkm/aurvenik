@@ -4,6 +4,7 @@ import { supplierTerms } from '../../../shared/planning/supplierCredit'
 import { materialKey } from '../../../shared/materials'
 import { QuoteTerms } from '../suppliers/SupplierTerms'
 import { Modal } from '../../Modal'
+import { useDuty } from '../../StaffGate'
 import { businessDate, money } from '../../format'
 import { invoiceDay } from '../bills/billDraft'
 import { materialQuantity } from '../stockAction'
@@ -80,6 +81,7 @@ function Origin({ doc, data, open }: View) {
 }
 
 function Actions({ doc, data, manager, create, startClose, today, status }: View) {
+  const canReceive = useDuty('materialReceipt')
   const open = status === 'open' || status === 'partial'
   const approved = doc.action === 'indent' || !!activeSupplier(data.records, doc.supplier)
   const name = doc.action === 'order' ? 'PO' : names[doc.action]
@@ -94,7 +96,7 @@ function Actions({ doc, data, manager, create, startClose, today, status }: View
       </button>}
     {open && doc.action === 'indent' && <button className="primary"
       onClick={() => create(sourceDraft('quote', doc, today, data))}>Add quotation</button>}
-    {open && approved && doc.action === 'order' && <button className="primary"
+    {open && approved && canReceive && doc.action === 'order' && <button className="primary"
       onClick={() => data.receive(doc)}>Receive invoice<ArrowRight size={16}/></button>}
     {open && !approved && <p className="workspace-error">This supplier is inactive. Check the supplier profile to continue.</p>}
   </div>

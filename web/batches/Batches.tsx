@@ -1,7 +1,7 @@
 import type { AdviceDraft } from './AdviceEntry'
 import { BatchTools } from './BatchTools'
 import { batchWorkspace } from './workspace'
-import { usePermission, useStaff } from '../StaffGate'
+import { useDuty, usePermission, useStaff } from '../StaffGate'
 import { useEffect, useRef, useState } from 'react'
 import { PackagePlus, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import type { BatchBook, BatchPlan } from '../../shared/batches'
@@ -87,8 +87,9 @@ export type Controls = ReturnType<typeof usePlanner>
 function Heading({ state }: { state: Controls }) {
   const { data, loading, failed, save, ai, show, reset, refresh, open } = state
   const produce = usePermission('production')
-  const receive = usePermission('receive')
-  const { title, description } = batchWorkspace(useStaff().user?.role)
+  const receive = useDuty('productReceipt')
+  const { user, scope } = useStaff()
+  const { title, description } = batchWorkspace(user?.role, scope)
   const blocked = loading || failed || !!save.pending || state.purchase.busy
   const canPlan = produce && !!data && available(data).length > 0
   return <div className="batch-heading">

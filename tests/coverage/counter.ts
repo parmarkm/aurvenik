@@ -25,7 +25,7 @@ export const counterRoutes: Routes = {
   'GET /api/holds': actions('counter', 'read', 'counter.list'),
   'POST /api/holds': holding('Hold this order as Table 4'),
   'POST /api/holds/discard': holding('Discard Table 4'),
-  'GET /api/closing/shortages': actions('closing', 'read', 'closing.shortages'),
+  'GET /api/closing/shortages': actions('closing', 'read', 'closing.shortages', 'closing.report'),
   'PUT /api/closing/shortages': actions('closing', 'review', 'closing.shortage'),
   'GET /api/closing': actions('closing', 'read', 'closing.current', 'closing.previous', 'closing.saved',
     'closing.refresh', 'closing.settings'),

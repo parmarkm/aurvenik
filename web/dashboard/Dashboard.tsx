@@ -28,7 +28,9 @@ function Updated({ data, live, stale }: Feed) {
 type HeadingProps = Navigation & { feed: Feed; visible: boolean; toggle: () => void }
 
 function Heading({ feed, visible, toggle, go }: HeadingProps) {
-  const role = useStaff().user?.role
+  const session = useStaff()
+  const role = session.user?.role
+  const batches = batchWorkspace(role, session.scope)
   return <header className="dashboard-heading">
     <div><h1>Dashboard</h1><Updated {...feed}/></div>
     <button className="secondary" aria-label="Refresh dashboard" onClick={feed.refresh} disabled={feed.loading}>
@@ -38,7 +40,7 @@ function Heading({ feed, visible, toggle, go }: HeadingProps) {
       <Sparkles size={17}/>Dashboard prompt
     </button>
     {staffPage(role, 'Batches') && <button className="primary" onClick={() => go('Batches')}>
-      <Package size={18}/>{batchWorkspace(role).outlet ? 'Receive products' : 'Open batches'}
+      <Package size={18}/>{batches.outlet ? batches.title : 'Open batches'}
     </button>}
   </header>
 }
@@ -77,13 +79,20 @@ function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
 }
 
 function ShortageAlert({ data, go }: Navigation & { data: DashboardData }) {
-  const role = useStaff().user?.role
-  const pending = data.batches.reduce((total, { shortages }) =>
-    total + (shortages ? shortages.bakery.pending + shortages.outlet.pending : 0), 0)
-  if (!pending || !staffPage(role, 'Night close')) return null
+  const session = useStaff()
+  const role = session.user?.role
+  if (!staffPage(role, 'Night close', session)) return null
+  const locations = role === 'executive-chef' ? session.scope?.review : undefined
+  const pending = data.batches.reduce((total, { shortages }) => {
+    if (!shortages) return total
+    if (!locations) return total + shortages.bakery.pending + shortages.outlet.pending
+    return locations.reduce((count, position) => count + shortages[position].pending, total)
+  }, 0)
+  if (!pending) return null
+  const title = locations ? 'Review stock shortages' : 'Open night close'
   return <div className="workspace-card dashboard-result">
-    <p><strong>Stock shortages</strong> · {pending} {pending === 1 ? 'unit' : 'units'} awaiting admin review</p>
-    <button onClick={() => go('Night close')}>Open night close <ArrowUpRight size={15}/></button>
+    <p><strong>Stock shortages</strong> · {pending} {pending === 1 ? 'unit' : 'units'} awaiting review</p>
+    <button onClick={() => go('Night close')}>{title} <ArrowUpRight size={15}/></button>
   </div>
 }
 

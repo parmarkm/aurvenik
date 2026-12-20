@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
-import { hasStaffPermission, staffRoleLabels, type StaffRole } from '../shared/staff'
+import { hasStaffPermission, staffRoleLabels, type StaffRole, type StaffSession } from '../shared/staff'
 import { batchWorkspace } from './batches/workspace'
 import { logoUrl } from './branding/logos'
 import { usePermission, useStaff } from './StaffGate'
@@ -34,26 +34,37 @@ export function isSettings(page: Page): page is Section {
   return page === 'general' || page === 'receipt' || page === 'branding' || page === 'ai'
 }
 
-export function staffPage(role: StaffRole | undefined, page: Page) {
+// The prompt catalogue checks the role ceiling. Navigation must also check the active assignment.
+export function staffPage(role: StaffRole | undefined, page: Page, session?: StaffSession) {
   if (!role) return false
   if (hasStaffPermission(role, 'admin') || page === 'Batches' || page === 'Dashboard') return true
   if (page === 'Recipes' || page === 'Inventory management') return hasStaffPermission(role, 'production')
+  if (page === 'Night close' && hasStaffPermission(role, 'reviewStock')) return !session || (!session.scope?.blocked && !!session.scope?.review.length)
   if (page === 'Point of sale' || page === 'Sales' || page === 'Night close') return hasStaffPermission(role, 'counter')
   return false
 }
 
+function workspaceEntry(key: Page, session: StaffSession) {
+  const role = session.user?.role
+  if (key === 'Batches') return batchWorkspace(role, session.scope)
+  if (key === 'Night close' && role === 'executive-chef') {
+    return { title: 'Stock shortages', description: 'Check counts and resolve stock on hold' }
+  }
+}
+
 function WorkspaceList({ page, go }: Navigation) {
-  const { user } = useStaff()
+  const session = useStaff()
+  const role = session.user?.role
   const canReview = usePermission('production')
   return <nav className="workspace-list" aria-label="Main">
-    {workspaces.filter(([key]) => staffPage(user?.role, key)).map(([key, Icon, description]) => {
-      const batch = key === 'Batches' ? batchWorkspace(user?.role) : undefined
-      const name = batch?.title ?? (key === 'general' ? 'Settings' : key)
+    {workspaces.filter(([key]) => staffPage(role, key, session)).map(([key, Icon, description]) => {
+      const entry = workspaceEntry(key, session)
+      const name = entry?.title ?? (key === 'general' ? 'Settings' : key)
       const active = key === 'general' ? isSettings(page) : page === key
       return <button key={key} aria-label={name} aria-pressed={active} onClick={() => go(active ? page : key)}>
         <Icon size={21}/>
         <span>{name}<small>
-          {key === 'Dashboard' && canReview ? <Notice fallback={description}/> : batch?.description ?? description}
+          {key === 'Dashboard' && canReview ? <Notice fallback={description}/> : entry?.description ?? description}
         </small></span>
         <ChevronRight size={17}/>
       </button>

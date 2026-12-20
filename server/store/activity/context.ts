@@ -5,6 +5,13 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 
 export { asOperator }
 type Transaction = Parameters<Parameters<PgliteDatabase['transaction']>[0]>[0]
+type Check = (tx: Transaction) => Promise<void>
+const checks = new WeakMap<PgliteDatabase, Check>()
+
+export function bindWriteCheck(db: PgliteDatabase, check: Check) {
+  checks.set(db, check)
+}
+
 const clocks = new WeakMap<PgliteDatabase, () => Date>()
 
 export function bindActivityClock(db: PgliteDatabase, clock: () => Date) {
@@ -16,6 +23,7 @@ export function bindActivityClock(db: PgliteDatabase, clock: () => Date) {
 export function write<T>(db: PgliteDatabase, work: (tx: Transaction) => Promise<T>) {
   const username = currentOperator()
   return db.transaction(async tx => {
+    await checks.get(db)?.(tx)
     const clock = clocks.get(db)
     if (clock) {
       const metadata = JSON.stringify({ username, at: clock().toISOString(), transactionId: randomUUID() })

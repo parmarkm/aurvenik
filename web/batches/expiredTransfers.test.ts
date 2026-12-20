@@ -1,8 +1,11 @@
 import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { renderAsOwner } from '../../tests/render-as-owner'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { BatchPlan } from '../../shared/batches'
+import type { StaffSession } from '../../shared/staff'
 import type { WasteRecord } from '../../shared/waste'
+import { StaffContext } from '../StaffGate'
 import type { TicketTarget } from './Ticket'
 import { Transfers } from './Transfers'
 import { WasteDetails } from './WasteDetails'
@@ -31,6 +34,36 @@ function transfers(batch: BatchPlan, date = today) {
 }
 
 afterEach(() => vi.unstubAllGlobals())
+
+function linked(role: 'chef' | 'cashier', assigned: boolean) {
+  const value: StaffSession = {
+    required: true, user: { username: 'team', role },
+    scope: { blocked: false, materialReceipt: false, dispatch: assigned, productReceipt: assigned, review: [] },
+  }
+  return renderToStaticMarkup(createElement(StaffContext.Provider, { value },
+    createElement(Transfers, { plan, target: { number: 1 }, today, saved }),
+    createElement(WasteDetails, { plan, target: { number: 1, waste: 1 }, refresh: saved })))
+}
+
+test.each(['chef', 'cashier'] as const)('EMP-005 expired movement requires a duty but ordinary waste remains available to %s', role => {
+  const denied = linked(role, false)
+  expect(denied).toContain('Expired in transit')
+  expect(denied).not.toContain('Confirm expired transfer')
+  expect(denied).toContain('Submit waste for review')
+  const assigned = linked(role, true)
+  expect(assigned).toContain('Confirm expired transfer')
+  expect(assigned).toContain(role === 'chef' ? 'Returned to bakery' : 'Arrived at outlet')
+  expect(assigned).not.toContain(role === 'chef' ? 'Arrived at outlet' : 'Returned to bakery')
+})
+
+test('EMP-005 a changed role cannot retry a transfer for the former destination', () => {
+  const input = { operationId: record.operationId, quantity: 7, reason: record.reason, photo: 'abc', expiredTransfer: true }
+  vi.stubGlobal('sessionStorage', { getItem: (key: string) => key === 'aurvenik.expired-transfer.v1.1'
+    ? JSON.stringify({ location: 'bakery', input }) : null })
+  const html = linked('cashier', true)
+  expect(html).toContain('requires access to the bakery')
+  expect(html).not.toContain('Retry expired transfer')
+})
 
 test('on expiry day ordinary receipt still applies, then only expired transfer evidence is allowed', () => {
   expect(transferIssue(plan, expiry, target)).toContain('refresh Batches')

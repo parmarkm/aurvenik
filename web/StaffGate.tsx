@@ -19,6 +19,13 @@ export function usePermission(permission: StaffPermission) {
   return !!user && hasStaffPermission(user.role, permission)
 }
 
+export function useDuty(duty: 'materialReceipt' | 'dispatch' | 'productReceipt') {
+  const { scope } = useStaff()
+  const permission = duty === 'materialReceipt' ? 'production' : duty === 'productReceipt' ? 'receive' : 'dispatch'
+  const allowed = usePermission(permission)
+  return allowed && (!scope || (!scope.blocked && scope[duty]))
+}
+
 function switchBlock(order: Order, prefs: Preferences, books: boolean) {
   if (books) return 'Save or discard your Books changes before switching accounts.'
   if (order.stockBusy || order.payment !== 'editing') return 'Finish the current transaction before switching accounts.'

@@ -8,8 +8,9 @@ const labels = { read: 'View', review: 'Review', manual: 'Open' }
 type Props = { choose: (text: string) => void; busy: boolean; enabled?: boolean }
 
 export function PromptLibrary({ choose, busy, enabled }: Props) {
-  const role = useStaff().user?.role
-  const groups = useMemo(() => assistantLibrary(role, Date.now(), enabled), [role, enabled])
+  const { user, scope } = useStaff()
+  const role = user?.role
+  const groups = useMemo(() => assistantLibrary(role, Date.now(), enabled, scope ?? null), [role, enabled, scope])
   const [active, select] = useState('')
   const current = groups.find(item => item.group === active) ?? groups[0]
   if (!current) return null

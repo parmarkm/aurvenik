@@ -10,7 +10,7 @@ import { alertPrompt } from '../../shared/planning/prompt'
 import { routeAlert } from './alerts/routeAlert'
 import { pricePrompt } from '../../shared/materialPrices'
 import { procurementAccess, procurementPrompt } from '../../shared/procurementPrompt'
-import { usePermission } from '../StaffGate'
+import { useDuty, usePermission } from '../StaffGate'
 import type { MaterialBook } from '../api'
 import { routePurchase } from './routePurchase'
 import { useMaterialLocation, type Location } from './useMaterialLocation'
@@ -72,16 +72,20 @@ function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: Locat
   return { editor, edit, saved, delivery, ...issues }
 }
 
-function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms: ReturnType<typeof useMaterialForms>) {
+const deniedReceipt = 'Material receipt is not assigned to this account at the bakery.'
+
+function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms: ReturnType<typeof useMaterialForms>, canReceive: boolean) {
+  if (materialReceiptPrompt(text)) return canReceive ? forms.delivery.fill(text) : nav.notify(deniedReceipt)
   const command = materialPrompt(text)
   if (!command) return nav.notify('Check the request, material name and unit.')
   if (command.action === 'bills') {
+    if (!canReceive && command.target.action === 'new') return nav.notify(deniedReceipt)
     if (!command.target.invoice) return nav.go('bills', command.target)
     const document = invoiceDocument(command.target, items)
     if (!document) return nav.notify('Check the items, prices and lot numbers against the material catalogue.')
     return nav.go('bills', { ...command.target, document })
   }
-  if (command.action === 'receive') return forms.delivery.open()
+  if (command.action === 'receive') return canReceive ? forms.delivery.open() : nav.notify(deniedReceipt)
   if (command.action === 'issue') return forms.startIssue(command)
   if (command.action === 'add' || 'item' in command) return routeCatalog(command, items, nav, forms.edit)
   nav.go('stock')
@@ -110,7 +114,14 @@ function showLedger(nav: Location, text: string) {
   nav.go(/history/i.test(text) ? 'history' : 'stock')
 }
 
+function purchaseDenial(command: NonNullable<ReturnType<typeof procurementPrompt>>, canReceive: boolean, review: boolean) {
+  const receipt = command.action === 'receive' || (command.action === 'document' && command.kind === 'invoice')
+  if (receipt && !canReceive) return deniedReceipt
+  if (procurementAccess(command) === 'reviewStock' && !review) return 'Ask an Owner or Executive Chef for this action.'
+}
+
 export function useStockWorkspace(book: MaterialBook, refresh: () => void, open: OpenDraft) {
+  const canReceive = useDuty('materialReceipt')
   const { items } = book
   const nav = useMaterialLocation()
   const review = usePermission('reviewStock')
@@ -123,14 +134,13 @@ export function useStockWorkspace(book: MaterialBook, refresh: () => void, open:
     if (price) return nav.prices(price)
     const command = procurementPrompt(text)
     if (command) {
-      if (procurementAccess(command) === 'reviewStock' && !review) return nav.notify('Ask an Owner or Executive Chef for this action.')
-      return routePurchase(command, book, nav)
+      const denial = purchaseDenial(command, canReceive, review)
+      return denial ? nav.notify(denial) : routePurchase(command, book, nav)
     }
     const intent = inventoryPrompt(text)
     if (intent?.action === 'show') return showLedger(nav, text)
     if (intent) return open(intent)
-    if (materialReceiptPrompt(text)) return forms.delivery.fill(text)
-    return routeMaterial(text, items, nav, forms)
+    return routeMaterial(text, items, nav, forms, canReceive)
   }
   return { ...nav, ...forms, submit }
 }

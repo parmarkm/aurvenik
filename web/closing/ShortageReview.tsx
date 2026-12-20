@@ -28,7 +28,7 @@ function useDecision({ busy, setBusy, reload, cancel }: Props) {
     } catch (cause) {
       const rejected = cause instanceof ApiError && cause.status < 500
       retry(rejected ? undefined : input)
-      warn(rejected ? cause.message : 'Save unconfirmed. Retry the same decision or refresh Night close to check the result.')
+      warn(rejected ? cause.message : 'Save unconfirmed. Retry the same decision or refresh stock shortages to check the result.')
     } finally {
       lock.current = false
       setBusy(false)

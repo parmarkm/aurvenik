@@ -1,6 +1,7 @@
 import type { Services } from './ports'
 import { evaluationId } from '../shared/evaluations'
 import { evaluate } from './assistant/evaluation'
+import { requestScope } from './staffScope'
 import { staffRole } from './staff'
 import { checkedAnswer, checkRoute, salesReader } from './assistant/promptAccess'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -33,7 +34,7 @@ function assistant(app: FastifyInstance, currentAI: Connection, keys: Credential
       const input = schema.safeParse(request.body)
       if (!input.success) return reply.code(400).send({ message: 'Check the request and try again.' })
       const text = (input.data as {prompt?: string}).prompt
-      const route = text ? checkRoute(path, text, staffRole(request)) : {}
+      const route = text ? checkRoute(path, text, staffRole(request), requestScope(request) ?? null) : {}
       if (route.invalid) {
         return reply.code(422).send({ message: 'Use a supported prompt or open the workspace. Keep passwords and API keys out of prompts.' })
       }

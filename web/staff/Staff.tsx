@@ -5,6 +5,7 @@ import { getDirectory } from '../api'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import { useStaff } from '../StaffGate'
+import { EmployeeWorkspace, useWorkforce } from '../workforce'
 import { AccountEditor } from './AccountEditor'
 import { responsibilities, roles, resolveEdit, type Access, type Edit, type Intent, type Team } from './access'
 import { Roster } from './Roster'
@@ -32,16 +33,16 @@ function useDirectory() {
   return { team, failed, message, refresh }
 }
 
-function permissionSummary(team: Team, username?: string) {
+function permissionSummary(team: Team, scope: (name: string) => string, username: string) {
   if (!username) return ''
   const person = team.accounts.find(account => account.username === username)
   if (!person) return 'No matching account. Check the username or refresh staff.'
-  const access = person.active ? responsibilities(person.role) : 'Inactive. This account cannot sign in.'
+  const access = person.active ? scope(username) || responsibilities(person.role) : 'Inactive. This account cannot sign in.'
   return person.username + ' · ' + roles[person.role] + ' · ' + access
 }
 
-function useEditor(access: Access) {
-  const [summary, describe] = useState('')
+function useEditor(access: Access, command: (text: string) => boolean) {
+  const [requested, describe] = useState('')
   const [editor, edit] = useState<Edit>()
   const [error, warn] = useState('')
   const [text, change] = useState('')
@@ -56,35 +57,52 @@ function useEditor(access: Access) {
     change('')
     warn('')
     describe('')
+    if (command(value)) return
     const request = staffPrompt(value)
     if (!request) return warn('Include a username and one action. Enter passwords only in the account form.')
-    if (request.action === 'open') return describe(permissionSummary(access.team, request.username))
+    if (request.action === 'open') return describe(request.username ?? '')
     open(request)
   }
-  return { editor, summary, close: () => edit(undefined), open, error, text, change, submit }
+  return { editor, requested, close: () => edit(undefined), open, error, text, change, submit }
 }
 
-function Workspace({ refresh, ...access }: Access & { refresh: Refresh }) {
+type WorkspaceProps = Access & { refresh: Refresh }
+
+function StaffHeader({ edit, refresh, team }: WorkspaceProps & { edit: ReturnType<typeof useEditor> }) {
   const [visible, show] = useComposer('staff')
-  const { editor, summary, close, open, error, text, change, submit } = useEditor(access)
+  const { text, change, submit } = edit
   const example = 'Create barista sam'
   return <>
     <header className="staff-top">
-      <div><h1>Staff</h1><p>Manage accounts and permissions</p></div>
+      <div><h1>Staff</h1><p>Manage accounts, employees and site access</p></div>
       <button className="secondary" aria-label="Refresh staff" onClick={() => refresh('')}><RefreshCw size={17}/></button>
-      {!access.team.managedExternally && <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
+      {!team.managedExternally && <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
         <Sparkles size={17}/>Staff prompt
       </button>}
     </header>
     {visible && <div className="order-ai">
       <Prompt task="staff" label="Staff instructions" placeholder={example} value={text}
         busy={false} change={change} submit={submit} action="Review request"/>
-      <p>Try “{example}”. Staff prompts stay local. Only enter passwords in the account form.</p>
+      <p>Try “{example}” or “Show employees”. Staff prompts stay local. Only enter passwords in the account form.</p>
     </div>}
+  </>
+}
+
+function Workspace({ refresh, ...access }: WorkspaceProps) {
+  const panel = useWorkforce(!access.team.managedExternally, access.team.revision)
+  const edit = useEditor(access, panel.command)
+  const { editor, requested, close, open, error } = edit
+  const summary = permissionSummary(access.team, panel.access, requested)
+  const roster = <>
     {summary && <p className="workspace-status" role="status">{summary}</p>}
     {error && <p className="workspace-error" role="alert">{error}</p>}
-    <Roster {...access} open={open}/>
+    <Roster {...access} open={open} scope={panel.access}/>
     {editor && <AccountEditor edit={editor} close={close} refresh={refresh}/>}
+  </>
+  return <>
+    <StaffHeader {...access} refresh={refresh} edit={edit}/>
+    {access.team.managedExternally ? roster :
+      <EmployeeWorkspace panel={panel} reload={() => refresh('')}>{roster}</EmployeeWorkspace>}
   </>
 }
 

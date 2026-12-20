@@ -2,7 +2,7 @@ import { ArrowLeft, ClipboardList, FileText, Pencil, ReceiptText } from 'lucide-
 import { supplierTerms } from '../../../shared/planning/supplierCredit'
 import { CreditSummary, TermsReview } from './SupplierTerms'
 import { businessDate, money } from '../../format'
-import { usePermission } from '../../StaffGate'
+import { useDuty, usePermission } from '../../StaffGate'
 import type { Profile, Supplier } from './directory'
 import { supplierStatus } from './directory'
 import { SupplierHistory } from './SupplierHistory'
@@ -12,9 +12,10 @@ export type ProfileProps = SupplierProps & { row: Supplier; back: () => void }
 
 function Purchases({ row: { profile, name }, bill, quote, order }: ProfileProps) {
   const canOrder = usePermission('reviewStock')
+  const canReceive = useDuty('materialReceipt')
   if (profile && !profile.active) return <p>Reactivate this supplier to resume purchasing.</p>
   return <div className="material-tools">
-    <button className="secondary" onClick={() => bill(name)}><ReceiptText size={17}/>New purchase bill</button>
+    {canReceive && <button className="secondary" onClick={() => bill(name)}><ReceiptText size={17}/>New purchase bill</button>}
     {profile && quote && <button className="secondary" onClick={() => quote(name)}><FileText size={17}/>New quote</button>}
     {profile && canOrder && <button className="primary" onClick={() => order(name)}><ClipboardList size={17}/>New purchase order</button>}
   </div>

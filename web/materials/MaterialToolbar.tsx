@@ -1,3 +1,4 @@
+import { useDuty } from '../StaffGate'
 import { useState } from 'react'
 import { ArrowDownToLine, Bell, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
 import { Prompt } from '../Prompt'
@@ -32,6 +33,13 @@ function StockBell({ nav, count }: { nav: Workspace; count?: number }) {
   </button>
 }
 
+function ReceiveMaterials({ nav }: { nav: Workspace }) {
+  if (!useDuty('materialReceipt')) return null
+  return <button className="primary" onClick={() => nav.delivery.open()}>
+    <ArrowDownToLine size={17}/>Receive materials
+  </button>
+}
+
 export function MaterialToolbar({ nav, refresh, count }: { count?: number; nav: Workspace; refresh: () => void }) {
   const [visible, show] = useComposer('inventory')
   return <>
@@ -40,7 +48,7 @@ export function MaterialToolbar({ nav, refresh, count }: { count?: number; nav: 
       <div className="material-tools">
         <StockBell nav={nav} count={count}/>
         <button className="secondary" onClick={() => nav.edit({ kind: 'ingredient', name: '' })}><Plus size={17}/>Add material</button>
-        <button className="primary" onClick={() => nav.delivery.open()}><ArrowDownToLine size={17}/>Receive materials</button>
+        <ReceiveMaterials nav={nav}/>
       </div>
     </header>
     <div className="material-line stock-navigation">

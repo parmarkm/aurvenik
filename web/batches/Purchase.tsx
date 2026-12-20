@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { usePermission } from '../StaffGate'
+import { useDuty } from '../StaffGate'
 import { Modal } from '../Modal'
 import { newId } from '../operation'
 import { displayDate } from './model'
@@ -104,7 +104,7 @@ function PurchaseEditor({ state, editor }: { state: PurchaseState; editor: Edito
 
 export function Purchase({ state }: { state: PurchaseState }) {
   const { editor, pending, busy, submit, error } = state
-  if (!usePermission('receive')) return null
+  if (!useDuty('productReceipt')) return null
   if (editor && !pending) return <PurchaseEditor state={state} editor={editor}/>
   return <>
     {error && <p className="batch-error" role="alert">{error}</p>}

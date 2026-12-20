@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { allowsTask } from './index'
 import { askAssistant } from '../../server/assistant'
 import { localOperation, permits } from '../../shared/operations'
 import { promptExamples, promptLibrary } from '../../shared/promptExamples'
@@ -38,15 +39,29 @@ test('a recount only refreshes the selected close for staff with counter access'
   expect(promptLibrary('chef', now).flatMap(group => group.rows.map(row => row.text))).not.toContain(text)
 })
 
-test('counter staff can view shortages and only administrators can review a numbered decision', () => {
+test('counter staff can view shortages and reviewers can request a numbered report or decision', () => {
   const rows = (role: StaffRole) => promptLibrary(role, now).find(group => group.group === 'Night close')?.rows ?? []
   const read = { text: 'Show stock shortages', policy: 'read' }
   expect(rows('chef')).not.toContainEqual(read)
   expect(rows('cashier')).toContainEqual(read)
   for (const text of ['Mark shortage #1 as found', 'Confirm shortage #1 as missing']) {
-    expect(localOperation(text)).toMatchObject({ task: 'closing', policy: 'review', access: 'admin' })
+    expect(localOperation(text)).toMatchObject({ task: 'closing', policy: 'review', access: 'reviewStock' })
+    expect(permits('executive-chef', localOperation(text)!)).toBe(true)
     expect(rows('cashier').some(row => row.text === text)).toBe(false)
     expect(rows('admin')).toContainEqual({ text, policy: 'review' })
+  }
+})
+
+test('EMP-006 the reviewer role ceiling does not allow cash, signing, settings or general closing insights', () => {
+  const role = 'executive-chef'
+  expect(allowsTask(role, 'closing')).toBe(false)
+  const operation = localOperation('Review shortage 12')!
+  expect(operation).toEqual({ id: 'closing.report', task: 'closing', policy: 'read', access: 'reviewStock' })
+  for (const staff of staffRoles) expect(permits(staff, operation)).toBe(staff === 'admin' || staff === role)
+  for (const text of ['Set counted cash to ₹300', 'Sign night close', 'Open close settings', 'Open night close']) {
+    const request = localOperation(text)!
+    expect(permits(role, request)).toBe(false)
+    expect(permits(role, { ...request, access: 'reviewStock' })).toBe(false)
   }
 })
 

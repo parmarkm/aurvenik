@@ -2,7 +2,7 @@ import { dispatchBalances } from '../../shared/transfer'
 import { DispatchHistory } from './DispatchHistory'
 import { batchLocations, type BatchPlan } from '../../shared/batches'
 import type { WasteLocation } from '../../shared/waste'
-import { usePermission } from '../StaffGate'
+import { useDuty } from '../StaffGate'
 import type { TicketTarget } from './Ticket'
 import { OutletReceiptForm, unconfirmedMovement } from './OutletReceiptForm'
 import { WasteForm } from './WasteForm'
@@ -28,8 +28,8 @@ function ExpiredTransfers({ plan, target, saved, locations }: Props & { location
 
 export function Transfers(props: Props) {
   const { plan, target, today, saved } = props
-  const dispatch = usePermission('dispatch')
-  const receive = usePermission('receive')
+  const dispatch = useDuty('dispatch')
+  const receive = useDuty('productReceipt')
   const expired = !!plan.output && plan.output.expiry < today
   const unresolved = expired && ((dispatch && unconfirmedMovement(plan.number, true)) ||
     (receive && unconfirmedMovement(plan.number, false)))
@@ -38,6 +38,9 @@ export function Transfers(props: Props) {
   if (dispatch) locations.push('bakery')
   return <>
     <DispatchHistory plan={plan} target={target} expired={expired}/>
+    {!dispatch && !receive && <p className="batch-note">
+      Your account can view this batch. An assigned staff member must confirm transfers.
+    </p>}
     {dispatch && <OutletReceiptForm plan={plan} saved={saved} initial={target.dispatching}
       pieces={target.dispatching ? target.pieces : undefined} expired={expired} dispatch/>}
     {receive && <OutletReceiptForm plan={plan} saved={saved} initial={target.receiving}

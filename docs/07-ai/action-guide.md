@@ -289,6 +289,22 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Deactivate staff sam | local | review | Owner | `staff.disable` |
 | Reactivate staff sam | local | review | Owner | `staff.enable` |
 
+## Management · workforce
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show employees | local | read | Owner | `workforce.list` |
+| Show access for employee E01 | local | read | Owner | `workforce.access` |
+| Show employee history | local | read | Owner | `workforce.history` |
+| Map bakery BAK and outlet CAF | local | review | Owner | `workforce.mapping` |
+| Add employee E01 named Asha Rao as Pastry chef | local | review | Owner | `workforce.add` |
+| Edit employee E01 | local | review | Owner | `workforce.edit` |
+| Link employee E01 to chef | local | review | Owner | `workforce.link` |
+| Set duties for employee E01 to bakery review and dispatch | local | review | Owner | `workforce.assign` |
+| Set duties for employee E01 to none | local | review | Owner | `workforce.assign` |
+| Retire employee E01 | local | review | Owner | `workforce.retire` |
+| Restore employee E01 | local | review | Owner | `workforce.restore` |
+
 ## Inventory management · planning
 
 | Example | Source | Result | Access | Operation |
@@ -396,6 +412,8 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Open saved close for 2026-12-19 | local | read | Owner, Café, Barista | `closing.saved` |
 | Recount night close | local | read | Owner, Café, Barista | `closing.refresh` |
 | Show stock shortages | local | read | Owner, Café, Barista | `closing.shortages` |
+| Review stock shortages | local | read | Owner | `closing.report` |
+| Review shortage 12 | local | read | Owner | `closing.report` |
 | Mark shortage #1 as found | local | review | Owner | `closing.shortage` |
 | Confirm shortage #1 as missing | local | review | Owner | `closing.shortage` |
 | Set counted cash to ₹300.50 | local | review | Owner, Café, Barista | `closing.cash` |
@@ -421,6 +439,8 @@ The workflow check compares these entries with the methods and paths registered 
 | `POST /staff/sign-in` | — | The operator enters credentials directly into the sign-in form. |
 | `POST /staff/switch` | — | The incoming operator must verify their identity. |
 | `POST /staff/sign-out` | — | Only the operator can end their own browser session. |
+| `GET /api/staff/employees` | workforce.list, workforce.history, workforce.access | — |
+| `PUT /api/staff/employees` | workforce.mapping, workforce.add, workforce.edit, workforce.link, workforce.assign, workforce.retire, workforce.restore | The Owner approves a reviewed record or assignment. |
 | `GET /api/staff` | staff.open | — |
 | `PUT /api/staff` | staff.create, staff.role, staff.disable, staff.reset, staff.enable | Passwords stay in the protected fields. The owner confirms access changes. |
 | `GET /api/company/documents` | profile.show.documents, profile.extract | — |
@@ -467,7 +487,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/holds` | counter.list | — |
 | `POST /api/holds` | hold | — |
 | `POST /api/holds/discard` | hold | — |
-| `GET /api/closing/shortages` | closing.shortages | — |
+| `GET /api/closing/shortages` | closing.shortages, closing.report | — |
 | `PUT /api/closing/shortages` | closing.shortage | — |
 | `GET /api/closing` | closing.current, closing.previous, closing.saved, closing.refresh, closing.settings | — |
 | `PUT /api/closing/settings` | closing.cutoff, closing.signer | — |

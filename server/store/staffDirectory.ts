@@ -16,6 +16,7 @@ export { createDirectory } from './staffDirectoryRows'
 
 type Transaction = Pick<PgliteDatabase, 'select' | 'insert' | 'update' | 'execute'>
 type Clock = () => Date
+type CheckLink = (tx: Transaction, input: DirectoryInput, existing?: DirectoryAccount) => Promise<void>
 
 function authorize(current: Directory, actor: string) {
   if (!current.accounts.some(item => item.username === actor && item.active && item.role === 'admin')) {
@@ -77,11 +78,14 @@ async function commit(tx: Transaction, current: Directory, input: DirectoryInput
   return { result, committed: true }
 }
 
-async function save(tx: Transaction, input: DirectoryInput, actor: string, clock: Clock) {
+async function save(tx: Transaction, input: DirectoryInput, actor: string, clock: Clock, checkLink?: CheckLink) {
   const current = await readDirectory(tx)
   authorize(current, actor)
   const prior = await readDirectoryChange(tx, input.operationId)
-  if (!prior) return commit(tx, current, input, actor, clock)
+  if (!prior) {
+    await checkLink?.(tx, input, current.accounts.find(account => account.username === input.username))
+    return commit(tx, current, input, actor, clock)
+  }
   if (prior.actor !== actor || prior.fingerprint !== (await directoryProof(input, prior.salt)).fingerprint) {
     throw new DirectoryError('This staff change ID has already been used.', 409)
   }
@@ -115,7 +119,7 @@ async function seed(tx: Transaction, accounts: StaffAccount[], clock: Clock) {
   return result
 }
 
-export function directoryStore(db: PgliteDatabase, clock: Clock) {
+export function directoryStore(db: PgliteDatabase, clock: Clock, checkLink?: CheckLink) {
   return {
     setup: (owner: OwnerSetup) => write(db, tx => setup(tx, owner, clock)),
     access: accessLog(db),
@@ -126,7 +130,7 @@ export function directoryStore(db: PgliteDatabase, clock: Clock) {
       const parsed = directoryInputSchema.safeParse(input)
       if (!parsed.success) throw new DirectoryError('Check the username, role and password.', 400)
       // PGlite serializes authorization, credential writes and the audit on the same connection.
-      const { result, committed } = await write(db, tx => save(tx, parsed.data, actor, clock))
+      const { result, committed } = await write(db, tx => save(tx, parsed.data, actor, clock, checkLink))
       if (committed) onCommitted?.()
       return result
     },

@@ -1,0 +1,68 @@
+.people-tabs, .people-tabs button, .people-row, .people-actions, .people-sites dt, .people-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.people-tabs, .people-row, .people-actions, .people-editor .actions { flex-wrap: wrap; }
+.people-tabs { gap: 4px; }
+.people-tabs button {
+  color: var(--green);
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.people-tabs button:hover { background: var(--mint); }
+.people-tabs button[aria-pressed=true] { background: var(--green); color: white; }
+.people-tabs button:last-child { margin-left: auto; }
+.people-layout {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+}
+.people-layout, .people-summary, .people-list, .people-sites, .people-editor, .workforce-account {
+  overflow-wrap: anywhere;
+}
+.people-layout aside h2 { margin: 0; }
+.people-row { justify-content: space-between; }
+.people-row strong { font-size: 17px; }
+.people-row p, .workforce-account, .people-editor label + p { margin-top: 5px; }
+.people-list li { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.people-list li > p { margin-block: 6px; }
+.people-list p, .workforce-account, .people-layout aside p, .people-editor p { font-size: 14px; }
+.people-state { color: var(--subtle); background: var(--paper); font-size: 13px; font-weight: 620; padding: 5px 12px; border-radius: 20px; }
+.people-state[data-active=true] { color: var(--green); background: var(--mint); }
+.people-actions { margin-top: 12px; }
+.people-actions button { padding: 8px 14px; font-size: 14px; min-height: 44px; }
+.people-empty { padding: 32px 8px 12px; text-align: center; }
+.people-empty p { max-width: 350px; margin: 8px auto; }
+.people-summary, .people-sites { padding: 16px; border-radius: 14px; background: var(--paper); }
+.people-summary > p { margin-top: 8px; }
+.people-sites dt { color: var(--green); font-weight: 650; }
+.people-sites dd { margin-top: 4px; }
+.people-sites div + div { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line); }
+.modal:has(> .people-editor), .modal:has(> .people-summary) { width: min(510px, 94vw); }
+.people-editor { grid-template-columns: minmax(0, 1fr); }
+.people-editor .workspace-control { width: 100%; font-size: 16px; font-weight: 460; }
+.people-editor :is([readonly], select:disabled) { background: var(--paper); color: var(--subtle); }
+.people-editor fieldset { min-width: 0; }
+.people-editor legend { font-weight: 650; }
+.people-editor fieldset p { margin: 5px 0 10px; }
+.people-choice { padding: 10px 14px; min-height: 46px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.people-choice + .people-choice { margin-top: 6px; }
+.people-choice:has(:checked) { border-color: var(--focus); background: var(--mint); }
+.people-choice:has(:disabled) { color: var(--subtle); cursor: default; }
+.people-choice small { display: block; color: var(--subtle); }
+.people-choice input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+@media (max-width: 860px) {
+  .people-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 610px) {
+  .people-tabs button { padding-inline: 9px; font-size: 14px; gap: 7px; }
+  .people-tabs button:last-child { margin-left: 0; }
+  .people-actions button { flex: 1 0 auto; }
+  .people-row button { width: 100%; }
+  .people-editor .actions .primary { flex-basis: 145px; }
+}

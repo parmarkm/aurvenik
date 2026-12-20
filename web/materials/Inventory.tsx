@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { findMaterial } from '../../shared/materialCatalog'
 import type { MaterialBook } from '../api'
-import { usePermission } from '../StaffGate'
+import { useDuty, usePermission } from '../StaffGate'
 import type { Settings } from '../../shared/settings'
 import { Alerts } from './alerts/Alerts'
 import { useLiveUpdates } from '../useLiveUpdates'
@@ -72,6 +72,7 @@ function Section({ book, refresh, nav, open, lots, settings, save }: Props & { s
 }
 
 export function Inventory(props: Props) {
+  const canReceive = useDuty('materialReceipt')
   const { book: { view, items }, refresh } = props
   const { review, open, reviewStock, error, change, close } = useReview(props)
   const lots = useMemo(() => stockLots(props.book), [props.book])
@@ -88,7 +89,7 @@ export function Inventory(props: Props) {
     <Section {...props} save={purchase.save} lots={lots} nav={nav} open={open}/>
     <PurchaseDialogs book={props.book} save={purchase.save} nav={nav}/>
     {nav.issue && <MaterialIssueForm draft={nav.issue} view={view} close={nav.closeIssue} saved={nav.issued}/>}
-    <MaterialReceiptForm form={nav.delivery}/>
+    {canReceive && <MaterialReceiptForm form={nav.delivery}/>}
     {nav.editor && <MaterialEditor items={items} draft={nav.editor} close={() => nav.edit(undefined)} saved={nav.saved}/>}
     {review && <ReviewInventory {...review} lots={lots} busy={change.busy} close={close}
       save={input => void change.save(input).then(close)}/>}

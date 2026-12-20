@@ -5,7 +5,7 @@ import {
   type Access, type Intent, type Person,
 } from './access'
 
-type Controls = Access & { open: (intent: Intent) => void }
+type Controls = Access & { scope?: (name: string) => string; open: (intent: Intent) => void }
 
 function Actions({ person, username, open, hasOrder, team }: Controls & { person: Person }) {
   const own = person.username === username
@@ -23,12 +23,14 @@ function Actions({ person, username, open, hasOrder, team }: Controls & { person
 }
 
 function Row({ person, ...controls }: Controls & { person: Person }) {
+  const scope = controls.scope?.(person.username)
   return <li className="staff-row">
     <div className="staff-person">
       <strong>{person.username}{person.username === controls.username && ' (you)'}</strong>
       <span>{roles[person.role]}</span>
       <span className="staff-state" data-active={person.active}>{person.active ? 'Active' : 'Inactive'}</span>
     </div>
+    {scope && <p className="workforce-account">{scope}</p>}
     {!controls.team.managedExternally && <Actions person={person} {...controls}/>}
   </li>
 }
@@ -56,6 +58,7 @@ function RoleGuide({ team }: Pick<Access, 'team'>) {
   return <section className="workspace-card staff-guide">
     <h2>Permissions by role</h2>
     <p>All staff can view the dashboard, check batches and print labels.</p>
+    {!team.managedExternally && <p>Linked employees need assigned site duties for receipts, dispatch and shortage decisions.</p>}
     <dl>{visibleRoles(team.accounts).map(role => <div key={role}>
       <dt>{roles[role]}</dt>
       <dd>{responsibilities(role)}</dd>

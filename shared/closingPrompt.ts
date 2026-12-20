@@ -9,6 +9,15 @@ export type ClosePreference = { action: 'cutoff'; cutoff: string } | { action: '
 export type ClosingRequest = Count | Cash | Shortage | ClosePreference | { action: 'saved'; day: string }
   | { action: 'current' | 'previous' | 'submit' | 'sign' | 'refresh' | 'shortages' }
 
+// A numbered read does not select found or missing under either entry path.
+export function shortageReportPrompt(text: string): { action: 'report'; number?: number } | undefined {
+  const match = /^review +(?:stock +shortages|(?:stock +)?shortage +#?(\d{1,10}))[.!?]?$/i.exec(text.trim())
+  if (!match) return
+  if (!match[1]) return { action: 'report' }
+  const number = Number(match[1])
+  if (shortageDecisionSchema.shape.number.safeParse(number).success) return { action: 'report', number }
+}
+
 function shortageDecision(text: string): Shortage | undefined {
   const draft = reviewReason(text)
   if (!draft) return

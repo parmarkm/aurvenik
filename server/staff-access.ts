@@ -1,3 +1,4 @@
+import type { WorkforceService } from './ports/workforce'
 import { scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -27,7 +28,7 @@ function attempts() {
   }
 }
 
-function authenticate(source: StaffSource, sessions: Sessions) {
+function authenticate(source: StaffSource, sessions: Sessions, service?: WorkforceService) {
   const attempt = attempts()
   return async (request: FastifyRequest, reply: FastifyReply, previous?: StaffIdentity) => {
     const input = credentialsSchema.safeParse(request.body)
@@ -37,12 +38,14 @@ function authenticate(source: StaffSource, sessions: Sessions) {
     if (!success) return reply.code(429).send({ message: 'Too many sign-in attempts. Try again in a minute.' })
     const account = await source.account(input.data.username)
     const valid = await checkPassword(input.data.password, account)
+    const scope = valid && account ? await service?.scope(account) : undefined
     if (previous && sessions.matched(request)?.user !== previous) return expired(reply)
-    if (!valid || !account || (source.managed && !await source.managed.access.signIn(account, previous))) {
+    if (!valid || !account || scope?.blocked || (source.managed && !await source.managed.access.signIn(account, previous))) {
       return reply.code(previous ? 403 : 401).send({ message: 'Username or password is incorrect.' })
     }
     success()
-    return sessions.signIn(request, reply, { username: account.username, role: account.role })
+    const user = { username: account.username, role: account.role }
+    return { ...sessions.signIn(request, reply, user), scope }
   }
 }
 
@@ -79,10 +82,14 @@ function registerSetup(app: FastifyInstance, source: StaffSource, sessions: Sess
   })
 }
 
-function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Sessions) {
+function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService) {
   app.get('/staff/session', async request => {
     const current = sessions.current(request)
-    if (current) return { required: true, user: current.user, context: current.context }
+    if (current) {
+      const scope = await service?.scope(current.user)
+      if (scope?.blocked || sessions.current(request) !== current) return { required: true }
+      return { required: true, user: current.user, context: current.context, scope }
+    }
     if (source.managed && !await source.required()) {
       return { required: true, setupRequired: true, ...(!local(request) && { setupLocalOnly: true }) }
     }
@@ -97,10 +104,10 @@ function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Ses
   })
 }
 
-export function registerAccess(app: FastifyInstance, source: StaffSource, sessions: Sessions) {
-  const login = authenticate(source, sessions)
+export function registerAccess(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService) {
+  const login = authenticate(source, sessions, service)
   const transition = onCurrent(sessions)
-  registerStatus(app, source, sessions)
+  registerStatus(app, source, sessions, service)
   registerSetup(app, source, sessions)
   app.post('/staff/sign-in', async (request, reply) => {
     if (sessions.current(request)) return reply.code(409).send({ message: 'Already signed in. Use Switch account.' })

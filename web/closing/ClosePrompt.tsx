@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
-import { closingPrompt, type ClosePreference, type ClosingRequest } from '../../shared/closingPrompt'
+import { closingPrompt, shortageReportPrompt, type ClosePreference, type ClosingRequest } from '../../shared/closingPrompt'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import type { CloseView } from './useCloseView'
@@ -39,6 +39,8 @@ function edit(view: CloseView, command: ClosingRequest) {
 
 function apply(view: CloseView, text: string) {
   if (view.busy) return 'Wait for the current change to finish.'
+  const report = shortageReportPrompt(text)
+  if (report && view.prefs.admin) return view.reviewShortage({ action: 'shortages', number: report.number })
   const command = closingPrompt(text)
   if (!command) return 'No changes made. Try “Set outlet count for batch 1 to 3”.'
   switch (command.action) {

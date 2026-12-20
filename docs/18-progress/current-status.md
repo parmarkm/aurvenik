@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.84 · Employee assignment policy. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.85 · Employees, site duties and shortage review. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Connect [P04](../16-tasks/foundation/P04.md) to named accounts, storage, operations and local prompts. Verify EMP-002 through EMP-008.
+**Next development task** — Prepare the P05 purchasing and stock brief from the [development roadmap](../15-roadmap/development.md). Start with matching two supplier bills to a single receipt without duplicating stock.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+
+# v0.1.85 · Employees, site duties and shortage review
+
+Verified [P04](../16-tasks/foundation/P04.md) in practice. Follow [Staff → Employees](../00-index/employees.md) to record a person with or without a login. Link an account and authorize specific duties. A scoped Executive Chef can review shortages separately from the cash close. Manual and local prompt approvals use the same rules. Unlinked logins retain their prior permissions. Payroll and per-site material balances remain planned. [Evidence](p04-evidence.md).
 
 # v0.1.84 · Employee assignment policy
 

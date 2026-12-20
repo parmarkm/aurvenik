@@ -25,7 +25,8 @@ function useActive() {
 }
 
 function useLookup(launch: Props['launch']) {
-  const role = useStaff().user?.role
+  const session = useStaff()
+  const role = session.user?.role
   const active = useActive()
   const [result, setResult] = useState<SalesAnswer | InsightAnswer>()
   const [busy, setBusy] = useState(false)
@@ -37,7 +38,7 @@ function useLookup(launch: Props['launch']) {
     try {
       const answer = await operation()
       if (!active.current) return
-      if ('task' in answer && !staffPage(role, destination[answer.task])) {
+      if ('task' in answer && !staffPage(role, destination[answer.task], session)) {
         return setError('Your staff account does not have access to this workspace.')
       }
       if ('task' in answer) launch({ task: answer.task, text })

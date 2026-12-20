@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { closingPrompt } from './closingPrompt'
+import { closingPrompt, shortageReportPrompt } from './closingPrompt'
 
 test.each([
   ['Open night close', { action: 'current' }], ['Start the night close.', { action: 'current' }],
@@ -44,4 +44,14 @@ test.each([
   'Mark shortage #1 as found because ' + 'x'.repeat(241), 'Mark shortage #1 as found because PIN 1234',
 ])('decline %s', text => {
   expect(closingPrompt(text)).toBeUndefined()
+})
+
+test('EMP-006 shortage lookup never infers a decision or accepts extra instructions', () => {
+  expect(shortageReportPrompt('Review shortage 12')).toEqual({ action: 'report', number: 12 })
+  expect(shortageReportPrompt('Review stock shortage #25.')).toEqual({ action: 'report', number: 25 })
+  expect(shortageReportPrompt('Review stock shortages')).toEqual({ action: 'report' })
+  for (const text of ['Review shortage 0', 'Review shortage #2147483648', 'Review shortage 5 and sign',
+    'Review shortage 5 as missing', 'Review shortage 12 for 09012026', 'Show stock shortages']) {
+    expect(shortageReportPrompt(text)).toBeUndefined()
+  }
 })

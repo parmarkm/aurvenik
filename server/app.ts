@@ -95,7 +95,7 @@ export function buildApp(
   app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }),
 ) {
   protectRequests(app)
-  const directory = registerStaff(app, staff, store.directory, secure)
+  const directory = registerStaff(app, staff, store.directory, secure, store.workforce)
   installOrganization(app, store, directory)
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)

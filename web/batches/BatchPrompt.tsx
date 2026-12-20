@@ -6,7 +6,7 @@ import type { PurchaseState } from './usePurchase'
 import { expiredTransferExamples, mentionsExpiredTransfer, stockPrompt } from '../../shared/stockPrompt'
 import { stockTarget } from './stockTarget'
 import { batchAction, type BatchAction } from '../../shared/batchAction'
-import { usePermission } from '../StaffGate'
+import { useDuty, usePermission } from '../StaffGate'
 import { mentionsProductionReview, productionPrompt } from '../../shared/productionPrompt'
 import { productionSchedulePrompt } from '../../shared/productionSchedule'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -123,13 +123,14 @@ function useInstructions() {
 
 function useSuggestion(props: Props) {
   const access = { reviewStock: usePermission('reviewStock'), dispatch: usePermission('dispatch'), receive: usePermission('receive') }
+  const receive = useDuty('productReceipt')
   const advice = usePermission('production') ? props.advice : undefined
   const { current, wait, warn, ...instructions } = useInstructions()
   async function submit(instructions: string) {
     const id = ++current.current
     warn('')
     if (lookupAdvice(instructions, advice, warn)) return
-    if (lookupReceiving(instructions, props, access.receive, warn) || lookupTransfer(instructions, props, access, warn)) return
+    if (lookupReceiving(instructions, props, receive, warn) || lookupTransfer(instructions, props, access, warn)) return
     if (lookupProduction(instructions, props, warn)) return
     if (lookupStock(instructions, props, access, warn) || lookupPlan(instructions, props, access, warn)) return
     if (mentionsProductionReview(instructions)) return warn('Use one batch and a valid stage, expiry or label request.')
@@ -142,16 +143,16 @@ function useSuggestion(props: Props) {
       if (current.current === id) warn(err instanceof ApiError ? err.message : 'AI unavailable. Plan manually or retry.')
     } finally { if (current.current === id) wait(false) }
   }
-  return { ...instructions, submit, access }
+  return { ...instructions, submit, receive, dispatch: useDuty('dispatch') }
 }
 
 export function BatchPrompt(props: Props) {
-  const { text, busy, error, change, submit, access } = useSuggestion(props)
-  const example = access.dispatch ? 'Dispatch 7 units from batch 1' : 'Receive 7 units from batch 1'
+  const { text, busy, error, change, submit, dispatch, receive } = useSuggestion(props)
+  const example = dispatch ? 'Dispatch 7 units from batch 1' : receive ? 'Receive 7 units from batch 1' : 'Show dispatches for batch 1'
   return <div className="order-ai">
     <Prompt task="batch" label="Batch instructions" value={text} busy={busy} change={change}
       submit={submit} placeholder={props.open ? 'Plan 10 bread packets, mfg today, exp +7 days' : example} action="Review suggestion"/>
-    <p>Try “{example}” or “{access.receive ? 'Receive resale product' : 'Show batch plan #0001'}”. Review before confirming.</p>
+    <p>Try “{example}” or “{receive ? 'Receive resale product' : 'Show batch plan #0001'}”. Review before confirming.</p>
     {props.advice && <p>For production advice, ask “What should I bake today?”</p>}
     {error && <p role="alert">{error}</p>}
   </div>

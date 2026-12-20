@@ -22,6 +22,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P03 · v0.1.82–v0.1.83.** Follow the [practice GST walkthrough](../10-modules/30-finance/gst.md) and the [evidence for GST-001 through GST-008](../18-progress/p03-evidence.md). The Owner can check a sale, supplier invoice or transfer using dated rules. P05 owns receipt matching, P06 owns purchase posting and credit review, P08 owns fiscal issue and P13 owns statutory reconciliation. Keep live use blocked pending [legal review](../17-decisions/014-practice-gst.md).
 
+**P04 · v0.1.84–v0.1.85.** [Employee setup](../00-index/employees.md) and [EMP-001 through EMP-008](../18-progress/p04-evidence.md) cover the register, named logins, site duties, local prompts and shortage decisions. These assignments cover one bakery and one outlet. Per-site material balances and purchase matching belong to P05. Attendance and payroll belong to P10.
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

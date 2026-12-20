@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronRight, PackageOpen, Search } from 'lucide-react'
 import { batchWorkspace } from './workspace'
-import { usePermission, useStaff } from '../StaffGate'
+import { useDuty, usePermission, useStaff } from '../StaffGate'
 import { batchLocations, type BatchPlan } from '../../shared/batches'
 import { planCode, planNumber as scanned } from '../../shared/planCode'
 import { Photo } from '../Photo'
@@ -41,11 +41,12 @@ function matches(plan: BatchPlan, term: string) {
 
 function EmptyPlans() {
   const produce = usePermission('production')
-  const receive = usePermission('receive')
+  const receive = useDuty('productReceipt')
+  const dispatch = useDuty('dispatch')
   return <div className="batch-empty">
     <PackageOpen size={38}/>
     <h2>{receive && !produce ? 'No product deliveries yet' : 'No batches planned'}</h2>
-    <p>{produce ? 'Choose Plan batch, then open the saved plan to record output and send stock to the outlet.'
+    <p>{produce ? 'Choose Plan batch, then open the saved plan to record output' + (dispatch ? ' and send stock to the outlet.' : '.')
       : 'The chef’s saved batches appear here. The outlet can receive units after dispatch.'}</p>
     {receive && <p>Choose Receive resale product for packaged goods sold as supplied.</p>}
   </div>
@@ -85,6 +86,7 @@ function PlanSearch({ term, search, open, visible }: SearchProps) {
 export function Plans({ plans, open, today }: Props) {
   const [term, search] = useState('')
   const { outlet } = batchWorkspace(useStaff().user?.role)
+  const receive = useDuty('productReceipt')
   if (!plans.length) return <EmptyPlans/>
   const visible = plans.filter(p => matches(p, term))
   const { incoming, other } = productGroups(visible, today, outlet)
@@ -95,7 +97,7 @@ export function Plans({ plans, open, today }: Props) {
       <PlanSearch term={term} search={search} open={open} visible={visible}/>
     </div>
     {incoming.length > 0 && <>
-      <p className="delivery-hint">Open a batch and confirm the quantity that arrived.</p>
+      {receive && <p className="delivery-hint">Open a batch and confirm the quantity that arrived.</p>}
       <PlanList incoming plans={incoming} today={today} open={open}/>
       {other.length > 0 && <h2 className="other-batches">Other batches and lots</h2>}
     </>}

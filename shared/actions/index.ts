@@ -1,4 +1,5 @@
 import { resolveOperation } from '../../modules/operations/index'
+import { workforce } from './workforce'
 import { tax } from './tax'
 import { books } from './books'
 import { company } from './company'
@@ -23,7 +24,7 @@ export { workspaces, type PromptExample, type ActionPack } from './contract'
 // handlers run before ordinary routes. Order resolves deliberate overlaps.
 export const actionPacks: readonly ActionPack[] = [
   tax, books, profile, procurement, company, dashboard, production, transfers, menu,
-  settings, staff, planning, inventory, recipes, counter, closing,
+  settings, staff, workforce, planning, inventory, recipes, counter, closing,
 ]
 
 const priority = actionPacks.flatMap(pack => pack.priority ?? [])

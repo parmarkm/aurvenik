@@ -1,3 +1,7 @@
+import type { WorkforceService } from './ports/workforce'
+import { registerWorkforce } from './workforce'
+import { asApproval } from './operator'
+import { checkAssignment, siteDuty } from './staffScope'
 import { remember, signedIn } from './staffIdentity'
 export { staffActor, staffRole } from './staffIdentity'
 import type { FastifyInstance } from 'fastify'
@@ -9,13 +13,16 @@ import { mutationPermission } from './staff-policy'
 import { createSessions, type Sessions } from './staff-sessions'
 
 export type StaffOptions = { accounts: StaffAccount[]; secure: boolean }
-function protectApi(app: FastifyInstance, sessions: Sessions) {
+function protectApi(app: FastifyInstance, sessions: Sessions, service?: WorkforceService) {
   app.addHook('onRequest', async (request, reply) => {
     const path = request.routeOptions.url ?? request.url.split('?')[0]
     if (!path.startsWith('/api/') && path !== '/api') return
     const session = sessions.matched(request)
     if (!session) return reply.code(401).send({ message: 'Sign in to continue.' })
     remember(request, session.user)
+    const reviewer = await checkAssignment(request, session.user, service)
+    if (sessions.matched(request) !== session) return reply.code(401).send({ message: 'Sign in to continue.' })
+    if (reviewer) return
     const location = (request.params as { location?: string }).location
     const route = location === 'outlet' || location === 'bakery' ? path.replace(':location', location) : path
     const permission = mutationPermission(request.method, route)
@@ -25,23 +32,43 @@ function protectApi(app: FastifyInstance, sessions: Sessions) {
   })
 }
 
+function protectApprovals(app: FastifyInstance, sessions: Sessions) {
+  app.addHook('preHandler', (request, _reply, next) => {
+    const path = request.routeOptions.url
+    const duty = path === '/api/materials/settlements' ? 'settlement'
+      : path === '/api/staff/employees' ? 'employee' : siteDuty(request)
+    const user = signedIn(request)
+    if (!user || !duty) return next()
+    const current = () => sessions.matched(request)?.user === user
+    const number = (request.body as { number?: number } | null)?.number
+    asApproval({ user, duty, current, number }, next)
+  })
+}
+
 function recordDenials(app: FastifyInstance, directory: DirectoryStore) {
   app.addHook('onSend', async (request, reply, payload) => {
     const account = signedIn(request)
     const route = request.routeOptions.url
     if (reply.statusCode === 403 && account && route?.startsWith('/api/')) {
-      await directory.access.denied(account, request.method, route)
+      await asApproval(undefined, () => directory.access.denied(account, request.method, route))
     }
     return payload
   })
 }
 
-export function registerStaff(app: FastifyInstance, options?: StaffOptions, db?: DirectoryStore, secure = false) {
+export function registerStaff(
+  app: FastifyInstance, options?: StaffOptions, db?: DirectoryStore, secure = false, workforce?: WorkforceService,
+) {
   const source = staffSource(options, db)
   const sessions = createSessions(options?.secure ?? secure)
-  protectApi(app, sessions)
+  const service = source.managed ? workforce : undefined
+  protectApi(app, sessions, service)
+  if (service) {
+    protectApprovals(app, sessions)
+    registerWorkforce(app, service, sessions.revokeUser)
+  }
   if (source.managed) recordDenials(app, source.managed)
-  registerAccess(app, source, sessions)
+  registerAccess(app, source, sessions, service)
   registerDirectory(app, source, sessions.revokeUser)
   return source
 }

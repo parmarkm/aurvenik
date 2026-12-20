@@ -8,6 +8,7 @@ import { pendingSettlement } from './bills/settlementRecovery'
 import { pendingPurchaseBill } from './bills/pending'
 import type { InvoiceTarget, PurchaseOrder, PurchaseView } from './purchasing'
 import { initialSearch } from './StockTable'
+import { useDuty } from '../StaffGate'
 
 export type Page = 'stock' | 'bills' | 'history' | 'purchasing' | 'suppliers' | 'prices' | 'alerts'
 
@@ -31,7 +32,8 @@ function useDialogs() {
 }
 
 function useDestination() {
-  const [page, setPage] = useState<Page>(() => pendingPurchaseBill() || pendingSettlement() ? 'bills' : 'stock')
+  const canReceive = useDuty('materialReceipt')
+  const [page, setPage] = useState<Page>(() => (canReceive && pendingPurchaseBill()) || pendingSettlement() ? 'bills' : 'stock')
   const [code, select] = useState('')
   const [target, change] = useState<Destination & { key: number }>({ key: 0 })
   const [message, notify] = useState('')
@@ -41,14 +43,17 @@ function useDestination() {
     setPage(next)
     change(current => ({ key: current.key + 1, ...destination }))
   }
-  return { visit, page, code, select, message, notify, target }
+  return { visit, page, code, select, message, notify, target, canReceive }
 }
 
 export function useMaterialLocation() {
-  const { visit, select, ...location } = useDestination()
+  const { visit, select, canReceive, ...location } = useDestination()
   const dialogs = useDialogs()
   const [query, update] = useState(initialSearch)
   function go(next: Page, bill?: InvoiceTarget) {
+    if (bill?.action === 'new' && !canReceive) {
+      return location.notify('Receiving supplier invoices is not assigned to this account at the bakery.')
+    }
     visit(next, { bill })
   }
   function view(item: MaterialItem) {

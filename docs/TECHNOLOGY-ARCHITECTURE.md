@@ -8,6 +8,10 @@
 
 [Decision 015](17-decisions/015-employees-and-access.md) keeps employment separate from credentials. A pure policy intersects role, explicit duty and operating site. The private employee service reads the company, sites and directory through published operations. A named account and an authorized location are resolved by the server. Screen and local prompt use one policy. The stock owner retains shortage decisions and existing replay rules. No employee service owns stock, closing, ledger or password writes.
 
+The [workforce port](../server/ports/workforce.ts) sits beside the account directory. Its [store](../server/store/workforce.ts) owns `company_workforce_history`. A read combines the current directory, company, sites and versioned assignments in one snapshot. Writes compare company and directory revisions, verify Owner authority and commit one private entry with a redacted audit event. A committed link or duty change revokes the affected sessions.
+
+The [assignment policy](../shared/workforce/authority.ts) supplies the effective scope to the session and [local action checks](../shared/workforce/operations.ts). [Request checks](../server/staffScope.ts) narrow role-based access. The [transaction guard](../server/store/assignedAccess.ts) checks the session and current account again before the write and retrieves the saved report location for shortage decisions. It is injected at store composition. Materials and stock services keep their existing call signatures. The [prompt pack](../shared/actions/workforce.ts) contains no employee records or passwords.
+
 ### Practice tax
 
 [Decision 014](17-decisions/014-practice-gst.md) keeps exact calculations and dated selection independent from storage. The tax service reads the organization through named operations. It owns its rule revisions and confirmed assessments. Both the Books workspace and local prompt actions use the same validated drafts. Existing checkout, ledger and purchase entries remain independent until their posting phases.

@@ -116,6 +116,9 @@ export function WasteForm(props: Props) {
   const state = useWasteReport(props)
   const { pending, busy, error, ready, submit } = state
   const expired = props.expiredLimit !== undefined
+  if (expired && pending && !props.locations.includes(pending.location)) {
+    return <p role="alert">This pending transfer requires access to the {pending.location}. Ask the owner to review your duties.</p>
+  }
   if (!pending && props.expiredLimit === 0) return error ? <p role="alert">{error}</p> : null
   return <form className="batch-details" onSubmit={event => { event.preventDefault(); void submit() }}>
     {expired && pending && <p className="workspace-error">Transfer unconfirmed. Retry the saved report to check it without moving the units twice.</p>}

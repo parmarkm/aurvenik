@@ -4,6 +4,23 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P04 · Employees and site duties
+
+Use the [employee walkthrough](../00-index/employees.md) for the setup. Change the practice codes to match the current company. Employee requests stay on the counter. The same review and role checks apply with the model off. Keep passwords in the account form.
+
+| Screen | Try in Ask AI | What to compare |
+| --- | --- | --- |
+| Staff → Employees | Show employees · Show access for employee E01 · Show employee history | Owner sees the register, current account duties or prior revisions. |
+| Set up sites | Map bakery BAK and outlet CAF | Check activity and location before confirming permanent positions. |
+| Add employee | Add employee E01 named Asha Rao as Pastry chef | Review the code, name and job. No login is created. |
+| Edit employee | Edit employee E01 named Asha Rao as Head baker · Link employee E01 to chef | Check the change and the permanent account link. |
+| Edit employee → Duties | Set duties for employee E01 to bakery review and dispatch · Set duties for employee E01 to none | Review the full replacement. Confirm and sign in again as that employee. |
+| Active employee | Retire employee E01 · Restore employee E01 | Disable the linked login before retirement. Restoration preserves a disabled login. |
+| Stock shortages | Review stock shortages · Review shortage 12 | An authorized Executive Chef sees assigned reports without cash. A missing report and a report outside the assignment give the same response. |
+| Mark found or Confirm missing | Mark 1 unit of shortage #1 as found because Shelf check · Confirm shortage #1 as missing because Second count | Check the location, reason, available decisions and remaining hold. Switch accounts before approval to discard the draft. |
+
+For linked accounts the duty also applies to existing material, invoice, dispatch, resale and product receipt prompts. Reporting an expired transfer requires the matching physical movement duty. Ordinary waste reporting continues under the existing role.
+
 ## P03 · GST practice in Books
 
 The [Owner walkthrough](../10-modules/30-finance/gst.md) uses fictional data. These prompts run locally with the model off. The same site, date, evidence and confirmation checks apply on both paths. Enter any remaining facts in the draft. Private tax information stays out of provider requests.
@@ -112,8 +129,8 @@ With model access off, try “Show archived menu items”, “Set recipe yield f
 | Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |
 | Night close → Stock shortages | Show stock shortages | Check the original count, location and any reservation conflict |
-| Night close → Mark found | Mark shortage #1 as found | Admin verifies the units located, enters a reason and confirms. Any remainder stays on hold. |
-| Night close → Confirm missing | Confirm shortage #1 as missing | Admin checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
+| Night close → Mark found | Mark shortage #1 as found | Owner or assigned Executive Chef verifies the units located, enters a reason and confirms. Any remainder stays on hold. |
+| Night close → Confirm missing | Confirm shortage #1 as missing | Owner or assigned Executive Chef checks the [shortage](../10-modules/32-shifts/stock-shortages.md), resolves conflicts, gives a reason and confirms the loss |
 | Staff → Add account | Create barista sam · Create executive chef ravi | The owner supplies a password in the form and confirms |
 | Settings → General → [Legal company](../10-modules/01-master-data/company.md) | Set the legal company to Example Foods Private Limited, a private limited company. | Owner only. Review the name and explicit type. Confirm once. A name alone leaves type unselected. |
 | Settings → General → Trading brand | Link the current trading brand to my company | Owner reviews both names. Ask “Show which company runs this café” to reopen. |

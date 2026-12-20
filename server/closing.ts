@@ -5,6 +5,7 @@ import { ClosingError, closingInputSchema, closingSettingsSchema } from '../shar
 import { shortageDecisionSchema } from '../shared/shortages'
 import { hasStaffPermission } from '../shared/staff'
 import type { StaffSource } from './directory'
+import { requestScope } from './staffScope'
 import { staffActor, staffRole } from './staff'
 
 const query = z.strictObject({ period: z.enum(['current', 'previous']).default('current'), day: z.iso.date().optional() })
@@ -35,11 +36,19 @@ function registerReview(app: FastifyInstance, store: Store, staff: StaffSource) 
 }
 
 function registerShortageReview(app: FastifyInstance, store: Services['shortages']) {
-  app.get('/api/closing/shortages', () => store.list())
+  app.get('/api/closing/shortages', async request => {
+    const reports = await store.list()
+    const locations = requestScope(request)?.review
+    return staffRole(request) === 'executive-chef' ? reports.filter(row => locations?.includes(row.location)) : reports
+  })
   app.put('/api/closing/shortages', async request => {
-    if (staffRole(request) !== 'admin') throw new ClosingError('Sign in as an administrator to review shortages.', 403)
     const input = shortageDecisionSchema.safeParse(request.body)
     if (!input.success) throw new ClosingError('Select a shortage, a decision and a review reason.', 400)
+    if (staffRole(request) !== 'admin') {
+      const allowed = requestScope(request)?.review
+      const target = (await store.list()).find(row => row.number === input.data.number)
+      if (!target || !allowed?.includes(target.location)) throw new ClosingError('This shortage is unavailable.', 403)
+    }
     return store.decide(input.data, staffActor(request))
   })
 }

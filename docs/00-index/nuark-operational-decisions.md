@@ -35,6 +35,8 @@ Use separate accounts and permissions for the Chef, Cashier and Executive Chef o
 
 **Open permissions gap at v0.1.59.** The Executive Chef can review waste. The [shortage decision](../10-modules/32-shifts/stock-shortages.md) currently requires the Owner. Preserve the intended authority above and address it explicitly in [P04](../15-roadmap/development.md). Test scoped access without sharing an Owner login or granting unrelated privileges. Advance refunds remain planned. [Decision 015](../17-decisions/015-employees-and-access.md) defines the P04 scope and the separate shortage permission.
 
+**Resolution in v0.1.85.** The Owner can now grant an Executive Chef authority to review shortages at the bakery, the outlet or both. [Assignment steps](employees.md) and [practice results](../18-progress/p04-evidence.md) show how the stock decision stays separate from a cash close or second signature.
+
 ## Live MIS, forecasting and AI
 
 - Live MIS updates from operational changes throughout the shift. The background forecast revisits material changes in demand and supply and recommends quantities and production times by product. The chef reviews and decides what to produce. Actual output creates stock.
