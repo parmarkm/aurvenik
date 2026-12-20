@@ -28,7 +28,7 @@ function apply(row: InventoryBalance, { type, quantity }: InventoryMovement) {
   if (type === 'receipt') row.received = exact(row.received + quantity)
   if (type === 'use') row.used = exact(row.used - quantity)
   if (type === 'disposal') row.disposed = exact(row.disposed - quantity)
-  if (type === 'return') row.returned = (row.returned ?? 0) - quantity
+  if (type === 'return') row.returned = exact((row.returned ?? 0) - quantity)
   if (type === 'adjustment') row.adjusted = exact(row.adjusted + quantity)
   row.onHand = exact(row.onHand + quantity)
   row.available = exact(row.available + quantity)

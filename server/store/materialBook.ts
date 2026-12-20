@@ -2,7 +2,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { forecast } from '../../shared/planning/forecast'
 import { readMaterialBills } from './materialBills'
 import { readMaterialCatalog } from './materialCatalog'
-import { readMaterialSettlements } from './materialSettlements'
+import { managedBillIds, readMaterialSettlements } from './materialSettlements'
 import { readPlanningCalendar } from './planningCalendar'
 import { readDemand } from './planningDemand'
 import { readProcurement } from './procurement'
@@ -11,7 +11,8 @@ import { readInventory } from './inventory'
 // One snapshot for physical balances, expected deliveries and the recommendation.
 export async function readMaterialBook(tx: PgliteDatabase, now: Date) {
   const items = await readMaterialCatalog(tx)
-  const bills = await readMaterialBills(tx)
+  const managed = await managedBillIds(tx)
+  const bills = (await readMaterialBills(tx)).map(bill => managed.has(bill.operationId) ? { ...bill, managed: true as const } : bill)
   const view = await readInventory(tx, now, bills)
   const settlements = await readMaterialSettlements(tx)
   const procurement = await readProcurement(tx)

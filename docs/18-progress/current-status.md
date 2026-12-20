@@ -1,16 +1,18 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.90 · [Payables calculation and journal rules](p06-evidence.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Counter and workspaces remain unchanged. Connect the Owner workspace and the matching local prompts next.
+**Last runnable release** — v0.1.91 · [Supplier payables and input credit](../10-modules/30-finance/payables.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in as Owner. Open **Workspaces → Books → Payables** or ask “Open payables”. Use a practice company with a dated site registration, an open accounting period and fictional supplier invoices. The Owner must approve each posting. [P06 evidence](p06-evidence.md) covers AP-01 through AP-11.
+
+**Next action** — Rehearse the [10 kg example](../10-modules/30-finance/payables.md) with the intended chart, confirm the unbilled account clears and compare the supplier statement and line-level tax to Books. Keep bank activity, government filings and live cutover outside the demo. P07 Customers is the next planned development phase. It remains unstarted.
+
+**Previous release** — v0.1.90 · [Payables calculation and journal rules](p06-evidence.md). The independent rules preceded the integrated workspace.
 
 **Previous release** — v0.1.89 · [Recipe trials and kitchen SOPs](../10-modules/06-recipes/trials.md). Use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. As Owner, confirm the bakery site in **Staff → Employees**. Open **Workspaces → Recipes → Import** or ask “Check my R04 upload”. Bring the private JSON locally. Review each mapping and missing target before use. [Practice results and limitations](p05a-evidence.md). Previous “next” notes are historical.
-
-**Active development task** — [P06 · Payables and ITC](../16-tasks/foundation/P06.md). The independent rules are ready for integration. [Evidence](p06-evidence.md) tracks AP-01 through AP-11.
 
 **Independent verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P12 costing handoff](../16-tasks/foundation/P12.md).
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. The Owner can post selected purchases. Sales posting, live GST and accounting activation remain separate.
 
 # v0.1.87 · Site deliveries and invoice matching
 

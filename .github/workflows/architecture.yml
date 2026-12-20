@@ -39,6 +39,7 @@ jobs:
           tests/supply.spec.ts tests/supply-trials.spec.ts tests/supply-disposal.spec.ts tests/procurement.spec.ts
           tests/insights.spec.ts tests/production-schedule.spec.ts
           tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
+          tests/payables.spec.ts tests/payables-settlements.spec.ts
           tests/books-switch.spec.ts tests/business-assistance.spec.ts
           tests/prompt-library.spec.ts tests/browse-prompts.spec.ts
           tests/employees.spec.ts tests/employee-shortage.spec.ts

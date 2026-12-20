@@ -10,6 +10,7 @@ export const supplyActivity = {
         || CASE WHEN NEW.bill ? 'varianceAccepted' THEN ' · PO variance acknowledged' ELSE '' END,
       ARRAY[NEW.id, NEW.bill->>'orderId'] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
   production_material_settlements: `
+    IF NEW.settlement ? 'payable' THEN RETURN NULL; END IF;
     PERFORM record_activity('Supplier ' || (NEW.settlement->>'action'),
       format('%s · %s · %s · ₹%s', NEW.settlement->>'supplier', NEW.settlement->>'invoiceNumber',
         NEW.settlement->>'reference', ((NEW.settlement->>'amount')::numeric / 100)::numeric(20,2)),

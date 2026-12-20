@@ -45,6 +45,7 @@ export type BillLine = BillInput['lines'][number] & {
 }
 
 export type MaterialBill = Omit<BillInput, 'lines'> & ReturnType<typeof billTotals> & {
+  managed?: true
   matched?: true
   siteId?: string
   receivedAt: string

@@ -6,6 +6,7 @@ import type { Section, Settings } from '../../shared/settings'
 import type { StaffDirectory } from './access'
 import type { CounterServices } from './counter'
 import type { MaterialServices } from './materials'
+import type { PayablesService } from './payables'
 import type { StudioService } from './studio'
 import type { SupplyService } from './supply'
 import type { WorkforceService } from './workforce'
@@ -18,6 +19,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   company: Organization
   books: Ledger
   tax?: TaxService
+  payables?: PayablesService
   supply?: SupplyService
   studio?: StudioService
   workforce?: WorkforceService

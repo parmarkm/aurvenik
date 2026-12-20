@@ -69,9 +69,13 @@ export function calendar({ periods, revision }: PlanningCalendar) {
 export function settlements(rows: MaterialSettlement[]) {
   const payments = rows.filter(row => row.action === 'payment').length
   const returns = rows.filter(row => row.action === 'return').length
+  const debits = rows.filter(row => row.action === 'credit' && row.debit).length
+  const credits = rows.length - payments - returns - debits
+  const extra = debits ? ' · ' + debits + ' debits' : ''
+  const title = (row: MaterialSettlement) => row.action === 'credit' && row.debit ? 'debit' : row.action
   return evidence('Supplier settlements · all dates',
-    payments + ' payments · ' + (rows.length - payments - returns) + ' credits · ' + returns + ' returns',
-    rows.map(row => row.date + ' · ' + row.supplier + ' · ' + row.action + ' · ' + inr(row.amount)))
+    payments + ' payments · ' + credits + ' credits · ' + returns + ' returns' + extra,
+    rows.map(row => row.date + ' · ' + row.supplier + ' · ' + title(row) + ' · ' + inr(row.amount)))
 }
 
 export function payables({ bills, settlements }: { bills: MaterialBill[]; settlements: MaterialSettlement[] }) {
@@ -80,7 +84,7 @@ export function payables({ bills, settlements }: { bills: MaterialBill[]; settle
   const credit = rows.reduce((sum, row) => sum + BigInt(row.credit), 0n)
   return evidence('Purchase bills and settlements · all dates', inr(due) + ' due · ' + inr(credit) + ' supplier credit',
     rows.map(({ bill, paid, credited, due, credit }) => [
-      bill.supplier, bill.invoiceNumber, inr(paid) + ' paid', inr(credited) + ' credited',
+      bill.supplier, bill.invoiceNumber, inr(paid) + ' paid', credited < 0 ? inr(-credited) + ' debited' : inr(credited) + ' credited',
       inr(due) + ' due', inr(credit) + ' supplier credit',
     ].join(' · ')))
 }

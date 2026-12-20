@@ -13,9 +13,21 @@ export type Action = SettlementInput['action']
 export type Context = { account: BillAccount; view: InventoryView; suggestion?: SettlementFields }
 export const titles = { payment: 'Payment', credit: 'Credit note', return: 'Supplier return' }
 export const matchedRestriction = 'Stock returns are unavailable on invoices matched to site deliveries.'
+export const matchedGuidance = 'For invoices matched to site deliveries, post and return stock through Books → Payables.'
+export const managedRestriction = 'The Owner manages this invoice in Books → Payables.'
+
+export function settlementTitle(entry: SettlementInput) {
+  return entry.action === 'credit' && entry.debit ? 'Debit note' : titles[entry.action]
+}
 
 export function lotName(line: BillLine) {
   return [line.name, line.code, line.lot && 'Lot ' + line.lot].filter(Boolean).join(' · ')
+}
+
+export function settlementRestriction(context: Context, action: Action) {
+  if (context.account.bill.managed) return managedRestriction
+  if (action === 'return' && context.account.bill.matched) return matchedGuidance
+  return blocked(context, action)
 }
 
 export function blocked({ account, view }: Context, action: Action) {
@@ -48,8 +60,8 @@ function suggestedDraft({ bill }: BillAccount, action: Action, fields: Settlemen
 
 export type Draft = ReturnType<typeof startSettlement>
 
-export function reviewSettlement({ account, view }: Context, draft: Draft, operationId: string, today: string) {
-  const { bill, entries, balance } = account
+export function reviewSettlement({ account: { bill, entries, balance }, view }: Context, draft: Draft, operationId: string, today: string) {
+  if (bill.managed) return managedRestriction
   const { action, reference, date, reason, receiptId } = draft
   if (date < bill.invoiceDate || date > today) return 'Choose a date from the invoice date through today.'
   const input = { operationId, billId: bill.operationId, action, reference, date, reason: reason.trim() || undefined }

@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.90 counter demo
+# Aurvenik · v0.1.91 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -17,6 +17,8 @@ Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional 
 **Employees and access** — Sign in as Owner and open **Workspaces → Staff → Employees**, or ask “Show employees”. Follow the [practice walkthrough](docs/00-index/employees.md) to record a person, link an account and assign bakery or outlet duties. Existing unlinked accounts keep their previous permissions. Only the Owner or an Executive Chef assigned to the location can decide a stock shortage.
 
 **Practice GST** — As Owner, open **Workspaces → Books → GST & tax** or ask “Show GST rules”. After setting up a registered site and a dated practice rule, add a menu item to the cart and ask “Explain the tax on this order”. Follow the [sale, purchase and transfer walkthrough](docs/10-modules/30-finance/gst.md) for sample inputs. These checks leave the checkout, receipts and ledger unchanged. Rates require independent review before live use.
+
+**Supplier payables and ITC** — Sign in as Owner and open **Workspaces → Books → Payables** or ask “Open payables”. Use [the practice walkthrough](docs/10-modules/30-finance/payables.md) to post existing invoices, match deliveries, record supplier advances and payments, return stock and review line-level credit. No bank transfer or GST filing is sent.
 
 ## Run locally
 

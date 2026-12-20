@@ -5,7 +5,7 @@ import { Modal } from '../../Modal'
 import { businessDate, money, time } from '../../format'
 import { materialQuantity } from '../stockAction'
 import type { BillAccount } from './accounts'
-import { titles, lotName } from './settlementDraft'
+import { settlementTitle, lotName } from './settlementDraft'
 
 type Props = { bill: MaterialBill; entry: SettlementInput | MaterialSettlement }
 
@@ -27,13 +27,13 @@ export function SettlementRecord({ bill, entry }: Props) {
       <p>Supplier invoice · {businessDate(bill.invoiceDate)} · {money(bill.total)}</p>
     </div>
     <div>
-      <strong>{titles[entry.action]} · {entry.reference}</strong>
+      <strong>{settlementTitle(entry)} · {entry.reference}</strong>
       <p>{businessDate(entry.date)}</p>
       {entry.reason && <p>{entry.reason}</p>}
     </div>
     <ReturnSummary bill={bill} entry={entry}/>
     <dl><div className="bill-flex">
-      <dt>{entry.action === 'payment' ? 'Payment' : 'Credit incl. tax'}</dt><dd>{money(entry.amount)}</dd>
+      <dt>{entry.action === 'payment' ? 'Payment' : entry.action === 'credit' && entry.debit ? 'Debit' : 'Credit incl. tax'}</dt><dd>{money(entry.amount)}</dd>
     </div></dl>
     {posted && <div>
       <p>Recorded by {entry.actor} · {businessDate(entry.at)} · {time(entry.at)} IST</p>
@@ -54,7 +54,7 @@ export function Projection({ account, input }: { account: BillAccount; input: Se
 
 type Receipt = { bill: MaterialBill; entry: MaterialSettlement; back: () => void; close: () => void }
 export function SettlementReceipt({ bill, entry, back, close }: Receipt) {
-  return <Modal title={titles[entry.action] + ' recorded'} close={close}>
+  return <Modal title={settlementTitle(entry) + ' recorded'} close={close}>
     <SettlementRecord bill={bill} entry={entry}/>
     <div className="actions">
       <button className="secondary" onClick={back}>Back to bill</button>

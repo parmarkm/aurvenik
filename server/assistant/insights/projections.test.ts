@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { defaultSettings } from '../../../shared/settings'
 import { registrations } from './organization'
-import { payables } from './production'
+import { payables, settlements } from './production'
 import { project } from './project'
 
 test('registrations describe recorded periods without identifiers, actors or claims of current validity', () => {
@@ -41,4 +41,18 @@ test('a swappable ledger keeps its method receiver when the assistant reads it',
     staff: { read: async () => ({ accounts: [], revision: 1 }) },
   })
   expect(report.source).toContain('revision 8')
+})
+
+test('AP-06 local settlement summaries distinguish a supplier debit note from a credit', () => {
+  const bill = { supplier: 'Test', invoiceNumber: 'A', receivedAt: '', receivedBy: '', invoiceDate: '', lines: [] }
+  const debit = {
+    supplier: 'Test', invoiceNumber: 'A', actor: '', at: '', date: '', reference: '', billId: 'a',
+    operationId: 'adjust', action: 'credit' as const, debit: true as const, amount: 500, reason: 'Price adjustment',
+  }
+  expect(settlements([debit]).rows[0]).toContain('debit · ₹5')
+  const report = payables({
+    bills: [{ ...bill, operationId: 'a', subtotal: 10000, tax: 500, total: 10500 }], settlements: [debit],
+  })
+  expect(report.rows[0]).toContain('₹5 debited')
+  expect(report.summary).toContain('₹110 due')
 })

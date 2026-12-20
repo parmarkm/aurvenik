@@ -34,4 +34,6 @@ The practice calculation subtracts the line discount before tax. It adds tax to 
 
 If the network reply is lost, stay on the review and select **Retry approval**. If a previous review is stale, choose **Reload GST** and check the facts again. After a restart inspect **Rules** or **Check history** before starting a new approval.
 
+[Payables](payables.md) can reference a saved purchase check by site, date, registration, supplier and reference. The Owner must approve posting and review each line separately. Recipient-paid reverse charge requires a separate accounting review. Its assessment remains available here.
+
 These [local prompts](../../07-ai/operation-coverage.md) work with the model off. Keep private evidence on the review screen. The system cannot issue an invoice, change a supplier bill, post to Books, report GST or make a payment from this workspace. Document reminders, including e-invoice and e-way bill reviews, require separate applicability checks. Refer unusual supplies, exceptions and live rates to the qualified reviewer listed in the rollout process.

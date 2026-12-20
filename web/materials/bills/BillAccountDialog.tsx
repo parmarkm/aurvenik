@@ -7,7 +7,7 @@ import type { BillAccount } from './accounts'
 import { BillDetail } from './BillSummary'
 import { SettlementReceipt } from './SettlementRecord'
 import { SettleBill } from './SettleBill'
-import { blocked, matchedRestriction, titles, type Action, type Context } from './settlementDraft'
+import { settlementRestriction, managedRestriction, matchedGuidance, settlementTitle, type Action, type Context } from './settlementDraft'
 import { pendingSettlement } from './settlementRecovery'
 
 type Props = Context & { order?: { number: number; open: () => void }; initial?: Action; close: () => void; refresh: () => void }
@@ -17,8 +17,7 @@ function restriction(action: Action, access: Access, context: Context) {
   if (action === 'return' && !access.reviewStock) return 'Only the owner or executive chef can return stock.'
   if (action !== 'return' && !access.admin) return 'Only the owner can record payments and price credits.'
   const pending = pendingSettlement()
-  if (action === 'return' && context.account.bill.matched) return matchedRestriction
-  if (!pending) return blocked(context, action)
+  if (!pending || context.account.bill.matched && action === 'return') return settlementRestriction(context, action)
   if (pending.billId !== context.account.bill.operationId || pending.action !== action) {
     return 'Retry the pending settlement before recording another entry.'
   }
@@ -27,7 +26,7 @@ function restriction(action: Action, access: Access, context: Context) {
 function Balances({ balance: { paid, credited, credit, due } }: BillAccount) {
   return <dl className="bill-totals">
     <div><dt>Paid</dt><dd>{money(paid)}</dd></div>
-    <div><dt>Credit notes</dt><dd>{money(credited)}</dd></div>
+    <div><dt>{credited < 0 ? 'Net debit notes' : 'Credit notes'}</dt><dd>{money(Math.abs(credited))}</dd></div>
     <div><dt>{credit ? 'Supplier credit' : 'Due'}</dt><dd>{money(credit || due)}</dd></div>
   </dl>
 }
@@ -35,7 +34,7 @@ function Balances({ balance: { paid, credited, credit, due } }: BillAccount) {
 function History({ entries, preview }: { entries: MaterialSettlement[]; preview: (entry: MaterialSettlement) => void }) {
   return <ul>{entries.map(entry => <li key={entry.operationId}>
     <button className="bill-row" onClick={() => preview(entry)}>
-      <span><strong>{titles[entry.action]} · {entry.reference}</strong>
+      <span><strong>{settlementTitle(entry)} · {entry.reference}</strong>
         <small>{businessDate(entry.date)} · {entry.actor}</small></span>
       <span>{money(entry.amount)}</span>
       <ChevronRight size={18}/>
@@ -50,11 +49,12 @@ function Actions({ admin, reviewStock, start, account }: Actions) {
     <button className="secondary" onClick={() => start(pending.action)}>Review pending settlement</button> :
     <p>Retry the previous settlement from Purchase bills first.</p>
   if (!admin && !reviewStock) return null
+  if (account.bill.managed) return <p>{managedRestriction}</p>
   return <div className="actions bill-changes">
     {admin && account.balance.due > 0 && <button className="secondary" onClick={() => start('payment')}>Record payment</button>}
     {admin && account.balance.credited < account.bill.total &&
       <button className="secondary" onClick={() => start('credit')}>Add credit note</button>}
-    {reviewStock && (account.bill.matched ? <p>{matchedRestriction}</p> :
+    {reviewStock && (account.bill.matched ? <p>{matchedGuidance}</p> :
       <button className="secondary" onClick={() => start('return')}>Return stock</button>)}
   </div>
 }

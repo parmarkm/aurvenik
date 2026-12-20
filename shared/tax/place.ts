@@ -4,7 +4,7 @@ import type { Levy, TaxDocument, TaxLine } from './types'
 // Union territories with their own GST legislation use the SGST column.
 const unionTerritories = new Set(['04', '26', '31', '35', '38'])
 
-function jurisdiction(supplierState: string, placeState: string): Levy {
+export function jurisdiction(supplierState: string, placeState: string): Levy {
   if (supplierState !== placeState) return 'igst'
   return unionTerritories.has(placeState) ? 'utgst' : 'sgst'
 }

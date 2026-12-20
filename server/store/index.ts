@@ -1,3 +1,4 @@
+import { createPayables, payablesStore } from './payables'
 import { initializeStudio, studioStore } from './studio'
 import { initializeMaterials, materialServices } from './materialServices'
 import type { Services } from '../ports'
@@ -41,6 +42,7 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createDirectory)
   await initializeOrganization(db)
   await db.execute(createTax)
+  await db.execute(createPayables)
   await db.execute(createWorkforce)
   await initializeMaterials(db)
   await initializeStudio(db)
@@ -69,6 +71,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     company,
     books,
     tax: taxStore(db, clock),
+    payables: payablesStore(db, clock),
     workforce: workforceStore(db, clock),
     directory: directoryStore(db, clock, checkAccountLink),
     dashboard: dashboardStore(db, clock, readSales),

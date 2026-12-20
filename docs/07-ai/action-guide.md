@@ -85,6 +85,33 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Reverse entry 6 on 2026-04-07 reason Duplicate | local | review | Owner | `books.reverse` |
 | Lock accounting period starting 2026-04-01 reason Checked | local | review | Owner | `books.lock` |
 
+## Books · payables
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open payables | local | read | Owner | `payables.overview` |
+| Show payables and ITC | local | read | Owner | `payables.overview` |
+| How much do we owe this supplier and how much tax is pending? | local | read | Owner | `payables.statement` |
+| How much do we owe City Mill and how much tax is pending? | local | read | Owner | `payables.statement` |
+| Show supplier statement for City Mill | local | read | Owner | `payables.statement` |
+| Show unbilled deliveries | local | read | Owner | `payables.unbilled` |
+| Show pending ITC | local | read | Owner | `payables.itc` |
+| Show payables history | local | read | Owner | `payables.history` |
+| Set up payable accounts | local | review | Owner | `payables.setup` |
+| Accrue delivery DN-01 | local | review | Owner | `payables.accrue` |
+| Post supplier invoice CM-01 | local | review | Owner | `payables.postBill` |
+| Record payment for invoice CM-01 amount ₹200 | local | review | Owner | `payables.payment` |
+| Record payment for invoice CM-01 amount ₹200 on 2026-12-20 | local | review | Owner | `payables.payment` |
+| Record supplier advance for City Mill amount ₹100 | local | review | Owner | `payables.advance` |
+| Apply supplier advance to invoice CM-01 | local | review | Owner | `payables.applyAdvance` |
+| Record credit note for invoice CM-01 | local | review | Owner | `payables.credit` |
+| Record debit note for invoice CM-01 | local | review | Owner | `payables.debit` |
+| Return goods for invoice CM-01 line 1 | local | review | Owner | `payables.return` |
+| Review ITC for invoice CM-01 line 1 | local | review | Owner | `payables.reviewITC` |
+| Claim ITC for invoice CM-01 line 1 | local | review | Owner | `payables.claimITC` |
+| Reverse ITC for invoice CM-01 line 1 | local | review | Owner | `payables.reverseITC` |
+| Reclaim ITC for invoice CM-01 line 1 | local | review | Owner | `payables.reclaimITC` |
+
 ## Settings · profile
 
 | Example | Source | Result | Access | Operation |
@@ -513,6 +540,8 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/company` | company.create | — |
 | `GET /api/company/books` | books.chart, books.periods, books.history, books.entries, books.trial | — |
 | `PUT /api/company/books` | books.account, books.period, books.opening, books.journal, books.reverse, books.lock | — |
+| `GET /api/company/payables` | payables.overview, payables.statement, payables.unbilled, payables.itc, payables.history | — |
+| `PUT /api/company/payables` | payables.setup, payables.accrue, payables.postBill, payables.advance, payables.applyAdvance, payables.payment, payables.credit, payables.debit, payables.return, payables.reviewITC, payables.claimITC, payables.reverseITC, payables.reclaimITC | The Owner reviews sources, evidence, accounts and amounts and confirms once. No bank or portal call. |
 | `GET /api/company/tax` | tax.rules, tax.history, tax.explain, tax.order | — |
 | `PUT /api/company/tax/rules` | tax.add, tax.replace | The Owner verifies evidence and confirms a practice rule. |
 | `PUT /api/company/tax/checks` | tax.check | The Owner checks each fact and confirms a practice record. No tax document is issued. |

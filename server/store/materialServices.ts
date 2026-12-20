@@ -5,7 +5,7 @@ import { createReport, intelligenceStore } from './intelligence'
 import { createForecasts } from './advice/history'
 import { captureForecast } from './advice/capture'
 import { readAdviceInputs } from './advice/inputs'
-import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
+import { createManagedBills, createMaterialSettlements, materialSettlementStore } from './materialSettlements'
 import { createPlanningCalendar, planningCalendarStore } from './planningCalendar'
 import { createProcurement, procurementStore } from './procurement'
 import { materialBook } from './materialBook'
@@ -29,6 +29,7 @@ export async function initializeMaterials(db: PgliteDatabase) {
   await db.execute(createSupply)
   await db.execute(createPlanningCalendar)
   await db.execute(createMaterialSettlements)
+  await db.execute(createManagedBills)
   await db.execute(createInventory)
 }
 

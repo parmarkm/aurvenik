@@ -5,7 +5,7 @@ import type { MaterialSettlement } from '../../../shared/materialSettlement'
 import { accountsFor, accountTotals, supplierBalances } from './accounts'
 import { invoiceDay } from './billDraft'
 import { searchAccounts, selectBill } from './billSearch'
-import { blocked, reviewSettlement, startSettlement } from './settlementDraft'
+import { blocked, reviewSettlement, settlementRestriction, settlementTitle, startSettlement } from './settlementDraft'
 
 const at = '2026-12-18T08:22:00Z'
 const today = '2026-12-18'
@@ -113,4 +113,20 @@ test('site invoice settlement allows price credits and payments but blocks physi
   expect(blocked(matched, 'return')).toMatch(/No units/)
   const draft = { ...startSettlement(matched, 'return', today), quantity: '1', reference: 'CN-3', reason: 'Partial' }
   expect(reviewSettlement(matched, draft, operationId, today)).toMatch(/matched to site deliveries/)
+})
+
+test('AP-06 posted bills direct manual and suggested settlements to Payables', () => {
+  const posted = { account: accountsFor([{ ...one, managed: true }], [])[0], view }
+  for (const action of ['credit', 'payment', 'return'] as const) {
+    expect(settlementRestriction(posted, action)).toMatch(/Payables/)
+    const draft = startSettlement(posted, action, today)
+    expect(reviewSettlement(posted, draft, operationId, today)).toMatch(/Payables/)
+  }
+})
+
+test('AP-06 a price-only debit increases the amount due in the original supplier view', () => {
+  const debit = { ...credit, action: 'credit' as const, debit: true as const, reason: 'Price change' }
+  expect(settlementTitle(debit)).toBe('Debit note')
+  expect(settlementTitle(credit)).toBe('Credit note')
+  expect(accountsFor([one], [debit])[0].balance.due).toBe(11200)
 })

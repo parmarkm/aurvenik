@@ -1,4 +1,4 @@
-import { originalPosting, reversedBy } from '../../shared/books/reverse'
+import { originalPosting, payablePosting, reversedBy } from '../../shared/books/reverse'
 import type { Editor } from './useBooks'
 
 export function ReversalFields({ editor: e }: { editor: Editor }) {
@@ -7,6 +7,9 @@ export function ReversalFields({ editor: e }: { editor: Editor }) {
   const target = originalPosting(entries, original)
   if (!target || reversedBy(entries, original)) {
     return <p role="alert" className="workspace-error">Choose an unreversed opening or journal from Entries.</p>
+  }
+  if (payablePosting(target)) {
+    return <p role="alert" className="workspace-error">Review this supplier adjustment in Payables.</p>
   }
   return <>
     <p>Reverse entry #{original} · {target.date} · {target.narration}</p>

@@ -4,6 +4,8 @@
 
 Run `pnpm dev:demo` with fictional data. Sign in as Owner. First record the legal company under **Workspaces → Settings → General**. Open **Workspaces → Books** or use **Ask AI**. Each version links to its recorded practice checks. The code numbers and dates below are examples.
 
+For supplier purchases use [Books → Payables](payables.md). Each linked journal points to a Payables decision. Adjust the source through that workspace. The manual reversal workflow excludes these journals so that balances, stock and credit stay together.
+
 **To reproduce the numbers on an empty practice chart**, save Bank, Capital and the April period in that order. Then ask “Add expense account 5000 Packaging” and confirm. Post the opening as entry 5, then the expense as entry 6. Create the May period, lock April and reverse entry 6 on 1 May. The correction should be entry 9. Account additions, period changes and journals share one number sequence. On an existing chart, always use the numbers shown in your own history.
 
 Keep credentials, real bank account numbers and personal identifiers out of account names, reasons and narrations. Use only fictional data in practice. The prompts below are local shortcuts and do not require a connected model.

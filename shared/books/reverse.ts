@@ -15,6 +15,16 @@ export function originalPosting(entries: BookEntry[], original: number) {
   return change && 'lines' in change ? change : undefined
 }
 
+export function payablePosting(change: BookEntry['change']) {
+  return change.kind === 'journal' && 'source' in change && change.source === 'payables'
+}
+
+export function reviewReversal(entries: BookEntry[], change: Reversal) {
+  const target = originalPosting(entries, change.original)
+  if (target && payablePosting(target)) return 'Review this supplier adjustment in Payables.'
+  return checkReversal(entries, change)
+}
+
 export function checkReversal(entries: BookEntry[], change: Reversal) {
   const target = originalPosting(entries, change.original)
   if (!target) return 'Select a posted opening or journal.'

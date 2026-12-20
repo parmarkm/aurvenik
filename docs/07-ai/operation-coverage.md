@@ -4,6 +4,10 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P06 · Payables and input tax
+
+Open [Books → Payables](../10-modules/30-finance/payables.md) as Owner. [All eighteen operations](../../shared/actions/payables.ts) have local examples in the [action guide](action-guide.md). The [operation checks](../../modules/operations/payables.test.ts) exercise parsing, private routing, permission denial and model independence. Try “How much do we owe City Mill and how much tax is pending?” to open the filtered statement. “Review ITC for invoice CM-01 line 1” opens the same decision as **Input tax → Review ITC**. “Return goods for invoice CM-01 line 1” still requires the quantity, reason, credit reference, destination, review and confirmation. Supplier balances in Inventory continue to describe the operational register.
+
 ## P05 · Site stock
 
 Use [Inventory management → Site stock](../10-modules/08-inventory/site-stock.md). Replace the sample site, codes and references with practice records. All eight commands are local. Choose a permitted site before review. Authorization is checked again on submission. A person selects the original, enters observed quantities and approves differences.

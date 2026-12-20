@@ -108,3 +108,5 @@ export function taxStore(db: PgliteDatabase, clock: Clock): TaxService {
   const read = () => db.transaction(snapshot, { accessMode: 'read only', isolationLevel: 'repeatable read' })
   return { read, saveRule, saveCheck }
 }
+
+export { snapshot as readTax }

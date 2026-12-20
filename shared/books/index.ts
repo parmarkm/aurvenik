@@ -1,5 +1,5 @@
 import { hasCredential } from './private'
-import { checkReversal, reversal } from './reverse'
+import { reviewReversal, reversal } from './reverse'
 import { checkPosting, codeSchema, posting } from './posting'
 import { period, checkPeriod, lock, checkLock } from './periods'
 import { z } from 'zod'
@@ -31,7 +31,7 @@ export function accounts(entries: BookEntry[]) {
 
 export function validateChange(entries: BookEntry[], change: BookChange): string | undefined {
   if (change.kind === 'lock') return checkLock(entries, change)
-  if (change.kind === 'reverse') return checkReversal(entries, change)
+  if (change.kind === 'reverse') return reviewReversal(entries, change)
   if ('lines' in change) return checkPosting(entries, change)
   if (change.kind === 'period') return checkPeriod(entries, change)
   if (hasCredential(change.name)) return 'Remove credentials and bank details from the account name.'

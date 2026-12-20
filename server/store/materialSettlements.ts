@@ -3,9 +3,9 @@ import { isDeepStrictEqual } from 'node:util'
 import { desc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { billReferenceKey, type BillLine, type MaterialBill } from '../../shared/materialBills'
+import { billReferenceKey, type BillLine } from '../../shared/materialBills'
 import {
-  availableCredit, billBalance, returnableQuantity, returnCredit, settlementInputSchema,
+  checkSettlement, managedSettlementSchema, settlementInputSchema,
   type MaterialSettlement, type SettlementInput,
 } from '../../shared/materialSettlement'
 import { MaterialError, materialKey } from '../../shared/materials'
@@ -43,17 +43,35 @@ export async function readMaterialSettlements(tx: Reader, billId?: string) {
   return rows.map(row => row.settlement)
 }
 
-function validate(command: SettlementInput, actor: string) {
+const managed = pgTable('managed_supplier_bills', { billId: text('bill_id').primaryKey() })
+export const createManagedBills = sql`
+  CREATE TABLE IF NOT EXISTS managed_supplier_bills (
+    bill_id text PRIMARY KEY REFERENCES production_material_bills(id)
+  )
+`
+
+export async function managedBillIds(tx: Reader, billId?: string) {
+  const rows = await tx.select().from(managed).where(billId ? eq(managed.billId, billId) : undefined)
+  return new Set(rows.map(row => row.billId))
+}
+
+export async function markManaged(tx: Writer, billId: string) {
+  if (!await findInvoice(tx, billId, true)) throw new MaterialError('Choose an existing supplier bill.', 400)
+  await tx.insert(managed).values({ billId }).onConflictDoNothing()
+}
+
+function validate(command: SettlementInput, actor: string, payable: boolean) {
   if (!actor.trim()) throw new MaterialError('Choose a staff account.', 400)
-  const input = settlementInputSchema.safeParse(command)
+  const input = (payable ? managedSettlementSchema : settlementInputSchema).safeParse(command)
   if (!input.success) throw new MaterialError('Check the bill, date, reference, amount and reason.', 400)
   if (input.data.reason === undefined) delete input.data.reason
   return input.data
 }
 
-function replay(saved: MaterialSettlement, input: SettlementInput, actor: string) {
+function replay(saved: MaterialSettlement, input: SettlementInput, actor: string, payable: boolean) {
   const { at, supplier, invoiceNumber } = saved
-  if (!isDeepStrictEqual(saved, { ...input, actor, at, supplier, invoiceNumber })) {
+  const expected = { ...input, actor, at, supplier, invoiceNumber, ...(payable && { payable: true }) }
+  if (!isDeepStrictEqual(saved, expected)) {
     throw new MaterialError('This settlement request was already used for a different entry.', 409)
   }
   return saved
@@ -68,32 +86,10 @@ async function loadBill(tx: Reader, input: SettlementInput, now: Date) {
   return bill
 }
 
-function validateAmount(input: SettlementInput, bill: MaterialBill, rows: MaterialSettlement[]) {
-  if (input.action === 'payment' && input.amount > billBalance(bill, rows).due) {
-    throw new MaterialError('Payment exceeds the outstanding balance. Refresh the bill.', 409)
-  }
-  if (input.action === 'credit' && input.amount > availableCredit(bill, rows)) {
-    throw new MaterialError('Total credits cannot exceed the original bill. Refresh the bill.', 409)
-  }
-}
-
-async function checkLot(tx: Reader, entry: Return, bill: MaterialBill, rows: MaterialSettlement[], now: Date) {
-  if (bill.matched) throw new MaterialError('Stock returns are unavailable on invoices matched to site deliveries.', 409)
-  const line = bill.lines.find(item => item.receiptId === entry.receiptId)
-  if (!line) throw new MaterialError('Choose a delivery line on this bill.', 400)
-  if (entry.quantity > returnableQuantity(await readInventory(tx, now), entry.receiptId)) {
-    throw new MaterialError('This lot has less unheld stock than requested. Refresh Materials.', 409)
-  }
-  if (entry.amount !== returnCredit(line, entry.quantity, rows, bill)) {
-    throw new MaterialError('Review the tax-inclusive return credit and try again.', 409)
-  }
-  return line
-}
-
 async function post(tx: Writer, settlement: MaterialSettlement) {
   const row = {
     id: settlement.operationId, billId: settlement.billId, supplierKey: materialKey(settlement.supplier),
-    refKind: settlement.action === 'payment' ? 'payment' : 'credit',
+    refKind: settlement.action === 'payment' ? 'payment' : settlement.action === 'credit' && settlement.debit ? 'debit' : 'credit',
     refKey: billReferenceKey(settlement.reference), settlement,
   }
   const [saved] = await tx.insert(settlements).values(row).onConflictDoNothing().returning({ id: settlements.id })
@@ -110,22 +106,34 @@ async function removeStock(tx: Writer, entry: Return, line: BillLine) {
   await recordSupplierReturn(tx, entry.operationId, actor, fingerprint, movement)
 }
 
+async function settle(tx: Writer, input: SettlementInput, actor: string, now: Date, payable: boolean) {
+  const [prior] = await tx.select().from(settlements).where(eq(settlements.id, input.operationId))
+  if (prior) return replay(prior.settlement, input, actor, payable)
+  const bill = await loadBill(tx, input, now)
+  // The bill lock serializes this check against a simultaneous handoff to Books.
+  if ((await managedBillIds(tx, input.billId)).has(input.billId) !== payable) {
+    throw new MaterialError('Open Books → Payables to review this supplier invoice.', 409)
+  }
+  const rows = await readMaterialSettlements(tx, input.billId)
+  const entry: MaterialSettlement = {
+    ...input, actor, at: now.toISOString(), supplier: bill.supplier, invoiceNumber: bill.invoiceNumber,
+    ...(payable && { payable: true }),
+  }
+  const view = input.action === 'return' ? await readInventory(tx, now, undefined, bill.siteId) : undefined
+  const line = checkSettlement(bill, rows, entry, view)
+  await post(tx, entry)
+  if (entry.action === 'return' && line) await removeStock(tx, entry, line)
+  return entry
+}
+
+export function settlePayable(tx: Writer, command: SettlementInput, actor: string, now: Date) {
+  return settle(tx, validate(command, actor, true), actor, now, true)
+}
+
 export function materialSettlementStore(db: PgliteDatabase, clock: () => Date) {
   async function save(command: SettlementInput, actor: string) {
-    const input = validate(command, actor)
-    return write(db, async tx => {
-      const [prior] = await tx.select().from(settlements).where(eq(settlements.id, input.operationId))
-      if (prior) return replay(prior.settlement, input, actor)
-      const now = clock()
-      const bill = await loadBill(tx, input, now)
-      const rows = await readMaterialSettlements(tx, input.billId)
-      validateAmount(input, bill, rows)
-      const entry = { ...input, actor, at: now.toISOString(), supplier: bill.supplier, invoiceNumber: bill.invoiceNumber }
-      const line = entry.action === 'return' ? await checkLot(tx, entry, bill, rows, now) : undefined
-      await post(tx, entry)
-      if (entry.action === 'return' && line) await removeStock(tx, entry, line)
-      return entry
-    })
+    const input = validate(command, actor, false)
+    return write(db, tx => settle(tx, input, actor, clock(), false))
   }
   return { read: () => readMaterialSettlements(db), save }
 }
