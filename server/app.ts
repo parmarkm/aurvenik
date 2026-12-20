@@ -29,6 +29,7 @@ import { registerSettings } from './settings'
 import { registerStaff, staffActor, type StaffOptions } from './staff'
 
 import type { Installed as Store } from './ports'
+import { registerTax } from './tax'
 import { registerBooks } from './books'
 type Assistant = Parameters<typeof askAssistant>[2]
 
@@ -76,9 +77,10 @@ function registerProduction(app: FastifyInstance, store: Store) {
 }
 
 function installOrganization(
-  app: FastifyInstance, store: Pick<Store, 'company' | 'books'>, directory: ReturnType<typeof registerStaff>,
+  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax'>, directory: ReturnType<typeof registerStaff>,
 ) {
   if (store.company) registerOrganization(app, store.company, directory)
+  if (store.tax) registerTax(app, store.tax)
   if (store.books) registerBooks(app, store.books)
   else if (store.company?.books && store.company.saveBook) {
     registerBooks(app, {

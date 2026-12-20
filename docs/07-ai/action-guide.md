@@ -45,6 +45,24 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Books · tax
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show GST rules | local | read | Owner | `tax.rules` |
+| Add GST rule | local | review | Owner | `tax.add` |
+| Add sale GST rule for BREAD at CAF retail HSN 1905 5% from 2026-04-01 through 2027-03-31 | local | review | Owner | `tax.add` |
+| Add sale GST rule for Coffee at CAF cafe restaurant SAC 996331 5% from 2026-04-01 through 2027-03-31 | local | review | Owner | `tax.add` |
+| Replace GST rule #1 from 2026-07-01 at 8% | local | review | Owner | `tax.replace` |
+| Explain the tax on this order | local | read | Owner | `tax.order` |
+| Check sale GST at CAF retail on 2026-05-01 for BREAD ₹105 inclusive goods delivery 27 | local | review | Owner | `tax.check` |
+| Check sale GST at CAF cafe on 2026-05-01 for Coffee ₹100 exclusive restaurant performance 27 + BREAD ₹105 inclusive goods delivery 27 activity retail | local | review | Owner | `tax.check` |
+| Check purchase GST | local | review | Owner | `tax.check` |
+| Check purchase GST at BAK bakery on 2026-05-01 for ING-0001 ₹1000 exclusive goods delivery 27 | local | review | Owner | `tax.check` |
+| Check transfer GST from BAK to CAF on 2026-05-01 | local | review | Owner | `tax.check` |
+| Show GST history | local | read | Owner | `tax.history` |
+| Explain GST check #2 | local | read | Owner | `tax.explain` |
+
 ## Books · books
 
 | Example | Source | Result | Access | Operation |
@@ -420,6 +438,9 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/company` | company.create | — |
 | `GET /api/company/books` | books.chart, books.periods, books.history, books.entries, books.trial | — |
 | `PUT /api/company/books` | books.account, books.period, books.opening, books.journal, books.reverse, books.lock | — |
+| `GET /api/company/tax` | tax.rules, tax.history, tax.explain, tax.order | — |
+| `PUT /api/company/tax/rules` | tax.add, tax.replace | The Owner verifies evidence and confirms a practice rule. |
+| `PUT /api/company/tax/checks` | tax.check | The Owner checks each fact and confirms a practice record. No tax document is issued. |
 | `GET /api/activity` | activity | — |
 | `GET /api/dashboard` | dashboard | — |
 | `GET /api/dashboard/events` | — | Event stream transports refresh notifications to signed-in screens. |

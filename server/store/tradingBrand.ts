@@ -40,6 +40,11 @@ function replay(prior: typeof brands.$inferSelect, input: BrandInput, actor: str
   return prior.result
 }
 
+export async function readTradingBrand(tx: Pick<PgliteDatabase, 'select'>): Promise<TradingBrand | null> {
+  const [record] = await tx.select().from(brands)
+  return record ? { ...record.result, currentName: await currentName(tx) } : null
+}
+
 export function tradingBrandStore(db: PgliteDatabase, clock: () => Date) {
   async function linkBrand(command: BrandInput, actor: string): Promise<TradingBrand> {
     const checked = brandInputSchema.safeParse(command)
@@ -58,10 +63,7 @@ export function tradingBrandStore(db: PgliteDatabase, clock: () => Date) {
   }
 
   function brand(): Promise<TradingBrand | null> {
-    return db.transaction(async tx => {
-      const [record] = await tx.select().from(brands)
-      return record ? { ...record.result, currentName: await currentName(tx) } : null
-    })
+    return db.transaction(readTradingBrand)
   }
 
   return { linkBrand, brand }

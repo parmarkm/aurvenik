@@ -1,4 +1,5 @@
 import type { Services } from '../ports'
+import { createTax, taxStore } from './tax'
 import { booksStore } from './books'
 import type { Checkout } from '../../shared/contracts'
 import { checkout, readSales, saleExists, calendar } from './checkout'
@@ -62,6 +63,7 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createReport)
   await db.execute(createDirectory)
   await initializeOrganization(db)
+  await db.execute(createTax)
   await initializeMaterials(db)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
@@ -87,6 +89,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     activity: activityStore(db),
     company,
     books,
+    tax: taxStore(db, clock),
     directory: directoryStore(db, clock),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),

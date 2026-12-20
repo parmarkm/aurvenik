@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.82 · Dated GST rules and exact arithmetic. Run `pnpm dev:demo`. [Practice results](p03-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.83 · GST rules and document checks. Run `pnpm dev:demo`. [Practice results](p03-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Connect the [P03](../16-tasks/foundation/P03.md) facts, approvals, screens and local prompts for GST-003 through GST-008.
+**Next development task** — Prepare the [P04 employees and access brief](../15-roadmap/development.md), starting with responsibilities by site and action and the Executive Chef shortage decision. No P04 implementation has started.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, tax and live accounting activation remain separate.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+
+# v0.1.83 · GST rules and document checks
+
+The Owner can review dated classifications, explain the current cart or a separate domestic sale, compare supplier components and distinguish transfers by GSTIN in **Workspaces → Books → GST & tax**. Try “Show GST rules” or “Explain the tax on this order”. [Walkthrough](../10-modules/30-finance/gst.md) · [P03](../16-tasks/foundation/P03.md). All eight practice criteria passed locally. No verified rate table, live tax, journal, stock write or invoice issuance is enabled by these checks. GitHub Actions remains blocked by account billing. [Evidence](p03-evidence.md).
 
 # v0.1.82 · Dated GST rules and exact arithmetic
 

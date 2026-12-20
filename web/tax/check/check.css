@@ -1,0 +1,37 @@
+.gst-check { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.gst-check .workspace-stack { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.gst-check h2 { margin-bottom: 0; }
+.gst-check .workspace-control { width: 100%; }
+.gst-facts, .gst-figures {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px; min-width: 0;
+}
+.gst-facts { align-items: end; }
+.gst-facts > p { align-self: center; }
+.gst-line-title, .gst-check-actions, .gst-rounding { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.gst-line-title { justify-content: space-between; }
+.gst-line-title b, .gst-line-title strong { color: var(--green); }
+.gst-line-title strong { font-size: 22px; }
+.gst-check-actions { justify-content: end; }
+.gst-rounding { cursor: pointer; min-height: 44px; font-size: 15px; }
+.gst-rounding input { width: 20px; height: 20px; accent-color: var(--green); }
+.gst-add-line { justify-self: start; }
+.gst-line { padding-top: 15px; border-top: 1px solid var(--line); }
+.gst-invoice, .gst-total { background: var(--paper); border-radius: 12px; padding: 14px; }
+.gst-invoice h3 { font-size: 16px; }
+.gst-invoice .gst-facts, .gst-invoice .gst-figures, .gst-trace { margin-top: 12px; }
+.gst-invoice .gst-facts, .gst-figures { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.gst-figures dt { font-size: 13px; color: var(--subtle); }
+.gst-figures dd { font-weight: 650; }
+.gst-total { background: var(--mint); }
+.gst-total dt { color: var(--green); }
+.gst-trace p, .gst-context p { margin-top: 4px; }
+.gst-requirements { list-style: disc; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+
+@media (max-width: 800px) {
+  .gst-invoice .gst-facts, .gst-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .gst-facts, .gst-invoice .gst-facts { grid-template-columns: minmax(0, 1fr); }
+  .gst-check-actions button, .gst-add-line { justify-self: stretch; flex: auto; }
+}

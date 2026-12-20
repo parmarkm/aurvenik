@@ -3,7 +3,7 @@ import type { Registration } from '../registration'
 import type { Site } from '../site'
 import type { Activity } from '../siteOptions'
 import type { TradingBrand } from '../tradingBrand'
-import type { Amounts, Levy, TaxComponents, Totals } from '../../modules/tax'
+import type { Amounts, Levy, TaxComponents, Totals } from '../../modules/tax/index'
 
 export type Flow = 'sale' | 'purchase' | 'transfer'
 export type Supply = 'goods' | 'restaurant'
@@ -32,6 +32,7 @@ export type RuleDraft = {
 }
 
 export type TaxLine = {
+  activity?: Activity
   item: string
   supply: Supply
   amount: number

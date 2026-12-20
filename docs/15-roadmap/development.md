@@ -20,6 +20,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P02 verified in practice · v0.1.71–v0.1.77.** [All 14 acceptance examples](../18-progress/p02-evidence.md) passed. The [Owner guide](../10-modules/30-finance/books.md) shows the account, period, opening, journal, reversal, lock and trial balance steps. Posting from source documents is still disabled. The Owner added [P02-A](../16-tasks/foundation/P02-A.md) before any tax work. Apply the [module checks](../13-testing/module-checks.md) to all subsequent phases. See the [evidence log](../18-progress/p02a-evidence.md) for the results.
 
+**P03 · v0.1.82–v0.1.83.** Follow the [practice GST walkthrough](../10-modules/30-finance/gst.md) and the [evidence for GST-001 through GST-008](../18-progress/p03-evidence.md). The Owner can check a sale, supplier invoice or transfer using dated rules. P05 owns receipt matching, P06 owns purchase posting and credit review, P08 owns fiscal issue and P13 owns statutory reconciliation. Keep live use blocked pending [legal review](../17-decisions/014-practice-gst.md).
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

@@ -88,7 +88,7 @@ function Workspace({ navigation, menu, prefs, books, order, filters, settings }:
   if (page === 'Dashboard') return <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense>
   if (page === 'Staff') return <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense>
   if (page === 'Books') return <Suspense fallback={<p role="status">Loading books…</p>}>
-    <Books key={books.editor} mark={books.mark} block={books.block}/>
+    <Books key={books.editor} mark={books.mark} block={books.block} cart={order.lines}/>
   </Suspense>
   if (page === 'Activity log') return <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense>
   if (page === 'Inventory management') return <Suspense fallback={<p role="status">Loading inventory…</p>}>

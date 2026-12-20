@@ -92,8 +92,9 @@ export function validateRule(book: TaxBook, rule: RuleDraft) {
 }
 
 export function findRule(book: TaxBook, document: TaxDocument, line: TaxLine): TaxRule {
+  const activity = line.activity ?? document.activity
   const matches = book.rules.filter(row => row.companyId === book.company?.id &&
-    sameScope(row.rule, { ...document, item: line.item, supply: line.supply }) &&
+    sameScope(row.rule, { ...document, activity, item: line.item, supply: line.supply }) &&
     row.rule.from <= document.date && activeThrough(book, row) >= document.date)
   if (matches.length !== 1) review(matches.length
     ? 'Conflicting GST rules for ' + line.item + '. Review the rule history.'

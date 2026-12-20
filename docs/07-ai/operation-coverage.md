@@ -4,6 +4,25 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P03 · GST practice in Books
+
+The [Owner walkthrough](../10-modules/30-finance/gst.md) uses fictional data. These prompts run locally with the model off. The same site, date, evidence and confirmation checks apply on both paths. Enter any remaining facts in the draft. Private tax information stays out of provider requests.
+
+| Screen | Try in Ask AI | What to compare |
+| --- | --- | --- |
+| Books → GST & tax → Rules | Show GST rules | Read the active intervals and expand the evidence for earlier versions. |
+| Add GST rule | Add sale GST rule for BREAD at CAF retail HSN 1905 5% from 2026-04-01 through 2027-03-31 | Check the illustrative rate and classification. Enter review evidence before approval. |
+| Replace rule | Replace GST rule #1 from 2026-07-01 at 8% | Use the displayed number and fresh evidence. Compare checks for the two dates. |
+| Use current order | Explain the tax on this order | Check the item values, choose pricing and supply facts, then preview. Cancel and choose Point of sale to return to the unchanged cart. |
+| Check tax → Sale | Check sale GST at CAF retail on 2026-05-01 for BREAD ₹105 inclusive goods delivery 27 | Finish the buyer and dispatch facts. Explain the ₹100 base and component split at the sample 5%. |
+| Sale → Line activity | Check sale GST at CAF cafe on 2026-05-01 for Coffee ₹100 exclusive restaurant performance 27 + BREAD ₹105 inclusive goods delivery 27 activity retail | Use the café rule for Coffee and the retail rule for BREAD. See the [exercise](../10-modules/30-finance/gst.md) for the required practice rates. |
+| Check tax → Purchase | Check purchase GST | Enter the supplier and actual components. Review a discrepancy before saving. |
+| Check tax → Transfer | Check transfer GST from BAK to CAF on 2026-05-01 | Check the registrations, valuation when applicable and supporting documents. |
+| Check history | Show GST history | Find the saved number and reference. |
+| Explain check | Explain GST check #2 | Show the original approved calculation. No fresh approval is created. |
+
+See the [generated examples](action-guide.md), [local command checks](../../modules/operations/tax.test.ts) and [release results](../18-progress/p03-evidence.md).
+
 ## P02-A · Guided changes and answers
 
 See the [current catalogue by role](action-guide.md) for supported examples, including the separate service coverage table. It supersedes earlier availability notes. Ask AI stays accessible when the model is disabled. Local commands use [feature registrations](../../shared/actions/index.ts) and the same review screens. The configured model handles the examples marked **model**. When it cannot answer, keep working manually. No model is selected by brand or installed automatically.

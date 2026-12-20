@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.82 counter demo
+# Aurvenik · v0.1.83 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -13,6 +13,8 @@ Choose **Preview mapping** or ask “Preview existing record mapping”. Review 
 Use [the walkthrough](docs/10-modules/01-master-data/profile.md) with fictional values. [Practice evidence](docs/18-progress/p01a-evidence.md) covers the checks and rollout limits. Protect the local data directory, backups and downloaded documents. No official registry checks or bank transactions run in the demo.
 
 **Practice books** — Sign in as Owner, record the legal company in General, then open **Workspaces → Books**. Use fictional figures. Try “Add asset account 1100 Bank” and inspect the review before confirming. See the [walkthrough](docs/10-modules/30-finance/books.md) and [test evidence](docs/18-progress/p02-evidence.md). Add accounting periods, enter opening balances and record manual journals. Review corrections and permanent locks in date order. Choose **Trial balance** or ask “Show the opening trial balance.” Existing sales, bank profiles and supplier bills do not create ledger entries.
+
+**Practice GST** — As Owner, open **Workspaces → Books → GST & tax** or ask “Show GST rules”. After setting up a registered site and a dated practice rule, add a menu item to the cart and ask “Explain the tax on this order”. Follow the [sale, purchase and transfer walkthrough](docs/10-modules/30-finance/gst.md) for sample inputs. These checks leave the checkout, receipts and ledger unchanged. Rates require independent review before live use.
 
 ## Run locally
 
@@ -203,7 +205,7 @@ Choose **Sales → Receipts** and search by receipt number. Alternatively, open 
 2. Open **Settings → Branding → Use Nu'Ark preset** or ask “Use the Nu’Ark preset”. Replace either logo if desired. Compare **A4 invoice** and **Receipt**, adjust the layout, print font or colours, then choose **Save changes**.
 3. Complete a practice sale and choose **View invoice**. Alternatively, ask “Show the latest invoice”. Select **Print invoice** and choose A4 or Save as PDF. The original thermal receipt is available under **View receipt**.
 
-The [branding guide](docs/09-core/configuration/branding.md) covers individual uploads, the local fonts and AI prompts. The demo uses walk-in sales and does not calculate taxes. Earlier sales keep the original saved branding.
+The [branding guide](docs/09-core/configuration/branding.md) covers individual uploads, the local fonts and AI prompts. The demo checkout uses walk-in sales. Its receipts exclude the separate practice GST calculation. Earlier sales keep the original saved branding.
 
 ## Configure your counter
 
