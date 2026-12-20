@@ -17,3 +17,11 @@ Local prompt examples in the brief must reach the same screen, server validation
 ## Starting evidence
 
 Reviewed the v0.1.87 handoff, legacy recipes and stock interfaces, existing access rules, release procedure and the private input inventory. Validated local documentation links and staged whitespace. This documentation change carries no executable changes. No test run, approval, live issue or trial is claimed. Keep the private samples and real trial media outside Git. Use synthetic shop records for automation. Verify physical cameras, calibrated printouts, actual shop duties, a restored backup and an unaided chef separately.
+
+## v0.1.88 · Private reader
+
+| ID | Operation | Observed evidence | Status |
+| --- | --- | --- | --- |
+| RCP-05 | [Read and validate](../../server/store/reference/index.ts) before any database or browser interaction | The real F01 yielded four variants, 23 labels, 86 rows, 13 fractional lines, 56 pages, 1,210 blank fields on 15 pages and two decoded illustrations. [Seven synthetic tests](../../server/store/reference/index.test.ts) include corruption, duplicate keys, worksheet grids, chapter mapping and full-scope identity. | Reader verified. Access, preview lifecycle, receipt, UI and local prompt follow in the integrated release. |
+
+Isolated staged tree over `fc8e7ea` on Linux, Node 24, pnpm 11 and Chromium. `pnpm lint` returned ten existing test warnings. `pnpm build` passed with the existing bundle warning. `pnpm exec vitest run server/store/reference`, `AURVENIK_BASE_SHA=fc8e7ea pnpm check:drift` and the five checkout and company-counter Playwright cases passed, including sale retry and restart. Zero dependency cycles in 765 files across 296 owners. The private reader consumes the shared reference contract and PDF.js. No prompt action, role change, storage migration or counter change in this version. Run `pnpm dev:demo` as before.
