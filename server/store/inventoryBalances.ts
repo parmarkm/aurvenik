@@ -20,22 +20,26 @@ function opening({ kind, name }: Material): InventoryBalance {
   }
 }
 
+function exact(value: number) {
+  return Math.round(value * 1000) / 1000
+}
+
 function apply(row: InventoryBalance, { type, quantity }: InventoryMovement) {
-  if (type === 'receipt') row.received += quantity
-  if (type === 'use') row.used -= quantity
-  if (type === 'disposal') row.disposed -= quantity
+  if (type === 'receipt') row.received = exact(row.received + quantity)
+  if (type === 'use') row.used = exact(row.used - quantity)
+  if (type === 'disposal') row.disposed = exact(row.disposed - quantity)
   if (type === 'return') row.returned = (row.returned ?? 0) - quantity
-  if (type === 'adjustment') row.adjusted += quantity
-  row.onHand += quantity
-  row.available += quantity
+  if (type === 'adjustment') row.adjusted = exact(row.adjusted + quantity)
+  row.onHand = exact(row.onHand + quantity)
+  row.available = exact(row.available + quantity)
 }
 
 function hold(row: InventoryBalance, review: InventoryReview) {
   // A reported loss is unavailable even while an admin investigates the discrepancy.
-  const missing = Math.max(0, review.expected - review.quantity)
+  const missing = Math.max(0, exact(review.expected - review.quantity))
   const quantity = review.action === 'dispose' ? review.quantity : missing
-  row.pending += quantity
-  row.available -= quantity
+  row.pending = exact(row.pending + quantity)
+  row.available = exact(row.available - quantity)
 }
 
 export function balances(movements: InventoryMovement[], reviews: InventoryReview[]) {

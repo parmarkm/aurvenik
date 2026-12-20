@@ -1,3 +1,4 @@
+import type { SupplyIntent } from '../../shared/supplyPrompt'
 import type { SupplierSuggestion } from '../../shared/supplierPrompt'
 import { useState, type SetStateAction } from 'react'
 import type { AlertRequest } from '../../shared/planning/prompt'
@@ -18,6 +19,7 @@ type Destination = {
   supplier?: string
   price?: PriceRequest
   alerts?: AlertRequest
+  supply?: SupplyIntent
 }
 
 function useDialogs() {
@@ -50,11 +52,11 @@ export function useMaterialLocation() {
   const { visit, select, canReceive, ...location } = useDestination()
   const dialogs = useDialogs()
   const [query, update] = useState(initialSearch)
-  function go(next: Page, bill?: InvoiceTarget) {
+  function go(next: Page, bill?: InvoiceTarget, supply?: SupplyIntent) {
     if (bill?.action === 'new' && !canReceive) {
       return location.notify('Receiving supplier invoices is not assigned to this account at the bakery.')
     }
-    visit(next, { bill })
+    visit(next, { bill, ...(supply && { supply }) })
   }
   function view(item: MaterialItem) {
     go('stock')

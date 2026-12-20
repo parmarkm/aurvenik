@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { MaterialItem } from '../../shared/materialCatalog'
-import { filtered, netAmount, stockRows, type Selection } from './stockBook'
+import { filtered, netAmount, stockLots, stockRows, type Selection } from './stockBook'
 
 const sugar: MaterialItem = { code: 'A', name: 'Sugar', kind: 'ingredient', source: 'starter', category: 'Sweets' }
 const salt: MaterialItem = { ...sugar, name: 'Salt', code: 'B', reorderLevel: 100, hsn: '2501' }
@@ -31,4 +31,15 @@ test('values remaining quantities from the exact invoice amount before tax, roun
   expect(netAmount({ quantity: 2, amount: 1 }, 1)).toBe(1)
   expect(netAmount({ quantity: 5, amount: 1 }, 0)).toBe(0)
   expect(netAmount({ quantity: 100_000_000, amount: 999_999_999_999 }, 50_000_000)).toBe(500_000_000_000)
+})
+
+test('site invoices never duplicate physical lots in the original stock book', () => {
+  const line = { ...sugar, quantity: 0.25, receiptId: 'one', amount: 100, tax: 5 }
+  const matched = {
+    operationId: 'abc', supplier: 'Mill', invoiceDate: '2026-01-10', invoiceNumber: 'A',
+    receivedAt: '2026-01-10', receivedBy: 'chef', lines: [line], matched: true as const, subtotal: 100, total: 105, tax: 5,
+  }
+  const book = { view, items: [sugar], settlements: [], bills: [matched, { ...matched, invoiceNumber: 'B' }] }
+  expect(stockLots(book)).toEqual([])
+  expect(netAmount(line, 0.125)).toBe(50)
 })

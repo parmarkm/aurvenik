@@ -2,6 +2,8 @@ import { desc, eq, sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { ProcurementInput, ProcurementRecord } from '../../../shared/procurement'
+import { readSupply } from '../supplyRows'
+import { withDeliveries } from './deliveries'
 export { orderBills } from '../materialBillsRows'
 
 type Reader = Pick<PgliteDatabase, 'select'>
@@ -29,9 +31,14 @@ export function document(row: typeof events.$inferSelect): ProcurementRecord {
   return { ...row.input, actor: row.actor, createdAt: row.createdAt, number: row.number }
 }
 
-export async function readProcurement(tx: Reader) {
+export async function readReceiving(tx: Reader) {
   const rows = await tx.select().from(events).orderBy(desc(events.number))
-  return rows.map(document)
+  const entries = await readSupply(tx)
+  return { records: withDeliveries(rows.map(document), entries), entries }
+}
+
+export async function readProcurement(tx: Reader) {
+  return (await readReceiving(tx)).records
 }
 
 export type ProcurementEvent = typeof events.$inferSelect

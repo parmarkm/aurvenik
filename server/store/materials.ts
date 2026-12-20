@@ -1,3 +1,4 @@
+import { hasSupply } from './supplyRows'
 import { write } from './activity/context'
 import { checkMaterialNames } from './materialCatalogNames'
 import { isDeepStrictEqual } from 'node:util'
@@ -15,6 +16,7 @@ async function receive(db: PgliteDatabase, input: MaterialReceiptInput, actor: s
       if (actor !== receivedBy || !isDeepStrictEqual(saved, input)) throw new MaterialError('This receipt ID was already used.', 409)
       return { ...saved, receivedAt, receivedBy }
     }
+    if (await hasSupply(tx, input.operationId)) throw new MaterialError('Already recorded in site stock.', 409)
     await checkMaterialNames(tx, [input])
     const receipt = { ...input, receivedAt: clock().toISOString(), receivedBy: actor }
     await insertReceipt(tx, receipt)

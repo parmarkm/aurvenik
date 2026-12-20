@@ -31,6 +31,7 @@ jobs:
           pnpm exec playwright test --workers=1 --timeout=90000
           tests/company-counter.spec.ts tests/practice-day.spec.ts
           tests/checkout.spec.ts tests/local-assistant.spec.ts
+          tests/supply.spec.ts tests/supply-trials.spec.ts tests/supply-disposal.spec.ts tests/procurement.spec.ts
           tests/insights.spec.ts tests/production-schedule.spec.ts
           tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
           tests/books-switch.spec.ts tests/business-assistance.spec.ts

@@ -14,7 +14,8 @@ export function ReportDetails({ report, lots }: { report: InventoryReview; lots:
     <strong>{name} · {kind}</strong>
     <div>{action === 'count' ? 'Counted ' : 'For disposal '}{materialQuantity(quantity, kind)}</div>
     {action === 'count' && <p>Expected {materialQuantity(expected, kind)} · Difference {signed(quantity - expected, kind)}</p>}
-    {report.heldPicks?.map(({ receiptId, quantity }) => {
+    {report.heldPicks?.map(({ receiptId, quantity, lot: site }) => {
+      if (site) return <p key={receiptId}>Site lot {site} · {materialQuantity(quantity, kind)}</p>
       const lot = lots.find(row => row.line.receiptId === receiptId)
       return lot && <p key={receiptId}>{lot.bill.supplier} · {lot.bill.invoiceNumber}
         {lot.line.lot && ' · Lot ' + lot.line.lot} · {materialQuantity(quantity, kind)}</p>
@@ -29,8 +30,9 @@ const titles = { return: 'Supplier return', receipt: 'Delivery', use: 'Productio
 type LotIndex = Map<string, StockLot>
 
 function References({ row, index }: { row: InventoryMovement; index: LotIndex }) {
-  const picks = row.receiptId ? [{ receiptId: row.receiptId, quantity: row.quantity }] : row.picks
-  return picks?.map(({ receiptId, quantity }) => {
+  const picks = row.receiptId ? [{ receiptId: row.receiptId, quantity: row.quantity, lot: undefined }] : row.picks
+  return picks?.map(({ receiptId, quantity, lot: site }) => {
+    if (site) return <p key={receiptId}>Site lot {site} · {materialQuantity(quantity, row.kind)}</p>
     const lot = index.get(receiptId)
     if (!lot) return null
     const { line, bill } = lot
@@ -42,13 +44,14 @@ function References({ row, index }: { row: InventoryMovement; index: LotIndex })
 }
 
 function Movement({ row, index }: { row: InventoryMovement; index: LotIndex }) {
+  const trial = row.trialAction === 'issue' ? 'Trial issue' : row.trialAction === 'return' ? 'Safe trial return' : undefined
   return <li className="material-record">
     <div className="material-line">
       <strong>{row.name} · {row.kind}</strong>
       <b>{signed(row.quantity, row.kind)}</b>
     </div>
     {row.sale ? <div>Receipt {receiptNumber(row.sale.receipt)} · {row.sale.quantity} × {row.sale.name} · Recipe v{row.sale.recipeRevision}</div>
-      : <div>{row.issueId ? 'Stock issued' : titles[row.type]}{row.batch && ' · Batch ' + receiptNumber(row.batch)}</div>}
+      : <div>{row.issueId ? 'Stock issued' : trial ?? titles[row.type]}{row.batch && ' · Batch ' + receiptNumber(row.batch)}</div>}
     <References row={row} index={index}/>
     {row.reason && <div>{row.reason}</div>}
     <p>{recorded(row.at, row.actor)}</p>

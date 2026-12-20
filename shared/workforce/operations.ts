@@ -6,6 +6,7 @@ import type { Operation } from '../../modules/operations/index'
 type StockDuty = 'materialReceipt' | 'productReceipt' | 'dispatch'
 
 function intake(id: string, text: string) {
+  if (id.startsWith('supply.')) return true
   if (id === 'materials.bills') {
     const draft = materialPrompt(text)
     return draft?.action === 'bills' && draft.target.action === 'new'

@@ -3,6 +3,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, test } from 'vitest'
 import type { InventoryView, MaterialNeed } from '../../shared/inventory'
+import { createSupply } from './supplyRows'
 import { createInventory, consume, inventoryStore } from './inventory'
 import { createMaterials, materialsStore } from './materials'
 
@@ -16,6 +17,7 @@ async function fixture() {
   const db = drizzle(client)
   await db.execute(createMaterials)
   await db.execute(createInventory)
+  await db.execute(createSupply)
   const { read, save } = inventoryStore(db, clock)
   const { receive } = materialsStore(db, clock)
   const delivery = (line: MaterialNeed) => receive({ ...line, operationId: randomUUID() }, 'chef')

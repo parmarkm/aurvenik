@@ -130,3 +130,20 @@ test('a failed stock insert rolls back the credit, and the corrected retry survi
   expect(await reopened.materialSettlements.read()).toEqual([saved])
   expect((await reopened.inventory.read()).balances[0].returned).toBe(1)
 }, 60_000)
+
+test('a matched site invoice cannot drive a legacy return, even for zero credit', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'aurvenik-site-settlement-'))
+  onTestFinished(() => rm(dir, { recursive: true, force: true, maxRetries: 2 }))
+  const { store, returned } = await fixture(dir)
+  await store.close()
+  const client = new PGlite(dir)
+  try {
+    await client.exec(`UPDATE production_material_bills SET bill = bill || '{"matched":true}'::jsonb`)
+  } finally { await client.close() }
+  const reopened = await openStore(dir, today)
+  onTestFinished(() => reopened.close())
+  for (const amount of [0, returned.amount]) {
+    await expect(reopened.materialSettlements.save({ ...returned, amount }, 'owner')).rejects.toThrow(/matched to site deliveries/)
+  }
+  expect(await reopened.materialSettlements.read()).toEqual([])
+}, 60_000)

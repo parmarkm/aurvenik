@@ -35,7 +35,7 @@ function invoices({ bills }: SupplierBook, today: string) {
       const price: Price = prices.get(line.code) ?? {
         source: 'invoice', reference: bill.invoiceNumber, asOf: bill.invoiceDate, basisQuantity: 0, gross: 0,
       }
-      price.basisQuantity += line.quantity
+      price.basisQuantity = Math.round((price.basisQuantity + line.quantity) * 1000) / 1000
       price.gross += line.amount + line.tax
       prices.set(line.code, price)
     }
@@ -63,8 +63,8 @@ function quotations({ procurement = [], bills }: SupplierBook, today: string) {
 function estimate(terms: CreditTerms, price: Price, quantity: number, daysLeft?: number): SupplierOption | undefined {
   // Round once across all lots on the source document, in whole paise.
   const { gross, ...basis } = price
-  const units = BigInt(price.basisQuantity)
-  const cost = Number((BigInt(gross) * BigInt(quantity) + units / 2n) / units)
+  const units = BigInt(Math.round(price.basisQuantity * 1000))
+  const cost = Number((BigInt(gross) * BigInt(quantity) * 1000n + units / 2n) / units)
   if (!Number.isSafeInteger(cost) || cost <= 0) return
   const late = daysLeft !== undefined && terms.leadDays !== undefined && terms.leadDays > daysLeft
   return { ...terms, ...basis, cost, eligibleCredit: fitsCredit(terms, cost), late }

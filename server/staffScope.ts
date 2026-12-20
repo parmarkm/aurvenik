@@ -9,8 +9,9 @@ export const requestScope = (request: FastifyRequest) => scopes.get(request)
 const wastePath = '/api/batches/:number/waste/:location'
 
 export function siteDuty(request: FastifyRequest): 'dispatch' | 'productReceipt' | 'materialReceipt' | 'shortage' | undefined {
-  if (request.method !== 'PUT') return
   const path = request.routeOptions.url
+  if (path === '/api/materials/supply' || path === '/api/materials/supply/:id/file') return 'materialReceipt'
+  if (request.method !== 'PUT') return
   if (path === wastePath && (request.body as { expiredTransfer?: boolean } | undefined)?.expiredTransfer === true) {
     const location = (request.params as { location: string }).location
     const duty = location === 'bakery' ? 'dispatch' : 'productReceipt'

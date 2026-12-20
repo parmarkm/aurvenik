@@ -5,7 +5,7 @@ import { materialKey } from '../../../shared/materials'
 import { selected } from '../bills/billDraft'
 import { money } from '../../format'
 
-type Cost = { quantity: bigint; amount: bigint }
+type Cost = { quantity: bigint; amount: bigint; remainderMg?: bigint }
 export type PriceFilter = { code: string; supplier: string; from: string; to: string }
 export type Purchase = Cost & { day: string; number: string; supplier: string; id: string; received: string }
 export type DayRate = { day: string; rate: number }
@@ -25,11 +25,18 @@ export function startPrices(items: MaterialItem[], bills: MaterialBill[], reques
   return { code, supplier: materialKey(supplier), from, to }
 }
 
-function add(total: Cost, line: { quantity: number | bigint; amount: number | bigint }) {
-  return { quantity: total.quantity + BigInt(line.quantity), amount: total.amount + BigInt(line.amount) }
+// The purchase book exposes grams or pieces. Preserve the whole-unit contract
+// while carrying the last three decimal places across invoice and daily totals.
+function scaled({ quantity, remainderMg = 0n }: { quantity: number | bigint; remainderMg?: bigint }) {
+  return typeof quantity === 'number' ? BigInt(Math.round(quantity * 1000)) : quantity * 1000n + remainderMg
 }
 
-const zero = { quantity: 0n, amount: 0n }
+function add(total: Cost, line: Cost | { quantity: number; amount: number }): Cost {
+  const sum = scaled(total) + scaled(line)
+  return { quantity: sum / 1000n, amount: total.amount + BigInt(line.amount), remainderMg: sum % 1000n }
+}
+
+const zero: Cost = { quantity: 0n, amount: 0n }
 
 // One observation per invoice, even if the material was split across multiple lots.
 export function priceRows(bills: MaterialBill[], filter: PriceFilter): Purchase[] {
@@ -40,14 +47,14 @@ export function priceRows(bills: MaterialBill[], filter: PriceFilter): Purchase[
     if ((from && day < from) || (to && day > to)) continue
     if (supplier && materialKey(bill.supplier) !== supplier) continue
     const cost = bill.lines.filter(line => line.code === code).reduce(add, zero)
-    if (cost.quantity) rows.push({ ...cost, day, number, supplier: bill.supplier, id, received })
+    if (cost.quantity || cost.remainderMg) rows.push({ ...cost, day, number, supplier: bill.supplier, id, received })
   }
   return rows.sort((a, b) => a.day.localeCompare(b.day) || a.received.localeCompare(b.received) || a.id.localeCompare(b.id))
 }
 
 // Divide exact amounts only after summing. Preserve fractional paise for the graph.
 export function rateOf(cost: Cost, kind: MaterialItem['kind']) {
-  return Number(cost.amount * (kind === 'ingredient' ? 1000n : 1n)) / Number(cost.quantity)
+  return Number(cost.amount * (kind === 'ingredient' ? 1000000n : 1000n)) / Number(scaled(cost))
 }
 
 export function priceText(paise: number) {

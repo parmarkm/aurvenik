@@ -105,3 +105,12 @@ test('bill and settlement dates both roll over at midnight in India', () => {
   expect(invoiceDay(Date.parse('2026-12-17T18:29:59Z'))).toBe('2026-12-17')
   expect(invoiceDay(Date.parse('2026-12-17T18:30:00Z'))).toBe('2026-12-18')
 })
+
+test('site invoice settlement allows price credits and payments but blocks physical returns, including prompt drafts', () => {
+  const matched = { account: accountsFor([{ ...one, matched: true }], [])[0], view }
+  expect(blocked(matched, 'payment')).toBeUndefined()
+  expect(blocked(matched, 'credit')).toBeUndefined()
+  expect(blocked(matched, 'return')).toMatch(/No units/)
+  const draft = { ...startSettlement(matched, 'return', today), quantity: '1', reference: 'CN-3', reason: 'Partial' }
+  expect(reviewSettlement(matched, draft, operationId, today)).toMatch(/matched to site deliveries/)
+})

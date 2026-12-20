@@ -4,7 +4,7 @@ import type { StaffIdentity } from '../shared/staff'
 
 const authenticated = new WeakMap<FastifyRequest, StaffIdentity>()
 
-function identity(request: FastifyRequest) {
+export function identity(request: FastifyRequest) {
   const user = authenticated.get(request)
   if (!user) throw new DirectoryError('Sign in to continue.', 403)
   return user

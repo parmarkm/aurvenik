@@ -16,7 +16,7 @@ function Invoice({ row, kind, onInvoice }: Omit<Props, 'rows'> & { row: Purchase
         <small>{row.number}</small>}
       <small className="price-mobile">{businessDate(row.day)}</small></th>
     <td className="price-wide">{businessDate(row.day)}</td>
-    <td>{materialQuantity(Number(row.quantity), kind)}
+    <td>{materialQuantity(Number(row.quantity) + Number(row.remainderMg ?? 0n) / 1000, kind)}
       <small className="price-mobile">{money(Number(row.amount))}</small></td>
     <td className="price-wide">{money(Number(row.amount))}</td>
     <td><b>{priceText(rateOf(row, kind))}</b></td>

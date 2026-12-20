@@ -69,6 +69,8 @@ function grossShare(line: BillLine, quantity: number) {
 }
 
 export function returnCredit(line: BillLine, quantity: number, rows: readonly SettlementInput[], bill?: MaterialBill) {
+  // Site deliveries can be shared by several invoices. They have no legacy return allocation.
+  if (bill?.matched || !Number.isSafeInteger(line.quantity)) return 0
   if (!Number.isSafeInteger(quantity) || quantity <= 0) return 0
   let prior = 0
   for (const row of rows) {

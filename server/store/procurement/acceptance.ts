@@ -2,10 +2,12 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { BillInput } from '../../../shared/materialBills'
 import { MaterialError, materialKey } from '../../../shared/materials'
 import { compareInvoice, latestSuppliers, procurementStatus } from '../../../shared/procurement'
-import { orderBills, readProcurement } from './rows'
+import { orderBills, readReceiving } from './rows'
+import { checkDirectDelivery } from './deliveries'
 
 export async function checkPurchaseOrder(tx: Pick<PgliteDatabase, 'select'>, input: BillInput) {
-  const records = await readProcurement(tx)
+  const { records, entries } = await readReceiving(tx)
+  checkDirectDelivery(entries, input)
   const supplierKey = materialKey(input.supplier)
   const supplier = latestSuppliers(records).find(row => materialKey(row.supplier) === supplierKey)
   if (supplier && !supplier.active) throw new MaterialError('This supplier is inactive. Review the supplier profile.', 409)

@@ -2,7 +2,8 @@ import type { Services } from './ports'
 import { evaluationId } from '../shared/evaluations'
 import { evaluate } from './assistant/evaluation'
 import { requestScope } from './staffScope'
-import { staffRole } from './staff'
+import { staffActor, staffRole } from './staff'
+import { supplyPrompt } from '../shared/supplyPrompt'
 import { checkedAnswer, checkRoute, salesReader } from './assistant/promptAccess'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -19,7 +20,7 @@ import type { Credentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import type { registerSettings } from './settings'
 
-type Operations = Pick<Services, 'menu' | 'today' | 'recipes' | 'batches'>
+type Operations = Pick<Services, 'menu' | 'today' | 'recipes' | 'batches' | 'supply'>
 type Connection = ReturnType<typeof registerSettings>
 type Handler<T> = (input: T, config: ModelConfig, key: string | undefined, request: FastifyRequest) => Promise<unknown>
 
@@ -28,7 +29,16 @@ const revision = menuEditSchema.shape.revision
 const orderRequest = question.extend({ basket: basketSchema, revision: revision.default(0) })
 const menuRequest = question.extend({ revision })
 
-function assistant(app: FastifyInstance, currentAI: Connection, keys: Credentials) {
+async function permittedSite(request: FastifyRequest, text: string, supply: Services['supply']) {
+  const role = staffRole(request)
+  if (role === 'admin') return true
+  const site = supplyPrompt(text)?.site
+  if (!site) return true
+  const book = await supply?.read({ username: staffActor(request), role })
+  return book?.sites.some(row => row.code === site)
+}
+
+function assistant(app: FastifyInstance, currentAI: Connection, keys: Credentials, supply: Services['supply']) {
   return function register<T>(path: string, schema: z.ZodType<T>, handle: Handler<T>) {
     app.post('/api/assistant' + path, async (request, reply) => {
       const input = schema.safeParse(request.body)
@@ -37,6 +47,9 @@ function assistant(app: FastifyInstance, currentAI: Connection, keys: Credential
       const route = text ? checkRoute(path, text, staffRole(request), requestScope(request) ?? null) : {}
       if (route.invalid) {
         return reply.code(422).send({ message: 'Use a supported prompt or open the workspace. Keep passwords and API keys out of prompts.' })
+      }
+      if (route.destination === 'inventory' && text && !await permittedSite(request, text, supply)) {
+        return reply.code(403).send({ message: 'Choose a receiving site assigned to this account.' })
       }
       if (route.destination) return { task: route.destination }
       const config = await currentAI()
@@ -56,7 +69,7 @@ async function items(menu: Operations['menu'], revision: number) {
 }
 
 export function registerPrompts(app: FastifyInstance, store: Operations, currentAI: Connection, keys: Credentials) {
-  const prompt = assistant(app, currentAI, keys)
+  const prompt = assistant(app, currentAI, keys, store.supply)
   prompt('/check', z.strictObject({ id: evaluationId }), ({ id }, config, key) => evaluate(id, config, key))
   prompt('', question, async ({ prompt }, config, key, request) => {
     const role = staffRole(request)

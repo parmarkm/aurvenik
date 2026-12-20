@@ -36,9 +36,10 @@ function commitments({ bills, procurement = [] }: SupplierBook) {
   const closed = new Set(procurement.flatMap(record => record.action === 'close' ? [record.targetId] : []))
   const committed = new Map<string, number>()
   for (const order of procurement) {
-    if (order.action !== 'order' || closed.has(order.operationId)) continue
+    if (order.action !== 'order') continue
     const key = materialKey(order.supplier)
-    const remaining = remainingOrderLines(order, byOrder.get(order.operationId) ?? [])
+    const purpose = closed.has(order.operationId) ? 'received-unbilled' : 'billing'
+    const remaining = remainingOrderLines(order, byOrder.get(order.operationId) ?? [], purpose)
     committed.set(key, (committed.get(key) ?? 0) + billTotals(remaining).total)
   }
   return committed

@@ -1,12 +1,18 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.86 · Purchasing units and recovery rules [verified](p05-evidence.md) with the unchanged employee counter. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.87 · [Site stock and matching](../10-modules/08-inventory/site-stock.md). Run `pnpm dev:demo`. [P05 verification](p05-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Finish [P05 purchasing and stock](../16-tasks/foundation/P05.md) under [Decision 016](../17-decisions/016-purchasing-and-stock.md). [P05-A](../16-tasks/foundation/P05-A.md) and [P12](../16-tasks/foundation/P12.md) are documented future work.
+**Next development task** — [P05-A · Recipe trials and SOP](../16-tasks/foundation/P05-A.md), starting with RCP-05. Review the F01 sample privately and build the reference preview before confirming any import. No imported approval or trial issue can be assumed. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md). P06 follows P05-A. [P12](../16-tasks/foundation/P12.md) documents the full costing handoff and decisions awaiting review.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+
+# v0.1.87 · Site deliveries and invoice matching
+
+Use **Workspaces → Inventory management → Site stock** or ask “Show site stock”. Receive a physical lot, match split supplier invoices, check available and unbilled balances, and reconcile exact trial quantities. The [operating guide](../10-modules/08-inventory/site-stock.md) explains when to use the immediate bill flow. The existing counter stays focused on sales. Site receipts require a company site. Production and made-to-order sales use their own mapped location plus shared legacy receipts. Purchased finished goods continue through outlet acceptance.
+
+**Limits** — Practice only. Supplier returns for matched invoices, payables and tax credit decisions are P06 work. Recipe trials currently use operator-entered references. Trial worksheets, managed recipes and published SOPs belong to P05-A. The private source files remain outside Git. Reconcile and protect local backups before considering a shop rollout. [P05 evidence](p05-evidence.md) records verification and recovery.
 
 # v0.1.86 · Purchasing quantities
 

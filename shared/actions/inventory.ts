@@ -47,6 +47,7 @@ export const inventory = definePack({
     ['inventory.show', 'inventory', 'production', 'read', 'Show material history'],
     ['inventory.count', 'inventory', 'production', 'review', 'Count 100 g of Wheat flour because shift check'],
     ['inventory.dispose', 'inventory', 'production', 'review', 'Dispose 1 unit of Bread bag because torn'],
+    ['inventory.dispose', 'inventory', 'production', 'review', 'Dispose 501 mg of Wheat flour because expired'],
     ['inventory.approve', 'inventory', 'reviewStock', 'review', 'Approve packaging Bread bag'],
     ['inventory.reject', 'inventory', 'reviewStock', 'review', 'Reject ingredient Wheat flour'],
     ['materials.bills', 'inventory', 'production', 'review',

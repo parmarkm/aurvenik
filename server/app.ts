@@ -10,6 +10,7 @@ import { registerProcurement } from './procurement'
 import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
+import { registerSupply } from './supply'
 import { registerMaterialBook, registerMaterials } from './materials'
 import { registerClosing } from './closing'
 import Fastify, { type FastifyInstance } from 'fastify'
@@ -73,6 +74,7 @@ function registerProduction(app: FastifyInstance, store: Store) {
   if (store.planningCalendar) registerPlanningCalendar(app, store.planningCalendar)
   if (store.procurement) registerProcurement(app, store.procurement)
   if (store.materials) registerMaterials(app, store.materials)
+  if (store.supply) registerSupply(app, store.supply)
   registerMaterialBook(app, store)
 }
 

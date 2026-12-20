@@ -15,14 +15,18 @@ export type InventoryBalance = Item & {
   expired?: number
 }
 
-export type MaterialPick = { receiptId: string; quantity: number }
-export type MaterialLot = { receiptId: string; remaining: number; expired: boolean }
+export type MaterialPick = { receiptId: string; quantity: number; lot?: string }
+export type MaterialLot = {
+  receiptId: string; remaining: number; expired: boolean
+  code?: string; expiry?: string; receivedAt?: string; lot?: string
+}
 
 type Recorded = { actor: string; at: string }
 export type InventoryMovement = MaterialNeed & Recorded & {
   type: 'receipt' | 'use' | 'adjustment' | 'disposal' | 'return'
   batch?: number
   issueId?: string
+  trialAction?: 'issue' | 'return'
   sale?: { receipt: number; productId: string; name: string; quantity: number; recipeRevision: number }
   receiptId?: string
   billId?: string

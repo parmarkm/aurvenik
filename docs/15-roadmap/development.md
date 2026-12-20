@@ -24,6 +24,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P04 · v0.1.84–v0.1.85.** [Employee setup](../00-index/employees.md) and [EMP-001 through EMP-008](../18-progress/p04-evidence.md) cover the register, named logins, site duties, local prompts and shortage decisions. These assignments cover one bakery and one outlet. Per-site material balances and purchase matching belong to P05. Attendance and payroll belong to P10.
 
+**P05 · v0.1.86–v0.1.87.** [Site stock](../10-modules/08-inventory/site-stock.md) separates receipt, billing and trial usage. See the [PUR-01 through PUR-09 checks](../18-progress/p05-evidence.md). Supplier return allocation on matched invoices, accounting and ITC remain in P06. [P05-A](../16-tasks/foundation/P05-A.md) starts next with RCP-05, a private, read-only import preview. [P12](../16-tasks/foundation/P12.md) records the source mapping and the remaining valuation decisions.
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

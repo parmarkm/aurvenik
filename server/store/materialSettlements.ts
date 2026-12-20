@@ -78,6 +78,7 @@ function validateAmount(input: SettlementInput, bill: MaterialBill, rows: Materi
 }
 
 async function checkLot(tx: Reader, entry: Return, bill: MaterialBill, rows: MaterialSettlement[], now: Date) {
+  if (bill.matched) throw new MaterialError('Stock returns are unavailable on invoices matched to site deliveries.', 409)
   const line = bill.lines.find(item => item.receiptId === entry.receiptId)
   if (!line) throw new MaterialError('Choose a delivery line on this bill.', 400)
   if (entry.quantity > returnableQuantity(await readInventory(tx, now), entry.receiptId)) {

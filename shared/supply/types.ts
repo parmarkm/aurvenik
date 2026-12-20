@@ -35,6 +35,7 @@ const invoice = z.strictObject({
   action: z.literal('invoice'), supplier, invoiceNumber: billInputSchema.shape.invoiceNumber,
   invoiceDate: z.iso.date(), reason: reason.optional(), gstin: z.string().regex(/^[A-Z0-9]{15}$/).optional(),
   lines: z.array(line).min(1).max(100),
+  reviewed: z.array(label(320)).max(200).optional(),
 }).refine(x => new Set(x.lines.map(l => l.receiptId)).size === x.lines.length, 'Use each delivery only once.')
 
 const issue = z.strictObject({
@@ -72,6 +73,7 @@ export type SupplyEntry = Omit<SupplyInput, 'evidence'> & {
   kind?: MaterialKind
   name?: string
   bill?: MaterialBill
+  differences?: string[]
 }
 export type SupplyLot = {
   receiptId: string; siteId: string; code: string; remaining: number; available: number; expired: boolean; unbilled: number

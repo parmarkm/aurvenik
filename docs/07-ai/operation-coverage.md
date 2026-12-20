@@ -4,6 +4,22 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P05 · Site stock
+
+Use [Inventory management → Site stock](../10-modules/08-inventory/site-stock.md). Replace the sample site, codes and references with practice records. All eight commands are local. Choose a permitted site before review. Authorization is checked again on submission. A person selects the original, enters observed quantities and approves differences.
+
+| Screen | Try in Ask AI | Compare |
+| --- | --- | --- |
+| Site stock | Show site stock for ING-0001 at BAK | Physical balance and amount unbilled by lot |
+| Purchase defaults | Set purchase defaults for ING-0001 | Effective date, recovery, pack basis, grade and candidate alternative |
+| Estimate purchase | Calculate gross pick for 111 g of ING-0001 at BAK | Gross, allowance, reserve, site availability, packs and estimate without an order |
+| Receive delivery | Receive 10 kg of ING-0001 delivery DN-1 at BAK | PO, reference, accepted and damaged amounts, location and expiry |
+| Match invoice | Match invoice CM-01 to delivery DN-1 at BAK | Supplier, lots, taxable components, price differences, reason and unchanged stock |
+| View evidence | Show delivery evidence DN-1 at BAK | Authorized list of originals. The operator chooses whether to download. |
+| Issue for trial | Issue 0.5 g of ING-0001 for trial RUN-1 at BAK | Issue from the selected eligible lot after confirmation |
+| Reconcile trial | Reconcile trial RUN-1 at BAK | Safe return, discard and total usage, including cancelled work |
+| Material stock → Report disposal | Dispose 501 mg of Wheat flour because contaminated | Check 0.501 g and lot. Hold until independent review. |
+
 ## P04 · Employees and site duties
 
 Use the [employee walkthrough](../00-index/employees.md) for the setup. Change the practice codes to match the current company. Employee requests stay on the counter. The same review and role checks apply with the model off. Keep passwords in the account form.

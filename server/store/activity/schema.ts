@@ -1,3 +1,4 @@
+import { supplyActivity } from './supply'
 import { batchActivity } from './batches'
 import { orderActivity } from './orders'
 import { staffActivity } from './staff'
@@ -68,6 +69,7 @@ export const projections = {
   company_brands: `
     PERFORM record_activity('Trading brand linked', NEW.result->>'nameAtLink',
       ARRAY[NEW.operation_id, NEW.result->>'companyId'], NEW.actor);`,
+  ...supplyActivity,
   company_workforce_history: `
     PERFORM record_activity(CASE WHEN NEW.entry#>>'{change,kind}' = 'mapping' THEN 'Work sites confirmed' ELSE 'Employee updated' END,
       format('Revision %s', NEW.revision), ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,employee,code}',
@@ -123,20 +125,6 @@ export const projections = {
         NEW.input->>'reference', NEW.input->>'reason'),
       ARRAY[NEW.operation_id, NEW.input->>'indentId', NEW.input->>'quoteId', NEW.input->>'previousId',
         NEW.input->>'targetId'] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.input->'lines') item), NEW.actor);`,
-  production_material_bills: `
-    PERFORM record_activity('Purchase bill posted',
-      format('%s · %s · ₹%s', NEW.bill->>'supplier', NEW.bill->>'invoiceNumber', ((NEW.bill->>'total')::numeric / 100)::numeric(20,2))
-        || CASE WHEN NEW.bill ? 'varianceAccepted' THEN ' · PO variance acknowledged' ELSE '' END,
-      ARRAY[NEW.id, NEW.bill->>'orderId'] || ARRAY(SELECT item->>'code' FROM jsonb_array_elements(NEW.bill->'lines') item), NEW.bill->>'receivedBy');`,
-  production_material_settlements: `
-    PERFORM record_activity('Supplier ' || (NEW.settlement->>'action'),
-      format('%s · %s · %s · ₹%s', NEW.settlement->>'supplier', NEW.settlement->>'invoiceNumber',
-        NEW.settlement->>'reference', ((NEW.settlement->>'amount')::numeric / 100)::numeric(20,2)),
-      ARRAY[NEW.id, NEW.bill_id, NEW.settlement->>'receiptId'], NEW.settlement->>'actor');`,
-  production_material_receipts: `
-    PERFORM record_activity('Materials received', format('%s · %s %s', NEW.receipt->>'name', NEW.receipt->>'quantity',
-      CASE WHEN NEW.receipt->>'kind' = 'ingredient' THEN 'g' ELSE 'units' END),
-      ARRAY[NEW.id, NEW.receipt->>'billId'], NEW.receipt->>'receivedBy');`,
   counter_menu_history: `
     PERFORM record_activity('Menu saved', format('%s · ₹%s · %s · v%s', NEW.product->>'name',
       ((NEW.product->>'price')::numeric / 100)::numeric(20,2),

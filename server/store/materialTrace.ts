@@ -39,7 +39,7 @@ async function linkedRecipes(tx: PgliteDatabase, item: MaterialItem): Promise<Tr
 }
 
 async function postedUsage(tx: PgliteDatabase, key: string, now: Date) {
-  const { movements } = await readInventory(tx, now)
+  const { movements } = await readInventory(tx, now, undefined, 'all')
   const posted = new Map<number, number>()
   const sales = new Map<string, TraceSale>()
   for (const line of movements) {

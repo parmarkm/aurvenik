@@ -41,7 +41,7 @@ export function Balance({ row, waiting, open }: { row: InventoryBalance; waiting
     {available < 0 && <p className="workspace-error">Shortfall recorded. Check deliveries and count the remaining stock.</p>}
     {waiting ? <p>Awaiting stock review</p> : <div className="material-tools">
       <button className="secondary" onClick={() => open({ action: 'count', kind, name })}>Count stock</button>
-      <button className="secondary" disabled={row.onHand < 1}
+      <button className="secondary" disabled={row.onHand <= 0}
         onClick={() => open({ action: 'dispose', kind, name })}>Report disposal</button>
     </div>}
   </article>

@@ -1,4 +1,4 @@
-import { inventorySchema, type InventoryInput } from '../../shared/inventory'
+import { measuredInventorySchema, type InventoryInput } from '../../shared/inventory'
 import { ApiError, saveInventory } from '../api'
 import { staffStorageKey } from '../staff-storage'
 
@@ -7,7 +7,7 @@ const key = 'aurvenik.inventory.change.v1'
 export function pendingInventory() {
   try {
     const stored = sessionStorage.getItem(staffStorageKey(key))
-    if (stored) return inventorySchema.safeParse(JSON.parse(stored)).data
+    if (stored) return measuredInventorySchema.safeParse(JSON.parse(stored)).data
   } catch { return undefined }
 }
 

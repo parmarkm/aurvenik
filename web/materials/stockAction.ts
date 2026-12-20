@@ -31,7 +31,7 @@ export function resolveDraft(view: InventoryView, reviewStock: boolean, intent: 
   if (report) return 'A report for that material is already awaiting review.'
   const balance = view.balances.find(row => sameMaterial(row, intent))
   if (!balance) return 'No stock record matches that material. Check the name and type or record a delivery.'
-  if (action === 'dispose' && balance.onHand < 1) return 'There is no available stock to dispose of.'
+  if (action === 'dispose' && balance.onHand <= 0) return 'There is no available stock to dispose of.'
   const quantity = 'quantity' in intent ? String(intent.quantity) : ''
   const reason = 'reason' in intent ? intent.reason : ''
   return { action, balance, quantity, reason }

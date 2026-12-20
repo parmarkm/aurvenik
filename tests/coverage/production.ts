@@ -35,6 +35,12 @@ const material = (first: string, ...others: string[]) => actions('inventory', 'r
 const bill = (text: string) => sample('inventory', 'review', 'materials.bills', text)
 
 export const materialRoutes: Routes = {
+  'GET /api/materials/supply': controlled('Use stock, eligible lots and dated defaults for the selected authorized site.',
+    actions('supply', 'read', 'supply.stock', 'supply.pick')),
+  'PUT /api/materials/supply': controlled('The operator checks physical quantities, selects evidence and confirms one change.',
+    actions('supply', 'review', 'supply.spec', 'supply.delivery', 'supply.invoice', 'supply.issue', 'supply.reconcile')),
+  'GET /api/materials/supply/:id/file': controlled('The operator selects an authorized original document to open.',
+    actions('supply', 'manual', 'supply.file')),
   'GET /api/inventory': material('inventory.show'),
   'PUT /api/inventory': inventory('inventory.count', 'inventory.dispose', 'inventory.approve', 'inventory.reject'),
   'GET /api/materials/calendar': sample('planning', 'read', 'alerts', 'Open festival calendar'),

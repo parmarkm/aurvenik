@@ -4,6 +4,10 @@ Open **Workspaces → Inventory management**. A purchase indent is an internal r
 
 [Purchasing on desktop](../../05-ux-design/counter/purchasing.png) · [Purchasing on a phone](../../05-ux-design/counter/purchasing-mobile.png) · [Price movement chart](../../05-ux-design/counter/price-movement.png)
 
+## Goods received before the bill
+
+Use [Site stock](../08-inventory/site-stock.md) to record the delivery against its order and match the bill later. Order status follows physical acceptance. The unbilled amount remains open even when the order was fully delivered. The immediate bill exercise below assumes the delivery has never been entered. Use one route per delivery.
+
 ## Try the bundled PDFs
 
 On a practice counter, open **Purchasing → Read document**. Select the matching document type and choose a file from `docs/10-modules/09-purchasing/examples`.

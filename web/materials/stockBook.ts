@@ -41,13 +41,15 @@ export function filtered(rows: StockRow[], { filter, text, kind, category }: Sel
 
 // Round once per remaining invoice line, keeping fractional paise until the final division.
 export function netAmount(line: Pick<BillLine, 'amount' | 'quantity'>, quantity: number) {
-  const divisor = BigInt(line.quantity)
-  return Number((BigInt(line.amount) * BigInt(quantity) + divisor / 2n) / divisor)
+  const divisor = BigInt(Math.round(line.quantity * 1000))
+  const remaining = BigInt(Math.round(quantity * 1000))
+  return Number((BigInt(line.amount) * remaining + divisor / 2n) / divisor)
 }
 
 export function stockLots({ bills, view }: MaterialBook): StockLot[] {
   const lots = new Map(view.lots?.map(row => [row.receiptId, row]))
-  return bills.flatMap(bill => bill.lines.map(line => {
+  // A match prices an existing site delivery. It never creates a second stock lot.
+  return bills.filter(bill => !bill.matched).flatMap(bill => bill.lines.map(line => {
     const { remaining = 0, expired = false } = lots.get(line.receiptId) ?? {}
     return { bill, line, remaining, expired, value: netAmount(line, remaining) }
   }))

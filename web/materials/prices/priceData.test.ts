@@ -106,3 +106,16 @@ test('a price query is a local read and honours the inventory permission', () =>
   expect(permits('cashier', operation!)).toBe(false)
   expect(localOnly(text + ' and post a payment')).toBe(true)
 })
+
+test('keep subgram invoices and aggregate split lots and invoices once in the price history', () => {
+  const first = line(flour, 0.25, 25, 'A')
+  const second = line(flour, 0.375, 75, 'B')
+  const invoices: MaterialBill[] = [
+    { ...bill('2026-01-01', 'A', 'Mill', first, second), matched: true },
+    { ...bill('2026-01-01', 'B', 'Mill', { ...second, amount: 50 }), matched: true },
+  ]
+  const split = priceRows(invoices, filter)
+  expect(split).toHaveLength(2)
+  expect(rateOf(split.find(row => row.number === 'A')!, 'ingredient')).toBe(160000)
+  expect(priceReport(split, 'ingredient')).toMatchObject({ days: [{ day: '2026-01-01', rate: 150000 }], average: 150000 })
+})

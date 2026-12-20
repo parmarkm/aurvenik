@@ -1,3 +1,4 @@
+import { lotDates } from './lotDates'
 import type { InventoryView } from '../inventory'
 import type { MaterialItem } from '../materialCatalog'
 import type { MaterialBill } from '../materialBills'
@@ -37,11 +38,8 @@ function purchases(index: Map<string, History>, bills: MaterialBill[], today: st
       if (!history) continue
       const cost = history.costs.get(day) ?? { amount: 0, quantity: 0 }
       cost.amount += line.amount
-      cost.quantity += line.quantity
+      cost.quantity = Math.round((cost.quantity + line.quantity) * 1000) / 1000
       history.costs.set(day, cost)
-      if (line.expiry && line.expiry >= arrived) {
-        history.lifetimes.push({ day: arrived, days: 1 + elapsed(arrived, line.expiry) })
-      }
     }
   }
 }
@@ -53,8 +51,8 @@ export function stockoutDays(changes: Series, inflows?: Set<string>) {
   let onHand = 0
   for (const [day, delta] of [...changes].sort(([a], [b]) => a.localeCompare(b))) {
     const hadStock = onHand > 0 || (onHand === 0 && inflows?.has(day))
-    if (hadStock && onHand + delta <= 0) days.push(day)
-    onHand += delta
+    onHand = Math.round((onHand + delta) * 1000) / 1000
+    if (hadStock && onHand <= 0) days.push(day)
   }
   return days
 }
@@ -74,6 +72,10 @@ export function historyIndex(items: MaterialItem[], view: InventoryView, bills: 
   for (const { code, day, quantity } of demand.sales) index.get(code)?.sold.set(day, quantity)
   for (const { code, day, quantity } of demand.plans) index.get(code)?.plans.set(day, quantity)
   purchases(index, bills, demand.today)
+  for (const { code, expiry, receivedAt } of lotDates(view, bills).values()) {
+    const day = localDay(receivedAt)
+    if (day <= demand.today && day <= expiry) index.get(code)?.lifetimes.push({ day, days: 1 + elapsed(day, expiry) })
+  }
   return index
 }
 

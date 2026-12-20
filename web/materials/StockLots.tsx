@@ -24,17 +24,19 @@ function Delivery({ lot, inspect }: { lot: StockLot; inspect: () => void }) {
   </li>
 }
 
-export function StockLots({ lots, row }: { lots: StockLot[]; row: StockRow }) {
+export function StockLots({ lots, row, siteQuantity = 0 }: { lots: StockLot[]; row: StockRow; siteQuantity?: number }) {
   const [bill, show] = useState<MaterialBill>()
   const [limit, more] = useState(5)
   const total = lots.reduce((sum, lot) => sum + lot.value, 0)
   const priced = lots.reduce((sum, lot) => sum + lot.remaining, 0)
-  const unpriced = (row.balance?.onHand ?? 0) - priced
+  const unpriced = Math.round(((row.balance?.onHand ?? 0) - priced - siteQuantity) * 1000) / 1000
   return <section className="workspace-card stock-lots">
-    <div className="material-line"><h3>Supplier lots</h3><strong>{money(total)} on hand before tax</strong></div>
+    <div className="material-line"><h3>Supplier lots</h3><strong>{siteQuantity > 0 ? 'Immediate bills · ' : ''}{money(total)} on hand before tax</strong></div>
     <p>Includes held and expired quantities. Production uses the earliest expiry first.</p>
     {unpriced > 0 && <p>{materialQuantity(unpriced, row.item.kind)} on hand without a purchase price.</p>}
-    {!lots.length && <p>No purchase bills for this material.</p>}
+    {siteQuantity > 0 && <p>{materialQuantity(siteQuantity, row.item.kind)} in site lots. See Site stock for billing.
+      This value covers immediate bills only.</p>}
+    {!lots.length && !siteQuantity && <p>No purchase bills for this material.</p>}
     <ul>{lots.slice(0, limit).map(lot =>
       <Delivery lot={lot} key={lot.line.receiptId} inspect={() => show(lot.bill)}/>)}</ul>
     {lots.length > limit && <button className="secondary" onClick={() => more(limit + 10)}>Show more lots</button>}

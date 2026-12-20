@@ -353,6 +353,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Show material history | local | read | Owner, Executive Chef, Bakery | `inventory.show` |
 | Count 100 g of Wheat flour because shift check | local | review | Owner, Executive Chef, Bakery | `inventory.count` |
 | Dispose 1 unit of Bread bag because torn | local | review | Owner, Executive Chef, Bakery | `inventory.dispose` |
+| Dispose 501 mg of Wheat flour because expired | local | review | Owner, Executive Chef, Bakery | `inventory.dispose` |
 | Approve packaging Bread bag | local | review | Owner, Executive Chef | `inventory.approve` |
 | Reject ingredient Wheat flour | local | review | Owner, Executive Chef | `inventory.reject` |
 | Record supplier invoice from Grain Mill number CM-01 dated 2026-12-18 for 2 kg of Wheat flour at ₹60/kg plus ₹5 tax lot A1 expiry 2026-12-31 | local | review | Owner, Executive Chef, Bakery | `materials.bills` |
@@ -362,6 +363,25 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Add ingredient Malted flour, category Flours, code ING-MALT, HSN 1101, GTIN 4006381333931, reorder 500 g, lead 2 days, shelf life 30 days, cover 7 days, safety 1 day | local | review | Owner, Executive Chef, Bakery | `materials.add` |
 | Edit material ING-0001, reorder 500 g, lead 2 days, clear safety | local | review | Owner, Executive Chef, Bakery | `materials.edit` |
 | Add packaging Pastry sleeve, category Wraps, reorder 50 units | local | review | Owner, Executive Chef, Bakery | `materials.add` |
+
+## Inventory management · supply
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show site stock | local | read | Owner, Executive Chef, Bakery | `supply.stock` |
+| Show site stock for ING-0001 at BAK | local | read | Owner, Executive Chef, Bakery | `supply.stock` |
+| Set purchase defaults for ING-0001 | local | review | Owner, Executive Chef, Bakery | `supply.spec` |
+| Calculate gross pick for 111 g of ING-0001 at BAK | local | read | Owner, Executive Chef, Bakery | `supply.pick` |
+| Receive a delivery | local | review | Owner, Executive Chef, Bakery | `supply.delivery` |
+| Receive 10 kg of ING-0001 delivery DN-1 at BAK | local | review | Owner, Executive Chef, Bakery | `supply.delivery` |
+| Match a supplier invoice | local | review | Owner, Executive Chef, Bakery | `supply.invoice` |
+| Match invoice CM-01 to delivery DN-1 at BAK | local | review | Owner, Executive Chef, Bakery | `supply.invoice` |
+| Show delivery evidence DN-1 at BAK | local | manual | Owner, Executive Chef, Bakery | `supply.file` |
+| Show invoice evidence CM-01 at BAK | local | manual | Owner, Executive Chef, Bakery | `supply.file` |
+| Issue materials for trial | local | review | Owner, Executive Chef, Bakery | `supply.issue` |
+| Issue 0.5 g of ING-0001 for trial RUN-1 at BAK | local | review | Owner, Executive Chef, Bakery | `supply.issue` |
+| Reconcile a trial | local | review | Owner, Executive Chef, Bakery | `supply.reconcile` |
+| Reconcile trial RUN-1 at BAK | local | review | Owner, Executive Chef, Bakery | `supply.reconcile` |
 
 ## Production · recipes
 
@@ -511,6 +531,9 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/waste/photos/:id` | stock.pending | A reviewer inspects the selected waste report photo. |
 | `PUT /api/batches/:number/replenishments` | transfer.request | — |
 | `PUT /api/batches/:number/replenishments/cancel` | stock.cancel | — |
+| `GET /api/materials/supply` | supply.stock, supply.pick | Use stock, eligible lots and dated defaults for the selected authorized site. |
+| `PUT /api/materials/supply` | supply.spec, supply.delivery, supply.invoice, supply.issue, supply.reconcile | The operator checks physical quantities, selects evidence and confirms one change. |
+| `GET /api/materials/supply/:id/file` | supply.file | The operator selects an authorized original document to open. |
 | `GET /api/inventory` | inventory.show | — |
 | `PUT /api/inventory` | inventory.count, inventory.dispose, inventory.approve, inventory.reject | — |
 | `GET /api/materials/calendar` | alerts | — |

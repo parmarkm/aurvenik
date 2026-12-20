@@ -1,3 +1,4 @@
+import { lotDates } from './lotDates'
 import { expiryDate } from '../batches'
 import type { InventoryView } from '../inventory'
 import type { MaterialBill } from '../materialBills'
@@ -35,14 +36,12 @@ function unheld(view: InventoryView) {
 export function usableLots(view: InventoryView, bills: readonly MaterialBill[]) {
   const remaining = unheld(view)
   const byCode = new Map<string, Lot[]>()
-  for (const bill of bills) {
-    for (const { code, expiry, receiptId } of bill.lines) {
-      const quantity = remaining.get(receiptId) ?? 0
-      if (!expiry || quantity <= 0) continue
-      const lots = byCode.get(code) ?? []
-      lots.push({ expiry, quantity })
-      byCode.set(code, lots)
-    }
+  for (const [receiptId, { code, expiry }] of lotDates(view, bills)) {
+    const quantity = remaining.get(receiptId) ?? 0
+    if (quantity <= 0) continue
+    const lots = byCode.get(code) ?? []
+    lots.push({ expiry, quantity })
+    byCode.set(code, lots)
   }
   return byCode
 }

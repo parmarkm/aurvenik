@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { desc, eq, isNull, sql } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { DirectoryError, type Directory } from '../../shared/directory'
@@ -52,6 +52,12 @@ async function snapshot(tx: Reader, directory: Directory): Promise<Workforce> {
   return { company, sites: await readSites(tx), directory, history, ...current(history) }
 }
 
+export async function readMapping(tx: Reader): Promise<Mapping | null> {
+  const mapping = sql`${changes.entry}#>>'{change,kind}' = 'mapping'`
+  const [row] = await tx.select().from(changes).where(mapping).orderBy(desc(changes.revision)).limit(1)
+  return row?.entry.change.kind === 'mapping' ? row.entry.change.mapping : null
+}
+
 // Logins cannot be moved to another employee. The latest linked record carries
 // the current duties. A mapping has no username, an unlinked person has ''.
 export async function readStaffScope(tx: Reader, user: StaffIdentity): Promise<StaffScope | undefined> {
@@ -59,8 +65,7 @@ export async function readStaffScope(tx: Reader, user: StaffIdentity): Promise<S
   const login = sql<string>`${changes.entry}#>>'{change,employee,username}'`
   const [link] = await tx.select().from(changes).where(eq(login, user.username)).orderBy(desc(changes.revision)).limit(1)
   if (!link) return
-  const [binding] = await tx.select().from(changes).where(isNull(login)).orderBy(desc(changes.revision)).limit(1)
-  return employeeScope(current(binding ? [binding.entry, link.entry] : [link.entry]), user)
+  return employeeScope({ ...current([link.entry]), mapping: await readMapping(tx) }, user)
 }
 
 function checkOwner(directory: Directory, actor: string) {

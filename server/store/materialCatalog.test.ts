@@ -5,6 +5,7 @@ import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import { findMaterial, materialByCode, type NewMaterial } from '../../shared/materialCatalog'
 import { createBatches } from './batchRows'
+import { createSupply } from './supplyRows'
 import { createInventory, readInventory } from './inventory'
 import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
 import { createMaterials, materialsStore } from './materials'
@@ -24,6 +25,7 @@ async function setup() {
   await db.execute(createBatches)
   await db.execute(createMaterials)
   await db.execute(createInventory)
+  await db.execute(createSupply)
   await db.execute(createMaterialCatalog)
   await db.execute(createMaterialProfiles)
   return { db, ...materialCatalogStore(db, clock) }

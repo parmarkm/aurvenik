@@ -13,45 +13,58 @@ export function offsetDeficits(lines: BillLine[], balances: InventoryBalance[]) 
     const key = identity(line)
     const debt = debts.get(key) ?? 0
     const priorDeficit = Math.min(line.quantity, debt)
-    debts.set(key, debt - priorDeficit)
+    debts.set(key, exact(debt - priorDeficit))
     return priorDeficit ? { ...line, priorDeficit } : line
   })
 }
 
 function pickTotals(picks: MaterialPick[]) {
   const sums = new Map<string, number>()
-  for (const { receiptId, quantity } of picks) sums.set(receiptId, (sums.get(receiptId) ?? 0) + quantity)
+  for (const { receiptId, quantity } of picks) sums.set(receiptId, exact((sums.get(receiptId) ?? 0) + quantity))
   return sums
 }
 
-function heldPicks(view: Pick<InventoryView, 'reviews'>) {
+export function heldPicks(view: Pick<InventoryView, 'reviews'>) {
   return pickTotals(view.reviews.flatMap(row => row.status === 'pending' ? row.heldPicks ?? [] : []))
 }
 
-function earliestFirst(bills: MaterialBill[]) {
-  const rows = bills.flatMap(({ receivedAt, lines }) => lines.map(line => ({ line, receivedAt })))
-  return rows.sort((a, b) =>
+type Arrival = {
+  line: Pick<BillLine, 'kind' | 'name' | 'receiptId' | 'expiry' | 'quantity' | 'priorDeficit'> & { code?: string; lot?: string }
+  receivedAt: string
+}
+
+function exact(value: number) {
+  return Math.round(value * 1000) / 1000
+}
+
+function earliestFirst(bills: MaterialBill[], deliveries: Arrival[]) {
+  const posted: Arrival[] = bills.filter(row => !row.matched).flatMap(({ receivedAt, lines }) => lines.map(line => ({ line, receivedAt })))
+  return [...posted, ...deliveries].sort((a, b) =>
     (a.line.expiry ?? 'z').localeCompare(b.line.expiry ?? 'z') || a.receivedAt.localeCompare(b.receivedAt))
 }
 
 // Reads subtract only stored picks. A new receipt or a changed expiry status can never
 // reassign a historical movement to a different lot.
-export function inventoryLots(view: Omit<InventoryView, 'revision'>, bills: MaterialBill[], now: Date) {
+export function inventoryLots(
+  view: Omit<InventoryView, 'revision'>, bills: MaterialBill[], now: Date, deliveries: Arrival[] = [],
+) {
   const day = tradingWindow(now, '00:00').day
   const issued = pickTotals(view.movements.flatMap(row => row.picks ?? []))
   const held = heldPicks(view)
   const balances = new Map(view.balances.map(row => [identity(row), { ...row }]))
-  const lots = earliestFirst(bills).map(({ line }) => {
+  const sites = new Set(deliveries.map(row => row.line.receiptId))
+  const lots = earliestFirst(bills, deliveries).map(({ line, receivedAt }) => {
     const { receiptId, expiry, quantity, priorDeficit = 0 } = line
-    const remaining = quantity - priorDeficit - (issued.get(receiptId) ?? 0)
+    const remaining = exact(quantity - priorDeficit - (issued.get(receiptId) ?? 0))
     const expired = !!expiry && expiry < day
     const balance = balances.get(identity(line))
     if (balance && expired && remaining > 0) {
-      balance.expired = (balance.expired ?? 0) + remaining
+      balance.expired = exact((balance.expired ?? 0) + remaining)
       // A pending disposal or missing quantity may already hold some of this lot.
-      balance.available -= remaining - (held.get(receiptId) ?? 0)
+      balance.available = exact(balance.available - remaining + (held.get(receiptId) ?? 0))
     }
-    return { receiptId, remaining, expired }
+    const site = sites.has(receiptId) ? { code: line.code, lot: line.lot, receivedAt, ...(expiry ? { expiry } : {}) } : {}
+    return { receiptId, remaining, expired, ...site }
   })
   return { balances: [...balances.values()], lots }
 }
@@ -63,7 +76,7 @@ function availableLots(view: InventoryView) {
   const held = heldPicks(view)
   return (view.lots ?? []).flatMap(lot => {
     const key = receipts.get(lot.receiptId)
-    const remaining = lot.remaining - (held.get(lot.receiptId) ?? 0)
+    const remaining = exact(lot.remaining - (held.get(lot.receiptId) ?? 0))
     return key && remaining > 0 ? [{ ...lot, remaining, key }] : []
   })
 }
@@ -76,15 +89,15 @@ function pick(slots: Slot[], need: MaterialNeed, includeExpired: boolean) {
     if (left <= 0) break
     if (slot.key !== key || slot.remaining <= 0 || (!includeExpired && slot.expired)) continue
     const quantity = Math.min(left, slot.remaining)
-    slot.remaining -= quantity
-    left -= quantity
-    result.push({ receiptId: slot.receiptId, quantity })
+    slot.remaining = exact(slot.remaining - quantity)
+    left = exact(left - quantity)
+    result.push({ receiptId: slot.receiptId, quantity, ...(slot.lot && { lot: slot.lot }) })
   }
   return result
 }
 
 // One allocator per command. Quick deliveries and approved positive count differences
-// remain unassigned, so picks only ever represent the billed portion.
+// remain unassigned, so picks represent only identified physical lots.
 export function lotAllocator(view: InventoryView) {
   const slots = availableLots(view)
   return {

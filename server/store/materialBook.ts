@@ -17,8 +17,11 @@ export async function readMaterialBook(tx: PgliteDatabase, now: Date) {
   const procurement = await readProcurement(tx)
   const calendar = await readPlanningCalendar(tx)
   const book = { items, bills, view, settlements, procurement, calendar }
-  const demand = await readDemand(tx, items, view, now)
-  return { ...book, forecast: forecast(book, demand) }
+  // Planning observes all consumption. The actionable stock view stays confined
+  // to the bakery and the shared legacy pool, as do counts and production.
+  const combined = await readInventory(tx, now, bills, 'all')
+  const demand = await readDemand(tx, items, combined, now)
+  return { ...book, forecast: forecast({ ...book, view: combined }, demand) }
 }
 
 export function materialBook(db: PgliteDatabase, clock: () => Date) {

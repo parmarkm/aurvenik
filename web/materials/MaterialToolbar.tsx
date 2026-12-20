@@ -1,28 +1,31 @@
 import { useDuty } from '../StaffGate'
 import { useState } from 'react'
-import { ArrowDownToLine, Bell, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowDownToLine, Bell, Building2, ChartSpline, ClipboardList, History, Layers3, Plus, ReceiptText, RefreshCw, Sparkles, Warehouse } from 'lucide-react'
 import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import type { Page, Workspace } from './useStockWorkspace'
 
 function Instructions({ submit }: Pick<Workspace, 'submit'>) {
   const [text, change] = useState('')
+  const canReceive = useDuty('materialReceipt')
   return <div className="order-ai">
     <Prompt task="inventory" label="Inventory instructions" placeholder="Show stock of Wheat flour"
       value={text} change={change} busy={false} submit={submit} action="Review request"/>
-    <p>Try “What will run out?”, “Show forecast for Wheat flour” or “Draft indent from forecast”.</p>
+    <p>Try “What will run out?”, “Show forecast for Wheat flour” or “Draft indent from forecast”.
+      {canReceive && ' For site deliveries, try “Receive a delivery” or “Show site stock”.'}</p>
   </div>
 }
 
 const sections = [
-  ['stock', 'Material stock', Layers3], ['purchasing', 'Purchasing', ClipboardList], ['bills', 'Purchase bills', ReceiptText],
+  ['stock', 'Material stock', Layers3], ['supply', 'Site stock', Warehouse], ['purchasing', 'Purchasing', ClipboardList], ['bills', 'Purchase bills', ReceiptText],
   ['suppliers', 'Suppliers', Building2], ['prices', 'Price movement', ChartSpline], ['history', 'History', History],
 ] as const
 
-function Tabs({ page, go }: { page: Page; go: (page: Page) => void }) {
+function Tabs({ page, go }: { page: Page | 'supply'; go: Workspace['go'] }) {
+  const canReceive = useDuty('materialReceipt')
   return <nav className="stock-tabs" aria-label="Inventory management">
-    {sections.map(([id, label, Icon]) =>
-      <button key={id} aria-pressed={id === page} onClick={() => go(id)}><Icon size={17}/>{label}</button>)}
+    {sections.filter(([id]) => id !== 'supply' || canReceive).map(([id, label, Icon]) =>
+      <button key={id} aria-pressed={id === page} onClick={() => id === 'supply' ? go('stock', undefined, { action: 'stock' }) : go(id)}><Icon size={17}/>{label}</button>)}
   </nav>
 }
 
@@ -34,7 +37,7 @@ function StockBell({ nav, count }: { nav: Workspace; count?: number }) {
 }
 
 function ReceiveMaterials({ nav }: { nav: Workspace }) {
-  if (!useDuty('materialReceipt')) return null
+  if (!useDuty('materialReceipt') || nav.target.supply) return null
   return <button className="primary" onClick={() => nav.delivery.open()}>
     <ArrowDownToLine size={17}/>Receive materials
   </button>
@@ -52,9 +55,9 @@ export function MaterialToolbar({ nav, refresh, count }: { count?: number; nav: 
       </div>
     </header>
     <div className="material-line stock-navigation">
-      <Tabs page={nav.page} go={nav.go}/>
+      <Tabs page={nav.target.supply ? 'supply' : nav.page} go={nav.go}/>
       <div className="material-tools">
-        <button className="secondary" onClick={refresh} aria-label="Refresh inventory"><RefreshCw size={16}/></button>
+        <button className="secondary" onClick={() => { refresh(); if (nav.target.supply) nav.go('stock', undefined, { action: 'stock' }) }} aria-label="Refresh inventory"><RefreshCw size={16}/></button>
         <button className="order-toggle" onClick={() => show(!visible)} aria-expanded={visible}>
           <Sparkles size={17}/>Inventory prompt
         </button>

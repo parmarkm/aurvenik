@@ -4,6 +4,7 @@ import { materialNeeds, type InventoryMovement, type MaterialNeed } from '../../
 import type { MenuData } from '../../shared/products'
 import { StockError, type BatchAllocation } from '../../shared/stock'
 import { postUsage, readInventory, usageAllocator } from './inventory'
+import { readMapping } from './workforce'
 import { readRecipes } from './recipes'
 
 type Reader = Pick<PgliteDatabase, 'select' | 'selectDistinctOn'>
@@ -43,10 +44,17 @@ function shortage(item: Item, need: MaterialNeed, missing: number, blocked: bool
 async function plan(tx: Reader, items: Item[], now: Date) {
   const needs = await requirements(tx, items)
   if (!needs.length) return []
-  const allocate = usageAllocator(await readInventory(tx, now))
+  const outlet = (await readMapping(tx))?.outletId
+  const view = await readInventory(tx, now, undefined, outlet ?? '')
+  const allocate = usageAllocator(view)
+  const local = new Set(view.lots?.filter(lot => lot.code).map(lot => lot.receiptId))
   return needs.map(({ product, need }) => {
     const { remaining, blocked, picks } = allocate(need)
-    if (remaining < 0) throw shortage(product, need, -remaining, blocked)
+    // An old negative shared balance must never consume a physical outlet lot.
+    // The allocator deducts each eligible pick from its slots as we go.
+    const protectedStock = picks.reduce((sum, pick) => sum + (local.has(pick.receiptId) ? pick.quantity : 0), 0)
+    const missing = Math.round((need.quantity - protectedStock) * 1000) / 1000
+    if (remaining < 0 && missing > 0) throw shortage(product, need, Math.min(-remaining, missing), blocked)
     return { product, need, picks }
   })
 }

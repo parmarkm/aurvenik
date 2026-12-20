@@ -3,6 +3,7 @@ import { findMaterial } from '../../shared/materialCatalog'
 import type { MaterialBook } from '../api'
 import { useDuty, usePermission } from '../StaffGate'
 import type { Settings } from '../../shared/settings'
+import { SiteStock } from '../supply'
 import { Alerts } from './alerts/Alerts'
 import { useLiveUpdates } from '../useLiveUpdates'
 import { PurchaseDialogs, PurchasePanels } from './PurchasePanels'
@@ -40,7 +41,7 @@ function Recovery({ pending, busy, save }: Change) {
 
 function useReview({ book: { view, items }, refresh }: Props) {
   const reviewStock = usePermission('reviewStock')
-  const [review, edit] = useState<{ draft: Draft; revision: string }>()
+  const [review, edit] = useState<{ draft: Draft; revision: string; sites?: MaterialBook['view']['lots'] }>()
   const [error, warn] = useState('')
   const change = useInventoryChange(refresh)
   const open: OpenDraft = intent => {
@@ -49,13 +50,15 @@ function useReview({ book: { view, items }, refresh }: Props) {
     const result = resolveDraft(view, reviewStock, item ? { ...intent, name: item.name } : intent)
     if (typeof result === 'string') return warn(result)
     warn('')
-    edit({ draft: result, revision: view.revision })
+    const sites = view.lots?.filter(row => item && row.code === item.code && row.remaining > 0)
+    edit({ draft: result, revision: view.revision, sites })
   }
   return { review, open, reviewStock, error, change, close: () => edit(undefined) }
 }
 
 function Section({ book, refresh, nav, open, lots, settings, save }: Props & { save: Purchasing['save']; nav: Workspace; open: OpenDraft; lots: StockLot[] }) {
   const rows = useMemo(() => stockRows(book), [book])
+  if (nav.target.supply) return <SiteStock key={nav.target.key} request={nav.target.supply} refresh={refresh}/>
   if (nav.page === 'alerts') return <Alerts key={nav.target.key} book={book} nav={nav} refresh={refresh}/>
   if (nav.page !== 'stock' && nav.page !== 'history') {
     return <PurchasePanels book={book} settings={settings} refresh={refresh} nav={nav} save={save}/>
@@ -78,7 +81,7 @@ export function Inventory(props: Props) {
   const lots = useMemo(() => stockLots(props.book), [props.book])
   const nav = useStockWorkspace(props.book, refresh, open)
   const purchase = usePurchasing(refresh)
-  useLiveUpdates(refresh, nav.page === 'stock' || nav.page === 'alerts')
+  useLiveUpdates(refresh, !nav.target.supply && (nav.page === 'stock' || nav.page === 'alerts'))
   return <section className="workspace-stack material-stock">
     <MaterialToolbar nav={nav} refresh={refresh} count={props.book.forecast?.alerts}/>
     {nav.message && <p role="status" className="workspace-status">{nav.message}</p>}

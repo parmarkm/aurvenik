@@ -7,7 +7,7 @@ import type { BillAccount } from './accounts'
 import { BillDetail } from './BillSummary'
 import { SettlementReceipt } from './SettlementRecord'
 import { SettleBill } from './SettleBill'
-import { blocked, titles, type Action, type Context } from './settlementDraft'
+import { blocked, matchedRestriction, titles, type Action, type Context } from './settlementDraft'
 import { pendingSettlement } from './settlementRecovery'
 
 type Props = Context & { order?: { number: number; open: () => void }; initial?: Action; close: () => void; refresh: () => void }
@@ -17,6 +17,7 @@ function restriction(action: Action, access: Access, context: Context) {
   if (action === 'return' && !access.reviewStock) return 'Only the owner or executive chef can return stock.'
   if (action !== 'return' && !access.admin) return 'Only the owner can record payments and price credits.'
   const pending = pendingSettlement()
+  if (action === 'return' && context.account.bill.matched) return matchedRestriction
   if (!pending) return blocked(context, action)
   if (pending.billId !== context.account.bill.operationId || pending.action !== action) {
     return 'Retry the pending settlement before recording another entry.'
@@ -53,7 +54,8 @@ function Actions({ admin, reviewStock, start, account }: Actions) {
     {admin && account.balance.due > 0 && <button className="secondary" onClick={() => start('payment')}>Record payment</button>}
     {admin && account.balance.credited < account.bill.total &&
       <button className="secondary" onClick={() => start('credit')}>Add credit note</button>}
-    {reviewStock && <button className="secondary" onClick={() => start('return')}>Return stock</button>}
+    {reviewStock && (account.bill.matched ? <p>{matchedRestriction}</p> :
+      <button className="secondary" onClick={() => start('return')}>Return stock</button>)}
   </div>
 }
 

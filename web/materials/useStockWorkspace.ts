@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { mentionsSupply, supplyPrompt } from '../../shared/supplyPrompt'
 import { inventoryPrompt } from '../../shared/inventory'
 import { findMaterial, type MaterialItem } from '../../shared/materialCatalog'
 import { invoiceDocument } from '../../shared/billPrompt'
@@ -120,6 +121,12 @@ function purchaseDenial(command: NonNullable<ReturnType<typeof procurementPrompt
   if (procurementAccess(command) === 'reviewStock' && !review) return 'Ask an Owner or Executive Chef for this action.'
 }
 
+function startPurchase(command: NonNullable<ReturnType<typeof procurementPrompt>>, book: MaterialBook,
+  nav: Location, canReceive: boolean, review: boolean) {
+  const denial = purchaseDenial(command, canReceive, review)
+  return denial ? nav.notify(denial) : routePurchase(command, book, nav)
+}
+
 export function useStockWorkspace(book: MaterialBook, refresh: () => void, open: OpenDraft) {
   const canReceive = useDuty('materialReceipt')
   const { items } = book
@@ -127,16 +134,16 @@ export function useStockWorkspace(book: MaterialBook, refresh: () => void, open:
   const review = usePermission('reviewStock')
   const forms = useMaterialForms(items, refresh, nav)
   function submit(text: string) {
+    const supply = supplyPrompt(text)
+    if (supply) return canReceive ? nav.go('stock', undefined, supply) : nav.notify(deniedReceipt)
+    if (mentionsSupply(text)) return nav.notify('Check your site, material code and quantity.')
     const alert = alertPrompt(text)
     if (alert?.period && !review) return nav.notify('Ask an Owner or Executive Chef to edit the calendar.')
     if (alert) return routeAlert(alert, book, nav)
     const price = pricePrompt(text)
     if (price) return nav.prices(price)
     const command = procurementPrompt(text)
-    if (command) {
-      const denial = purchaseDenial(command, canReceive, review)
-      return denial ? nav.notify(denial) : routePurchase(command, book, nav)
-    }
+    if (command) return startPurchase(command, book, nav, canReceive, review)
     const intent = inventoryPrompt(text)
     if (intent?.action === 'show') return showLedger(nav, text)
     if (intent) return open(intent)

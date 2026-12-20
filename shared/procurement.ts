@@ -58,5 +58,11 @@ const close = z.strictObject({ operationId: z.uuid(), action: z.literal('close')
 
 export const procurementSchema = z.discriminatedUnion('action', [supplierProfile, indent, quote, order, close])
 export type ProcurementInput = z.infer<typeof procurementSchema>
-export type ProcurementRecord = ProcurementInput & { actor: string; createdAt: string; number: number }
+export type ProcurementRecord = ProcurementInput & {
+  actor: string
+  createdAt: string
+  number: number
+  // Read-only totals in PO units. A site delivery consumes authority before billing.
+  siteReceived?: { code: string; quantity: number; billed: number }[]
+}
 export type ProcurementEntry<A extends ProcurementInput['action']> = Extract<ProcurementRecord, { action: A }>

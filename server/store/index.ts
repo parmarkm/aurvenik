@@ -1,3 +1,4 @@
+import { initializeMaterials, materialServices } from './materialServices'
 import type { Services } from '../ports'
 import { bindApproval, checkAccountLink } from './assignedAccess'
 import { createWorkforce, workforceStore } from './workforce'
@@ -6,29 +7,15 @@ import { booksStore } from './books'
 import type { Checkout } from '../../shared/contracts'
 import { checkout, readSales, saleExists, calendar } from './checkout'
 import { createSales } from './saleRows'
-import { createReport, intelligenceStore } from './intelligence'
-import { createForecasts } from './advice/history'
-import { captureForecast } from './advice/capture'
-import { readAdviceInputs } from './advice/inputs'
-import { createMaterialSettlements, materialSettlementStore } from './materialSettlements'
-import { createPlanningCalendar, planningCalendarStore } from './planningCalendar'
-import { createProcurement, procurementStore } from './procurement'
-import { materialBook } from './materialBook'
-import { createMaterialCatalog, createMaterialProfiles, materialCatalogStore } from './materialCatalog'
-import { createMaterialBills, materialBillsStore } from './materialBills'
-import { materialIssueStore } from './materialIssues'
-import { materialTraceStore } from './materialTrace'
 import { cartStore, createCartActions } from './carts'
 import { activityStore, installActivity } from './activity'
 import { initializeMovements } from './movementLog'
 import { purchaseStore } from './purchases'
 import { initializeShortages } from './reportShortages'
 import { shortageStore } from './shortages'
-import { createInventory, inventoryStore } from './inventory'
 import { dashboardStore } from './dashboard'
 import { initializeOrganization, companyServices } from './organization'
 import { createDirectory, directoryStore } from './staffDirectory'
-import { createMaterials, materialsStore } from './materials'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { closingStore, createClosing, createClosingRecords } from './closing'
@@ -48,21 +35,8 @@ import { createSettings, settingsStore } from './settings'
 
 type Clock = () => Date
 
-async function initializeMaterials(db: PgliteDatabase) {
-  await db.execute(createMaterials)
-  await db.execute(createMaterialCatalog)
-  await db.execute(createMaterialProfiles)
-  await db.execute(createMaterialBills)
-  await db.execute(createProcurement)
-  await db.execute(createPlanningCalendar)
-  await db.execute(createMaterialSettlements)
-  await db.execute(createInventory)
-}
-
 async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createSales)
-  await db.execute(createForecasts)
-  await db.execute(createReport)
   await db.execute(createDirectory)
   await initializeOrganization(db)
   await db.execute(createTax)
@@ -97,24 +71,6 @@ function administration(db: PgliteDatabase, clock: Clock) {
     directory: directoryStore(db, clock, checkAccountLink),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),
-  }
-}
-
-function materialServices(db: PgliteDatabase, clock: Clock) {
-  return {
-    inventory: inventoryStore(db, clock),
-    materials: materialsStore(db, clock),
-    materialCatalog: materialCatalogStore(db, clock),
-    materialBook: materialBook(db, clock),
-    intelligence: intelligenceStore(db, clock),
-    captureForecast: () => db.transaction(tx => captureForecast(tx, clock())),
-    productionAdvice: () => db.transaction(tx => readAdviceInputs(tx, clock())),
-    procurement: procurementStore(db, clock),
-    planningCalendar: planningCalendarStore(db, clock),
-    materialSettlements: materialSettlementStore(db, clock),
-    materialBills: materialBillsStore(db, clock),
-    materialIssues: materialIssueStore(db, clock),
-    materialTrace: materialTraceStore(db, clock),
   }
 }
 

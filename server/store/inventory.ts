@@ -4,7 +4,7 @@ import { asc, eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
-  inventorySchema, type InventoryInput, type InventoryMovement, type InventoryReview,
+  measuredInventorySchema, type InventoryInput, type InventoryMovement, type InventoryReview,
   type InventoryView, type MaterialNeed,
 } from '../../shared/inventory'
 import { MaterialError } from '../../shared/materials'
@@ -13,6 +13,7 @@ import { reviewEffect } from './inventoryReview'
 import { inventoryLots, lotAllocator } from './materialLots'
 import type { MaterialBill } from '../../shared/materialBills'
 import { readMaterialBills } from './materialBillsRows'
+import { supplyProjection } from './supplyProjection'
 import { readReceipts } from './receiptRows'
 
 type Effect = { movements: InventoryMovement[]; review?: InventoryReview }
@@ -38,22 +39,24 @@ function hash(value: unknown) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-export async function readInventory(tx: Reader, now: Date, bills?: MaterialBill[]): Promise<InventoryView> {
+export async function readInventory(tx: Reader, now: Date, bills?: MaterialBill[], siteId?: string): Promise<InventoryView> {
   const receipts = await readReceipts(tx)
   const rows = await tx.select().from(entries).orderBy(asc(entries.sequence))
   const reports = new Map<string, InventoryReview>()
-  const movements = receipts.map(delivery)
+  const site = await supplyProjection(tx, siteId)
+  const movements = [...receipts.map(delivery), ...site.movements]
   for (const { effect: { review, movements: changes } } of rows) {
     if (review) reports.set(review.operationId, review)
-    movements.push(...changes)
+    movements.push(...site.include(changes))
   }
   const changes = [receipts.map(row => row.operationId), rows.map(row => row.id)]
-  const reviews = [...reports.values()].reverse()
+  if (site.revisions.length) changes.push(site.revisions)
+  const reviews = site.reviews([...reports.values()].reverse())
   const stock = balances(movements, reviews)
   movements.reverse().sort((a, b) => b.at.localeCompare(a.at))
   const view = { balances: stock, movements, reviews }
-  if (!receipts.some(row => row.billId)) return { ...view, revision: hash(changes) }
-  const posted = inventoryLots(view, bills ?? await readMaterialBills(tx), now)
+  if (!site.lots.length && !receipts.some(row => row.billId)) return { ...view, revision: hash(changes) }
+  const posted = inventoryLots(view, bills ?? await readMaterialBills(tx), now, site.lots)
   const expired = posted.lots.filter(lot => lot.expired && lot.remaining > 0).map(lot => lot.receiptId)
   return { ...view, ...posted, revision: hash([...changes, expired]) }
 }
@@ -67,7 +70,7 @@ async function replay(tx: Reader, id: string, actor: string, fingerprint: string
 }
 
 async function save(db: PgliteDatabase, command: InventoryInput, actor: string, clock: () => Date) {
-  const parsed = inventorySchema.safeParse(command)
+  const parsed = measuredInventorySchema.safeParse(command)
   if (!parsed.success) throw new MaterialError('Check the inventory report or decision.', 400)
   const input = parsed.data
   const id = input.operationId
@@ -93,7 +96,7 @@ export function usageAllocator(view: InventoryView) {
   return (need: MaterialNeed) => {
     if (!Number.isSafeInteger(need.quantity) || need.quantity <= 0) throw new MaterialError('Invalid material quantity.', 400)
     const key = identity(need)
-    const remaining = (available.get(key) ?? 0) - need.quantity
+    const remaining = Math.round(((available.get(key) ?? 0) - need.quantity) * 1000) / 1000
     available.set(key, remaining)
     return { remaining, blocked: blocked.has(key), picks: allocate.production(need) }
   }

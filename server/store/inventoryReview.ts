@@ -7,7 +7,7 @@ type Report = Extract<InventoryInput, MaterialNeed>
 type Decision = InventoryInput & { reportId: string }
 
 function hold(view: InventoryView, input: Report, onHand: number) {
-  const quantity = input.action === 'dispose' ? input.quantity : onHand - input.quantity
+  const quantity = input.action === 'dispose' ? input.quantity : Math.round((onHand - input.quantity) * 1000) / 1000
   if (quantity <= 0) return []
   const picks = lotAllocator(view).hold({ ...input, quantity }, input.receiptId)
   if (input.receiptId && picks[0]?.quantity !== quantity) {
@@ -47,7 +47,7 @@ function adjustment(review: InventoryReview, actor: string, at: string): Invento
   if (review.status !== 'approved') return []
   const { action, kind, name, quantity, expected, reason } = review
   // Post the original variance. Preserve deliveries and production since the count.
-  const change = action === 'count' ? quantity - expected : -quantity
+  const change = action === 'count' ? Math.round((quantity - expected) * 1000) / 1000 : -quantity
   const type = action === 'count' ? 'adjustment' : 'disposal'
   const picked = change < 0 && review.heldPicks ? { picks: review.heldPicks } : {}
   return change ? [{ kind, name, type, quantity: change, actor, at, reason, ...picked }] : []

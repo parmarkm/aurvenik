@@ -39,7 +39,7 @@ function intent({ orderId, varianceAccepted, supplier, invoiceNumber, invoiceDat
 }
 
 function replay(bill: MaterialBill, input: BillInput, actor: string) {
-  if (actor !== bill.receivedBy || !isDeepStrictEqual(intent(bill), intent(input))) {
+  if (bill.matched || actor !== bill.receivedBy || !isDeepStrictEqual(intent(bill), intent(input))) {
     throw new MaterialError('This bill request was already used for a different delivery.', 409)
   }
   return bill

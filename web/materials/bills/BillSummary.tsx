@@ -33,7 +33,8 @@ export function BillSummary({ bill, items }: { bill: BillInput | MaterialBill; i
       <b>{bill.invoiceNumber}</b>
     </div>
     <p>Supplier invoice · {businessDate(bill.invoiceDate)}</p>
-    {posted && <p>Received by {bill.receivedBy} · {businessDate(bill.receivedAt)} · {time(bill.receivedAt)} IST</p>}
+    {posted && <p>{bill.matched ? 'Matched' : 'Received'} by {bill.receivedBy}
+      {' · '}{businessDate(bill.receivedAt)} · {time(bill.receivedAt)} IST</p>}
     <ol>{bill.lines.map((line, i) =>
       <LineSummary key={i} line={{ ...items?.find(item => item.code === line.code), ...line }}/>)}</ol>
     <dl>
@@ -42,7 +43,7 @@ export function BillSummary({ bill, items }: { bill: BillInput | MaterialBill; i
       <div className="bill-flex"><dt>Invoice total</dt><dd>{money(total)}</dd></div>
     </dl>
     {posted && bill.varianceAccepted && <p>PO price or tax variance verified · {bill.receivedBy}</p>}
-    {posted && <small>Goods received · Internal purchase record</small>}
+    {posted && <small>{bill.matched ? 'Matched to existing deliveries' : 'Goods received'} · Internal purchase record</small>}
   </section>
 }
 

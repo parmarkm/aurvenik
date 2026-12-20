@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.86 counter demo
+# Aurvenik · v0.1.87 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -30,6 +30,8 @@ pnpm dev
 Open the address printed in the terminal. The default is loopback on port 3000. Stop with Ctrl+C. Run `pnpm dev` again after source changes. It builds the UI and starts Fastify. To reuse an existing build, run `pnpm start`.
 
 **First launch** — Create your owner account on the counter computer. An existing installation with staff accounts asks you to sign in. Use **Workspaces → Staff** to add named staff and review permissions. **Switch account** verifies the next person's password without signing out first. Both start commands require accounts. See [staff access](docs/00-index/staff-accounts.md).
+
+**Site stock** — Open **Workspaces → Inventory management → Site stock**. Select a company site. Follow the [practice guide](docs/10-modules/08-inventory/site-stock.md) to receive 10 kg once, match separate 6 kg and 4 kg invoices, estimate purchases and record trial issues and safe returns. “Show site stock” and “Match a supplier invoice” open the same workspace with the model off. [Verification and limits](docs/18-progress/p05-evidence.md).
 
 **Materials** — Open **Workspaces → Inventory management** as Owner, Executive Chef or Bakery. Search 870 starter items, add a missing ingredient or open **Purchase bills** to receive a delivery with prices, lot numbers and expiry. The [materials guide](docs/10-modules/08-inventory/materials-workspace.md) follows two flour lots and bread bags through a production run, transfer and sale. Existing balances carry over. Starter entries add no stock.
 
@@ -73,6 +75,7 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Review shortages as an assigned Executive Chef | **Workspaces → Stock shortages** |
 | Change ingredients or set yield | **Workspaces → Recipes** → choose an item |
 | Find or add an ingredient, change the reorder level or record unpriced stock | **Workspaces → Inventory management** |
+| Receive at a site, split an invoice, estimate a purchase or reconcile a trial issue | **Inventory management → Site stock** |
 | Check shortages, waste, prices, credit and delivery dates | **Inventory management → Stock alerts** |
 | Register a supplier and review bills, balances and quotations | **Inventory management → Suppliers** |
 | Raise an indent, compare quotations or issue an order | **Inventory management → Purchasing** |

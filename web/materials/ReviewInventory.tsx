@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { inventorySchema, type InventoryInput } from '../../shared/inventory'
+import { measuredInventorySchema, type InventoryInput, type MaterialLot } from '../../shared/inventory'
 import { Modal } from '../Modal'
 import { newId } from '../operation'
 import { ReportDetails } from './MaterialHistory'
@@ -8,6 +8,7 @@ import { materialQuantity, sameMaterial, signed, type Draft, type DecisionDraft,
 
 type Props = {
   lots: StockLot[]
+  sites?: MaterialLot[]
   revision: string
   busy: boolean
   close: () => void
@@ -34,12 +35,16 @@ function Decision({ draft, busy, save, revision, close, lots }: Props & { draft:
 
 type FormProps = Props & { draft: ReportDraft }
 
-function LotChoice({ draft, lots }: Pick<FormProps, 'draft' | 'lots'>) {
+function LotChoice({ draft, lots, sites = [] }: Pick<FormProps, 'draft' | 'lots' | 'sites'>) {
   const choices = lots.filter(lot => lot.remaining > 0 && sameMaterial(lot.line, draft.balance))
-  if (!choices.length) return null
+  if (!choices.length && !sites.length) return null
   return <label className="workspace-label">Supplier lot
     <select name="receiptId" className="workspace-control">
       <option value="">Automatic · earliest expiry first</option>
+      {sites.map(lot => <option key={lot.receiptId} value={lot.receiptId}>
+        Site lot {lot.lot} · {lot.code} · {materialQuantity(lot.remaining, draft.balance.kind)}
+        {lot.expired ? ' · expired' : lot.expiry && ' · ' + lot.expiry}
+      </option>)}
       {choices.map(({ line, bill, remaining, expired }) => <option key={line.receiptId} value={line.receiptId}>
         {bill.supplier} · {bill.invoiceNumber} · {line.lot ?? 'No lot'} · {materialQuantity(remaining, line.kind)}
         {expired ? ' · expired' : line.expiry && ' · ' + line.expiry}
@@ -48,7 +53,7 @@ function LotChoice({ draft, lots }: Pick<FormProps, 'draft' | 'lots'>) {
   </label>
 }
 
-function Fields({ draft, busy, submit, close, lots }: Pick<FormProps, 'draft' | 'busy' | 'close' | 'lots'> & {
+function Fields({ draft, busy, submit, close, lots, sites }: Pick<FormProps, 'draft' | 'busy' | 'close' | 'lots' | 'sites'> & {
   submit: (event: FormEvent<HTMLFormElement>) => void
 }) {
   const { kind, onHand } = draft.balance
@@ -56,12 +61,12 @@ function Fields({ draft, busy, submit, close, lots }: Pick<FormProps, 'draft' | 
   const [quantity, change] = useState(draft.quantity)
   return <form className="workspace-stack" onSubmit={submit}>
     <label className="workspace-label">{count ? 'Physical count' : 'Disposal quantity'} ({kind === 'ingredient' ? 'g' : 'units'})
-      <input name="quantity" className="workspace-control" type="number" step={1} required disabled={busy}
-        min={count ? 0 : 1} max={count ? 100000000 : Math.min(onHand, 100000000)}
+      <input name="quantity" className="workspace-control" type="number" step={kind === 'ingredient' ? 0.001 : 1} required disabled={busy}
+        min={count ? 0 : kind === 'ingredient' ? 0.001 : 1} max={count ? 100000000 : Math.min(onHand, 100000000)}
         value={quantity} onChange={event => change(event.target.value)}/>
     </label>
     {count && quantity && <p>Difference {signed(Number(quantity) - onHand, kind)}</p>}
-    {!count && <LotChoice draft={draft} lots={lots}/>}
+    {!count && <LotChoice draft={draft} lots={lots} sites={sites}/>}
     <label className="workspace-label">Reason
       <input name="reason" className="workspace-control" required disabled={busy} maxLength={200} defaultValue={draft.reason}/>
     </label>
@@ -82,7 +87,7 @@ function Report(props: FormProps) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const input = inventorySchema.safeParse({
+    const input = measuredInventorySchema.safeParse({
       operationId: newId(), revision, kind, name, action: draft.action,
       ...(form.get('receiptId') && { receiptId: form.get('receiptId') }),
       quantity: Number(form.get('quantity')), reason: form.get('reason'),

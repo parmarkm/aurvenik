@@ -12,6 +12,7 @@ import { scaled } from './billDraft'
 export type Action = SettlementInput['action']
 export type Context = { account: BillAccount; view: InventoryView; suggestion?: SettlementFields }
 export const titles = { payment: 'Payment', credit: 'Credit note', return: 'Supplier return' }
+export const matchedRestriction = 'Stock returns are unavailable on invoices matched to site deliveries.'
 
 export function lotName(line: BillLine) {
   return [line.name, line.code, line.lot && 'Lot ' + line.lot].filter(Boolean).join(' · ')
@@ -21,7 +22,7 @@ export function blocked({ account, view }: Context, action: Action) {
   const { bill, entries, balance } = account
   if (action === 'payment' && !balance.due) return 'This invoice has no outstanding balance.'
   if (action === 'credit' && !availableCredit(bill, entries)) return 'This invoice has already been credited in full.'
-  if (action === 'return' && !bill.lines.some(line => returnableQuantity(view, line.receiptId) > 0)) {
+  if (action === 'return' && (bill.matched || !bill.lines.some(line => returnableQuantity(view, line.receiptId) > 0))) {
     return 'No units of this delivery remain free to return. Check stock and any pending reports.'
   }
 }
@@ -54,6 +55,7 @@ export function reviewSettlement({ account, view }: Context, draft: Draft, opera
   const input = { operationId, billId: bill.operationId, action, reference, date, reason: reason.trim() || undefined }
   let result
   if (action === 'return') {
+    if (bill.matched) return matchedRestriction
     const line = bill.lines.find(item => item.receiptId === receiptId)
     const quantity = scaled(draft.quantity, 0)
     if (!line || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > returnableQuantity(view, receiptId)) {

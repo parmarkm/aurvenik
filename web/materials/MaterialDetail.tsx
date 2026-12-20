@@ -53,7 +53,8 @@ export function MaterialDetail({ row, lots, view, nav, open }: Props) {
       {balance ? <Balance row={balance} open={open} waiting={reviews.some(r => r.status === 'pending')}/> :
         <p>No stock recorded yet.{canReceive && ' Add a purchase bill or a quick receipt.'}</p>}
     </section>
-    <StockLots lots={received} row={row}/>
+    <StockLots lots={received} row={row} siteQuantity={view.lots?.filter(lot => lot.code === item.code)
+      .reduce((total, lot) => total + lot.remaining, 0)}/>
     <section className="workspace-card"><MaterialTracePanel item={item} key={item.code + view.revision}/></section>
     <section className="workspace-card"><h3>Material history</h3>
       <MaterialHistory view={{ ...view, reviews, movements }} lots={received}/>

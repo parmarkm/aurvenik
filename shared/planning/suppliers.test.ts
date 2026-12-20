@@ -125,3 +125,21 @@ test('deduct open PO residuals and all unpaid invoices, never apply unrelated in
   expect(supplierOptions({ ...base, procurement: [...procurement, closed] }, code, 1001, today)[0])
     .toMatchObject({ committed: 0, availableCredit: 15750, eligibleCredit: true })
 })
+
+test('PUR-03 preserve credit for unbilled receipts even when the remaining order is cancelled', () => {
+  const unbilled = { ...order, siteReceived: [{ code, quantity: 400, billed: 0 }] }
+  const close = { ...metadata(10), action: 'close' as const, reason: 'Cancelled', targetId: order.operationId }
+  const base = { bills: [], settlements: [], procurement: [city, { ...quote, ...metadata(9) }, unbilled] }
+  const open = supplierOptions(base, code, 100, today)
+  expect(open[0]).toMatchObject({ committed: 10500, availableCredit: 39500 })
+  const closed = supplierOptions({ ...base, procurement: [...base.procurement, close] }, code, 100, today)
+  expect(closed[0]).toMatchObject({ committed: 4200, availableCredit: 45800 })
+})
+
+test('supplier cost from a fraction of a gram stays exact across split delivery lines', () => {
+  const bill = invoice(city.supplier, 10, 0.125)
+  bill.lines.push(...invoice(city.supplier, 15, 0.375).lines)
+  const bills: MaterialBill[] = [{ ...bill, matched: true, ...billTotals(bill.lines) }]
+  const options = prepareSuppliers({ procurement: [city], bills, settlements: [] }, today)(code, 2)
+  expect(options[0]).toMatchObject({ cost: 4100, basisQuantity: 0.5 })
+})
