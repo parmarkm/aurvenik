@@ -2,7 +2,9 @@
 
 **Last runnable release** — v0.1.89 · [Recipe trials and kitchen SOPs](../10-modules/06-recipes/trials.md). Use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. As Owner, confirm the bakery site in **Staff → Employees**. Open **Workspaces → Recipes → Import** or ask “Check my R04 upload”. Bring the private JSON locally. Review each mapping and missing target before use. [Practice results and limitations](p05a-evidence.md). Previous “next” notes are historical.
 
-**Active verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P12 costing handoff](../16-tasks/foundation/P12.md).
+**Active development task** — [P06 · Payables and ITC](../16-tasks/foundation/P06.md). Begin with the independent rules, then integrate the protected workspace. [Evidence](p06-evidence.md) tracks AP-01 through AP-11.
+
+**Independent verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P12 costing handoff](../16-tasks/foundation/P12.md).
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
