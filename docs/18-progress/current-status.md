@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.85 · Employees, site duties and shortage review. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.86 · Purchasing units and recovery rules [verified](p05-evidence.md) with the unchanged employee counter. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Implement [P05 purchasing and stock](../16-tasks/foundation/P05.md) under [Decision 016](../17-decisions/016-purchasing-and-stock.md). [P05-A](../16-tasks/foundation/P05-A.md) and [P12](../16-tasks/foundation/P12.md) are documented future work.
+**Next development task** — Finish [P05 purchasing and stock](../16-tasks/foundation/P05.md) under [Decision 016](../17-decisions/016-purchasing-and-stock.md). [P05-A](../16-tasks/foundation/P05-A.md) and [P12](../16-tasks/foundation/P12.md) are documented future work.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+
+# v0.1.86 · Purchasing quantities
+
+PUR-01 introduces exact mass conversion, recipe recovery and purchase estimates behind the existing counter. No new action or stored data yet. [Practice results](p05-evidence.md).
 
 # v0.1.85 · Employees, site duties and shortage review
 

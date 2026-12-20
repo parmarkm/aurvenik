@@ -132,6 +132,7 @@
   "shared/stock": ["shared/contracts"],
   "shared/stockPrompt": ["shared/reviewReason","shared/waste","type shared/staff"],
   "shared/supplierPrompt": ["shared/procurement","shared/purchaseDocumentFields"],
+  "shared/supply": ["shared/materialBills","shared/materialCatalog","type shared/inventory","type shared/procurement","type shared/site"],
   "shared/tasks": ["modules/operations","type shared/productSales"],
   "shared/tax": ["modules/tax","shared/company","shared/registration","type shared/site","shared/siteOptions","type shared/tradingBrand"],
   "shared/taxPrompt": ["shared/siteOptions","shared/staffPrompt","shared/tax"],
