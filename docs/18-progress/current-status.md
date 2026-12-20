@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.87 · [Site stock and matching](../10-modules/08-inventory/site-stock.md). Run `pnpm dev:demo`. [P05 verification](p05-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P05-A · Recipe trials and SOP](../16-tasks/foundation/P05-A.md), starting with RCP-05. Review the F01 sample privately and build the reference preview before confirming any import. No imported approval or trial issue can be assumed. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md). P06 follows P05-A. [P12](../16-tasks/foundation/P12.md) documents the full costing handoff and decisions awaiting review.
+**Active development task** — [P05-A · Recipe trials and SOP](../16-tasks/foundation/P05-A.md), starting with RCP-05. Follow the [execution record](p05a-evidence.md). Review the F01 sample privately and build the reference preview before confirming any import. No imported approval or trial issue can be assumed. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md). P06 follows P05-A. [P12](../16-tasks/foundation/P12.md) documents the full costing handoff and decisions awaiting review.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
