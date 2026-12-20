@@ -56,3 +56,20 @@ The first compatibility comparison with v0.1.79 reported a difference on the unc
 The [practice shift](../../tests/practice-day.spec.ts) verified 10 produced, 7 received, 5 sold, 3 in the bakery and 2 at the outlet before disposal. One unit of approved waste left 1 in the outlet. The signed close, retry, restart, cutoff and expiry checks passed. The separate upgrade and recovery trial preserved seven profile revisions and two document versions. Retrying the ledger command produced one audited revision. The original ₹180 sale survived restart and retry, and the second intentional sale brought the total to ₹360. Restoring the backup in a separate directory with the earlier build reproduced the original records.
 
 Run `pnpm dev:demo` for practice. The compiler and lint passed. Ten size warnings remain in test files and Vite still warns about a large client bundle. The module checks protect published contracts and known behaviours. They cannot infer an undocumented change of meaning, verify every possible phrasing or approve a live rollout. The physical shop, real LAN provider and production data were outside this trial. For recovery use a separate verified backup and matching build as described in the module procedure. P03 has no implementation in this release.
+
+### Hosted verification after v0.1.80
+
+GitHub accepted `3cb70b7` on main and registered the workflow. [Run 50585379517](https://github.com/parmarkm/aurvenik/actions/runs/50585379517) failed before assigning a runner. GitHub reported an account billing lock. No hosted test ran. The practice results above are local. Keep the hosted check visible as blocked until a successful run is observed.
+
+**A08 and A10 follow-up** — Provide an optional repository hook to run the same drift checks before a branch push from a clean checkout. Compare against the actual remote tip supplied by Git. Reject a mismatched checkout or failed check. Leave existing hooks and billing settings untouched. Verify the gate without changing application behaviour.
+
+## v0.1.81 · Local release checks
+
+The [Git hook](../../.githooks/pre-push) runs only when explicitly selected. Installation, account settings and working application code are unchanged from v0.1.80. Its practice results carry forward. The hosted runner is unverified until GitHub permits execution.
+
+| ID | Verification | Result |
+| --- | --- | --- |
+| A08 | `node --test scripts/push-check.test.mjs` and a direct invocation using a dirty checkout. | Four fixtures passed. Verified remote base selection, new branches, deletion and tag filtering, wrong revision, mid-run changes and failure propagation. The actual hook rejected the dirty checkout with exit status 1. The release push uses the hook to compare the outgoing commit against v0.1.80 before transfer. |
+| A10 | [Setup and scope](../13-testing/module-checks.md#local-enforcement-when-github-actions-is-unavailable), [README](../../README.md) and staged checks. | Verified the hook executable bit, links, anchors and staged whitespace. Use a clean checkout with full history. Existing hook configuration is untouched. |
+
+The optional check runs locally. Only a successful hosted run and configured repository rules can provide a hosted merge requirement. No shop or new application behaviour is included in this follow-up.

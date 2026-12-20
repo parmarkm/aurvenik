@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.80 counter demo
+# Aurvenik · v0.1.81 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -241,6 +241,8 @@ Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Tr
 - A single server owns the embedded PostgreSQL directory at `.aurvenik/data`. Set `AURVENIK_DATA_DIR` to a fresh directory before launch for a separate exercise. Stop the first process before switching data directories. Sales roll over at the configured IST trading-day cutoff, which defaults to midnight. The sample counter uses `.aurvenik/practice-counter` under the default root. Set `AURVENIK_PRACTICE_ROOT` to choose another parent directory. Use distinct ports for different databases so browser retries stay separate. Set `PORT` to override a port.
 
 ## Verify
+
+GitHub Actions was blocked by an account billing lock on the v0.1.80 push. Use [the optional local pre-push check](docs/13-testing/module-checks.md#local-enforcement-when-github-actions-is-unavailable) to verify outgoing code without a hosted runner.
 
 | Command | Checks |
 | --- | --- |

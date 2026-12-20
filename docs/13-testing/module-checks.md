@@ -9,7 +9,7 @@ Run from the project root with Node 24, pnpm 11.25.0 and a full Git checkout.
 ```sh
 pnpm install --frozen-lockfile
 node scripts/architecture/index.mjs --compare
-node scripts/architecture/index.mjs --json > module-inventory.json
+node scripts/architecture/index.mjs --json > ../module-inventory.json
 ```
 
 The JSON is a disposable local report. Leave it out of commits. Its files list shows each function and method with its source line, exported names, resolved imports and owning unit. Its owners list groups dependencies. Follow a file’s imports forward to find providers. Find its path in other files’ import targets to locate callers. The inventory includes nested callbacks, type imports, re-exports and lazy loading. It covers production TypeScript in `modules`, `shared`, `server` and `web`. Tests, assets, tools and generated bundles are separate.
@@ -69,3 +69,11 @@ Install Chromium once as described in the [README](../../README.md). Use isolate
 Ordinary `pnpm build` and `pnpm test` check the current dependency graph and guide without Git history. CI reports a failed run on drift. Requiring a passing check before a merge is a separate repository setting. Review changes to this workflow and the checkers themselves.
 
 Record the actual scope and result for every acceptance ID, including anything untested. Confirm the saved data survives retry and restart. For recovery, stop writes and restore a verified backup into a separate directory with its matching build. Compare totals and audit history before choosing how to recover. Preserve any newer activity. An older binary must never be pointed at newer data without a compatibility review.
+
+## Local enforcement when GitHub Actions is unavailable
+
+The hosted run for v0.1.80 was blocked by GitHub billing before any tests started. [Incident and verification](../18-progress/p02a-evidence.md). Local checks remain available without a hosted runner.
+
+For an otherwise unconfigured clone, use the [pre-push hook](../../.githooks/pre-push) on a single push by inserting `-c core.hooksPath=.githooks` immediately after `git` in the usual push command. This option applies to that invocation only. For routine use in a dedicated clone without other hooks, `git config --local core.hooksPath .githooks` enables it there. If you already use hooks, keep them and call `node scripts/push-check.mjs` with the same Git pre-push input from your existing hook. No installation or change of Git configuration happens during package installation.
+
+Push a clean checked-out branch so tests exercise the commit about to be published. Keep the generated inventory report outside the checkout. The hook checks each distinct previous branch tip with `pnpm check:drift`. New branches use the protected versions. Fetch missing history before retrying. The hook skips tag-only pushes and deletions. Local enforcement can be bypassed and cannot enforce a remote branch rule. Continue the regular build and regression review.

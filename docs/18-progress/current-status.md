@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.80 · Module checks and offline commands. Run `pnpm dev:demo`. [Practice results](p02a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.81 · Local release checks. Run `pnpm dev:demo`. [Practice results](p02a-evidence.md). Previous “next” notes are historical.
 
 **Next development task** — Prepare the [P03 tax and compliance brief](../15-roadmap/development.md) starting with a dated rule, scope and evidence. No P03 code has been started.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, tax and live accounting activation remain separate.
+
+# v0.1.81 · Local release checks
+
+Added an [optional pre-push check](../13-testing/module-checks.md#local-enforcement-when-github-actions-is-unavailable) after GitHub reported a billing lock. The tested counter, contracts and AI workflows remain unchanged. [Results and limitations](p02a-evidence.md).
 
 # v0.1.80 · Module checks and offline commands
 

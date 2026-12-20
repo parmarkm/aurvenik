@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.80",
+  "version": "0.1.81",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -14,7 +14,7 @@
     "test:e2e": "pnpm build && playwright test",
     "docs:actions": "node --import tsx scripts/prompt-guide.mjs --write",
     "check:actions": "node --import tsx scripts/prompt-guide.mjs && vitest run modules/operations tests/workflow-coverage.test.ts server/assistant/insights --maxWorkers=2 --testTimeout=90000",
-    "check:architecture": "node scripts/architecture/index.mjs --compare && node --test scripts/architecture/boundaries.test.mjs scripts/compatibility/check.test.mjs && vitest run server/store/ownership.test.ts server/ports.test.ts --maxWorkers=2",
+    "check:architecture": "node scripts/architecture/index.mjs --compare && node --test scripts/push-check.test.mjs scripts/architecture/boundaries.test.mjs scripts/compatibility/check.test.mjs && vitest run server/store/ownership.test.ts server/ports.test.ts --maxWorkers=2",
     "check:drift": "pnpm check:architecture && pnpm check:actions && pnpm check:contracts",
     "check:contracts": "node scripts/compatibility/index.mjs",
     "lint": "eslint modules shared server web tests"
