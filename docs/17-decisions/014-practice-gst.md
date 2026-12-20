@@ -1,0 +1,22 @@
+# 014 · Explain GST before issuing a document
+
+**20 December 2026 · P03 · Practice only**
+
+The Owner requested P03 after [P02-A](../16-tasks/foundation/P02-A.md). Follow [F03, F04 and F07](010-native-accounting.md) and [the replacement and AI contract](013-module-boundaries.md). Build an Owner-only **Books → GST & tax** workspace. Existing receipts, prices, supplier bills, stock, balances and checkout stay unchanged. A practice assessment has no posting, credit, filing or invoicing effect. New approvals concern practice data only.
+
+## Rules
+
+- Keep dated, site-specific classifications for an item reference. Resolve each line by company, site, activity, purchase/sale/transfer, item, goods or restaurant service and date. Each approved practice rule identifies its HSN or SAC, tax category, rate in basis points, ad valorem cess and charge mechanism. Require authority, source reference, jurisdiction, conditions, worked example and responsible review. The server records who approved and when. Never infer a rate from a product name, a supplier bill or the model.
+- Bound intervals are inclusive. Block ambiguous overlaps. An explicitly linked replacement takes over a suffix of the previous rule. Preserve past versions, detect stale revisions and show the applicable version on every line. No fictitious rate is installed automatically.
+- Use P01 site, activity and dated registration facts. Missing or unregistered own sites require review for this registered-business exercise. Identify the supplier location separately from dispatch, delivery and recipient details. For ordinary domestic goods distinguish delivery on movement, handover without movement and an unregistered recipient’s invoice address or explicit absence of an address. Restaurant service uses the place of performance. Unsupported supply arrangements require separate review. Distinct registrations need a valuation basis even without consideration. An ordinary movement between sites under one registration needs stock and movement evidence, with no invented taxable supply.
+- Split GST into central and state or applicable union territory components for local supplies, integrated tax across states. Separate reverse-charge liability from supplier consideration. Exempt, nil-rated and non-GST decisions need explicit rules. Reject inconsistent treatments. An order can contain separately priced lines with different classifications. Composite supplies, statutory mixed supplies, exceptional valuation, exports, imports, SEZ, bill-to/ship-to exceptions and special regimes need their own reviewed basis. Do not use the ordinary exercise for them.
+- Practice convention uses integer paise, line discount before tax, inclusive extraction or exclusive addition. Use exact ratios and half-up line rounding. Split a residual GST paisa to CGST. Keep cess, component sums, optional final rupee rounding and the adjustment visible. Compare entered supplier components against the calculation and stop on mismatch. A review cannot grant input credit. Show document, evidence, e-invoice and e-way checks separately. Their applicability requires human review.
+- Keep the editable prompt and manual workflow identical. A read or explanation must not write. Recheck current data at approval, save a reproducible snapshot and reject changed approvals. Never send private transaction facts to a provider. Keep setup and approvals with the authenticated Owner until P04.
+
+## Legal review before use
+
+Candidate references for the qualified reviewer include IGST Act sections 7, 8, 10 and 12, CGST Act sections 9, 14, 15, 25, 31 and Schedule I, CGST Rules 28, 35, 46, 49, 55 and 138, and the relevant current rate, exemption, reverse-charge and document notifications. Review state and UT provisions, registration scheme, service conditions, turnover, effective dates, transitional treatment and exceptions with the responsible accountant.
+
+Start from [CBIC](https://taxinformation.cbic.gov.in/), [India Code](https://www.indiacode.nic.in/), [GST portal](https://www.gst.gov.in/) and the applicable state authority. The development environment returned HTTP 403 for CBIC and India Code on 20 December 2026. These references are research leads. No current classification, slab, exemption, applicable document threshold or legal decision was verified. Keep live activation blocked pending authoritative evidence, reviewer sign-off and the [rollout controls](../13-testing/release-checklist.md).
+
+[Acceptance brief](../16-tasks/foundation/P03.md) · [Evidence](../18-progress/p03-evidence.md)

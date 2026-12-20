@@ -4,6 +4,10 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### Practice tax
+
+[Decision 014](17-decisions/014-practice-gst.md) keeps exact calculations and dated selection independent from storage. The tax service reads the organization through named operations. It owns its rule revisions and confirmed assessments. Both the Books workspace and local prompt actions use the same validated drafts. Existing checkout, ledger and purchase entries remain independent until their posting phases.
+
 ### Replacing a service
 
 [Server service contracts](../server/ports/index.ts) describe the operations available at composition. Route handlers consume the relevant capability, for example [Books](../server/books.ts) uses only the [ledger contract](../server/ports/organization.ts). The [database composition root](../server/store/index.ts) verifies its implementation against those contracts. It supplies a separate ledger and preserves the original combined company interface for callers upgrading from P02. [Checkout](../server/store/checkout.ts) coordinates hold, stock, material and sale operations within the original transaction. The owning adapters keep their table handles private. A new adapter must preserve error classes, actor checks, ordering, transactional effects and replay behaviour.

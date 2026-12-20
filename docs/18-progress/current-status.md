@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.81 · Local release checks. Run `pnpm dev:demo`. [Practice results](p02a-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Prepare the [P03 tax and compliance brief](../15-roadmap/development.md) starting with a dated rule, scope and evidence. No P03 code has been started.
+**Next development task** — [P03](../16-tasks/foundation/P03.md) · Begin GST-001 and GST-002 with [dated rules and practice arithmetic](../17-decisions/014-practice-gst.md). [Results](p03-evidence.md).
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
