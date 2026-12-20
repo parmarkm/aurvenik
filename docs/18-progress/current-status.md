@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.83 · GST rules and document checks. Run `pnpm dev:demo`. [Practice results](p03-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.84 · Employee assignment policy. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P04](../16-tasks/foundation/P04.md) · EMP-001, the shared role and site policy. [Practice evidence](p04-evidence.md).
+**Next development task** — Connect [P04](../16-tasks/foundation/P04.md) to named accounts, storage, operations and local prompts. Verify EMP-002 through EMP-008.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, live GST and accounting activation remain separate.
+
+# v0.1.84 · Employee assignment policy
+
+[P04](../16-tasks/foundation/P04.md) now has tested rules for employee identity, account links and duties by operating location. This is an internal change. Staff, registration and checkout remain unchanged. [Evidence](p04-evidence.md).
 
 # v0.1.83 · GST rules and document checks
 

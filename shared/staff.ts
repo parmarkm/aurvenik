@@ -1,5 +1,15 @@
+import type { StaffSession as Login } from '../modules/staff/index'
 export {
   mainStaffRoles, staffRoles, type StaffRole, type StaffIdentity,
-  type StaffSession, staffRoleLabels, staffPermissions, type StaffPermission,
+  staffRoleLabels, staffPermissions, type StaffPermission,
   hasStaffPermission,
 } from '../modules/staff/index'
+
+export type StaffScope = {
+  blocked: boolean
+  materialReceipt: boolean
+  productReceipt: boolean
+  dispatch: boolean
+  review: ('bakery' | 'outlet')[]
+}
+export type StaffSession = Login & { scope?: StaffScope }

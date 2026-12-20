@@ -256,7 +256,7 @@
   "shared/site.ts": ["Site","SiteInput","siteInputSchema"],
   "shared/siteOptions.ts": ["Activity","activityNames","states"],
   "shared/sitePrompt.ts": ["SiteDraft","mentionsSite","sitePrompt"],
-  "shared/staff.ts": ["StaffIdentity","StaffPermission","StaffRole","StaffSession","hasStaffPermission","mainStaffRoles","staffRoleLabels","staffRoles"],
+  "shared/staff.ts": ["StaffIdentity","StaffPermission","StaffRole","StaffScope","StaffSession","hasStaffPermission","mainStaffRoles","staffRoleLabels","staffRoles"],
   "shared/staffPrompt.ts": ["privatePrompt","staffPrompt"],
   "shared/stock.ts": ["BatchAllocation","CounterStock","ProductStock","StockChange","StockError","stockChangeSchema"],
   "shared/stockPrompt.ts": ["StockPrompt","expiredTransferExamples","mentionsExpiredTransfer","stockPermission","stockPrompt"],

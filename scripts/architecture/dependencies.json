@@ -139,6 +139,7 @@
   "shared/transfer": ["shared/planCode","type shared/batches"],
   "shared/transferPrompt": ["modules/operations"],
   "shared/waste": ["shared/transfer"],
+  "shared/workforce": ["shared/directory","shared/staff","type shared/company","type shared/site"],
   "store/activity": ["store/staffDirectoryRows","store/stockRows","store/transaction","type shared/activity"],
   "store/advice": ["shared/advice","shared/batches","shared/inventory","store/batchRows","store/closingStock","store/inventory","store/inventoryBalances","store/materialBillsRows","store/planningCalendar","store/products","store/recipes","store/saleRows","store/shortageRows","store/stock","store/tradingDay","type shared/products","type store/materialBook"],
   "store/batchLabel": ["shared/batchLabel","shared/batches","shared/planCode","type store/batchRows"],
