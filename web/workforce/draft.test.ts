@@ -51,6 +51,25 @@ test('EMP-007 an assignment prompt replaces only the duties, retaining both revi
   expect(book.employees[0].duties).toEqual(['bakeryReview'])
 })
 
+test('P05-A a recipe trial toggle preserves other duties while a full assignment replaces them', () => {
+  function proposal(prompt: string, prior: Employee) {
+    const snapshot = { ...book, employees: [prior] }
+    const intent = workforcePrompt(prompt)
+    if (!intent) throw new Error('Expected a duty assignment')
+    const form = start(snapshot, intent)
+    if (!('change' in form)) throw new Error('Missing draft')
+    return reviewInput(snapshot, form).change
+  }
+  const enabled = { ...employee, recipeTrial: true }
+  expect(proposal('Enable recipe trials for employee e01', employee)).toEqual({ kind: 'employee', employee: enabled })
+  expect(proposal('Disable recipe trials for employee E01', enabled)).toEqual({ kind: 'employee', employee })
+  const assign = 'Set duties for employee E01 to '
+  expect(proposal(assign + 'none', enabled)).toEqual({ kind: 'employee', employee: { ...employee, duties: [] } })
+  expect(proposal(assign + 'recipe trials and bakery review', employee)).toEqual({ kind: 'employee', employee: enabled })
+  expect(workforcePrompt(assign + 'recipe trials and recipe trials')).toBeUndefined()
+  expect(employee).not.toHaveProperty('recipeTrial')
+})
+
 test('EMP-007 adding a duplicate code cannot silently edit an existing employee', () => {
   expect(start(book, { action: 'add', code: 'E01' })).toHaveProperty('error')
   const change = { kind: 'employee' as const, employee: { ...employee, code: 'e01', name: 'Another person' } }

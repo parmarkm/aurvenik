@@ -19,6 +19,8 @@ export const workforce = definePack({
     ['workforce.edit', 'staff', 'admin', 'review', 'Edit employee E01'],
     ['workforce.link', 'staff', 'admin', 'review', 'Link employee E01 to chef'],
     ['workforce.assign', 'staff', 'admin', 'review', 'Set duties for employee E01 to bakery review and dispatch'],
+    ['workforce.assign', 'staff', 'admin', 'review', 'Enable recipe trials for employee E01'],
+    ['workforce.assign', 'staff', 'admin', 'review', 'Disable recipe trials for employee E01'],
     ['workforce.assign', 'staff', 'admin', 'review', 'Set duties for employee E01 to none'],
     ['workforce.retire', 'staff', 'admin', 'review', 'Retire employee E01'],
     ['workforce.restore', 'staff', 'admin', 'review', 'Restore employee E01'],

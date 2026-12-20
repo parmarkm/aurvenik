@@ -27,3 +27,14 @@ export function asApproval<T>(approval: StockApproval | undefined, work: () => T
 export function currentApproval() {
   return approvals.getStore()
 }
+
+// Protect long-running private imports and confirmations across account switches.
+const session = new AsyncLocalStorage<() => boolean>()
+
+export function withSessionCheck(check: () => boolean, next: () => void) {
+  session.run(check, next)
+}
+
+export function sessionCurrent() {
+  return session.getStore()?.() ?? true
+}

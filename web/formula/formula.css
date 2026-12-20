@@ -1,0 +1,40 @@
+.formula, .formula-summary { min-width: 0; overflow-wrap: anywhere; }
+.formula :is(.workspace-stack, .formula-fields, .workspace-fields, fieldset, section, details),
+.formula-summary section { min-width: 0; }
+.formula-list, .formula-fields, .formula-summary, .formula-summary section {
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr);
+}
+.formula-fields { grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); }
+.formula-list, .formula-fields.wide { grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); }
+.formula-list { align-items: start; }
+.formula-row, .formula-card {
+  padding: 15px; border-radius: 12px; border: 1px solid var(--line);
+  min-width: 0; background: var(--paper);
+}
+.formula-row > :not(:first-child), .formula-photos { margin-top: 12px; }
+.formula summary { color: var(--green); font-size: 15px; font-weight: 650; cursor: pointer; }
+.formula summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.formula-order, .formula-photos { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.formula-order .secondary { padding: 8px; min-width: 44px; min-height: 44px; }
+.formula :is(img, figure), .formula-summary img { display: block; max-width: 100%; max-height: 200px; object-fit: contain; }
+.formula .formula-photos figure { max-height: none; }
+.formula-photos figure { width: min(100%, 230px); }
+.formula :is(input, textarea, select) { max-width: 100%; }
+.formula textarea { resize: vertical; }
+.formula-row > button.workspace-disclosure { display: block; text-align: left; }
+.formula-summary dl > div { margin-block: 5px; white-space: pre-wrap; }
+.formula-summary dt { display: inline; font-weight: 650; margin-right: 10px; }
+.formula-summary dd { display: inline; }
+.formula-summary article { padding-block: 10px; border-block-start: 1px solid var(--line); }
+.formula-summary article p { white-space: pre-wrap; color: var(--ink); }
+.formula-pick td { white-space: nowrap; }
+.formula-diff { table-layout: fixed; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print {
+  .formula-summary, .formula-summary section { display: block; }
+  .formula-summary :is(dl > div, article, tr, img) { break-inside: avoid; }
+  .formula-summary h3 { break-after: avoid; }
+  .formula-summary .workspace-table-scroll { overflow: visible; }
+  .formula-summary .formula-pick { table-layout: fixed; font-size: 9pt; width: 100%; }
+  .formula-summary .formula-pick :is(th, td) { padding: 2pt; white-space: normal; word-break: normal; }
+  .formula-summary .formula-pick th:first-child { width: 24%; }
+}

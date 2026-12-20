@@ -6,6 +6,7 @@ import type { Section, Settings } from '../../shared/settings'
 import type { StaffDirectory } from './access'
 import type { CounterServices } from './counter'
 import type { MaterialServices } from './materials'
+import type { StudioService } from './studio'
 import type { SupplyService } from './supply'
 import type { WorkforceService } from './workforce'
 import type { TaxService } from './tax'
@@ -18,6 +19,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   books: Ledger
   tax?: TaxService
   supply?: SupplyService
+  studio?: StudioService
   workforce?: WorkforceService
   directory: StaffDirectory
   dashboard: { read(includeSales: boolean, includeMaterials?: boolean): Promise<DashboardData> }

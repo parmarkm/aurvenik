@@ -58,6 +58,9 @@ const materials = `
 
 export const projections = {
   ...orderActivity,
+  studio_events: `
+    PERFORM record_activity('Recipe development', format('%s · revision %s', NEW.receipt->>'action', NEW.revision),
+      ARRAY[NEW.operation_id, NEW.site_id], NEW.actor);`,
   site_registrations: `
     PERFORM record_activity('Site registration recorded',
       concat_ws(' · ', NEW.result->>'status', NEW.result->>'from', NEW.result->>'through'),

@@ -10,6 +10,7 @@ export type WorkforceIntent = {
   bakeryCode?: string
   outletCode?: string
   duties?: Duty[]
+  recipeTrial?: boolean
 }
 
 // Incomplete requests and unsupported payroll questions also stay off the provider.
@@ -72,18 +73,29 @@ function assignment(text: string): WorkforceIntent | undefined {
   const match = /^set duties for employee ([a-z0-9][a-z0-9-]{0,19}) to (.+)$/i.exec(text)
   if (!match) return
   const duties: Duty[] = []
+  let recipeTrial = false
   const description = match[2].toLowerCase()
   for (const item of description === 'none' ? [] : description.split(/, ?| and /)) {
+    if (item === 'recipe trials' && !recipeTrial) {
+      recipeTrial = true
+      continue
+    }
     const duty = dutyNames.get(item)
     if (!duty || duties.includes(duty)) return
     duties.push(duty)
   }
-  return { action: 'assign', code: match[1].toUpperCase(), duties }
+  return { action: 'assign', code: match[1].toUpperCase(), duties, ...(recipeTrial && { recipeTrial }) }
 }
 
 export function workforcePrompt(value: string): WorkforceIntent | undefined {
-  if (value.length > 500 || /[;\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value) || privatePrompt(value)) return
+  if (value.length > 500 || /[;\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) return
   const request = value.trim().replace(/ +/g, ' ').replace(/^please /i, '')
+  // Recognize only this one duty toggle before the wider account-change guard.
+  const toggle = /^(enable|disable) recipe trials for employee ([a-z0-9][a-z0-9-]{0,19})[?.]?$/i.exec(request)
+  if (toggle && !privatePrompt(toggle[2])) {
+    return { action: 'assign', code: toggle[2].toUpperCase(), recipeTrial: /^enable$/i.test(toggle[1]) }
+  }
+  if (privatePrompt(value)) return
   // A final period can be part of the linked username.
   if (/^link employee /i.test(request)) return link(request)
   const text = request.replace(/[?.]$/, '')

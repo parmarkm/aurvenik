@@ -26,7 +26,7 @@ function Details({ person, patch, prior }: Fields) {
     </label>
     {prior && <label className="people-choice">
       <input type="checkbox" checked={person.active}
-        onChange={e => patch({ active: e.currentTarget.checked, duties: [] })}/>
+        onChange={e => patch({ active: e.currentTarget.checked, duties: [], recipeTrial: undefined })}/>
       Active employee
     </label>}
   </>
@@ -39,7 +39,7 @@ function Login({ book, person, patch, prior }: Fields) {
   return <div>
     <label className="workspace-label">Linked account
       <select className="workspace-control" value={person.username} disabled={!!prior?.username || !person.active}
-        onChange={e => patch({ username: e.currentTarget.value, duties: [] })}>
+        onChange={e => patch({ username: e.currentTarget.value, duties: [], recipeTrial: undefined })}>
         <option value="">No linked account</option>
         {accounts.map(account => <option key={account.username} value={account.username}>
           {account.username} · {staffRoleLabels[account.role]}{!account.active && ' · Inactive'}
@@ -76,6 +76,12 @@ function Duties(props: Fields) {
     <legend>Site duties</legend>
     <p>{login.active ? 'Only checked duties will be available. Other role permissions stay in place.'
       : 'This account is disabled. Clear any duties before saving.'}</p>
+    {(person.recipeTrial || available.includes('materialReceipt')) && <label className="people-choice">
+      <input type="checkbox" aria-label="Recipe trials" checked={!!person.recipeTrial}
+        disabled={!person.recipeTrial && (!available.includes('materialReceipt') || !book.mapping?.bakeryId)}
+        onChange={event => props.patch({ recipeTrial: event.currentTarget.checked || undefined })}/>
+      <span>Recipe trials<small>Private formulas and evidence · {siteText(book, book.mapping?.bakeryId)}</small></span>
+    </label>}
     {choices.map(duty => <DutyChoice key={duty} {...props} duty={duty} allowed={available.includes(duty)}/>)}
   </fieldset>
 }

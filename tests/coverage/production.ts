@@ -36,7 +36,7 @@ const bill = (text: string) => sample('inventory', 'review', 'materials.bills', 
 
 export const materialRoutes: Routes = {
   'GET /api/materials/supply': controlled('Use stock, eligible lots and dated defaults for the selected authorized site.',
-    actions('supply', 'read', 'supply.stock', 'supply.pick')),
+    actions('supply', 'read', 'supply.stock', 'supply.pick'), actions('trials', 'read', 'trials.linkTrialIssue')),
   'PUT /api/materials/supply': controlled('The operator checks physical quantities, selects evidence and confirms one change.',
     actions('supply', 'review', 'supply.spec', 'supply.delivery', 'supply.invoice', 'supply.issue', 'supply.reconcile')),
   'GET /api/materials/supply/:id/file': controlled('The operator selects an authorized original document to open.',

@@ -1,0 +1,11 @@
+export { trialActionSchema, type TrialAction, type ObservationInput, type DecisionInput, type SopInput } from './actions'
+export { stages, sections, chefWeights, type Stage, type Section, type ChefRatings, type GuestPair,
+  type PortionSize, type TrialCosts } from './protocol'
+export type { TrialBook, TrialRun, TrialContext, TrialIssueSnapshot, Observation, Decision, SopReview, SopRelease, Signature } from './types'
+export { TrialError, activeTrial } from './guards'
+export { applyTrial } from './lifecycle'
+export { programmeTargets } from './readings'
+export { criticalFailure, canIssue, tastingBlockers, passBlockers } from './safety'
+export { comparePortions, trialCost } from './cost'
+export { chefScore, evaluatePanel } from './panel'
+export { prepareSop } from './eligibility'

@@ -22,6 +22,7 @@ const employee = z.strictObject({
   job: description(60),
   username: z.union([directoryUsername, z.literal('')]),
   active: z.boolean(),
+  recipeTrial: z.boolean().optional(),
   duties: z.array(z.enum(duties)).max(duties.length)
     .refine(list => new Set(list).size === list.length, 'Choose each duty once.'),
 })

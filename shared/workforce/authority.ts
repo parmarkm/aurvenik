@@ -45,6 +45,7 @@ export function employeeScope(book: Pick<Workforce, 'employees' | 'mapping'>, us
   if (has('bakeryReview')) review.push('bakery')
   if (has('outletReview')) review.push('outlet')
   return {
+    ...(person.recipeTrial && person.active && book.mapping?.bakeryId && hasStaffPermission(user.role, 'production') && { recipeTrial: true }),
     blocked: !person.active, review, dispatch: has('dispatch'),
     productReceipt: has('productReceipt'), materialReceipt: has('materialReceipt'),
   }

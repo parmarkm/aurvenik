@@ -5,6 +5,7 @@ import type { StaffIdentity } from '../../../shared/staff'
 import { supplySchema, type SupplyBook, type SupplyEntry, type SupplyInput } from '../../../shared/supply'
 import type { SupplyService } from '../../ports/supply'
 import { checkSupplyFile } from '../../profileFile'
+import { activeTrial, hasTrial } from '../studio'
 import { write } from '../activity/context'
 import { lockProcurement } from '../procurement/rows'
 import { findReceipt } from '../receiptRows'
@@ -58,6 +59,18 @@ async function details(tx: Writer, book: SupplyBook, entry: SupplyEntry, now: Da
   }
 }
 
+async function checkTrial(tx: Writer, book: SupplyBook, { siteId, change }: Pick<SupplyInput, 'siteId' | 'change'>, user: StaffIdentity) {
+  if (change.action !== 'issue') return
+  if (!change.runId) {
+    if (!await hasTrial(tx, siteId)) return
+    throw new MaterialError('Open the assigned batch in Recipes → Trials to issue materials at this site.', 409)
+  }
+  const lot = book.lots.find(row => row.siteId === siteId && row.receiptId === change.receiptId)
+  if (!lot || !await activeTrial(tx, siteId, change.runId, user, lot.code)) {
+    throw new MaterialError('Choose a lot matched to a material in your open trial before safety clearance.', 409)
+  }
+}
+
 function save(db: PgliteDatabase, clock: Clock, input: SupplyInput, user: StaffIdentity) {
   const { command, data } = validate(input)
   return write(db, async tx => {
@@ -71,6 +84,7 @@ function save(db: PgliteDatabase, clock: Clock, input: SupplyInput, user: StaffI
     if (prior) return replay(prior, candidate)
     if (await findReceipt(tx, command.operationId)) throw new MaterialError('Already recorded in material stock.', 409)
     checkNew(book, candidate)
+    await checkTrial(tx, book, command, user)
     const entry = { ...candidate, ...await details(tx, book, candidate, now) }
     await appendSupply(tx, entry, data)
     return entry

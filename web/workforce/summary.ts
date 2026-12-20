@@ -28,7 +28,11 @@ export function dutiesSummary(book: Workforce, person: Employee) {
   if (!account?.active) return 'Account inactive · no access'
   if (account.role === 'admin') return 'Owner access is managed in Accounts.'
   const duties = effective(book, person)
-  return duties.map(duty => dutyText(book, duty)).join('  /  ') || 'No site duties'
+  const labels = duties.map(duty => dutyText(book, duty))
+  if (employeeScope({ employees: [person], mapping: book.mapping }, account)?.recipeTrial) {
+    labels.push('Recipe trials · ' + siteText(book, book.mapping?.bakeryId))
+  }
+  return labels.join('  /  ') || 'No site duties'
 }
 
 export function accountAccess(book: Workforce | null | undefined, username: string) {

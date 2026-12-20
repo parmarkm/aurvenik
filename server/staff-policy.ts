@@ -13,6 +13,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/assistant/batch' || url === '/api/assistant/recipe') return 'production'
   if (url === '/api/materials/calendar' && method === 'PUT') return 'reviewStock'
   if (url === '/api/materials/settlements' && method === 'PUT') return 'reviewStock'
+  if (url === '/api/studio' || url.startsWith('/api/studio/')) return 'production'
   if (url === '/api/recipes' || url === '/api/inventory' || url === '/api/materials' || url.startsWith('/api/materials/')) return 'production'
   if (url === '/api/closing' || url === '/api/closing/submit' || url === '/api/closing/sign') return 'counter'
   if (method === 'GET' || method === 'HEAD') return 'read'

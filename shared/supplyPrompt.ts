@@ -10,6 +10,7 @@ export type SupplyIntent = {
   reference?: string
   invoiceNumber?: string
   trial?: string
+  runId?: string
   site?: string
 }
 

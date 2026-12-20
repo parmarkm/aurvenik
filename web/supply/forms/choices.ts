@@ -43,7 +43,7 @@ function issueChoice(value: string, line: TrialIssue, delivery: SupplyDelivery, 
   return { value, label, item, issue: line }
 }
 
-export function openIssues({ book, siteId }: Context) {
+export function openIssues({ book, siteId, intent }: Context) {
   const done = new Set<string>()
   const received = new Map<string, SupplyDelivery>()
   for (const { change, operationId, siteId: site } of book.entries) {
@@ -53,6 +53,7 @@ export function openIssues({ book, siteId }: Context) {
   }
   return book.entries.flatMap(({ operationId, change, siteId: site }) => {
     if (site !== siteId || change.action !== 'issue' || done.has(operationId)) return []
+    if (intent.runId && change.runId !== intent.runId) return []
     const source = received.get(change.receiptId)
     if (!source) return []
     return [issueChoice(operationId, change, source, material(book, source.code))]

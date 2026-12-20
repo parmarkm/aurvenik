@@ -301,6 +301,8 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Edit employee E01 | local | review | Owner | `workforce.edit` |
 | Link employee E01 to chef | local | review | Owner | `workforce.link` |
 | Set duties for employee E01 to bakery review and dispatch | local | review | Owner | `workforce.assign` |
+| Enable recipe trials for employee E01 | local | review | Owner | `workforce.assign` |
+| Disable recipe trials for employee E01 | local | review | Owner | `workforce.assign` |
 | Set duties for employee E01 to none | local | review | Owner | `workforce.assign` |
 | Retire employee E01 | local | review | Owner | `workforce.retire` |
 | Restore employee E01 | local | review | Owner | `workforce.restore` |
@@ -394,6 +396,39 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Remove Bread bag from packaging for Sourdough Loaf | local | review | Owner, Executive Chef, Bakery | `packaging.remove` |
 | Generate a recipe for Butter Croissant for 6 units | model | review | Owner, Executive Chef, Bakery | `recipe` |
 | Change egg from 250 g to 300 g in Pineapple Cake recipe | model | review | Owner, Executive Chef, Bakery | `recipe` |
+
+## Production · trials
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Check my R04 upload | local | manual | Owner, Executive Chef, Bakery | `trials.previewReference` |
+| Prepare F01 for import | local | review | Owner, Executive Chef | `trials.commitReference` |
+| Open the F01 cream instructions | local | read | Owner, Executive Chef, Bakery | `trials.getReference` |
+| Start an eggless 500 g draft | local | review | Owner, Executive Chef, Bakery | `trials.saveDraft` |
+| Show raw requirements for NAF01V5 | local | read | Owner, Executive Chef, Bakery | `trials.previewPick` |
+| Review the L01 equipment programme | local | review | Owner, Executive Chef, Bakery | `trials.saveProgramme` |
+| Add a picture to this step | local | manual | Owner, Executive Chef, Bakery | `trials.attachEvidence` |
+| Prepare a T01 control for NAF01V5 | local | review | Owner, Executive Chef, Bakery | `trials.startTrial` |
+| Open trial materials for V005 | local | read | Owner, Executive Chef, Bakery | `trials.linkTrialIssue` |
+| Match a prior trial issue | local | review | Owner | `trials.linkTrialIssue` |
+| Open the timed cream check | local | manual | Owner, Executive Chef, Bakery | `trials.recordObservation` |
+| Open trial worksheets | local | manual | Owner, Executive Chef, Bakery | `trials.recordObservation` |
+| Open safety clearance for this trial | local | manual | Owner, Executive Chef | `trials.recordObservation` |
+| Open trial costs | local | manual | Owner, Executive Chef, Bakery | `trials.recordObservation` |
+| Record a failed check and propose a correction | local | review | Owner, Executive Chef, Bakery | `trials.recordDecision` |
+| Repeat V005 at full load | local | review | Owner, Executive Chef, Bakery | `trials.forkTrial` |
+| Explain whether B qualifies for a repeat | local | read | Owner, Executive Chef | `trials.evaluatePanel` |
+| Review paired votes for A and B | local | manual | Owner, Executive Chef | `trials.evaluatePanel` |
+| Compare both C02 sizes | local | read | Owner, Executive Chef | `trials.comparePortions` |
+| Review C02 portion comparison | local | manual | Owner, Executive Chef | `trials.comparePortions` |
+| What blocks kitchen approval? | local | review | Owner, Executive Chef | `trials.prepareSop` |
+| Open quality review for this version | local | manual | Owner, Executive Chef | `trials.signReview` |
+| Prepare V005 for production approval | local | review | Owner | `trials.promoteTrial` |
+| Show the current SOP for NAF01V5 | local | read | Owner, Executive Chef, Bakery | `trials.renderSop` |
+| Prepare withdrawal of this SOP | local | review | Owner | `trials.withdrawSop` |
+| Which trial produced P001? | local | read | Owner, Executive Chef, Bakery | `trials.getProductionHistory` |
+| Report a defect in this SOP | local | review | Owner, Executive Chef, Bakery | `trials.reportDefect` |
+| Compare R04 with my sample | local | manual | Owner, Executive Chef, Bakery | `trials.previewReference` |
 
 ## Counter · counter
 
@@ -531,7 +566,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/waste/photos/:id` | stock.pending | A reviewer inspects the selected waste report photo. |
 | `PUT /api/batches/:number/replenishments` | transfer.request | — |
 | `PUT /api/batches/:number/replenishments/cancel` | stock.cancel | — |
-| `GET /api/materials/supply` | supply.stock, supply.pick | Use stock, eligible lots and dated defaults for the selected authorized site. |
+| `GET /api/materials/supply` | supply.stock, supply.pick, trials.linkTrialIssue | Use stock, eligible lots and dated defaults for the selected authorized site. |
 | `PUT /api/materials/supply` | supply.spec, supply.delivery, supply.invoice, supply.issue, supply.reconcile | The operator checks physical quantities, selects evidence and confirms one change. |
 | `GET /api/materials/supply/:id/file` | supply.file | The operator selects an authorized original document to open. |
 | `GET /api/inventory` | inventory.show | — |
@@ -552,6 +587,12 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/materials/bills` | materials.bills | — |
 | `PUT /api/materials/bills` | materials.bills, procurement.receive, procurement.document | The operator chooses any local invoice file and reviews extracted fields. |
 | `GET /api/materials/trace` | materials.view | — |
+| `GET /api/studio` | trials.getReference, trials.renderSop, trials.getProductionHistory, trials.previewPick, trials.evaluatePanel, trials.comparePortions | Choose a site and resolve any ambiguous variant, batch or release before review. |
+| `GET /api/studio/files/:id` | trials.getReference, trials.attachEvidence, trials.renderSop, trials.getProductionHistory | The operator opens a private file or prints a selected kitchen copy. |
+| `GET /api/studio/reference/:id` | trials.getReference | Open the selected guide and its original page map. |
+| `POST /api/studio/preview` | trials.previewReference | The operator chooses the local file. Review counts and differences before import. |
+| `DELETE /api/studio/preview/:token` | trials.previewReference | Cancel the private preview without importing any references. |
+| `PUT /api/studio` | trials.attachEvidence, trials.recordObservation, trials.signReview, trials.evaluatePanel, trials.comparePortions, trials.commitReference, trials.saveDraft, trials.saveProgramme, trials.startTrial, trials.recordDecision, trials.forkTrial, trials.prepareSop, trials.promoteTrial, trials.withdrawSop, trials.reportDefect, trials.linkTrialIssue | A person supplies files, measurements and attestations and confirms each reviewed change. |
 | `POST /api/assistant/check` | settings.open | The operator chooses which isolated sample checks to send. |
 | `POST /api/assistant` | — | Common authorized dispatch for every action in the catalogue. |
 | `POST /api/assistant/batch` | batch | — |

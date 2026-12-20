@@ -27,10 +27,12 @@ function mapSites(book: Workforce, intent: WorkforceIntent): View {
 
 function draft(intent: WorkforceIntent, prior?: Employee): Employee {
   const retiring = intent.action === 'retire'
+  const recipeTrial = intent.recipeTrial ?? (!intent.duties && prior?.recipeTrial)
   return {
     name: intent.name ?? prior?.name ?? '', job: intent.job ?? prior?.job ?? '',
     code: prior?.code ?? intent.code ?? '', username: intent.username ?? prior?.username ?? '',
     active: retiring ? false : intent.action === 'restore' || (prior?.active ?? true),
+    ...(!retiring && recipeTrial && { recipeTrial: true }),
     duties: retiring ? [] : intent.duties ?? prior?.duties ?? [],
   }
 }

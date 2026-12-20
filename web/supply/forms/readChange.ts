@@ -55,7 +55,7 @@ function issue(context: Context, data: FormData): SupplyChange {
   if (!lot) throw new Error('Choose an available lot at this site.')
   const count = quantity(data, 'quantity', lot.item)
   if (count > lot.quantity) throw new Error('The issue exceeds available stock in this lot.')
-  return { action: 'issue', receiptId, quantity: count, trial: value(data, 'trial'), reason: value(data, 'reason') }
+  return { action: 'issue', ...(context.intent.runId && { runId: context.intent.runId }), receiptId, quantity: count, trial: value(data, 'trial'), reason: value(data, 'reason') }
 }
 
 function reconcile(context: Context, data: FormData): SupplyChange {

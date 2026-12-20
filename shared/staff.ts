@@ -7,6 +7,7 @@ export {
 
 export type StaffScope = {
   blocked: boolean
+  recipeTrial?: boolean
   materialReceipt: boolean
   productReceipt: boolean
   dispatch: boolean

@@ -2,6 +2,7 @@ import { administration } from './administration'
 import { actions, controlled, sample, type Routes } from './contract'
 import { counterRoutes } from './counter'
 import { materialRoutes, productionRoutes } from './production'
+import { trialRoutes } from './trials'
 
 const assistant: Routes = {
   'POST /api/assistant/check': controlled('The operator chooses which isolated sample checks to send.',
@@ -15,4 +16,4 @@ const assistant: Routes = {
   'POST /api/assistant/insight': { insights: true, examples: [] },
 }
 
-export const groups = [administration, counterRoutes, productionRoutes, materialRoutes, assistant]
+export const groups = [administration, counterRoutes, productionRoutes, materialRoutes, trialRoutes, assistant]

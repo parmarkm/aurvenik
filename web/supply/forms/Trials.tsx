@@ -14,7 +14,7 @@ export function IssueFields(props: Context) {
     {chosen ? <p>{chosen.label}</p> : props.intent.code && <p>Choose the lot for {props.intent.code}.</p>}
     <Units item={chosen?.item}/>
     <div className="supply-fields">
-      <Field name="trial" label="Trial reference" initial={props.intent.trial}/>
+      <Field name="trial" label="Trial reference" initial={props.intent.trial} readOnly={!!props.intent.runId}/>
       <Field name="quantity" label="Issue quantity" initial={props.intent.quantity}/>
     </div>
     <Field name="reason" label="Reason"/>

@@ -39,7 +39,7 @@ const invoice = z.strictObject({
 }).refine(x => new Set(x.lines.map(l => l.receiptId)).size === x.lines.length, 'Use each delivery only once.')
 
 const issue = z.strictObject({
-  action: z.literal('issue'), receiptId: z.uuid(), trial: label(80), quantity: quantity.positive(), reason,
+  action: z.literal('issue'), runId: z.uuid().optional(), receiptId: z.uuid(), trial: label(80), quantity: quantity.positive(), reason,
 })
 const reconcile = z.strictObject({
   action: z.literal('reconcile'), issueId: z.uuid(), returned: quantity, discarded: quantity,

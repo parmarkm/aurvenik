@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.88",
+  "version": "0.1.89",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -23,6 +23,7 @@
     "@electric-sql/pglite": "^0.6.3",
     "@fastify/static": "^11.0.0",
     "@fontsource-variable/dm-sans": "^5.2.0",
+    "@napi-rs/canvas": "1.2.1",
     "@radix-ui/react-dialog": "^1.1.15",
     "@tesseract.js-data/eng": "1.0.0",
     "drizzle-orm": "^0.45.4",

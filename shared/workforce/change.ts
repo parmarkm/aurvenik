@@ -23,7 +23,8 @@ function checkMapping(book: Workforce, { bakeryId, outletId }: Mapping) {
 function checkLink(book: Workforce, person: Employee, prior?: Employee) {
   const { username, duties, active } = person
   if (prior?.username && prior.username !== username) invalid('Keep the existing login linked to this employee.')
-  if (duties.length && (!active || !username)) invalid('Only an active employee with a linked account can have duties.')
+  const assigned = duties.length || person.recipeTrial
+  if (assigned && (!active || !username)) invalid('Only an active employee with a linked account can have duties.')
   if (!username) return
   const account = book.directory.accounts.find(row => row.username === username)
   if (!account || account.role === 'admin') invalid('Choose an existing staff account other than the Owner.')
@@ -31,7 +32,10 @@ function checkLink(book: Workforce, person: Employee, prior?: Employee) {
     invalid('This account is already linked to another employee.')
   }
   if (!active && account.active) invalid('Disable the staff account before retiring this employee.')
-  if (active && !account.active && (duties.length || !prior?.username)) invalid('Choose an active staff account.')
+  if (active && !account.active && (assigned || !prior?.username)) invalid('Choose an active staff account.')
+  if (person.recipeTrial && (!book.mapping?.bakeryId || !eligibleDuties(account.role).includes('materialReceipt'))) {
+    invalid('Assign recipe trials to a bakery role at a confirmed bakery site.')
+  }
   for (const duty of duties) {
     if (!eligibleDuties(account.role).includes(duty)) invalid(dutyLabels[duty] + ' is outside this role.')
     if (!dutySite(book.mapping, duty)) invalid('Set up the ' + locationOf(duty) + ' site before assigning this duty.')
@@ -40,7 +44,7 @@ function checkLink(book: Workforce, person: Employee, prior?: Employee) {
 
 function unchanged(old: Employee, next: Employee) {
   return old.name === next.name && old.job === next.job && old.username === next.username && old.active === next.active &&
-    old.duties.length === next.duties.length && old.duties.every(duty => next.duties.includes(duty))
+    !!old.recipeTrial === !!next.recipeTrial && old.duties.length === next.duties.length && old.duties.every(duty => next.duties.includes(duty))
 }
 
 function checkEmployee(book: Workforce, person: Employee) {

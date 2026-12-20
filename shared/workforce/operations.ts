@@ -29,6 +29,10 @@ function operationDuty({ id, access }: Operation, text: string): StockDuty | und
 // its location at review time. A suggestion cannot choose a location for it.
 export function assignedPrompt(role: StaffRole | undefined, scope: StaffScope | undefined, operation: Operation, text: string) {
   if (!role || scope?.blocked) return false
+  if (operation.id.startsWith('trials.')) {
+    const materials = operation.id === 'trials.linkTrialIssue' && operation.policy === 'read'
+    return role === 'admin' || !scope || (scope.recipeTrial === true && (!materials || scope.materialReceipt))
+  }
   if (operation.id === 'closing.shortage' || operation.id === 'closing.report') {
     return role === 'admin' || (role === 'executive-chef' && !!scope?.review.length)
   }

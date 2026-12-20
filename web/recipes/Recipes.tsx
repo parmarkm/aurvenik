@@ -1,6 +1,8 @@
 import { AISettingsButton } from '../AISettingsButton'
 import { useComposer } from '../PromptRoute'
-import { useState } from 'react'
+import { Studio, tabs, useStudio } from '../studio/navigation'
+import '../studio/studio.css'
+import { Suspense, useState } from 'react'
 import { menuKey } from '../../shared/products'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import type { Recipe } from '../../shared/recipes'
@@ -57,29 +59,50 @@ function useBook(menu: MenuState) {
 
 type View = Props & { book: ReturnType<typeof useBook> }
 
-function Library({ menu, enabled, settings, book, openBatch }: View) {
-  const { ai, cards, current, choose, open } = book
+type Navigator = ReturnType<typeof useStudio>
+
+function Assistant({ menu, enabled, settings, book, studio }: View & { studio: Navigator }) {
+  const { go } = studio
+  const { ai, cards, choose, open } = book
   function lookup(name: string) {
     const matches = cards.filter(card => menuKey(card.product.name) === menuKey(name))
     if (matches.length !== 1) return false
+    if (!go('menu')) return false
     choose(matches[0].product.id)
     return true
   }
   function proposal(value: Proposal) {
-    open(suggested(cards, menu.data.revision, value))
+    if (go('menu')) open(suggested(cards, menu.data.revision, value))
   }
-  if (!current) return <p>Add an active bakery batch or made-to-order menu item to create a recipe.</p>
   return <>
     {ai && !enabled && <div className="order-ai setup-ai">
       <p>Look up recipes or change yield and packaging locally. Enable AI for suggestions.</p><AISettingsButton open={settings}/>
     </div>}
-    {ai && <RecipePrompt open={proposal} lookup={lookup}/>}
-    <div className="recipe-layout">
+    {ai && <RecipePrompt open={proposal} lookup={lookup} trial={studio.prompt}/>}
+  </>
+}
+
+function Library(props: View) {
+  const studio = useStudio()
+  const { page, go, onLeave } = studio
+  const { menu, book, openBatch } = props
+  const { cards, current, open, choose } = book
+  const legacy = cards.flatMap(c => c.recipe ? [{ ...c.recipe, name: c.product.name }] : [])
+  return <>
+    <Assistant {...props} studio={studio}/>
+    <nav aria-label="Recipe views" className="studio-nav">
+      {(Object.keys(tabs) as (keyof typeof tabs)[]).map(key =>
+        <button key={key} aria-pressed={page.view === key} onClick={() => go(key)}>{tabs[key]}</button>)}
+    </nav>
+    {page.view !== 'menu' ? <Suspense fallback={<p role="status">Loading recipes…</p>}>
+      <Studio {...{ page, go, onLeave, legacy }}/>
+    </Suspense> : !current ? <p>Add an active bakery batch or made-to-order menu item to create a recipe.</p> :
+      <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>
       <RecipeDetails card={current} openBatch={openBatch} open={line => open(manual(current, menu.data.revision, line))}
         editYield={() => open(manualYield(current, menu.data.revision))}
         editPackaging={() => open(manualPackaging(current, menu.data.revision))}/>
-    </div>
+    </div>}
   </>
 }
 

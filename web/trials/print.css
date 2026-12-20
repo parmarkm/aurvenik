@@ -1,0 +1,40 @@
+@media screen { .trial-print { display: none; } }
+
+@media print {
+  @page trial-kitchen {
+    size: A4 portrait;
+    margin: 20mm 12mm 15mm;
+    @bottom-right { content: counter(page) ' / ' counter(pages); font-size: 9pt; }
+  }
+  @page trial-record {
+    size: A4 landscape;
+    margin: 20mm 10mm 14mm;
+    @bottom-right { content: counter(page) ' / ' counter(pages); font-size: 9pt; }
+  }
+  html:has(.trial-print) { page: trial-kitchen; background: white; }
+  html:has(.trial-print[data-landscape=true]) { page: trial-record; }
+  body:has(.trial-print) > :not(.trial-print) { display: none !important; }
+  .trial-print { --subtle: #333; --paper: white; color: black; font-size: 10pt; }
+  .trial-print > header {
+    position: fixed; top: -16mm; width: 100%; border-bottom: 1px solid black;
+    padding-bottom: 2mm; font-size: 10pt; font-weight: 700;
+  }
+  .trial-print :is(h2,h3) { break-after: avoid; }
+  .trial-print h2 { font-size: 14pt; margin-block: 3mm; }
+  .trial-print h3 { font-size: 12pt; margin-block: 2mm; }
+  .trial-print :is(figure, tr, .trial-facts, .trial-line) { break-inside: avoid; }
+  .trial-print .workspace-stack { display: block; }
+  .trial-print .workspace-stack > * { margin-bottom: 3mm; }
+  .trial-print .workspace-table-scroll { overflow: visible; padding: 0; }
+  .trial-print .workspace-table { font-size: 9pt; table-layout: fixed; }
+  .trial-print .workspace-table :is(th, td) {
+    border: .25mm solid #aaa; min-width: 0; height: 8mm; white-space: pre-wrap;
+    padding: 1.3mm; overflow-wrap: anywhere;
+  }
+  .trial-print .workspace-table thead { display: table-header-group; }
+  .trial-print .trial-facts { padding: 1mm; }
+  .trial-print :is(.trial-facts dt, .trial-facts dd, p, small) { font-size: 10pt; }
+  .trial-print .trial-photos { grid-template-columns: repeat(3,1fr); }
+  .trial-print img { object-fit: contain; max-height: 65mm; }
+  .trial-print > section + section { break-before: page; }
+}

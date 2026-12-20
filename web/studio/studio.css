@@ -1,0 +1,35 @@
+.studio-nav {
+  display: flex; flex-wrap: wrap; gap: 4px; margin: 20px 0;
+  padding-bottom: 9px; border-bottom: 1px solid var(--line);
+}
+.studio-nav button {
+  color: var(--subtle); font-size: 14px; font-weight: 650;
+  min-height: 44px; padding: 8px 15px; border-radius: 10px;
+}
+.studio-nav button:hover { background: white; }
+.studio-nav button[aria-pressed=true] { background: var(--mint); color: var(--green); }
+.studio, .studio-summary { overflow-wrap: anywhere; }
+.studio-summary { white-space: pre-wrap; }
+.studio > header { font-size: 14px; color: var(--subtle); }
+.studio > header strong { color: var(--ink); }
+.studio .workspace-stack > *, .studio .workspace-fields > * { min-width: 0; max-width: 100%; }
+.studio input[type=file], .modal input[type=file] { max-width: 100%; }
+.studio a { color: var(--green); font-weight: 650; text-underline-offset: 3px; }
+.studio-checks { display: grid; gap: 10px; max-height: 345px; overflow-y: auto; }
+.studio-checks label { display: flex; gap: 12px; align-items: start; padding: 12px; background: var(--paper); border-radius: 10px; }
+.studio-checks small { display: block; color: var(--warning-ink); }
+.studio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px,100%),1fr)); gap: 12px; }
+.studio details[open] > summary { margin-bottom: 12px; }
+.studio details p { margin-bottom: 10px; }
+.studio-page { background: var(--paper); padding: 18px; border-radius: 12px; }
+.studio-page p { margin-top: 12px; max-height: 360px; overflow: auto; white-space: pre-wrap; line-height: 1.55; }
+.studio-images { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.studio-images img { display: block; width: 100%; height: 190px; object-fit: contain; margin-bottom: 8px; }
+.studio-crop { display: grid; place-items: center; height: 220px; overflow: hidden; border-radius: 12px; background: var(--paper); }
+.studio-crop img { max-height: 210px; max-width: 210px; object-fit: contain; }
+.studio-crop[data-crop=square] img { width: 200px; height: 200px; object-fit: cover; }
+.studio-crop[data-crop=centre] img { clip-path: inset(12.5%); }
+@media (max-width: 580px) {
+  .studio-nav button { padding-inline: 9px; }
+  .studio-images { grid-template-columns: minmax(0,1fr); }
+}

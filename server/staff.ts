@@ -1,6 +1,6 @@
 import type { WorkforceService } from './ports/workforce'
 import { registerWorkforce } from './workforce'
-import { asApproval } from './operator'
+import { asApproval, withSessionCheck } from './operator'
 import { checkAssignment, siteDuty } from './staffScope'
 import { remember, signedIn } from './staffIdentity'
 export { staffActor, staffRole } from './staffIdentity'
@@ -38,8 +38,10 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
     const duty = path === '/api/materials/settlements' ? 'settlement'
       : path === '/api/staff/employees' ? 'employee' : siteDuty(request)
     const user = signedIn(request)
-    if (!user || !duty) return next()
+    if (!user) return next()
     const current = () => sessions.matched(request)?.user === user
+    if (path?.startsWith('/api/studio')) return withSessionCheck(current, next)
+    if (!duty) return next()
     const number = (request.body as { number?: number } | null)?.number
     asApproval({ user, duty, current, number }, next)
   })

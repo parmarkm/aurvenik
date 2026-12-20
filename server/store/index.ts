@@ -1,3 +1,4 @@
+import { initializeStudio, studioStore } from './studio'
 import { initializeMaterials, materialServices } from './materialServices'
 import type { Services } from '../ports'
 import { bindApproval, checkAccountLink } from './assignedAccess'
@@ -42,6 +43,7 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createTax)
   await db.execute(createWorkforce)
   await initializeMaterials(db)
+  await initializeStudio(db)
   await db.execute(createClosing)
   await db.execute(createClosingRecords)
   await db.execute(createClosingHistory)
@@ -79,6 +81,7 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),
+    studio: studioStore(db, clock),
     batches: batchStore(db, () => calendar.format(clock()), clock),
     holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
     waste: wasteStore(db, clock),

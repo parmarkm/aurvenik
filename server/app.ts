@@ -10,6 +10,7 @@ import { registerProcurement } from './procurement'
 import { registerPurchases } from './purchases'
 import { registerInventory } from './inventory'
 import { registerDashboard } from './dashboard'
+import { registerStudio } from './studio'
 import { registerSupply } from './supply'
 import { registerMaterialBook, registerMaterials } from './materials'
 import { registerClosing } from './closing'
@@ -66,6 +67,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
 
 function registerProduction(app: FastifyInstance, store: Store) {
   registerRecipes(app, store.recipes)
+  if (store.studio) registerStudio(app, store.studio)
   registerBatches(app, store.batches)
   if (store.purchases) registerPurchases(app, store.purchases)
   if (store.waste) registerWaste(app, store.waste)

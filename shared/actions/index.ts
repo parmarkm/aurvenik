@@ -15,6 +15,7 @@ import { supply } from './supply'
 import { planning } from './planning'
 import { procurement } from './procurement'
 import { recipes } from './recipes'
+import { trials } from './trials'
 import { counter } from './counter'
 import { closing } from './closing'
 import { examples, type ActionPack } from './contract'
@@ -25,7 +26,7 @@ export { workspaces, type PromptExample, type ActionPack } from './contract'
 // handlers run before ordinary routes. Order resolves deliberate overlaps.
 export const actionPacks: readonly ActionPack[] = [
   tax, books, profile, procurement, company, dashboard, production, transfers, menu,
-  settings, staff, workforce, planning, inventory, supply, recipes, counter, closing,
+  settings, staff, workforce, planning, inventory, supply, recipes, trials, counter, closing,
 ]
 
 const priority = actionPacks.flatMap(pack => pack.priority ?? [])

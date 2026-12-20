@@ -7,6 +7,7 @@ import { ClosingError } from '../shared/closing'
 import { BasketError } from '../shared/basket'
 import { HoldError } from '../shared/holds'
 import { BatchError } from '../shared/batches'
+import { StudioError } from '../shared/studio'
 import { RecipeError } from '../shared/recipes'
 import { ApiFailure } from './assistant/transport'
 import { StockError } from '../shared/stock'
@@ -39,6 +40,7 @@ export function protectRequests(app: FastifyInstance) {
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof StudioError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof DirectoryError || error instanceof CartError || error instanceof CompanyError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })
