@@ -1,8 +1,10 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.89 · [Recipe trials and kitchen SOPs](../10-modules/06-recipes/trials.md). Use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. As Owner, confirm the bakery site in **Staff → Employees**. Open **Workspaces → Recipes → Import** or ask “Check my R04 upload”. Bring the private JSON locally. Review each mapping and missing target before use. [Practice results and limitations](p05a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.90 · [Payables calculation and journal rules](p06-evidence.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Counter and workspaces remain unchanged. Connect the Owner workspace and the matching local prompts next.
 
-**Active development task** — [P06 · Payables and ITC](../16-tasks/foundation/P06.md). Begin with the independent rules, then integrate the protected workspace. [Evidence](p06-evidence.md) tracks AP-01 through AP-11.
+**Previous release** — v0.1.89 · [Recipe trials and kitchen SOPs](../10-modules/06-recipes/trials.md). Use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. As Owner, confirm the bakery site in **Staff → Employees**. Open **Workspaces → Recipes → Import** or ask “Check my R04 upload”. Bring the private JSON locally. Review each mapping and missing target before use. [Practice results and limitations](p05a-evidence.md). Previous “next” notes are historical.
+
+**Active development task** — [P06 · Payables and ITC](../16-tasks/foundation/P06.md). The independent rules are ready for integration. [Evidence](p06-evidence.md) tracks AP-01 through AP-11.
 
 **Independent verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P12 costing handoff](../16-tasks/foundation/P12.md).
 

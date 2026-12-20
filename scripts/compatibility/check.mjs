@@ -1,4 +1,5 @@
 import ts from 'typescript'
+import { compareNominal } from './nominal.mjs'
 import { identicalTree } from './identical.mjs'
 import { production } from './source.mjs'
 import { before, after, compile, probe } from './program.mjs'
@@ -65,6 +66,10 @@ function difference(checker, old, next) {
 
 export function check(previous, current, { migrateTables = false } = {}) {
   const program = compile(previous, current)
+  return compareNominal(program, previous, current, () => compare(program, previous, migrateTables))
+}
+
+function compare(program, previous, migrateTables) {
   const result = { files: 0, values: 0, types: 0, privateTables: 0, errors: [] }
   for (const path of previous.keys()) {
     if (!production(path)) continue
