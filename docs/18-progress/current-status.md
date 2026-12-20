@@ -1,8 +1,8 @@
-# Development handoff · 19 December 2026
+# Development handoff · 20 December 2026
 
 **Last runnable release** — v0.1.77 · ACC-007 · Trial balance. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — P02 passed in practice. No implementation is active. Write the [P03](../15-roadmap/development.md) brief for the first dated tax rule and its applicability evidence.
+**Next development task** — [P02-A](../16-tasks/foundation/P02-A.md) · Begin the module and dependency inventory. [Evidence](p02a-evidence.md). P03 is on hold.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 

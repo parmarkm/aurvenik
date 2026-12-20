@@ -1,0 +1,9 @@
+# 013 · Independent changes and AI access
+
+On 20 December 2026 the Owner placed [P02-A](../16-tasks/foundation/P02-A.md) between practice Books and P03. This makes the original independence and screen/AI requirements a release condition for existing features too. The next step recorded at v0.1.77 is superseded. Preserve the [screen and AI rules](001-screen-and-ai.md), staff permissions and [accounting decisions](012-practice-books.md).
+
+A module owns its rules, private representation and any writes to its records. Consumers depend on named, typed operations with stable inputs, results, errors, privileges and retry semantics. An internal implementation can be replaced with consumers unchanged. An intentional incompatible change requires an explicit migration, a compatible adapter while callers transition, and independent review. Keep a single process and database. A workflow may coordinate several owners in one transaction. Never copy a rule to achieve isolation.
+
+Every business action has a manual path and an authorized prompt path. A request for a number or explanation should return evidence. An unambiguous command should prepare the shared operation. Ask for missing information or take the operator to the precise review when a selection is needed. Keep secrets, evidence capture, signatures, final confirmations, physical delivery and account verification in human hands. Describe that boundary in the action catalogue. An AI answer or follow-up grants no authority. Recheck the signed-in role. Never forward confidential records or execute generated SQL. The configured model can help interpret or prioritize safe requests. Calculations and effects belong to the application. Maintain deterministic local operation when disconnected.
+
+[Release evidence](../18-progress/p02a-evidence.md) must distinguish verified operations, assisted steps and outstanding field tests. Passing a type check alone cannot establish behavioural compatibility.
