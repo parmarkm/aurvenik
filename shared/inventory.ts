@@ -3,7 +3,11 @@ import { packagingNeeds, type InventoryPrompt, type MaterialRecipe, type Materia
 import { materialReceiptSchema } from './materials'
 import { scaledGrams } from './recipeYield'
 
-export * from '../modules/inventory/index'
+export {
+  type MaterialKind, type MaterialNeed, type InventoryBalance, type MaterialPick,
+  type MaterialLot, type InventoryMovement, type InventoryReport, type InventoryReview,
+  type InventoryView, type InventoryPrompt, type MaterialRecipe, packagingNeeds,
+} from '../modules/inventory/index'
 
 const identifier = { operationId: z.uuid(), revision: z.string().min(1).max(128) }
 const report = materialReceiptSchema.omit({ operationId: true }).extend({

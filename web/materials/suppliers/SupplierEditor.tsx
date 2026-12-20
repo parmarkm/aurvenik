@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import type { ProcurementInput, ProcurementRecord } from '../../../shared/procurement'
+import type { ProcurementInput, ProcurementRecord, SupplierDetails } from '../../../shared/procurement'
 import { Modal } from '../../Modal'
 import { newId } from '../../operation'
 import { usePermission } from '../../StaffGate'
@@ -12,19 +12,21 @@ type Props = {
   records: ProcurementRecord[]
   save: (input: ProcurementInput) => Promise<ProcurementRecord>
   name: string
+  values?: SupplierDetails
   close: () => void
 }
 
-function Fields({ source, name }: { source?: Profile; name: string }) {
+function Fields({ source, name, values }: { source?: Profile; name: string; values?: SupplierDetails }) {
+  const initial = { ...source, ...values }
   return <fieldset className="supplier-fields">
     {fields.map(({ key, title, type, max }) => <label key={key} className="workspace-label">
       {title}
       <input name={key} className="workspace-control" type={type} maxLength={max}
         required={key === 'supplier'} readOnly={key === 'supplier' && !!source}
-        defaultValue={source?.[key] ?? (key === 'supplier' ? name : '')}/>
+        defaultValue={initial[key] ?? (key === 'supplier' ? name : '')}/>
     </label>)}
     <label className="supplier-active">
-      <input type="checkbox" name="active" defaultChecked={source?.active ?? true}/>Active supplier
+      <input type="checkbox" name="active" defaultChecked={initial.active ?? true}/>Active supplier
     </label>
   </fieldset>
 }
@@ -80,8 +82,8 @@ function Edit({ props, source }: { props: Props; source?: Profile }) {
       <div hidden={!!preview}><form className="workspace-stack" onSubmit={review}>
         <p>{source ? 'The supplier name connects this profile to past purchases and cannot be changed.' :
           'Use the name on the invoice to link existing bills. All other fields are optional.'}</p>
-        <Fields source={source} name={props.name}/>
-        <TermsEditor source={source}/>
+        <Fields source={source} name={props.name} values={props.values}/>
+        <TermsEditor source={{ ...source, ...props.values }}/>
         <button className="primary">Review supplier</button>
       </form></div>
       {preview && <Confirm input={preview} source={source} busy={busy} confirm={confirm}

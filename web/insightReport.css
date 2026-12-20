@@ -1,0 +1,9 @@
+.insight-report, .insight-priorities { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.insight-report { color: var(--ink); font-size: 15px; line-height: 1.45; }
+.insight-report h3 { color: var(--green); font-size: 17px; font-weight: 650; }
+.insight-report small { color: var(--subtle); font-size: 13px; }
+.insight-report ul li { padding: 9px 0; border-top: 1px solid var(--line); }
+.insight-priorities { background: var(--paper); border-radius: 12px; padding: 14px; }
+.insight-priorities ol { padding-inline-start: 20px; list-style: decimal; }
+.insight-priorities li { padding-block: 3px; }
+.insight-report .sales-prompts { display: flex; flex-wrap: wrap; gap: 6px; }

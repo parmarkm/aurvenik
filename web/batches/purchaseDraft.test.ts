@@ -24,6 +24,21 @@ const basis = { menu, today: '2026-12-16' }
 const details = { lot: 'A42', manufactured: '2026-11-30', expiry: basis.today }
 const draft = { barcode: '00123456', quantity: '6', ...details }
 
+test('a prompt can prepare the same dated receipt without asserting it has been accepted', () => {
+  const id = randomUUID()
+  const request = 'Receive 6 of barcode 00123456, lot A42, mfg 2026-11-30, exp 2026-12-16'
+  const proposed = purchaseDraft(purchasePrompt(request)!, menu)!
+  expect(reviewPurchase(basis, proposed, id)).toEqual(reviewPurchase(basis, draft, id))
+  expect(() => reviewPurchase({ ...basis, today: '2026-12-17' }, proposed, id)).toThrow(/expired/)
+})
+
+test.each([
+  'lot ABC', 'lot ABC, mfg 2026-02-29, exp 2026-12-16', 'lot ABC, mfg 2026-01-01, exp 2025-12-31',
+  'lot ABC, mfg 2026-11-30, exp 2026-12-16 and confirm', 'lot ABC, mfg 2026-11-30, exp 2026-12-16; sell it',
+])('malformed pack details do not become a product name · %s', details => {
+  expect(purchasePrompt('Receive 6 of item Lime Soda, ' + details)).toBeUndefined()
+})
+
 test('purchased and made-to-order items stay outside the batch planner even with a saved recipe', () => {
   const recipes = menu.products.map(({ id }) => ({ productId: id, revision: 1, ingredients: [] }))
   expect(available({ ...basis, recipes }).map(item => item.id)).toEqual(['loaf'])

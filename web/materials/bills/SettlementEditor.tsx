@@ -29,6 +29,7 @@ function ReturnLine({ account: { bill }, view, draft, edit }: Props) {
     <label className="workspace-label">Invoice line
       <select className="workspace-control" value={draft.receiptId} required
         onChange={e => edit({ ...draft, receiptId: e.target.value, quantity: '' })}>
+        {!draft.receiptId && <option value="">Choose the matching invoice line</option>}
         {bill.lines.map(line => <option key={line.receiptId} value={line.receiptId}
           disabled={!returnableQuantity(view, line.receiptId)}>{lotName(line)}</option>)}
       </select>

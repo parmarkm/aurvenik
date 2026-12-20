@@ -1,3 +1,4 @@
+import { registerInsights } from './assistant/insights'
 import { registerIntelligence } from './intelligence/service'
 import { registerAdvice } from './advice'
 import { CartError } from '../shared/carts'
@@ -130,8 +131,10 @@ export function buildApp(
   if (store.company) registerOrganization(app, store.company, directory)
   if (store.books) registerBooks(app, store.books)
   else if (store.company?.books && store.company.saveBook) {
-    const { books, saveBook } = store.company
-    registerBooks(app, { books, saveBook })
+    registerBooks(app, {
+      books: store.company.books.bind(store.company),
+      saveBook: store.company.saveBook.bind(store.company),
+    })
   }
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
@@ -147,5 +150,6 @@ export function buildApp(
   registerProduction(app, store)
   if (store.closing) registerClosing(app, store.closing, directory, store.shortages)
   registerPrompts(app, store, currentAI, keys)
+  registerInsights(app, store, currentAI, keys, directory)
   return app
 }

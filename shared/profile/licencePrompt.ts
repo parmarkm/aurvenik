@@ -1,3 +1,4 @@
+import { categories } from './licences'
 import type { ProfileIntent } from '../profilePrompt'
 import { siteInputSchema } from '../site'
 
@@ -30,8 +31,8 @@ export function licencePrompt(request: string): ProfileIntent | undefined {
     return { section: 'licences', action: 'show', filter: 'gaps' }
   }
   if (/^add (?:a )?licen[cs]e$/iu.test(request)) return { section: 'licences', action: 'edit' }
-  if (/^add (?:an? )?fssai licen[cs]e$/iu.test(request)) {
-    return { section: 'licences', action: 'edit', values: { kind: 'FSSAI' } }
-  }
+  const target = /^add (?:an? )?(.+?) licen[cs]e$/iu.exec(request)?.[1].toLowerCase()
+  const kind = categories.find(label => label.toLowerCase().replace(/ licence$/, '') === target)
+  if (kind) return { section: 'licences', action: 'edit', values: { kind } }
   return gst(request) ?? expiry(request)
 }

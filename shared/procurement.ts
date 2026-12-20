@@ -24,6 +24,11 @@ const supplierProfile = z.strictObject({
   creditLimit: z.int().min(0).max(200_000_000_000_000).optional(),
 })
 
+export const supplierDetailsSchema = supplierProfile.omit({
+  supplier: true, operationId: true, previousId: true, action: true,
+}).partial()
+export type SupplierDetails = z.infer<typeof supplierDetailsSchema>
+
 function distinct(lines: { code: string }[]) {
   return new Set(lines.map(line => line.code)).size === lines.length
 }

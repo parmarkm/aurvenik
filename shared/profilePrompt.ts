@@ -76,9 +76,11 @@ function contacts(request: string): ProfileIntent | undefined {
   const open = /^(show|open|view|edit) (?:the |our )?company (?:contacts|addresses)$/iu.exec(request)
   if (open) return { section: 'contacts', action: open[1].toLowerCase() === 'edit' ? 'edit' : 'show' }
   const set = /^(?:set|change) (?:the |our )?company (.+?) to (.+)$/iu.exec(request)
-  if (!set) return
-  const key = contactField(set[1].toLowerCase())
-  if (key) return { section: 'contacts', action: 'edit', values: { [key]: set[2] } }
+  const clear = /^clear (?:the |our )?company (.+)$/iu.exec(request)
+  const target = set ?? clear
+  if (!target) return
+  const key = contactField(target[1].toLowerCase())
+  if (key) return { section: 'contacts', action: 'edit', values: { [key]: target[2] ?? '' } }
 }
 
 function directors(request: string): ProfileIntent | undefined {
@@ -112,8 +114,8 @@ export function profilePrompt(text: string): ProfileIntent | undefined {
   if (text.length > 500 || /[\r\n;]/u.test(text)) return
   const request = text.trim().replace(/ +/g, ' ').replace(/^please /iu, '').replace(/[?.]$/, '')
   if (chained.test(request) || (privatePrompt(text) && !postal.test(request))) return
-  if (mentionsBank(request)) return banks(request)
   if (mentionsProfileDocument(request)) return documentPrompt(request)
+  if (mentionsBank(request)) return banks(request)
   return details(request) ?? contacts(request) ?? directors(request) ?? licencePrompt(request)
 }
 

@@ -10,7 +10,7 @@ import { OutputExpiry, useOutputExpiry } from './OutputExpiry'
 
 type Props = {
   plan: BatchPlan; saved: (plan: BatchPlan) => void; initial?: number; busy: boolean; lock: (value: boolean) => void
-  today: string; days?: number; expiry?: string
+  today: string; days?: number; expiry?: string; shortageReason?: string
 }
 
 function useOutput(props: Props) {
@@ -18,7 +18,7 @@ function useOutput(props: Props) {
   const [quantity, set] = useState(String(initial ?? plan.production?.startQuantity ?? plan.quantity))
   const [error, warn] = useState('')
   const dates = useOutputExpiry(props)
-  const check = useMaterialCheck(plan, deductionUnits(plan, Number(quantity)))
+  const check = useMaterialCheck(plan, deductionUnits(plan, Number(quantity)), props.shortageReason)
   const result = batchOutputSchema.safeParse({ quantity: Number(quantity), review: dates.review, ...check.input })
   async function submit() {
     if (!result.success || !dates.review || !check.ready || busy) return

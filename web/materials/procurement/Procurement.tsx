@@ -10,7 +10,7 @@ import { isDocument, label, linked, type Document, type Kind, type Props } from 
 import { PurchaseRegister } from './PurchaseRegister'
 import './procurement.css'
 
-type Dialog = { initial: PurchaseDraft; hint?: string } | { doc: Document; closing?: boolean } | { message: string }
+type Dialog = { initial: PurchaseDraft; hint?: string } | { doc: Document; closing?: boolean; reason?: string } | { message: string }
 
 function lowStock(data: Props): Dialog {
   const lines = shortfalls(data)
@@ -32,7 +32,7 @@ function initialDialog(data: Props): Dialog | undefined {
   const id = data.closeTargetId ?? data.showTargetId
   if (!id) return
   const doc = linked(data, id)
-  return doc ? { doc, closing: !!data.closeTargetId } : { message: 'Document not found. Refresh Inventory management and check the number.' }
+  return doc ? { doc, closing: !!data.closeTargetId, reason: data.closeReason } : { message: 'Document not found. Refresh Inventory management and check the number.' }
 }
 
 type Interaction = {
@@ -49,7 +49,7 @@ function PurchaseDialog({ data, dialog, show, manager, saved }: Interaction) {
     </Modal>
   }
   if ('initial' in dialog) return <NewDocument {...handlers} {...dialog}/>
-  if (dialog.closing) return <CloseDocument {...handlers} doc={dialog.doc}/>
+  if (dialog.closing) return <CloseDocument {...handlers} doc={dialog.doc} reason={dialog.reason}/>
   return <DocumentDetails {...handlers} doc={dialog.doc} open={doc => show({ doc })}
     create={initial => show({ initial })} startClose={doc => show({ doc, closing: true })}/>
 }

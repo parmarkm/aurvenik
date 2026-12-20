@@ -60,12 +60,13 @@ function Actions({ admin, reviewStock, start, account }: Actions) {
 export function BillAccountDialog(props: Props) {
   const { initial, account, close, refresh } = props
   const [action, start] = useState(initial)
+  const [suggestion, clear] = useState(props.suggestion)
   const [receipt, preview] = useState<MaterialSettlement>()
   const access = { admin: usePermission('admin'), reviewStock: usePermission('reviewStock') }
   const reason = action && restriction(action, access, props)
   if (receipt) return <SettlementReceipt bill={account.bill} entry={receipt} back={() => preview(undefined)} close={close}/>
-  if (action && !reason) return <SettleBill {...props} action={action} back={() => start(undefined)}
-    saved={entry => { preview(entry); start(undefined); refresh() }}/>
+  if (action && !reason) return <SettleBill {...props} suggestion={suggestion} action={action} back={() => { clear(undefined); start(undefined) }}
+    saved={entry => { clear(undefined); preview(entry); start(undefined); refresh() }}/>
   return <BillDetail bill={account.bill} close={close}>
     <section className="bill-account workspace-stack" aria-label="Invoice balance">
       {props.order && <button className="secondary" onClick={props.order.open}>View purchase order PO-{props.order.number}</button>}

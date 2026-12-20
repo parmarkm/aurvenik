@@ -35,6 +35,19 @@ async function create(page: Page, store: Store) {
   expect((await store.inventory.read()).movements).toHaveLength(0)
 }
 
+async function editThreshold(page: Page) {
+  await ask(page, 'Edit material MAT-0001, reorder 20 units')
+  await expect(page.getByText(/Check the reorder unit/)).toBeVisible()
+  await ask(page, 'Edit material MAT-0001, reorder 200 g, lead 2 days, safety 0 days')
+  await expect(field(page, 'Material name')).toBeDisabled()
+  await expect(field(page, 'Supplier GTIN')).toHaveValue('4006381333931')
+  await expect(field(page, 'Reorder level (g)')).toHaveValue('200')
+  await expect(field(page, 'Lead time (days)')).toHaveValue('2')
+  await expect(field(page, 'Safety stock (days)')).toHaveValue('0')
+  await field(page, 'Reorder level (g)').fill('250')
+  await button(page, 'Confirm changes').click()
+}
+
 async function reorder(page: Page) {
   await ask(page, 'Show low stock materials')
   const blend = button(page, 'View NuArk blend MAT-0001')
@@ -47,10 +60,7 @@ async function reorder(page: Page) {
   await expect(page.getByText(/250 g on hand without a purchase price/)).toBeVisible()
   await button(page, 'Back to materials').click()
   await expect(blend).toHaveCount(0)
-  await ask(page, 'Edit material MAT-0001')
-  await expect(field(page, 'Material name')).toBeDisabled()
-  await field(page, 'Reorder level (g)').fill('250')
-  await button(page, 'Confirm changes').click()
+  await editThreshold(page)
   await expect(page.getByText('Reorder at 250 g or less')).toBeVisible()
   await button(page, 'Back to materials').click()
   await expect(blend).toContainText('Reorder')
@@ -58,11 +68,12 @@ async function reorder(page: Page) {
 }
 
 async function packaging(page: Page) {
-  await ask(page, 'Add packaging NuArk sleeve')
+  await ask(page, 'Add packaging NuArk sleeve, category Sleeves, code NS-1, reorder 5 units')
   await expect(page.getByRole('combobox', { name: 'Material type' })).toHaveValue('packaging')
   await expect(field(page, 'Material name')).toHaveValue('NuArk sleeve')
-  await field(page, 'Category').fill('Sleeves')
-  await field(page, 'Item code').fill('NS-1')
+  await expect(field(page, 'Category')).toHaveValue('Sleeves')
+  await expect(field(page, 'Item code')).toHaveValue('NS-1')
+  await expect(field(page, 'Reorder level (units)')).toHaveValue('5')
   await button(page, 'Confirm material').click()
   await expect(page.getByRole('heading', { name: 'NuArk sleeve' })).toBeVisible()
   await button(page, 'Quick receipt').click()

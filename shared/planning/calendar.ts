@@ -5,14 +5,15 @@ const periodName = z.string().normalize('NFKC').trim()
   .overwrite(value => value.replace(/\s+/gu, ' ')).max(64)
   .regex(/[\p{L}\p{N}]/u, 'Enter a festival or season name.')
 
-const period = z.strictObject({
-  id: z.uuid().toLowerCase(),
+export const periodDetails = z.strictObject({
   name: periodName,
   type: z.enum(['festival', 'season']),
   start: z.iso.date(),
   end: z.iso.date(),
 }).refine(p => p.start <= p.end, 'The last day must be on or after the first day.')
   .refine(p => Date.parse(p.end) - Date.parse(p.start) < 366 * 86400000, 'Use at most 366 days per period.')
+
+const period = periodDetails.safeExtend({ id: z.uuid().toLowerCase() })
 
 export type PlanningPeriod = z.infer<typeof period>
 export type PlanningCalendar = { periods: PlanningPeriod[]; revision: number }

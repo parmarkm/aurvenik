@@ -1,7 +1,8 @@
 import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { directoryInputSchema, type Directory } from '../shared/directory'
-import { staffActor, type StaffOptions } from './staff'
+import { staffActor } from './staffIdentity'
+import type { StaffOptions } from './staff'
 
 export type DirectoryStore = Services['directory']
 

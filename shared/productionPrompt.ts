@@ -1,24 +1,27 @@
 import { z } from 'zod'
-import { stages, type ProductionStage } from './productionSchedule'
+import { shortageReasonSchema, stages, type ProductionStage } from './productionSchedule'
+import { reviewReason } from './reviewReason'
 
 type ProductionRequest =
   | { action: 'label'; number: number }
   | { action: 'stage'; number: number; stage: ProductionStage }
-  | { action: 'output'; number: number; quantity: number; expiry?: string; days?: number }
+  | { action: 'output'; number: number; quantity: number; expiry?: string; days?: number; shortageReason?: string }
 
 function batchId(value: string) {
   const number = Number(value)
   return number > 0 && number <= 2_147_483_647 ? number : undefined
 }
 
-function outputRequest(text: string): ProductionRequest | undefined {
+function outputRequest(text: string, shortageReason?: string): ProductionRequest | undefined {
   const match = /^record (\d{1,3}) (?:units?|packets?) (?:completed|produced) for batch #?(\d{1,10}),? (?:expiry|exp|expires) (?:\+(\d{1,3}) days?|(\d{4}-\d{2}-\d{2}))$/.exec(text)
   if (!match) return
   const number = batchId(match[2])
   const quantity = Number(match[1])
   if (!number || !quantity) return
-  if (match[4] && z.iso.date().safeParse(match[4]).success) return { action: 'output', number, quantity, expiry: match[4] }
-  if (Number(match[3]) <= 365) return { action: 'output', number, quantity, days: Number(match[3]) }
+  if (shortageReason && !shortageReasonSchema.safeParse(shortageReason).success) return
+  const output = { action: 'output' as const, number, quantity, ...(shortageReason && { shortageReason }) }
+  if (match[4] && z.iso.date().safeParse(match[4]).success) return { ...output, expiry: match[4] }
+  if (Number(match[3]) <= 365) return { ...output, days: Number(match[3]) }
 }
 
 export function productionPrompt(text: string): ProductionRequest | undefined {
@@ -34,7 +37,8 @@ export function productionPrompt(text: string): ProductionRequest | undefined {
     const stage = stages.find(value => value.toLowerCase() === change[2])
     if (number && stage) return { action: 'stage', number, stage }
   }
-  return outputRequest(phrase)
+  const draft = reviewReason(text)
+  if (draft) return outputRequest(draft.request.toLowerCase().replace(/[.?]$/, ''), draft.reason)
 }
 
 export function mentionsProductionReview(text: string) {

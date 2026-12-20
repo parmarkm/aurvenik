@@ -1,3 +1,5 @@
+import type { SettlementFields } from '../../../shared/billPrompt'
+import { billReferenceKey } from '../../../shared/materialBills'
 import type { InventoryView } from '../../../shared/inventory'
 import type { BillLine } from '../../../shared/materialBills'
 import {
@@ -8,7 +10,7 @@ import type { BillAccount } from './accounts'
 import { scaled } from './billDraft'
 
 export type Action = SettlementInput['action']
-export type Context = { account: BillAccount; view: InventoryView }
+export type Context = { account: BillAccount; view: InventoryView; suggestion?: SettlementFields }
 export const titles = { payment: 'Payment', credit: 'Credit note', return: 'Supplier return' }
 
 export function lotName(line: BillLine) {
@@ -24,7 +26,8 @@ export function blocked({ account, view }: Context, action: Action) {
   }
 }
 
-export function startSettlement({ account, view }: Context, action: Action, date: string, pending?: SettlementInput) {
+export function startSettlement({ account, view, suggestion }: Context, action: Action, date: string, pending?: SettlementInput) {
+  if (!pending && suggestion) return suggestedDraft(account, action, suggestion)
   const first = account.bill.lines.find(line => returnableQuantity(view, line.receiptId) > 0)
   const lot = pending?.action === 'return' ? pending : undefined
   return {
@@ -32,6 +35,14 @@ export function startSettlement({ account, view }: Context, action: Action, date
     receiptId: lot?.receiptId ?? first?.receiptId ?? '', quantity: lot ? String(lot.quantity) : '',
     amount: pending ? (pending.amount / 100).toFixed(2) : '',
   }
+}
+
+function suggestedDraft({ bill }: BillAccount, action: Action, fields: SettlementFields) {
+  const { date, reference, reason, lot, amount, quantity } = fields
+  const matches = lot ? bill.lines.filter(line => line.lot && billReferenceKey(line.lot) === billReferenceKey(lot)) : []
+  // A shared lot name is insufficient to choose one of several invoice lines.
+  const receiptId = matches.length === 1 ? matches[0].receiptId : ''
+  return { action, date, reference, reason: reason ?? '', receiptId, amount: amount ?? '', quantity: receiptId ? quantity ?? '' : '' }
 }
 
 export type Draft = ReturnType<typeof startSettlement>

@@ -6,7 +6,7 @@ import { usePermission, useStaff } from './StaffGate'
 import { allowsTask } from '../shared/tasks'
 import './question.css'
 
-type Props = { busy: boolean; ask: (text: string) => void; answered: boolean }
+type Props = { enabled?: boolean; busy: boolean; ask: (text: string) => void; answered: boolean }
 type Editor = { input: RefObject<HTMLTextAreaElement | null>; text: string; change: (text: string) => void; busy: boolean }
 
 const examples = [
@@ -41,7 +41,7 @@ function example(id: EvaluationId) {
   return sample
 }
 
-function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
+function Examples({ input, change, busy, enabled }: Omit<Editor, 'text'> & { enabled: boolean }) {
   const role = useStaff().user?.role
   const production = usePermission('production')
   function choose(prompt: string) {
@@ -49,7 +49,7 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
     input.current?.focus()
     input.current?.scrollIntoView({ block: 'nearest' })
   }
-  return <><fieldset disabled={busy} className="ai-examples">
+  return <>{enabled && <fieldset disabled={busy} className="ai-examples">
     <legend>Start with an example</legend>
     <div>{examples.map(([id, Icon]) => {
       const task = id === 'barcode' ? 'menu' : id === 'correct' ? 'order' : id === 'kitchen' ? 'hold' : id
@@ -59,10 +59,10 @@ function Examples({ input, change, busy }: Omit<Editor, 'text'>) {
         <Icon size={16}/>{title}
       </button>
     })}</div>
-  </fieldset><PromptLibrary choose={choose} busy={busy}/></>
+  </fieldset>}<PromptLibrary choose={choose} busy={busy} enabled={enabled}/></>
 }
 
-export function Question({ busy, ask, answered }: Props) {
+export function Question({ busy, ask, answered, enabled = true }: Props) {
   const [text, change] = useState('')
   const counter = usePermission('counter')
   const input = useRef<HTMLTextAreaElement>(null)
@@ -73,10 +73,14 @@ export function Question({ busy, ask, answered }: Props) {
   }
   return <form className="ai-question" onSubmit={event => { event.preventDefault(); send(text) }}>
     <Message input={input} text={text} change={change} busy={busy}/>
-    {counter && <div className="sales-prompts">
+    {counter && enabled && <div className="sales-prompts">
       {lookups.map(([label, prompt]) =>
         <button type="button" key={label} disabled={busy} onClick={() => send(prompt)}>{label}</button>)}
     </div>}
-    {!answered && <Examples input={input} change={change} busy={busy}/>}
+    {!answered && <div className="sales-prompts">
+      <button type="button" disabled={busy} onClick={() => send('Summarize dashboard')}>Shift summary</button>
+      {counter && !enabled && <button type="button" disabled={busy} onClick={() => send('Summarize sales')}>Sales summary</button>}
+    </div>}
+    {!answered && <Examples enabled={enabled} input={input} change={change} busy={busy}/>}
   </form>
 }

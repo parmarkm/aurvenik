@@ -15,7 +15,8 @@ function unavailable({ reports, admin }: Props, choice: Choice, draft?: Choice) 
   const report = reports.find(row => row.number === choice.number)
   if (!report) return 'Shortage #' + choice.number + ' was not found. Refresh and check the report number.'
   if (report.status !== 'pending') return 'Shortage #' + report.number + ' was already marked ' + report.status + '.'
-  if (draft && (draft.number !== choice.number || draft.decision !== choice.decision)) {
+  if (choice.foundQuantity && choice.foundQuantity > report.quantity) return 'Units found exceed the quantity on hold.'
+  if (draft && (draft.number !== choice.number || draft.decision !== choice.decision || choice.reason || choice.foundQuantity)) {
     return 'Finish or cancel the review of shortage #' + draft.number + ' before starting another.'
   }
   if (choice.decision === 'missing' && report.conflict) return 'Check the stock conflict on shortage #' + report.number + ' first.'
@@ -115,7 +116,8 @@ function Pending(props: RowProps) {
       Stock conflict · {report.conflict} {report.conflict === 1 ? 'unit' : 'units'} short.
       Check reservations, waste and earlier stock movements before confirming a loss.
     </p>}
-    {admin && draft?.number === report.number && <ShortageReview {...props} decision={draft.decision}/>}
+    {admin && draft?.number === report.number && <ShortageReview {...props} decision={draft.decision}
+      initialReason={draft.reason} initialQuantity={draft.foundQuantity}/>}
   </article>
 }
 

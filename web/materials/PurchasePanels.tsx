@@ -26,7 +26,7 @@ function openDocument(nav: Workspace, kind: DocumentKind, draft: DocumentDraft) 
 
 export function PurchaseDialogs({ book, nav, save }: Pick<Props, 'book' | 'nav' | 'save'>) {
   return <>
-    {nav.supplier !== undefined && <SupplierEditor records={book.procurement ?? []} name={nav.supplier}
+    {nav.supplier !== undefined && <SupplierEditor records={book.procurement ?? []} name={nav.supplier} values={nav.suggestion?.values}
       close={() => nav.editSupplier(undefined)} save={save}/>}
     {nav.document && <ReadPurchase initial={nav.document} items={book.items} close={() => nav.readDocument(undefined)}
       continueWith={(kind, draft) => openDocument(nav, kind, draft)}/>}

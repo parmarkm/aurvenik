@@ -37,7 +37,13 @@ async function createProduct(page: Page, coded: boolean) {
 }
 
 async function delivery(page: Page, prompt: boolean, coded: boolean) {
-  if (prompt) await ask(page, 'Receive 2 of ' + (coded ? 'barcode ' + code : 'item ' + name))
+  if (prompt) {
+    const item = coded ? 'barcode ' + code : 'item ' + name
+    await ask(page, 'Receive 2 of ' + item + ', lot SODA-06, mfg 2026-12-10, exp 2026-12-25')
+    await expect(page.getByLabel('Supplier lot')).toHaveValue('SODA-06')
+    await expect(page.getByLabel('Manufacture date')).toHaveValue('2026-12-10')
+    await expect(page.getByLabel('Expiry date')).toHaveValue('2026-12-25')
+  }
   else {
     await openWorkspace(page, 'Batches')
     await button(page, 'Receive resale product').click()

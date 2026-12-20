@@ -34,8 +34,8 @@ function useAvailability(tracked: boolean) {
   return { ...stock, failed, refresh }
 }
 
-export function useMaterialCheck(plan: BatchPlan, units: number) {
-  const [reason, change] = useState('')
+export function useMaterialCheck(plan: BatchPlan, units: number, initialReason = '') {
+  const [reason, change] = useState(initialReason)
   const first = !plan.production && !plan.output
   const tracked = first && !!(plan.yieldUnits || plan.packaging?.length)
   const stock = useAvailability(tracked)

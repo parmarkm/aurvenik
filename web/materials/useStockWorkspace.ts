@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { inventoryPrompt } from '../../shared/inventory'
 import { findMaterial, type MaterialItem } from '../../shared/materialCatalog'
+import { invoiceDocument } from '../../shared/billPrompt'
 import { materialPrompt } from '../../shared/materialPrompt'
+import type { CatalogRequest } from '../../shared/catalogPrompt'
 import { materialReceiptPrompt } from '../../shared/materials'
 import { selected } from './bills/billDraft'
 import { alertPrompt } from '../../shared/planning/prompt'
@@ -73,18 +75,34 @@ function useMaterialForms(items: MaterialItem[], refresh: () => void, nav: Locat
 function routeMaterial(text: string, items: MaterialItem[], nav: Location, forms: ReturnType<typeof useMaterialForms>) {
   const command = materialPrompt(text)
   if (!command) return nav.notify('Check the request, material name and unit.')
-  if (command.action === 'bills') return nav.go('bills', command.target)
+  if (command.action === 'bills') {
+    if (!command.target.invoice) return nav.go('bills', command.target)
+    const document = invoiceDocument(command.target, items)
+    if (!document) return nav.notify('Check the items, prices and lot numbers against the material catalogue.')
+    return nav.go('bills', { ...command.target, document })
+  }
   if (command.action === 'receive') return forms.delivery.open()
   if (command.action === 'issue') return forms.startIssue(command)
-  if (command.action === 'add') return forms.edit(command)
+  if (command.action === 'add' || 'item' in command) return routeCatalog(command, items, nav, forms.edit)
   nav.go('stock')
-  if ('item' in command) {
-    const item = selected(items, command.item)
-    if (item) return command.action === 'edit' ? forms.edit({ item }) : nav.view(item)
+  nav.update({ ...initialSearch, kind: command.kind ?? '', filter: command.action === 'catalog' ? 'all' : command.action })
+}
+
+function routeCatalog(command: CatalogRequest, items: MaterialItem[], nav: Location, edit: (draft: EditorDraft) => void) {
+  if (command.action === 'add') return edit(command)
+  const item = selected(items, command.item)
+  if (!item) {
+    if (command.action === 'edit' && command.fields) return nav.notify('Use one exact material code in your request. No fields were changed.')
+    nav.go('stock')
     nav.update({ ...initialSearch, text: command.item })
     return nav.notify('Choose a matching material or enter its exact code.')
   }
-  nav.update({ ...initialSearch, kind: command.kind ?? '', filter: command.action === 'catalog' ? 'all' : command.action })
+  if (command.action === 'view') return nav.view(item)
+  if (command.reorderKind && command.reorderKind !== item.kind) {
+    return nav.notify('Check the reorder unit. Use grams for ingredients and units for packaging.')
+  }
+  nav.go('stock')
+  edit({ item, fields: command.fields })
 }
 
 function showLedger(nav: Location, text: string) {
@@ -99,6 +117,7 @@ export function useStockWorkspace(book: MaterialBook, refresh: () => void, open:
   const forms = useMaterialForms(items, refresh, nav)
   function submit(text: string) {
     const alert = alertPrompt(text)
+    if (alert?.period && !review) return nav.notify('Ask an Owner or Executive Chef to edit the calendar.')
     if (alert) return routeAlert(alert, book, nav)
     const price = pricePrompt(text)
     if (price) return nav.prices(price)

@@ -10,6 +10,12 @@
 
 Run `pnpm check:contracts` from a full Git checkout. It compares TypeScript contracts against P02, including generic parameters. Add an earlier release hash after the command to check its exports too. Compiler compatibility and the [adapter replacement test](../server/ports.test.ts) complement the business workflow tests.
 
+### Connecting a feature to the assistant
+
+The [action packs](../shared/actions/index.ts) bind one feature’s parser, access, review policy and examples. The shared dispatcher checks claims in a fixed order. A claimed but incomplete sensitive request stays local. Feature forms use the existing command, validation, version check, audit and retry rules. The [browser API](../web/api.ts) preserves its named functions and delegates to separate capability clients.
+
+[Report projections](../server/assistant/insights/project.ts) receive only named reads. The signed-in account determines access on each request. Follow-ups carry a topic, mode and optional cursor. A report can change while paging, so refresh before acting. The one opt-in model ranking accepts only a permutation of known dashboard signals. It never changes the underlying counts. See [examples and controls](07-ai/action-guide.md).
+
 ### First runnable boundary
 
 The [counter sale](10-modules/18-pos/v0.1-counter-sale.md) uses one Fastify process serving a React build. Drizzle connects to PGlite, embedded PostgreSQL with a single connection and a private, persistent directory. This keeps the sample counter runnable without a separate database service. The server locks its data directory. Checkout transactions save one immutable receipt per operation ID, including the price snapshots and the request fingerprint. Today's report uses the outlet's local day in Asia/Kolkata.

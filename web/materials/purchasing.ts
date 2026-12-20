@@ -13,6 +13,7 @@ export type PurchaseView = {
   startTab?: PurchaseDraft['action']
   request?: PurchaseDraft
   closeTargetId?: string
+  closeReason?: string
   showTargetId?: string
   lowStock?: boolean
 }

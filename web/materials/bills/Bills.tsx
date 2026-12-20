@@ -21,7 +21,7 @@ type Props = {
   items: MaterialItem[]; bills: MaterialBill[]; settlements: MaterialSettlement[]
   view: InventoryView; target?: Target; saved: (bill: MaterialBill) => void
 }
-type Dialog = 'new' | { bill: MaterialBill; action?: Action }
+type Dialog = 'new' | { bill: MaterialBill; action?: Action; suggestion?: Target['settlement'] }
 
 function recovery(bills: MaterialBill[]) {
   const pending = pendingSettlement()
@@ -37,7 +37,7 @@ function initialDialog({ target, bills }: Props): Dialog | undefined {
   const bill = selectBill(bills, target)
   if (!bill) return
   const action = target?.action
-  return { bill, action: action === 'payment' || action === 'credit' || action === 'return' ? action : undefined }
+  return { bill, suggestion: target?.settlement, action: action === 'payment' || action === 'credit' || action === 'return' ? action : undefined }
 }
 
 function Header({ bills, target, open, scan }: Pick<Props, 'bills' | 'target' | 'scan'> & { open: (dialog: Dialog) => void }) {
@@ -78,6 +78,6 @@ export function Bills(props: Props) {
       target={entry} close={close}/>}
     {dialog && dialog !== 'new' && account && <BillAccountDialog account={account} view={view}
       order={order && { number: order.number, open: () => props.showOrder(order.operationId) }}
-      initial={dialog.action} close={close} refresh={() => saved(account.bill)}/>}
+      initial={dialog.action} suggestion={dialog.suggestion} close={close} refresh={() => saved(account.bill)}/>}
   </section>
 }

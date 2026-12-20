@@ -45,3 +45,20 @@ test('a prompt fills the ready time and manual entry can update it', async ({ pa
     { expectedReadyAt: '2026-12-29T17:00+05:30', revision: 1 },
   ])
 })
+
+test('shortage reasons remain editable and refresh invalidates them before any write', async ({ page }) => {
+  const writes = await savePlan(page)
+  await page.route('**/api/inventory', route => route.fulfill({ json: { balances: [], revision: 'rev2' } }))
+  await button(page, 'Batch AI').click()
+  await page.getByLabel('Batch instructions').fill('Start batch 1 ready 2026-12-29 16:30 IST, stage Baking because Delivery expected')
+  await button(page, 'Review suggestion').click()
+  await expect(page.getByLabel('Production stage')).toHaveValue('Baking')
+  const reason = page.getByLabel('Reason for proceeding')
+  await expect(reason).toHaveValue('Delivery expected')
+  await button(page, 'Refresh stock').click()
+  await expect(reason).toHaveValue('')
+  await expect(button(page, 'Start production')).toBeDisabled()
+  await reason.fill('Checked delivery with supervisor')
+  await expect(button(page, 'Start production')).toBeEnabled()
+  expect(writes).toEqual([])
+})

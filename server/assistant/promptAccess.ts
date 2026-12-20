@@ -1,4 +1,5 @@
 import { allows } from '../../modules/operations/index'
+import { reservedInsightPrompt } from '../../shared/insights'
 import { DirectoryError } from '../../shared/directory'
 import { localOnly, localOperation, permits } from '../../shared/operations'
 import { packagingRequest } from '../../shared/packaging'
@@ -16,7 +17,7 @@ export function checkRoute(path: string, text: string, role?: StaffRole) {
   }
   if (!path && local) return { destination: local.task }
   if (path === '/recipe' && (local?.id === 'yield' || packagingRequest(text))) return { recipe: true }
-  if (localOnly(text) || local) return { invalid: true }
+  if (reservedInsightPrompt(text) || localOnly(text) || local) return { invalid: true }
   return {}
 }
 

@@ -15,7 +15,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/recipes' || url === '/api/inventory' || url === '/api/materials' || url.startsWith('/api/materials/')) return 'production'
   if (url === '/api/closing' || url === '/api/closing/submit' || url === '/api/closing/sign') return 'counter'
   if (method === 'GET' || method === 'HEAD') return 'read'
-  if (method === 'POST' && url === '/api/assistant') return 'read'
+  if (method === 'POST' && (url === '/api/assistant' || url === '/api/assistant/insight')) return 'read'
   if (method === 'PUT') return putPermission(url)
   if (method === 'POST' && url === '/api/checkout') return 'counter'
   return 'admin'

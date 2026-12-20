@@ -80,9 +80,11 @@ test('narrow pending transfers and waste by number and require the same manual c
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
     await cancellation(page, store)
     await waste(page, store)
-    await prompt(page, 'Report 2 units as bakery waste from batch 1')
+    await prompt(page, 'Report 2 units as bakery waste from batch 1 because Torn packet')
     await expect(page.getByLabel('Waste location')).toHaveValue('bakery')
     await expect(page.getByLabel('Waste quantity')).toHaveValue('2')
+    await expect(page.getByLabel('Reason', { exact: true })).toHaveValue('Torn packet')
+    await page.getByLabel('Reason', { exact: true }).fill('Wet packet')
     await expect(button(page, 'Submit waste for review')).toBeDisabled()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toEqual(375)
   } finally { await page.goto('about:blank'); await app.close(); await store.close() }

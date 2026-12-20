@@ -6,7 +6,7 @@ import { Prompt } from '../Prompt'
 import { useComposer } from '../PromptRoute'
 import { useStaff } from '../StaffGate'
 import { AccountEditor } from './AccountEditor'
-import { resolveEdit, type Access, type Edit, type Intent, type Team } from './access'
+import { responsibilities, roles, resolveEdit, type Access, type Edit, type Intent, type Team } from './access'
 import { Roster } from './Roster'
 import './staff.css'
 
@@ -32,11 +32,21 @@ function useDirectory() {
   return { team, failed, message, refresh }
 }
 
+function permissionSummary(team: Team, username?: string) {
+  if (!username) return ''
+  const person = team.accounts.find(account => account.username === username)
+  if (!person) return 'No matching account. Check the username or refresh staff.'
+  const access = person.active ? responsibilities(person.role) : 'Inactive. This account cannot sign in.'
+  return person.username + ' · ' + roles[person.role] + ' · ' + access
+}
+
 function useEditor(access: Access) {
+  const [summary, describe] = useState('')
   const [editor, edit] = useState<Edit>()
   const [error, warn] = useState('')
   const [text, change] = useState('')
   function open(request: Intent) {
+    describe('')
     const result = resolveEdit(access, request)
     if (typeof result === 'string') return warn(result)
     warn('')
@@ -45,16 +55,18 @@ function useEditor(access: Access) {
   function submit(value: string) {
     change('')
     warn('')
+    describe('')
     const request = staffPrompt(value)
     if (!request) return warn('Include a username and one action. Enter passwords only in the account form.')
-    if (request.action !== 'open') open(request)
+    if (request.action === 'open') return describe(permissionSummary(access.team, request.username))
+    open(request)
   }
-  return { editor, close: () => edit(undefined), open, error, text, change, submit }
+  return { editor, summary, close: () => edit(undefined), open, error, text, change, submit }
 }
 
 function Workspace({ refresh, ...access }: Access & { refresh: Refresh }) {
   const [visible, show] = useComposer('staff')
-  const { editor, close, open, error, text, change, submit } = useEditor(access)
+  const { editor, summary, close, open, error, text, change, submit } = useEditor(access)
   const example = 'Create barista sam'
   return <>
     <header className="staff-top">
@@ -69,6 +81,7 @@ function Workspace({ refresh, ...access }: Access & { refresh: Refresh }) {
         busy={false} change={change} submit={submit} action="Review request"/>
       <p>Try “{example}”. Staff prompts stay local. Only enter passwords in the account form.</p>
     </div>}
+    {summary && <p className="workspace-status" role="status">{summary}</p>}
     {error && <p className="workspace-error" role="alert">{error}</p>}
     <Roster {...access} open={open}/>
     {editor && <AccountEditor edit={editor} close={close} refresh={refresh}/>}

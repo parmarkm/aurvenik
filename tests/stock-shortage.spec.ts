@@ -84,9 +84,13 @@ for (const decision of ['missing', 'found'] as const) {
 
 async function findOne(owner: Page) {
   await expect(button(owner, 'Mark found')).toBeVisible()
-  await ask(owner, 'Mark shortage #1 as found')
+  await ask(owner, 'Mark 3 units of shortage #1 as found because Shelf check')
+  await expect(owner.getByText(/Units found exceed/)).toBeVisible()
+  await ask(owner, 'Mark 1 unit of shortage #1 as found because Shelf check')
   const units = owner.getByLabel('Units found')
   await expect(units).toBeFocused()
+  await expect(units).toHaveValue('1')
+  await expect(owner.getByLabel('Review reason')).toHaveValue('Shelf check')
   await units.fill('3')
   await owner.getByLabel('Review reason').fill('Found one behind the display')
   const confirm = button(owner, 'Confirm found stock')

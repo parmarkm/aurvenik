@@ -1,18 +1,26 @@
 import { closingInputSchema, closingSettingsSchema } from './closing'
+import { reviewReason } from './reviewReason'
+import { shortageDecisionSchema } from './shortages'
 
 type Count = { action: 'count'; batch: number; location: 'bakery' | 'outlet'; quantity: number }
 type Cash = { action: 'cash'; amount: string }
-type Shortage = { action: 'shortage'; number: number; decision: 'found' | 'missing' }
+type Shortage = { action: 'shortage'; number: number; decision: 'found' | 'missing'; foundQuantity?: number; reason?: string }
 export type ClosePreference = { action: 'cutoff'; cutoff: string } | { action: 'signer'; username: string } | { action: 'settings' }
 export type ClosingRequest = Count | Cash | Shortage | ClosePreference | { action: 'saved'; day: string }
   | { action: 'current' | 'previous' | 'submit' | 'sign' | 'refresh' | 'shortages' }
 
 function shortageDecision(text: string): Shortage | undefined {
-  const found = /^mark shortage #?(\d{1,10}) as found$/.exec(text)
-  const missing = /^confirm shortage #?(\d{1,10}) as missing$/.exec(text)
-  const number = Number(found?.[1] ?? missing?.[1])
-  if (number > 0 && number <= 2147483647) {
-    return { action: 'shortage', number, decision: found ? 'found' : 'missing' }
+  const draft = reviewReason(text)
+  if (!draft) return
+  const found = /^mark (?:([1-9]\d{0,6}) units? of )?shortage #?(\d{1,10}) as found[.!?]?$/i.exec(draft.request)
+  const missing = /^confirm shortage #?(\d{1,10}) as missing[.!?]?$/i.exec(draft.request)
+  const number = Number(found?.[2] ?? missing?.[1])
+  const { reason } = draft
+  if (!shortageDecisionSchema.shape.number.safeParse(number).success) return
+  if (reason && !shortageDecisionSchema.shape.reason.safeParse(reason).success) return
+  return {
+    action: 'shortage', number, decision: found ? 'found' : 'missing',
+    ...(found?.[1] && { foundQuantity: Number(found[1]) }), ...(reason && { reason }),
   }
 }
 
@@ -51,5 +59,5 @@ export function closingPrompt(text: string): ClosingRequest | undefined {
   if (/^sign(?: off)? (?:the )?night close$/.test(prompt)) return { action: 'sign' }
   const history = /^(?:open|show|review) (?:the )?saved (?:night )?close (?:for )?(\d{4}-\d\d-\d\d)$/.exec(prompt)
   if (history && closingInputSchema.shape.day.safeParse(history[1]).success) return { action: 'saved', day: history[1] }
-  return counts(prompt) ?? preferences(prompt) ?? shortageDecision(prompt)
+  return counts(prompt) ?? preferences(prompt) ?? shortageDecision(text)
 }

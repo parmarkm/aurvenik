@@ -25,7 +25,7 @@ export function purchaseDraft(hint: PurchaseHint, menu: MenuData): PurchaseDraft
   const [item] = matches
   return {
     productId: item?.id, barcode: item?.barcode ?? hint.barcode ?? '', quantity: quantity ? String(quantity) : '',
-    lot: '', manufactured: '', expiry: '',
+    lot: hint.lot ?? '', manufactured: hint.manufactured ?? '', expiry: hint.expiry ?? '',
   }
 }
 

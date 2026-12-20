@@ -56,7 +56,7 @@ function useReport(number: number, saved: () => void, expired: boolean) {
 
 type Props = {
   rows?: DispatchBalance[]; ordinal?: number; pieces?: number[]
-  number: number; initial?: number; initialLocation?: WasteLocation
+  number: number; initial?: number; initialLocation?: WasteLocation; initialReason?: string
   locations: WasteLocation[]; saved: () => void; expiredLimit?: number
 }
 
@@ -66,7 +66,7 @@ function useWasteReport(props: Props) {
   const { pending, busy, error, send } = useReport(number, saved, expired)
   const [location, setLocation] = useState(initialLocation ?? locations[0])
   const count = useMovementDraft({ number, initial, rows, ordinal, pieces, limit: expiredLimit ?? 999 })
-  const [reason, setReason] = useState(expired ? 'Expired in transit' : '')
+  const [reason, setReason] = useState(expired ? 'Expired in transit' : props.initialReason ?? '')
   const [photo, setPhoto] = useState('')
   const disabled = busy || !!pending
   const ready = !!photo && !!reason.trim() && count.valid && locations.includes(location)

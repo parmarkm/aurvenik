@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { reviewReason } from './reviewReason'
 
 export const stages = ['In progress', 'Preparation', 'Proofing', 'Baking', 'Cooling', 'Packing'] as const
 export type ProductionStage = typeof stages[number]
@@ -27,12 +28,22 @@ export type ProductionScheduleInput = z.infer<typeof productionScheduleSchema>
 export type ProductionSchedule = ProductionScheduleInput & { startedAt: string; updatedAt: string }
 
 export function productionSchedulePrompt(text: string) {
-  const match = /^(start|update) batch #?([0-9]{1,10})(?: for (\d{1,3}) units?)?,? ready (?:at )?(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?: IST)?[.]?$/i.exec(text.trim())
+  const draft = reviewReason(text)
+  if (!draft) return
+  const match = /^(start|update) batch #?([0-9]{1,10})(?: for (\d{1,3}) units?)?,? ready (?:at )?(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?: IST)?(?:, stage ([a-z ]+))?[.]?$/i.exec(draft.request)
   if (!match) return undefined
   const number = Number(match[2])
   const expectedReadyAt = match[4] + 'T' + match[5] + '+05:30'
   if (number < 1 || number > 2147483647 || !readyTimeSchema.safeParse(expectedReadyAt).success) return undefined
-  if (!match[3]) return { number, expectedReadyAt }
-  const quantity = startQuantitySchema.safeParse(Number(match[3]))
-  if (match[1].toLowerCase() === 'start' && quantity.success) return { number, expectedReadyAt, startQuantity: quantity.data }
+  const stage = stages.find(value => value.toLowerCase() === match[6]?.toLowerCase())
+  if (match[6] && !stage) return
+  const shortageReason = draft.reason
+  if (shortageReason && !shortageReasonSchema.safeParse(shortageReason).success) return
+  if (match[1].toLowerCase() === 'update' && (match[3] || shortageReason)) return
+  const startQuantity = Number(match[3])
+  if (match[3] && !startQuantitySchema.safeParse(startQuantity).success) return
+  return {
+    number, expectedReadyAt, ...(stage && { stage }), ...(startQuantity && { startQuantity }),
+    ...(shortageReason && { shortageReason }),
+  }
 }

@@ -1,4 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { InsightAnswer } from '../shared/insights'
+import { askInContext, readInsight } from './insightApi'
+import { InsightReport } from './InsightReport'
 import { Question } from './Question'
 import { AISettingsButton } from './AISettingsButton'
 import { usePermission, useStaff } from './StaffGate'
@@ -7,7 +10,7 @@ import { productSales, requestedRanking, type SalesAnswer } from '../shared/prod
 import type { AssistantAnswer } from '../shared/tasks'
 import { destination, type Request } from './PromptRoute'
 import { Modal, type Close } from './Modal'
-import { ApiError, ask, status, today } from './api'
+import { ApiError, status, today } from './api'
 import { money } from './format'
 import { Receipt } from './Payment'
 import { ProductSales } from './ProductSales'
@@ -24,10 +27,10 @@ function useActive() {
 function useLookup(launch: Props['launch']) {
   const role = useStaff().user?.role
   const active = useActive()
-  const [result, setResult] = useState<SalesAnswer>()
+  const [result, setResult] = useState<SalesAnswer | InsightAnswer>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const lookup = async (operation: () => Promise<AssistantAnswer>, text = '') => {
+  const lookup = async (operation: () => Promise<AssistantAnswer | InsightAnswer>, text = '') => {
     setResult(undefined)
     setBusy(true)
     setError('')
@@ -38,7 +41,7 @@ function useLookup(launch: Props['launch']) {
         return setError('Your staff account does not have access to this workspace.')
       }
       if ('task' in answer) launch({ task: answer.task, text })
-      else setResult({ ...answer, ranking: requestedRanking(text) })
+      else setResult('query' in answer ? answer : { ...answer, ranking: requestedRanking(text) })
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not reach the local server.')
     } finally { setBusy(false) }
@@ -70,20 +73,24 @@ function Answer({ result }: { result: SalesAnswer }) {
 }
 
 export function Assistant({ close, openSettings, launch }: Props) {
-  const counter = usePermission('counter')
   const [configured, configure] = useState<boolean>()
   const {busy, error, result, lookup} = useLookup(launch)
   useEffect(() => { status().then(s => configure(s.assistant)).catch(() => configure(false)) }, [])
 
-  if (result?.receipt) return <Receipt sale={result.receipt} close={close} invoice={result.invoice}/>
+  const report = result && 'query' in result ? result : undefined
+  const sales = result && 'total' in result ? result : undefined
+  const topic = report?.query.topic ?? (sales ? 'sales' : undefined)
+  if (sales?.receipt) return <Receipt sale={sales.receipt} close={close} invoice={sales.invoice}/>
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
-    {configured === false && <p>Local AI is off or isn’t configured.{counter && ' You can still look up sales directly.'}</p>}
+    {configured === false && <p>The model is off. Local reports and supported commands are available.</p>}
     {configured && <p>Ask one thing at a time. Review changes before saving.</p>}
-    {configured && <Question busy={busy} answered={!!result} ask={text => lookup(() => ask(text), text)}/>}
+    {configured !== undefined && <Question enabled={configured} busy={busy} answered={!!result}
+      ask={text => lookup(() => askInContext(text, topic, report), text)}/>}
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Checking…</p>}
-    {result && <Answer result={result}/>}
+    {sales && <Answer result={sales}/>}
+    {report && <InsightReport answer={report} enabled={!!configured} read={query => lookup(() => readInsight(query))}/>}
     <AssistantActions configured={configured} close={close} openSettings={openSettings} busy={busy} lookup={lookup}/>
   </Modal>
 }

@@ -95,9 +95,13 @@ function Controls({ results, current, stopping, stop, run }: Checks) {
   </div>
 }
 
-export function WorkflowChecks() {
+export function WorkflowChecks({ request }: { request?: object } = {}) {
   const checks = useChecks()
-  return <details className="workflow-checks">
+  const panel = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    if (request && panel.current) panel.current.open = true
+  }, [request])
+  return <details className="workflow-checks" ref={panel}>
     <summary>Test AI workflows <ChevronDown size={18}/></summary>
     <p>Send these {evaluations.length} sample prompts one at a time to the saved model.
       Each check uses isolated practice data. Your business records stay unchanged.</p>

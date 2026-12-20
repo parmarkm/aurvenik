@@ -5,7 +5,7 @@ import type { SupplierInput } from './supplierDraft'
 
 const days = (value: number) => value + (value === 1 ? ' day' : ' days')
 
-export function TermsEditor({ source }: { source?: Profile }) {
+export function TermsEditor({ source }: { source?: Pick<Profile, 'leadDays' | 'creditDays' | 'creditLimit'> }) {
   return <fieldset className="supplier-terms">
     <legend>Delivery and credit</legend>
     <p>Leave unknown terms blank. Enter 0 days for same-day delivery or payment on receipt.</p>

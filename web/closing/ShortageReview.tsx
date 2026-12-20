@@ -7,6 +7,8 @@ export type ReviewControls = { busy: boolean; setBusy: (value: boolean) => void;
 type Props = ReviewControls & {
   report: ShortageReport
   decision: ShortageDecision['decision']
+  initialQuantity?: number
+  initialReason?: string
   cancel: () => void
 }
 
@@ -63,9 +65,9 @@ function impact({ report, decision }: Props, found: number) {
   return 'Release the hold on ' + units + ' at the ' + report.location + '.' + next + ' Reservations, waste and expiry still apply.'
 }
 
-function useFoundQuantity({ report, decision }: Props) {
+function useFoundQuantity({ report, decision, initialQuantity }: Props) {
   const ask = decision === 'found' && report.quantity > 1
-  const [value, change] = useState('')
+  const [value, change] = useState(String(initialQuantity ?? ''))
   const parsed = Number(value)
   const valid = Number.isInteger(parsed) && parsed > 0 && parsed <= report.quantity
   return { ask, value, change, quantity: ask ? (valid ? parsed : 0) : report.quantity }
@@ -73,7 +75,7 @@ function useFoundQuantity({ report, decision }: Props) {
 
 export function ShortageReview(props: Props) {
   const { report, decision, busy, cancel } = props
-  const [reason, change] = useState('')
+  const [reason, change] = useState(props.initialReason ?? '')
   const { error, pending, save } = useDecision(props)
   const found = useFoundQuantity(props)
   const blocked = !found.quantity || (decision === 'missing' && !!report.conflict)

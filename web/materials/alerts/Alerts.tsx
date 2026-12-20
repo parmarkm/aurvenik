@@ -41,16 +41,16 @@ function Due({ forecast, nav }: Pick<Feed, 'forecast' | 'nav'>) {
 }
 
 function Heading({ book, forecast, nav, refresh }: Feed) {
-  const [visible, show] = useState(!!nav.target.alerts?.calendar)
+  const [calendar, show] = useState(nav.target.alerts?.calendar ? nav.target.alerts : undefined)
   return <div className="material-line forecast-heading">
     <div><h2>Stock alerts</h2><p>{businessDate(forecast.today)} · {forecast.rows.length} materials tracked · Next 30 days or longer</p></div>
     <div className="material-tools">
-      {book.calendar && <button className="secondary" onClick={() => show(true)}>
+      {book.calendar && <button className="secondary" onClick={() => show({ filter: 'cycle' })}>
         <CalendarDays size={17}/>Festivals and seasons
       </button>}
       <Due forecast={forecast} nav={nav}/>
     </div>
-    {visible && book.calendar && <Calendar {...book.calendar} close={() => show(false)} refresh={refresh}/>}
+    {calendar && book.calendar && <Calendar {...book.calendar} request={calendar.period} close={() => show(undefined)} refresh={refresh}/>}
   </div>
 }
 

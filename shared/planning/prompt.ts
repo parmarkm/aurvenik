@@ -1,5 +1,10 @@
+import { z } from 'zod'
+import { periodPrompt, type PeriodRequest } from './periodPrompt'
+
 export type AlertFilter = 'attention' | 'all' | 'urgent' | 'risk' | 'expiry' | 'cost' | 'cycle' | 'credit'
-export type AlertRequest = { filter: AlertFilter; item?: string; calendar?: boolean; indent?: boolean }
+export type AlertRequest = {
+  filter: AlertFilter; item?: string; calendar?: boolean; indent?: boolean; deliveryDate?: string; period?: PeriodRequest
+}
 
 const patterns: [AlertFilter, RegExp][] = [
   ['attention', /^(?:show|open|list|view) (?:stock|inventory|material) alerts$/i],
@@ -15,11 +20,16 @@ const patterns: [AlertFilter, RegExp][] = [
 export function alertPrompt(text: string): AlertRequest | undefined {
   if (/[;\n\r]/.test(text) || text.length > 500) return
   const clean = text.trim().replace(/\s+/g, ' ').replace(/[.?]$/, '').replace(/^show me /i, 'show ')
+  const period = periodPrompt(clean)
+  if (period) return { filter: 'cycle', calendar: true, period }
   if (/^(?:open|show|edit) (?:the )?(?:festival|seasonal|inventory|planning) calendar$/i.test(clean)) {
     return { filter: 'cycle', calendar: true }
   }
-  if (/^(?:create|draft|prepare) (?:an? )?indent from (?:stock alerts|forecast)$/i.test(clean)) {
-    return { filter: 'urgent', indent: true }
+  const indent = /^(?:create|draft|prepare) (?:an? )?indent from (?:stock alerts|forecast)(?: for (\d{4}-\d\d-\d\d))?$/i.exec(clean)
+  if (indent) {
+    const deliveryDate = indent[1]
+    if (deliveryDate && !z.iso.date().safeParse(deliveryDate).success) return
+    return { filter: 'urgent', indent: true, ...(deliveryDate && { deliveryDate }) }
   }
   for (const [filter, pattern] of patterns) if (pattern.test(clean)) return { filter }
   const item = /^(?:(?:show |check )?(?:stock forecast|forecast|stock alerts|reorder plan|credit options) for (.{1,120})|when (?:will|might) (.{1,120}) run out)$/i.exec(clean)

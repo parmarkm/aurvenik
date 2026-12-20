@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { usePromptRoute } from '../PromptRoute'
+import type { ConnectionAction } from '../../shared/connectionPrompt'
+import { ConnectionRequest } from './ConnectionRequest'
+import { WorkflowChecks } from './WorkflowChecks'
 import { LoaderCircle } from 'lucide-react'
 import { splitPastedPort } from './address'
 import { useApiSetup, type Props, type Setup } from './useApiSetup'
@@ -37,33 +39,34 @@ function KeyField({ setup }: { setup: Setup }) {
   </div>
 }
 
-function ConnectionHint() {
-  const [requested, mark] = useState(false)
-  usePromptRoute({ task: 'ai', submit: () => mark(true) })
-  return requested ? <p role="status">Check the connection and make changes here. Keep API keys in the key field.</p> : null
+function ConnectionCheck({ setup }: { setup: Setup }) {
+  const { state, connect } = setup
+  return <div className="api-check">
+    <button type="button" className="secondary" disabled={!!state.busy} onClick={connect}>
+      {state.busy === 'connection' && <LoaderCircle size={16} className="animate-spin"/>}Test connection
+    </button>
+    {state.error && <p role="alert">{state.error}</p>}
+  </div>
 }
 
-export function AI(props: Props) {
+export function AI(props: Props & { checks?: boolean }) {
+  const [request, prepare] = useState<{ action: ConnectionAction }>()
   const setup = useApiSetup(props)
   const { value } = props
-  const { state, connect } = setup
+  const { state } = setup
   return <>
     <div><h2>API configuration</h2>
       <p>Enter a local or LAN address for an OpenAI-compatible or native chat API. Test connection looks for the server’s default model and asks for a key if needed.</p>
     </div>
-    <ConnectionHint/>
+    <ConnectionRequest value={value} setup={setup} request={request} prepare={prepare} checks={!!props.checks}/>
     <AddressFields setup={setup}/>
     {state.needsKey && <KeyField setup={setup}/>}
-    <div className="api-check">
-      <button type="button" className="secondary" disabled={!!state.busy} onClick={connect}>
-        {state.busy === 'connection' && <LoaderCircle size={16} className="animate-spin"/>}Test connection
-      </button>
-      {state.error && <p role="alert">{state.error}</p>}
-    </div>
+    <ConnectionCheck setup={setup}/>
     {value.model && <ModelStatus state={state} value={value} test={setup.test}/>}
     <Switch label="Enable AI" checked={value.enabled} toggle={setup.toggle}
       hint={value.model ? 'Manual checkout, recipes and production work even when the model is offline.' : 'Test the connection to select the default model.'}
       disabled={!!state.busy || (!value.model && !value.enabled)}/>
     <ModelScope/>
+    {props.checks && <WorkflowChecks request={request?.action === 'workflows' ? request : undefined}/>}
   </>
 }

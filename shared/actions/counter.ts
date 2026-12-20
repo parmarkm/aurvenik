@@ -1,0 +1,44 @@
+import { register, route } from '../../modules/operations/index'
+import { cartPrompt, mentionsCartPrompt } from '../cartPrompt'
+import { counterPrompt } from '../counterPrompt'
+import { browse } from './browse'
+import { definePack } from './contract'
+
+export const counter = definePack({
+  owner: 'counter', workspace: 'Counter',
+  routes: [
+    register('cart', cartPrompt, ({ action }) =>
+      route('hold', action === 'list' ? 'read' : 'review', action === 'release' ? 'admin' : 'counter')),
+    register('counter', counterPrompt, ({ task, action }) =>
+      route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
+    browse('sales'),
+  ],
+  localOnly: [mentionsCartPrompt, text => /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)],
+  local: [
+    ['counter.current', 'order', 'counter', 'read', 'Show current order'],
+    ['counter.scan', 'order', 'counter', 'review', 'Add barcode P000001'],
+    ['counter.list', 'hold', 'counter', 'read', 'Show held orders'],
+    ['counter.return', 'order', 'counter', 'review', 'Put back resumed order'],
+    ['cart.list', 'hold', 'counter', 'read', 'Show open carts'],
+    ['cart.recover', 'hold', 'counter', 'review', 'Recover cart AB12CD34'],
+    ['cart.release', 'hold', 'admin', 'review', 'Release cart AB12CD34'],
+    ['counter.clear', 'order', 'counter', 'review', 'Clear current order'],
+    ['counter.cash', 'order', 'counter', 'review', 'Review cash checkout'],
+    ['browse.receipts', 'sales', 'counter', 'read', 'List today’s receipts'],
+    ['browse.average', 'sales', 'counter', 'read', 'Show average order value today'],
+  ],
+  model: [
+    ['order', 'order', 'counter', 'review', 'Two teas, takeaway'],
+    ['order', 'order', 'counter', 'review', 'Make that one tea'],
+    ['order', 'order', 'counter', 'review', 'Remove the loaf'],
+    ['order', 'order', 'counter', 'review', 'Add barcode 00123456'],
+    ['hold', 'hold', 'counter', 'review', 'Hold this order as Table 4'],
+    ['hold', 'hold', 'counter', 'review', 'Resume Table 4'],
+    ['hold', 'hold', 'counter', 'review', 'Discard Table 4'],
+    ['hold', 'hold', 'counter', 'manual', 'Reprint KOT for Table 4'],
+    ['sales.today', 'sales', 'counter', 'read', 'How much did we sell today?'],
+    ['sales.products.today', 'sales', 'counter', 'read', 'Give me the product by sales for today'],
+    ['sales.receipt.today', 'sales', 'counter', 'read', 'Show receipt 1'],
+    ['sales.receipt.today', 'sales', 'counter', 'manual', 'Print latest invoice'],
+  ],
+})

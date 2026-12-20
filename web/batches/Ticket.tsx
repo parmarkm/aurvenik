@@ -23,6 +23,7 @@ import './ticket.css'
 const sections = ['Transfers', 'Requests', 'Waste'] as const
 type Section = typeof sections[number]
 export type TicketTarget = {
+  wasteReason?: string; shortageReason?: string
   label?: boolean; stage?: ProductionStage; expiry?: string; days?: number
   pieces?: number[]; ordinal?: number; labels?: number; history?: boolean
   number: number; section?: Section; readyAt?: string; startQuantity?: number
@@ -46,9 +47,11 @@ function Production({ plan, today, target, saved }: Props) {
     </div>}
     {(!direct || plan.production || !produce) &&
       <ProductionStatus plan={plan} suggested={target.readyAt} stage={target.stage} startQuantity={target.startQuantity}
+        shortageReason={target.readyAt ? target.shortageReason : undefined}
         saved={saved} editable={produce} busy={pending} lock={lock}/>}
     {produce && (direct || plan.production) &&
       <BatchOutputForm plan={plan} saved={saved} initial={target.quantity} busy={pending} lock={lock}
+        shortageReason={target.quantity ? target.shortageReason : undefined}
         today={today} expiry={target.expiry} days={target.days}/>}
     {produce && plan.yieldUnits && <IngredientCheck plan={plan} yieldUnits={plan.yieldUnits}/>}
     {!produce && <p>Transfers become available when the chef confirms actual output.</p>}

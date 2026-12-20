@@ -36,6 +36,8 @@ test.each([
   'Report 0 units as outlet waste from batch 1', 'Approve waste for batch #0',
   'Approve waste report 2 for batch 1 and reject report 1', 'Cancel remaining request #0 for batch 1',
   'Cancel all requests for batch 1', 'Show pending waste for batch 2147483648', 'Approve waste',
+  'Report 1 unit as bakery waste from batch 1 because Torn and approve waste',
+  'Report 1 unit as bakery waste from batch 1 because ' + 'x'.repeat(241),
 ])('rejects ambiguous and invalid references in %s', text => {
   expect(stockPrompt(text)).toBeUndefined()
 })
@@ -54,6 +56,8 @@ test('local prompts enforce permissions and location before opening a ticket', (
   expect(target('Approve waste report #2 for batch 1', cashier)).toContain('Only the owner or executive chef')
   expect(target('Report 2 units as bakery waste from batch 1', cashier)).toContain('Only bakery')
   expect(target('Report 2 units as outlet waste from batch 1', cashier)).toMatchObject({ waste: 2, location: 'outlet' })
+  expect(target('Report 1 unit as outlet waste from batch 1 because Torn packet', cashier))
+    .toEqual({ number: 1, section: 'Waste', waste: 1, location: 'outlet', wasteReason: 'Torn packet' })
   expect(target('Cancel request for batch 1', { ...owner, receive: false })).toContain('Only outlet')
 })
 

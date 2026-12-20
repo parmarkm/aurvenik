@@ -3,7 +3,6 @@ import { MappingCard } from './company/MappingCard'
 import { CompanyCard } from './company/CompanyCard'
 import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
-import { WorkflowChecks } from './WorkflowChecks'
 import { BrandingPanel } from '../branding/BrandingPanel'
 import { Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, Sparkles, Store } from 'lucide-react'
 import { readable } from '../../shared/branding'
@@ -33,12 +32,8 @@ function Panel({section, prefs, preview}: Editor) {
   if (section === 'general') {
     return <General value={values.general} change={value => change('general', value)}/>
   }
-  if (section === 'ai') {
-    return <>
-      <AI key={prefs.revision} value={values.ai} change={prefs.changeAI}/>
-      {prefs.current.ai.enabled && !prefs.dirty && <WorkflowChecks/>}
-    </>
-  }
+  if (section === 'ai') return <AI key={prefs.revision} value={values.ai} change={prefs.changeAI}
+    checks={prefs.current.ai.enabled && !prefs.dirty}/>
   if (section === 'branding') return <BrandingPanel prefs={prefs} preview={preview}/>
   return <Receipts values={values} change={value => change('receipt', value)}/>
 }

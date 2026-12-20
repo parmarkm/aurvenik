@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.78 counter demo
+# Aurvenik · v0.1.79 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -99,7 +99,9 @@ If the response is lost, use **Retry checkout** in the same tab. This reuses the
 
 ## Try the AI actions
 
-With AI enabled, open **Ask AI** from any page. Choose **Browse prompts by workspace** for [role-specific examples](docs/07-ai/operation-coverage.md). **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The quick lookups for total sales, product sales, the latest receipt and the latest invoice run immediately.
+Open **Ask AI → Browse prompts by workspace** on any signed-in page for [examples and permissions](docs/07-ai/action-guide.md). Try “Summarize menu”, “Show details”, then “Next page”. Local commands and reports remain available when the model is off. Model examples use the configured API. For a dashboard with multiple issues, **Prioritize with AI** asks the configured model to order issue types and counts. The application supplies the figures.
+
+With the model enabled, **Start with an example** fills the request box and leaves the text editable. Change the quantities, item or table name, then press Enter or the arrow to send. Use Shift+Enter for a new line. The quick lookups for total sales, product sales, the latest receipt and the latest invoice run immediately.
 
 For a test without writing business records, use **Settings → AI → Test AI workflows → Run all checks**. All 12 prompts use sample data. The [counter walkthrough](docs/00-index/counter-walkthrough.md) covers the screen and prompt paths on your own installation.
 

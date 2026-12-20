@@ -1,0 +1,53 @@
+import { resolveOperation } from '../../modules/operations/index'
+import { books } from './books'
+import { company } from './company'
+import { profile } from './profile'
+import { settings } from './settings'
+import { menu } from './menu'
+import { staff } from './staff'
+import { dashboard } from './dashboard'
+import { production } from './production'
+import { transfers } from './transfers'
+import { inventory } from './inventory'
+import { planning } from './planning'
+import { procurement } from './procurement'
+import { recipes } from './recipes'
+import { counter } from './counter'
+import { closing } from './closing'
+import { examples, type ActionPack } from './contract'
+
+export { workspaces, type PromptExample, type ActionPack } from './contract'
+
+// Only this composition point knows which owners are installed. Priority
+// handlers run before ordinary routes. Order resolves deliberate overlaps.
+export const actionPacks: readonly ActionPack[] = [
+  books, profile, procurement, company, dashboard, production, transfers, menu,
+  settings, staff, planning, inventory, recipes, counter, closing,
+]
+
+const priority = actionPacks.flatMap(pack => pack.priority ?? [])
+const handlers = actionPacks.flatMap(pack => pack.routes)
+const guards = [
+  ...priority.flatMap(({ claim }) => claim ? [claim] : []),
+  ...actionPacks.flatMap(pack => pack.localOnly),
+]
+
+export function localOperation(text: string) {
+  for (const { claim, resolve } of priority) {
+    if (claim) {
+      if (claim(text)) return resolve(text)
+    } else {
+      const operation = resolve(text)
+      if (operation) return operation
+    }
+  }
+  return resolveOperation(handlers, text)
+}
+
+export function localOnly(text: string) {
+  return guards.some(match => match(text))
+}
+
+export function actionCatalogue(now: number) {
+  return actionPacks.flatMap(pack => [...examples(pack, 'local', now), ...examples(pack, 'model', now)])
+}

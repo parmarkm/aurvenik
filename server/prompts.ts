@@ -37,9 +37,9 @@ function assistant(app: FastifyInstance, currentAI: Connection, keys: Credential
       if (route.invalid) {
         return reply.code(422).send({ message: 'Use a supported prompt or open the workspace. Keep passwords and API keys out of prompts.' })
       }
-      const config = await currentAI()
-      if (!config.enabled) throw new ApiFailure('unavailable', 'Enable AI in Settings or continue manually.')
       if (route.destination) return { task: route.destination }
+      const config = await currentAI()
+      if (!config.enabled && !route.recipe) throw new ApiFailure('unavailable', 'Enable AI in Settings or continue manually.')
       const key = !route.recipe && config.requiresKey ? await keys.read(config.baseUrl) : undefined
       return handle(input.data, config, key, request)
     })

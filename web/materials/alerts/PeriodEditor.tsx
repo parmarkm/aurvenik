@@ -1,11 +1,11 @@
 import { useId, useState, type FormEvent } from 'react'
 import type { PlanningPeriod } from '../../../shared/planning/calendar'
 import { newId } from '../../operation'
-import { putPeriod } from './calendarDraft'
+import { putPeriod, type PeriodDraft } from './calendarDraft'
 
 type Props = {
   periods: PlanningPeriod[]
-  current?: PlanningPeriod
+  current?: PeriodDraft
   save: (periods: PlanningPeriod[]) => void
   back: () => void
 }
@@ -49,7 +49,7 @@ export function PeriodEditor({ periods, current, save, back }: Props) {
     {error && <p className="workspace-error" role="alert">{error}</p>}
     <div className="actions">
       <button type="button" className="secondary" onClick={back}>Cancel</button>
-      <button className="primary">{current ? 'Update period' : 'Add to calendar'}</button>
+      <button className="primary">{current?.id ? 'Update period' : 'Add to calendar'}</button>
     </div>
   </form>
 }

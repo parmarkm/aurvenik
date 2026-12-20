@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import type { SupplierSuggestion } from '../../shared/supplierPrompt'
+import { useState, type SetStateAction } from 'react'
 import type { AlertRequest } from '../../shared/planning/prompt'
 import type { MaterialItem } from '../../shared/materialCatalog'
 import type { PriceRequest } from '../../shared/materialPrices'
@@ -19,9 +20,14 @@ type Destination = {
 }
 
 function useDialogs() {
-  const [supplier, editSupplier] = useState<string>()
+  const [supplier, setSupplier] = useState<string>()
+  const [suggestion, suggest] = useState<SupplierSuggestion>()
+  function editSupplier(name: SetStateAction<string | undefined>, details?: SupplierSuggestion) {
+    setSupplier(name)
+    suggest(details)
+  }
   const [document, readDocument] = useState<DocumentKind>()
-  return { supplier, editSupplier, document, readDocument }
+  return { supplier, editSupplier, document, readDocument, ...(suggestion && { suggestion }) }
 }
 
 function useDestination() {

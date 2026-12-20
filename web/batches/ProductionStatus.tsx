@@ -14,16 +14,17 @@ function istInput(value?: string) {
 }
 
 type Props = {
+  shortageReason?: string
   plan: BatchPlan; stage?: ProductionStage; suggested?: string; startQuantity?: number; editable: boolean; busy: boolean; lock: (value: boolean) => void; saved: (plan: BatchPlan) => void
 }
 
-function useSchedule({ plan, suggested, stage: proposed, startQuantity }: Props) {
+function useSchedule({ plan, suggested, stage: proposed, startQuantity, shortageReason }: Props) {
   const [ready, setReady] = useState(() => istInput(suggested ?? plan.production?.expectedReadyAt))
   const [stage, setStage] = useState<string>(proposed ?? plan.production?.stage ?? stages[0])
   const stageChanged = stage !== (plan.production?.stage ?? stages[0])
   const [units, setUnits] = useState(String(startQuantity ?? plan.quantity))
   const issue = startIssue(plan, Number(units))
-  const check = useMaterialCheck(plan, issue ? 0 : Number(units))
+  const check = useMaterialCheck(plan, issue ? 0 : Number(units), shortageReason)
   const parsed = productionScheduleSchema.safeParse({
     ...(stageChanged && { stage }),
     expectedReadyAt: ready + '+05:30', revision: plan.production?.revision ?? 0,

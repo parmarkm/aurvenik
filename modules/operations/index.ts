@@ -31,16 +31,20 @@ export function permits(role: StaffRole | undefined, operation: Operation) {
   return allowsTask(role, operation.task) && allows(role, operation.access)
 }
 
+// Preserve the parser's action union so new actions need a help example.
+type OperationId<Name extends string, T> = T extends { action: infer Key extends string }
+  ? `${Name}.${Key}` : Name
+
 // A parser is the module's input contract. Keep the validated values inside
 // the editor. The assistant response only needs a destination.
-export function register<T>(
-  name: string, parse: (text: string) => T | undefined, handler: (value: T) => ReturnType<typeof route>,
+export function register<T, Name extends string = string>(
+  name: Name, parse: (text: string) => T | undefined, handler: (value: T) => ReturnType<typeof route>,
 ) {
-  return (text: string): Operation | undefined => {
+  return (text: string) => {
     const value = parse(text)
     if (value === undefined) return
     const action = typeof value === 'object' && value && 'action' in value ? '.' + value.action : ''
-    return { id: name + action, ...handler(value) }
+    return { id: (name + action) as OperationId<Name, T>, ...handler(value) }
   }
 }
 

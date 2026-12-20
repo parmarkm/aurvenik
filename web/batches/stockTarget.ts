@@ -44,6 +44,9 @@ export function stockTarget(plans: BatchPlan[], intent: StockPrompt, access: Acc
     return { number, section: 'Transfers', expiredTransfer: intent.quantity, location: intent.location }
   }
   if (intent.action === 'pending') return { number, section: 'Waste', pendingOnly: true }
-  if (intent.action === 'report') return { number, section: 'Waste', waste: intent.quantity, location: intent.location }
+  if (intent.action === 'report') {
+    if (plan.purchase && intent.location === 'bakery') return 'Resale stock is at the outlet. Check the waste location.'
+    return { number, section: 'Waste', waste: intent.quantity, location: intent.location, wasteReason: intent.reason }
+  }
   return reviewTarget(plan, intent)
 }

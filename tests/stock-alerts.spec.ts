@@ -31,8 +31,12 @@ async function prepare(store: Awaited<ReturnType<typeof openStore>>) {
 async function calendar(page: Page) {
   await ask(page, 'Open festival calendar')
   await click(page, 'Add period')
+  await click(page, 'Cancel')
+  await click(page, 'Done')
+  await ask(page, 'Add festival Winter fair from 2026-12-21')
+  await expect(page.getByLabel('Period name')).toHaveValue('Winter fair')
+  await expect(page.getByLabel('First day')).toHaveValue('2026-12-21')
   await page.getByLabel('Period name').fill('Winter market')
-  await page.getByLabel('First day').fill('2026-12-21')
   await click(page, 'Add to calendar')
   await click(page, 'Review calendar')
   await click(page, 'Save calendar')

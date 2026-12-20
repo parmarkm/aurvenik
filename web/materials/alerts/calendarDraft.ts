@@ -1,4 +1,19 @@
-import { calendarPeriods, type PlanningPeriod } from '../../../shared/planning/calendar'
+import { calendarPeriods, periodKey, type PlanningPeriod } from '../../../shared/planning/calendar'
+import type { PeriodRequest } from '../../../shared/planning/periodPrompt'
+
+export type PeriodDraft = Omit<PlanningPeriod, 'id'> & { id?: string }
+type CalendarDraft = { periods: PlanningPeriod[]; editor?: { current?: PeriodDraft }; error?: string }
+
+export function preparePeriod(periods: PlanningPeriod[], request?: PeriodRequest): CalendarDraft {
+  if (!request) return { periods }
+  if (request.action === 'add') return { periods, editor: { current: request.details } }
+  const key = periodKey(request.details)
+  const matches = periods.filter(row => periodKey(row) === key && row.start === request.originalStart)
+  if (matches.length !== 1) return { periods, error: 'Check the exact name, type and original first day of one period.' }
+  const { id } = matches[0]
+  if (request.action === 'remove') return { periods: periods.filter(period => period.id !== id) }
+  return { periods, editor: { current: { ...request.details, id } } }
+}
 
 type PeriodChange = {
   action: 'Add' | 'Change' | 'Remove'

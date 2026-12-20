@@ -1,16 +1,18 @@
+import { detailedBill, type InvoiceFields, type SettlementFields } from './billPrompt'
 import { materialIssueSchema } from './materialIssue'
 import { materialReceiptPrompt } from './materials'
-import { ingredientInputSchema } from './recipes'
+import { catalogPrompt, type CatalogRequest } from './catalogPrompt'
 import type { MaterialKind } from './inventory'
 
 export type BillTarget = {
+  invoice?: InvoiceFields
+  settlement?: SettlementFields
   action: 'new' | 'list' | 'print' | 'payment' | 'credit' | 'return' | 'payables'; search?: string; item?: string; supplier?: string; invoiceNumber?: string
 }
 export type MaterialAction =
   | { action: 'receive' }
   | { action: 'issue'; kind: MaterialKind; name: string; quantity: number; reason: string }
-  | { action: 'add'; kind: MaterialKind; name: string }
-  | { action: 'view' | 'edit'; item: string }
+  | CatalogRequest
   | { action: 'catalog' | 'low' | 'expired'; kind?: MaterialKind }
   | { action: 'bills'; target: BillTarget }
 
@@ -47,7 +49,7 @@ export function materialPrompt(text: string): MaterialAction | undefined {
   if (/^(?:show|view|open) material (?:stock|history)$/i.test(query)) return
   if (/^receive materials?$/i.test(query)) return { action: 'receive' }
   if (/^issue /i.test(query)) return issueRequest(query)
-  const target = billRequest(query)
+  const target = detailedBill(query, billRequest)
   if (target) return { action: 'bills', target }
   if (/^(?:show|list|open) (?:the )?(?:materials?|material catalo(?:g|gue))$/i.test(query)) return { action: 'catalog' }
   const group = /^(?:show|list|open) (?:the )?(expired )?(ingredients|packaging)$/i.exec(query)
@@ -56,14 +58,9 @@ export function materialPrompt(text: string): MaterialAction | undefined {
   }
   if (/^(?:show|list) (?:low stock materials|low stock|materials to reorder)$/i.test(query)) return { action: 'low' }
   if (/^(?:show|list) expired materials$/i.test(query)) return { action: 'expired' }
-  const add = /^(?:add|create|new) (?:a |an )?(?:new )?(ingredient|packaging|material)(?: (.+))?$/i.exec(query)
-  const view = /^(show|trace|view|edit|update) (?:material(?: stock for)?|stock (?:of|for)|usage of|ingredient) (.+)$/i.exec(query)
-  const value = add?.[2] ?? view?.[2]
-  if (value && (!ingredientInputSchema.shape.name.safeParse(value).success || /(?:;|\band (?:add|receive|pay|sell|confirm|post|delete)\b)/i.test(value))) return
-  if (add) return { action: 'add', kind: add[1].toLowerCase() === 'packaging' ? 'packaging' : 'ingredient', name: add[2] ?? '' }
-  if (view) return { action: /^(edit|update)$/i.test(view[1]) ? 'edit' : 'view', item: view[2] }
+  return catalogPrompt(text)
 }
 
 export function mentionsMaterialRequest(text: string) {
-  return /\b(?:materials?|supplier balances?|payables?|credit notes?|supplier invoices?|purchase bills?|stock of|gtin|hsn)\b|^(?:add|create|new|trace|edit) (?:an? |new )?ingredient\b|^(?:issue|receive)\b.*\b(?:g|kg|units?) of\b/i.test(text.trim())
+  return /\b(?:materials?|supplier balances?|payables?|credit notes?|supplier invoices?|purchase bills?|stock of|gtin|hsn)\b|^(?:add|create|new|trace|edit|update) (?:an? )?(?:new )?(?:ingredient|packaging)\b|^(?:issue|receive)\b.*\b(?:g|kg|units?) of\b/i.test(text.trim())
 }

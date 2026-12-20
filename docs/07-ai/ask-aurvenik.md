@@ -1,5 +1,7 @@
 # ASK-001 · Use one prompt from any screen
 
+[Current prompt coverage](operation-coverage.md) · [Role guide](action-guide.md)
+
 **v0.1.12 · Counter demo**. An operator can ask a question or start a review from **Ask AI** without finding the module first.
 
 | Starting state | Screen path | Example in Ask AI | Stop |

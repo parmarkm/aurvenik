@@ -103,6 +103,7 @@ export function WasteDetails({ plan, refresh, target }: Props) {
     {visibleReports(plan, target).map(entry => <WasteEntry key={entry.record.operationId} plan={plan}
       {...entry} review={review} refresh={refresh}/>)}
     {!pendingOnly && !review && locations.length > 0 && <button className="secondary" onClick={() => show(!open)} aria-expanded={open}>Report waste</button>}
-    {open && locations.length > 0 && <WasteForm number={plan.number} initial={initial} locations={locations} initialLocation={location} saved={refresh}/>}
+    {open && locations.length > 0 && <WasteForm number={plan.number} initial={initial} locations={locations}
+      initialLocation={location} initialReason={target.wasteReason} saved={refresh}/>}
   </section>
 }

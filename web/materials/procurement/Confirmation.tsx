@@ -67,9 +67,9 @@ const effects = {
   order: 'This cancels any outstanding quantity. Accepted stock and invoices stay on record.',
 }
 
-export function CloseDocument(props: Handler & { doc: Document }) {
+export function CloseDocument(props: Handler & { doc: Document; reason?: string }) {
   const { doc, data, cancel } = props
-  const [reason, change] = useState('')
+  const [reason, change] = useState(props.reason ?? '')
   const [preview, check] = useState<Close>()
   const [error, warn] = useState('')
   function review() {

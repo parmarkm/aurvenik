@@ -5,7 +5,8 @@ import { transferIssue } from './transferReview'
 
 function ticketIssue(plan: BatchPlan, today: string, next: TicketTarget) {
   if (next.label && (!plan.output || plan.purchase)) return 'A batch label requires confirmed bakery output.'
-  if (next.stage && !plan.production) return 'Start production with a ready time before updating the stage.'
+  if (next.stage && !next.readyAt && !plan.production) return 'Start production with a ready time before updating the stage.'
+  if (next.shortageReason && plan.production) return 'Stock was checked at production start. Refresh and review this batch.'
   const issue = transferIssue(plan, today, next)
   if (issue) return issue
   if (plan.purchase && (next.readyAt || next.quantity || next.dispatching || next.receiving || next.replenish || next.location === 'bakery')) {

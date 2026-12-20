@@ -33,8 +33,9 @@ async function setup(page: Page, store: Store, url: string) {
 }
 
 async function pay(page: Page, store: Store) {
-  await ask(page, 'Record payment for purchase bill CM-01')
-  await field(page, 'Payment reference').fill('BANK-01')
+  await ask(page, 'Record payment for purchase bill CM-01 from City Mill amount ₹100 on 2026-12-18 reference BANK-01')
+  await expect(field(page, 'Payment reference')).toHaveValue('BANK-01')
+  await expect(field(page, 'Amount (₹)')).toHaveValue('100')
   await field(page, 'Amount (₹)').fill('120')
   await button(page, 'Review payment').click()
   await expect(dialog(page)).toContainText('Due after posting ₹15')

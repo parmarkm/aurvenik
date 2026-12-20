@@ -7,6 +7,12 @@ test.each([
   ['Recount night close', { action: 'refresh' }], ['Recount the night close.', { action: 'refresh' }],
   ['Show stock shortages', { action: 'shortages' }],
   ['Mark shortage #1 as found', { action: 'shortage', number: 1, decision: 'found' }],
+  ['Mark 2 units of shortage #4 as found because Shelf check', {
+    action: 'shortage', number: 4, decision: 'found', foundQuantity: 2, reason: 'Shelf check',
+  }],
+  ['Confirm shortage #1 as missing because Second count', {
+    action: 'shortage', number: 1, decision: 'missing', reason: 'Second count',
+  }],
   ['Confirm shortage #0002 as missing', { action: 'shortage', number: 2, decision: 'missing' }],
   ['Open saved close for 2026-12-13', { action: 'saved', day: '2026-12-13' }],
   ['Set counted cash to ₹300.50', { action: 'cash', amount: '300.50' }],
@@ -33,6 +39,9 @@ test.each([
   'Confirm shortage #2147483648 as missing', 'Mark shortage #1.5 as found',
   'Mark shortage #1 and #2 as found', 'Confirm shortage #1 as missing and sign',
   'Show stock shortages and mark shortage #1 as found', 'Confirm shortage #1 as waste',
+  'Mark 0 units of shortage #1 as found', 'Mark 1.5 units of shortage #2 as found',
+  'Confirm 2 units of shortage #1 as missing', 'Confirm shortage #1 as missing because Shelf check and sign',
+  'Mark shortage #1 as found because ' + 'x'.repeat(241), 'Mark shortage #1 as found because PIN 1234',
 ])('decline %s', text => {
   expect(closingPrompt(text)).toBeUndefined()
 })

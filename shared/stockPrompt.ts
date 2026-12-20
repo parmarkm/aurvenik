@@ -1,10 +1,11 @@
 import type { StaffPermission } from './staff'
-import type { WasteLocation } from './waste'
+import { reviewReason } from './reviewReason'
+import { wasteInputSchema, type WasteLocation } from './waste'
 
 export type StockPrompt =
   | { action: 'pending'; number?: number }
   | { action: 'cancel' | 'approve' | 'reject'; number: number; record?: number }
-  | { action: 'report'; number: number; location: WasteLocation; quantity: number }
+  | { action: 'report'; number: number; location: WasteLocation; quantity: number; reason?: string }
   | { action: 'expiredTransfer'; number: number; location: WasteLocation; quantity: number }
 
 export function stockPermission(intent: StockPrompt): StaffPermission | 'shared' {
@@ -51,22 +52,29 @@ function review(intent: string, number: number): StockPrompt | undefined {
   return record ? { action, number, record } : { action, number }
 }
 
+function wasteReport(text: string): StockPrompt | undefined {
+  const draft = reviewReason(text)
+  if (!draft) return
+  const report = /^report (\d{1,3}) units? as (bakery|outlet) waste from batch #?(\d{1,10})[.?]?$/i.exec(draft.request)
+  if (!report) return
+  const number = positive(report[3])
+  const quantity = positive(report[1])
+  const location = report[2].toLowerCase() === 'outlet' ? 'outlet' : 'bakery'
+  if (!number || !quantity) return
+  const { reason } = draft
+  if (reason && !wasteInputSchema.shape.reason.safeParse(reason).success) return
+  return { action: 'report', number, quantity, location, ...(reason && { reason }) }
+}
+
 export function stockPrompt(text: string): StockPrompt | undefined {
   const phrase = text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.?]$/, '')
+  if (phrase.startsWith('report ')) return wasteReport(text)
   if (mentionsExpiredTransfer(phrase)) return expiredTransfer(phrase)
   const pending = /^(?:show|review|list|open) (?:pending waste|waste awaiting review)(?: for batch #?(\d{1,10}))?$/.exec(phrase)
   if (pending) {
     if (!pending[1]) return { action: 'pending' }
     const number = positive(pending[1])
     return number ? { action: 'pending', number } : undefined
-  }
-  const report = /^report (\d{1,3}) units? as (bakery|outlet) waste from batch #?(\d{1,10})$/.exec(phrase)
-  if (report) {
-    const number = positive(report[3])
-    const quantity = positive(report[1])
-    const location = report[2] === 'outlet' ? 'outlet' : 'bakery'
-    if (number && quantity) return { action: 'report', number, quantity, location }
-    return
   }
   const match = /^(.+) for batch #?(\d{1,10})$/.exec(phrase)
   const number = match && positive(match[2])

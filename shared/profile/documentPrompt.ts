@@ -1,3 +1,4 @@
+import { documentKinds } from './documents'
 import type { ProfileIntent } from '../profilePrompt'
 
 const kinds: Record<string, string> = {
@@ -21,5 +22,7 @@ export function documentPrompt(request: string): ProfileIntent | undefined {
   if (!add) return
   const key = add[1].toLowerCase()
   if (key === 'company document') return { section: 'documents', action: 'edit' }
-  if (Object.hasOwn(kinds, key)) return { section: 'documents', action: 'edit', values: { kind: kinds[key] } }
+  const named = documentKinds.find(kind => key === 'company document ' + kind.toLowerCase())
+  const kind = named ?? (Object.hasOwn(kinds, key) ? kinds[key] : undefined)
+  if (kind) return { section: 'documents', action: 'edit', values: { kind } }
 }

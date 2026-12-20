@@ -1,0 +1,500 @@
+# Ask AI · Examples and permissions
+
+Use **Ask AI → Browse prompts by workspace**. Select an example and adapt the product, dates and quantities. This reference uses 20 December 2026 for relative dates. A sample can require an existing record or an enabled model.
+
+A read shows an answer or opens the matching records. A review prepares a change for checking. A manual entry opens the relevant controls. File selection, evidence, payments, signatures and final approval stay with the operator. The server rechecks permissions and the current data.
+
+The access column identifies roles that can start this request. The selected record can impose further restrictions. [Operating notes](operation-coverage.md) · [Verification](../18-progress/p02a-evidence.md)
+
+## Reports
+
+Try “Show details” after a summary. Ask “Next page”, “Previous page” or “Refresh” to recheck current figures. Only the dashboard offers optional model ranking when multiple issues are present.
+
+| Ask | Access |
+| --- | --- |
+| Summarize dashboard | All signed-in staff |
+| Summarize batches | All signed-in staff |
+| Summarize transfers | All signed-in staff |
+| Summarize expiry | All signed-in staff |
+| Summarize waste | All signed-in staff |
+| Summarize purchased products | All signed-in staff |
+| Summarize sales | Owner, Café, Barista |
+| Summarize orders | Owner, Café, Barista |
+| Summarize held orders | Owner, Café, Barista |
+| Summarize night close | Owner, Café, Barista |
+| Summarize shortages | Owner, Café, Barista |
+| Summarize recipes | Owner, Executive Chef, Bakery |
+| Summarize materials | Owner, Executive Chef, Bakery |
+| Summarize inventory | Owner, Executive Chef, Bakery |
+| Summarize suppliers | Owner, Executive Chef, Bakery |
+| Summarize procurement | Owner, Executive Chef, Bakery |
+| Summarize purchase bills | Owner, Executive Chef, Bakery |
+| Summarize payables | Owner, Executive Chef, Bakery |
+| Summarize supplier settlements | Owner, Executive Chef, Bakery |
+| Summarize planning calendar | Owner, Executive Chef, Bakery |
+| Summarize forecast | Owner, Executive Chef, Bakery |
+| Summarize books | Owner |
+| Summarize company | Owner |
+| Summarize sites | Owner |
+| Summarize registrations | Owner |
+| Summarize menu | Owner |
+| Summarize staff | Owner |
+| Summarize activity | Owner |
+| Summarize general settings | Owner |
+| Summarize receipt settings | Owner |
+| Summarize branding | Owner |
+| Summarize ai settings | Owner |
+
+## Books · books
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show chart of accounts | local | read | Owner | `books.chart` |
+| Add asset account 1100 Bank | local | review | Owner | `books.account` |
+| Add equity account 3000 Capital | local | review | Owner | `books.account` |
+| Show accounting periods | local | read | Owner | `books.periods` |
+| Open accounting period from 2026-04-01 to 2026-04-30 | local | review | Owner | `books.period` |
+| Show books history | local | read | Owner | `books.history` |
+| Show book entries | local | read | Owner | `books.entries` |
+| Open balances on 2026-04-01 debit 1100 1000 credit 3000 1000 | local | review | Owner | `books.opening` |
+| Create journal on 2026-04-06 debit 5000 125.50 credit 1100 125.50 | local | review | Owner | `books.journal` |
+| Reverse entry 6 | local | review | Owner | `books.reverse` |
+| Lock accounting period starting 2026-04-01 | local | review | Owner | `books.lock` |
+| Show the opening trial balance | local | read | Owner | `books.trial` |
+| Show trial balance for period starting 2026-04-01 | local | read | Owner | `books.trial` |
+| Explain ledger account 1100 for period starting 2026-04-01 | local | read | Owner | `books.trial` |
+| Create journal on 2026-04-06 debit 5000 125.50 debit 5010 25 credit 1100 150.50 narration Supplies | local | review | Owner | `books.journal` |
+| Reverse entry 6 on 2026-04-07 reason Duplicate | local | review | Owner | `books.reverse` |
+| Lock accounting period starting 2026-04-01 reason Checked | local | review | Owner | `books.lock` |
+
+## Settings · profile
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show company profile | local | read | Owner | `profile.show.details` |
+| Set company abbreviation to EFP | local | review | Owner | `profile.details` |
+| Set company financial year start to April | local | review | Owner | `profile.details` |
+| Show company contacts | local | read | Owner | `profile.show.contacts` |
+| Set company phone to 9876543210 | local | review | Owner | `profile.contacts` |
+| Add director Asha Rao | local | review | Owner | `profile.directors` |
+| Show directors | local | read | Owner | `profile.show.directors` |
+| Edit director | local | read | Owner | `profile.show.directors` |
+| Show authorised signatories | local | read | Owner | `profile.show.directors` |
+| Show all company registrations | local | read | Owner | `profile.show.licences` |
+| Show company licences | local | read | Owner | `profile.show.licences` |
+| Add licence | local | review | Owner | `profile.licences` |
+| Add FSSAI licence | local | review | Owner | `profile.licences` |
+| Which GSTIN applies to the bakery? | local | read | Owner | `profile.show.licences` |
+| Which licences are expiring in the next 60 days? | local | read | Owner | `profile.show.licences` |
+| Identify missing statutory information in our company profile | local | read | Owner | `profile.show.licences` |
+| Add bank account | local | review | Owner | `profile.banks` |
+| Show company bank accounts | local | read | Owner | `profile.show.banks` |
+| Show company documents | local | read | Owner | `profile.show.documents` |
+| Add company document | local | review | Owner | `profile.documents` |
+| Extract the company details from this incorporation certificate | local | read | Owner | `profile.extract` |
+| Add director signature | local | review | Owner | `profile.documents` |
+| Add payment QR | local | review | Owner | `profile.documents` |
+| Add company logo | local | review | Owner | `profile.documents` |
+| Add company seal | local | review | Owner | `profile.documents` |
+| Add EPFO licence | local | review | Owner | `profile.licences` |
+| Add company document Board resolution | local | review | Owner | `profile.documents` |
+| Clear company alternate phone | local | review | Owner | `profile.contacts` |
+
+## Inventory management · procurement
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show suppliers | local | read | Owner, Executive Chef, Bakery | `procurement.suppliers` |
+| Add supplier City Mill | local | review | Owner, Executive Chef | `procurement.supplier` |
+| Show supplier City Mill | local | read | Owner, Executive Chef, Bakery | `procurement.suppliers` |
+| Open purchasing | local | read | Owner, Executive Chef, Bakery | `procurement.purchasing` |
+| Create indent for 2 kg of Wheat flour | local | review | Owner, Executive Chef, Bakery | `procurement.indent` |
+| Create indent for 2 kg of Wheat flour, 5 units of Bread bag | local | review | Owner, Executive Chef, Bakery | `procurement.indent` |
+| Create indent for low stock | local | review | Owner, Executive Chef, Bakery | `procurement.low` |
+| New quotation from City Mill for IND-2 | local | review | Owner, Executive Chef, Bakery | `procurement.quote` |
+| Show purchase orders | local | read | Owner, Executive Chef, Bakery | `procurement.purchasing` |
+| Show quotations | local | read | Owner, Executive Chef, Bakery | `procurement.purchasing` |
+| Create PO from Q-3 | local | review | Owner, Executive Chef | `procurement.order` |
+| Show PO-4 | local | read | Owner, Executive Chef, Bakery | `procurement.show` |
+| Receive invoice for PO-4 | local | review | Owner, Executive Chef, Bakery | `procurement.receive` |
+| Read invoice | local | manual | Owner, Executive Chef, Bakery | `procurement.document` |
+| Show prices for Wheat flour | local | read | Owner, Executive Chef, Bakery | `prices` |
+| Edit supplier City Mill | local | review | Owner, Executive Chef | `procurement.supplier` |
+| Edit supplier City Mill with GSTIN 29ABCDE1234F1Z1 | local | review | Owner, Executive Chef | `procurement.supplier` |
+| Show indents | local | read | Owner, Executive Chef, Bakery | `procurement.purchasing` |
+| Add supplier City Mill with contact Priya, lead 2 days, credit 30 days | local | review | Owner, Executive Chef | `procurement.supplier` |
+| Record quote from City Mill for 2 kg of Wheat flour at ₹60/kg, 1 kg of Sugar at ₹50/kg | local | review | Owner, Executive Chef, Bakery | `procurement.quote` |
+| Create PO to City Mill for 2 kg of Wheat flour at ₹60/kg | local | review | Owner, Executive Chef | `procurement.order` |
+| Close PO-1 because supplier cancelled | local | review | Owner, Executive Chef | `procurement.close` |
+| Print PO-4 | local | manual | Owner, Executive Chef, Bakery | `procurement.print` |
+| Close PO-4 | local | review | Owner, Executive Chef | `procurement.close` |
+| Read quotation | local | manual | Owner, Executive Chef, Bakery | `procurement.document` |
+| Read indent | local | manual | Owner, Executive Chef, Bakery | `procurement.document` |
+| Read purchase order | local | manual | Owner, Executive Chef | `procurement.document` |
+
+## Settings · company
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Set the legal company to Example Foods Private Limited, a private limited company. | local | review | Owner | `company.create` |
+| Link the current trading brand to my company | local | review | Owner | `company.linkBrand` |
+| Show which company runs this café | local | read | Owner | `company.showBrand` |
+| Add site BAK at Basement in Maharashtra for bakery production | local | review | Owner | `company.addSite` |
+| Add site CAF at Ground floor in Maharashtra for café service and retail | local | review | Owner | `company.addSite` |
+| Record site BAK as unregistered from 2026-04-01 through 2027-03-31 | local | review | Owner | `company.recordRegistration` |
+| Record site BAK as registered with GSTIN 27ABCDE1234F1Z5 from 2026-04-01 through 2027-03-31 | local | review | Owner | `company.recordRegistration` |
+| Preview existing record mapping | local | read | Owner | `company.previewMapping` |
+| Show existing record mapping | local | read | Owner | `company.previewMapping` |
+
+## Dashboard · dashboard
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show background intelligence | local | read | Owner, Executive Chef, Bakery | `intelligence` |
+| Show dashboard | local | read | All signed-in staff | `dashboard` |
+| Show stock in transit | local | read | All signed-in staff | `dashboard` |
+| Show requests for bread | local | read | All signed-in staff | `dashboard` |
+| Show expiry alerts | local | read | All signed-in staff | `dashboard` |
+| Show production status | local | read | All signed-in staff | `dashboard` |
+
+## Production · production
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show forecast accuracy for Cappuccino | local | read | Owner, Executive Chef, Bakery | `productionAdvice` |
+| What should I bake today? | local | read | Owner, Executive Chef, Bakery | `productionAdvice` |
+| Show production advice for Butter Croissant | local | read | Owner, Executive Chef, Bakery | `productionAdvice` |
+| Show production advice for Butter Croissant with a sales target of 14 | local | read | Owner, Executive Chef, Bakery | `productionAdvice` |
+| Set batch #1 stage to proofing | local | review | Owner, Executive Chef, Bakery | `production.stage` |
+| Record 8 units completed for batch #1, expiry +3 days | local | review | Owner, Executive Chef, Bakery | `production.output` |
+| Start batch #1 for 8 units, ready 2026-12-21 16:30 IST | local | review | Owner, Executive Chef, Bakery | `schedule` |
+| Print batch label #1 | local | manual | All signed-in staff | `production.label` |
+| Start batch 1 for 6 units ready 2026-12-21 08:00 IST, stage Baking because Delivery expected | local | review | Owner, Executive Chef, Bakery | `schedule` |
+| Update batch 1 ready 2026-12-21 08:00 IST | local | review | Owner, Executive Chef, Bakery | `schedule` |
+| Record 6 units produced for batch 1 expiry +3 days because Delivery expected | local | review | Owner, Executive Chef, Bakery | `production.output` |
+| Plan 10 tart packets, mfg today, exp +7 days | model | review | Owner, Executive Chef, Bakery | `batch` |
+| Show batch plan #1 | model | read | All signed-in staff | `batch` |
+| Print batch plan #1 | model | manual | All signed-in staff | `batch` |
+
+## Transfers · transfers
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Record 8 units completed for batch 1 | local | review | Owner, Executive Chef, Bakery | `transfer.output` |
+| Receive products | local | read | Owner, Café, Barista, Receiving helper | `receiving.open` |
+| Receive resale product | local | review | Owner, Café, Barista, Receiving helper | `purchase` |
+| Receive 6 of item Lime Soda | local | review | Owner, Café, Barista, Receiving helper | `purchase` |
+| Receive 6 of barcode 00123456 | local | review | Owner, Café, Barista, Receiving helper | `purchase` |
+| Dispatch 7 units from batch 1 | local | review | Owner, Executive Chef, Bakery, Dispatch helper | `transfer.dispatch` |
+| Receive 7 units from batch 1 | local | review | Owner, Café, Barista, Receiving helper | `transfer.receive` |
+| Request 2 units from bakery batch 1 | local | review | Owner, Café, Barista, Receiving helper | `transfer.request` |
+| Show dispatches for batch 1 | local | read | All signed-in staff | `shipment.history` |
+| Dispatch pieces 1, 2, 3 from batch 1 | local | review | Owner, Executive Chef, Bakery, Dispatch helper | `shipment.send` |
+| Print piece labels for dispatch 1 of batch 1 | local | manual | All signed-in staff | `shipment.labels` |
+| Receive pieces 1, 3 from dispatch 1 of batch 1 | local | review | Owner, Café, Barista, Receiving helper | `shipment.receive` |
+| Receive 2 units from dispatch 2 of batch 1 | local | review | Owner, Café, Barista, Receiving helper | `shipment.receive` |
+| Receive expired piece 2 from dispatch 1 of batch 1 | local | review | Owner, Café, Barista, Receiving helper | `shipment.expired` |
+| Return expired piece 2 from dispatch 1 of batch 1 | local | review | Owner, Executive Chef, Bakery, Dispatch helper | `shipment.expired` |
+| Receive 4 expired units from batch 1 at outlet | local | review | Owner, Café, Barista, Receiving helper | `stock.expiredTransfer` |
+| Return 3 expired units from batch 1 to bakery | local | review | Owner, Executive Chef, Bakery, Dispatch helper | `stock.expiredTransfer` |
+| Cancel remaining request #1 for batch 1 | local | review | Owner, Café, Barista, Receiving helper | `stock.cancel` |
+| Report 1 unit as bakery waste from batch 1 | local | review | Owner, Executive Chef, Bakery, Dispatch helper | `stock.report` |
+| Report 1 unit as outlet waste from batch 1 | local | review | Owner, Café, Barista, Receiving helper | `stock.report` |
+| Show pending waste | local | read | All signed-in staff | `stock.pending` |
+| Approve waste report #1 for batch 1 | local | review | Owner, Executive Chef | `stock.approve` |
+| Reject waste report #1 for batch 1 | local | review | Owner, Executive Chef | `stock.reject` |
+| Report 1 unit as waste from batch 1 | local | review | All signed-in staff | `transfer.waste` |
+| Report 1 unit as outlet waste from batch 1 because Torn packet | local | review | Owner, Café, Barista, Receiving helper | `stock.report` |
+| Receive 6 of item Lime Soda, lot LS-72, mfg 2026-12-01, exp 2027-03-01 | local | review | Owner, Café, Barista, Receiving helper | `purchase` |
+
+## Management · menu
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Edit item Cappuccino | local | review | Owner | `menuStock` |
+| Set stock rule for item Lime Soda to bought for resale | local | review | Owner | `menuStock` |
+| Edit barcode 200000000002 | local | review | Owner | `menuStock` |
+| Set stock rule for barcode 00123456 to bought for resale | local | review | Owner | `menuStock` |
+| Show menu items | local | read | Owner | `browse.menu` |
+| Show archived menu items | local | read | Owner | `browse.archived` |
+| Add Mango Tart in Desserts for ₹95.50 | model | review | Owner | `menu` |
+| Set Tea to ₹50 | model | review | Owner | `menu` |
+| Rename Tea to Masala Tea | model | review | Owner | `menu` |
+| Move Tea to category Drinks | model | review | Owner | `menu` |
+| Archive Tea | model | review | Owner | `menu` |
+| Restore Tea | model | review | Owner | `menu` |
+| Assign barcode 00123456 to Tea | model | review | Owner | `menu` |
+| Remove barcode from Tea | model | review | Owner | `menu` |
+
+## Settings · settings
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open AI settings | local | manual | Owner | `settings.open` |
+| Set business name to Nu’Ark | local | review | Owner | `settings.businessName` |
+| Set business address to 3 Main Road | local | review | Owner | `settings.address` |
+| Set default order type to Takeaway | local | review | Owner | `settings.defaultService` |
+| Set receipt footer to Thank you | local | review | Owner | `settings.footer` |
+| Hide contact details on receipts | local | review | Owner | `settings.showContact` |
+| Preview A4 invoice | local | read | Owner | `settings.preview` |
+| Upload secondary logo | local | manual | Owner | `settings.uploadLogo` |
+| Remove primary logo | local | review | Owner | `settings.removeLogo` |
+| Open general settings | local | read | Owner | `settings.open` |
+| Open receipt settings | local | read | Owner | `settings.open` |
+| Open branding settings | local | read | Owner | `settings.open` |
+| Set business phone to 123456 | local | review | Owner | `settings.phone` |
+| Preview thermal receipt | local | read | Owner | `settings.preview` |
+| Disable AI | local | manual | Owner | `settings.open` |
+| Test AI connection | local | manual | Owner | `settings.open` |
+| Test AI model | local | manual | Owner | `settings.open` |
+| Test AI workflows | local | manual | Owner | `settings.open` |
+| Use the NuArk preset | model | review | Owner | `branding` |
+| Preview the stationery invoice template | model | review | Owner | `branding` |
+| Set print font to DM Sans | model | review | Owner | `branding` |
+| Set invoice accent to #A7B89A | model | review | Owner | `branding` |
+
+## Management · staff
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show activity log | local | read | Owner | `activity` |
+| Show activity for batch 1 | local | read | Owner | `activity` |
+| Show activity for receipt 1 | local | read | Owner | `activity` |
+| Show activity by sam | local | read | Owner | `activity` |
+| Show staff | local | read | Owner | `staff.open` |
+| Create barista sam | local | review | Owner | `staff.create` |
+| Change role of sam to Bakery | local | review | Owner | `staff.role` |
+| Disable staff sam | local | review | Owner | `staff.disable` |
+| Reset password for sam | local | review | Owner | `staff.reset` |
+| Enable staff sam | local | review | Owner | `staff.enable` |
+| Show staff permissions for sam | local | read | Owner | `staff.open` |
+| Deactivate staff sam | local | review | Owner | `staff.disable` |
+| Reactivate staff sam | local | review | Owner | `staff.enable` |
+
+## Inventory management · planning
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show stock alerts | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| What will run out? | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| What should I order today? | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Show forecast for Wheat flour | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Show expiring materials | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Show expensive materials | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Show suppliers with credit | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Show festival risks | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Open festival calendar | local | read | Owner, Executive Chef, Bakery | `alerts` |
+| Create indent from forecast | local | review | Owner, Executive Chef, Bakery | `alerts` |
+| Add festival Diwali from 2026-11-08 to 2026-11-12 | local | review | Owner, Executive Chef | `alerts` |
+| Change season Monsoon starting 2026-06-01 to 2026-06-03 through 2026-09-01 | local | review | Owner, Executive Chef | `alerts` |
+| Remove festival Diwali starting 2026-11-08 | local | review | Owner, Executive Chef | `alerts` |
+| Create indent from forecast for 2026-12-21 | local | review | Owner, Executive Chef, Bakery | `alerts` |
+
+## Inventory management · inventory
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open inventory management | local | read | Owner, Executive Chef, Bakery | `inventory.show` |
+| Receive materials | local | review | Owner, Executive Chef, Bakery | `materials.receive` |
+| Show material catalogue | local | read | Owner, Executive Chef, Bakery | `materials.catalog` |
+| Add ingredient Malted flour | local | review | Owner, Executive Chef, Bakery | `materials.add` |
+| Add packaging Pastry sleeve | local | review | Owner, Executive Chef, Bakery | `materials.add` |
+| Show stock of Wheat flour | local | read | Owner, Executive Chef, Bakery | `materials.view` |
+| Trace material ING-0001 | local | read | Owner, Executive Chef, Bakery | `materials.view` |
+| Edit material ING-0001 | local | review | Owner, Executive Chef, Bakery | `materials.edit` |
+| Show low stock materials | local | read | Owner, Executive Chef, Bakery | `materials.low` |
+| Show expired materials | local | read | Owner, Executive Chef, Bakery | `materials.expired` |
+| New purchase bill from City Mill invoice CM-01 | local | review | Owner, Executive Chef, Bakery | `materials.bills` |
+| Show purchase bills | local | read | Owner, Executive Chef, Bakery | `materials.bills` |
+| Print purchase bill CM-01 | local | manual | Owner, Executive Chef, Bakery | `materials.bills` |
+| Receive 2 kg of Wheat flour | local | review | Owner, Executive Chef, Bakery | `receipt` |
+| Issue 50 g of Wheat flour because test bake | local | review | Owner, Executive Chef, Bakery | `materials.issue` |
+| Show supplier balances | local | read | Owner, Executive Chef, Bakery | `materials.bills` |
+| Record payment for purchase bill CM-01 | local | review | Owner | `materials.bills` |
+| Record credit note for purchase bill CM-01 | local | review | Owner | `materials.bills` |
+| Return stock for purchase bill CM-01 | local | review | Owner, Executive Chef | `materials.bills` |
+| Receive 500 g of Wheat flour | local | review | Owner, Executive Chef, Bakery | `receipt` |
+| Receive 10 units of Bread bag | local | review | Owner, Executive Chef, Bakery | `receipt` |
+| Show material stock | local | read | Owner, Executive Chef, Bakery | `inventory.show` |
+| Show material history | local | read | Owner, Executive Chef, Bakery | `inventory.show` |
+| Count 100 g of Wheat flour because shift check | local | review | Owner, Executive Chef, Bakery | `inventory.count` |
+| Dispose 1 unit of Bread bag because torn | local | review | Owner, Executive Chef, Bakery | `inventory.dispose` |
+| Approve packaging Bread bag | local | review | Owner, Executive Chef | `inventory.approve` |
+| Reject ingredient Wheat flour | local | review | Owner, Executive Chef | `inventory.reject` |
+| Record supplier invoice from Grain Mill number CM-01 dated 2026-12-18 for 2 kg of Wheat flour at ₹60/kg plus ₹5 tax lot A1 expiry 2026-12-31 | local | review | Owner, Executive Chef, Bakery | `materials.bills` |
+| Record payment for purchase bill CM-01 from Grain Mill amount ₹100 on 2026-12-19 reference PAY-1 | local | review | Owner | `materials.bills` |
+| Record credit note for purchase bill CM-01 amount ₹5 on 2026-12-19 reference CN-1 because price correction | local | review | Owner | `materials.bills` |
+| Return stock for purchase bill CM-01 lot A1 quantity 100 on 2026-12-19 reference RET-1 because damaged | local | review | Owner, Executive Chef | `materials.bills` |
+| Add ingredient Malted flour, category Flours, code ING-MALT, HSN 1101, GTIN 4006381333931, reorder 500 g, lead 2 days, shelf life 30 days, cover 7 days, safety 1 day | local | review | Owner, Executive Chef, Bakery | `materials.add` |
+| Edit material ING-0001, reorder 500 g, lead 2 days, clear safety | local | review | Owner, Executive Chef, Bakery | `materials.edit` |
+| Add packaging Pastry sleeve, category Wraps, reorder 50 units | local | review | Owner, Executive Chef, Bakery | `materials.add` |
+
+## Production · recipes
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show recipe for Pineapple Cake | local | read | Owner, Executive Chef, Bakery | `browse.recipe` |
+| Set recipe yield for Sourdough Loaf to 10 units | local | review | Owner, Executive Chef, Bakery | `yield` |
+| Set packaging for Sourdough Loaf to 1 Bread bag per unit | local | review | Owner, Executive Chef, Bakery | `packaging.set` |
+| Remove packaging for Sourdough Loaf | local | review | Owner, Executive Chef, Bakery | `packaging.clear` |
+| Remove Bread bag from packaging for Sourdough Loaf | local | review | Owner, Executive Chef, Bakery | `packaging.remove` |
+| Generate a recipe for Butter Croissant for 6 units | model | review | Owner, Executive Chef, Bakery | `recipe` |
+| Change egg from 250 g to 300 g in Pineapple Cake recipe | model | review | Owner, Executive Chef, Bakery | `recipe` |
+
+## Counter · counter
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show current order | local | read | Owner, Café, Barista | `counter.current` |
+| Add barcode P000001 | local | review | Owner, Café, Barista | `counter.scan` |
+| Show held orders | local | read | Owner, Café, Barista | `counter.list` |
+| Put back resumed order | local | review | Owner, Café, Barista | `counter.return` |
+| Show open carts | local | read | Owner, Café, Barista | `cart.list` |
+| Recover cart AB12CD34 | local | review | Owner, Café, Barista | `cart.recover` |
+| Release cart AB12CD34 | local | review | Owner | `cart.release` |
+| Clear current order | local | review | Owner, Café, Barista | `counter.clear` |
+| Review cash checkout | local | review | Owner, Café, Barista | `counter.cash` |
+| List today’s receipts | local | read | Owner, Café, Barista | `browse.receipts` |
+| Show average order value today | local | read | Owner, Café, Barista | `browse.average` |
+| Two teas, takeaway | model | review | Owner, Café, Barista | `order` |
+| Make that one tea | model | review | Owner, Café, Barista | `order` |
+| Remove the loaf | model | review | Owner, Café, Barista | `order` |
+| Add barcode 00123456 | model | review | Owner, Café, Barista | `order` |
+| Hold this order as Table 4 | model | review | Owner, Café, Barista | `hold` |
+| Resume Table 4 | model | review | Owner, Café, Barista | `hold` |
+| Discard Table 4 | model | review | Owner, Café, Barista | `hold` |
+| Reprint KOT for Table 4 | model | manual | Owner, Café, Barista | `hold` |
+| How much did we sell today? | model | read | Owner, Café, Barista | `sales.today` |
+| Give me the product by sales for today | model | read | Owner, Café, Barista | `sales.products.today` |
+| Show receipt 1 | model | read | Owner, Café, Barista | `sales.receipt.today` |
+| Print latest invoice | model | manual | Owner, Café, Barista | `sales.receipt.today` |
+
+## Night close · closing
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open night close | local | read | Owner, Café, Barista | `closing.current` |
+| Show previous night close | local | read | Owner, Café, Barista | `closing.previous` |
+| Open saved close for 2026-12-19 | local | read | Owner, Café, Barista | `closing.saved` |
+| Recount night close | local | read | Owner, Café, Barista | `closing.refresh` |
+| Show stock shortages | local | read | Owner, Café, Barista | `closing.shortages` |
+| Mark shortage #1 as found | local | review | Owner | `closing.shortage` |
+| Confirm shortage #1 as missing | local | review | Owner | `closing.shortage` |
+| Set counted cash to ₹300.50 | local | review | Owner, Café, Barista | `closing.cash` |
+| Set bakery count for batch 1 to 3 | local | review | Owner, Café, Barista | `closing.count` |
+| Set outlet count for batch 1 to 2 | local | review | Owner, Café, Barista | `closing.count` |
+| Set trading day cutoff to 02:00 | local | review | Owner | `closing.cutoff` |
+| Set second signer to owner | local | review | Owner | `closing.signer` |
+| Review night close | local | review | Owner, Café, Barista | `closing.submit` |
+| Sign night close | local | review | Owner, Café, Barista | `closing.sign` |
+| Open night close settings | local | read | Owner | `closing.settings` |
+| Mark 1 unit of shortage #1 as found because Shelf check | local | review | Owner | `closing.shortage` |
+| Confirm shortage #1 as missing because Second count | local | review | Owner | `closing.shortage` |
+
+## Service coverage
+
+The workflow check compares these entries with the methods and paths registered on a complete installation. Several actions can use one endpoint. Some endpoints support authentication or transport only.
+
+| Method and path | Operations | Operator or system boundary |
+| --- | --- | --- |
+| `GET /staff/session` | — | Session verification is tied to the current browser cookie. |
+| `GET /staff/switch-options` | — | Account selection is part of interactive authentication. |
+| `POST /staff/setup` | — | First-owner creation requires local human identity and credential entry. |
+| `POST /staff/sign-in` | — | The operator enters credentials directly into the sign-in form. |
+| `POST /staff/switch` | — | The incoming operator must verify their identity. |
+| `POST /staff/sign-out` | — | Only the operator can end their own browser session. |
+| `GET /api/staff` | staff.open | — |
+| `PUT /api/staff` | staff.create, staff.role, staff.disable, staff.reset, staff.enable | Passwords stay in the protected fields. The owner confirms access changes. |
+| `GET /api/company/documents` | profile.show.documents, profile.extract | — |
+| `GET /api/company/documents/:revision` | profile.show.documents | The owner selects a private attachment revision. |
+| `GET /api/company/profile` | profile.show.details, profile.show.directors, profile.show.contacts, profile.show.licences, profile.show.banks | — |
+| `PUT /api/company/profile` | profile.details, profile.directors, profile.contacts, profile.licences, profile.banks, profile.documents | The owner selects private records and local evidence. |
+| `GET /api/company/mapping` | company.previewMapping | — |
+| `GET /api/company/registrations` | Summarize registrations | — |
+| `PUT /api/company/registrations` | company.recordRegistration | — |
+| `GET /api/company/sites` | Summarize sites | — |
+| `PUT /api/company/sites` | company.addSite | — |
+| `GET /api/company/brand` | company.showBrand | — |
+| `PUT /api/company/brand` | company.linkBrand | — |
+| `GET /api/company` | profile.show.details | — |
+| `PUT /api/company` | company.create | — |
+| `GET /api/company/books` | books.chart, books.periods, books.history, books.entries, books.trial | — |
+| `PUT /api/company/books` | books.account, books.period, books.opening, books.journal, books.reverse, books.lock | — |
+| `GET /api/activity` | activity | — |
+| `GET /api/dashboard` | dashboard | — |
+| `GET /api/dashboard/events` | — | Event stream transports refresh notifications to signed-in screens. |
+| `POST /api/branding/logos` | settings.uploadLogo | The operator selects a local image file. |
+| `GET /api/branding/logos/:id` | settings.preview | — |
+| `GET /api/settings` | settings.open | — |
+| `PUT /api/settings/:section` | settings.businessName, settings.address, settings.phone, settings.defaultService, settings.footer, settings.showContact, settings.removeLogo, branding, settings.open | — |
+| `POST /api/settings/ai/test` | settings.open | The operator approves a connection to the configured endpoint. |
+| `POST /api/settings/ai/test-model` | settings.open | The operator approves sending the sample request. |
+| `GET /api/status` | — | Client boot reads assistant availability before exposing the composer. |
+| `POST /api/carts/claim` | order | The current browser claims the live cart during reservation. |
+| `POST /api/carts/unclaim` | — | The browser releases its lease on a session transition. |
+| `GET /api/carts` | cart.list | — |
+| `POST /api/carts/recover` | cart.recover | — |
+| `POST /api/carts/release` | cart.release | — |
+| `PUT /api/stock/reservation` | order, counter.scan, counter.clear, counter.current | — |
+| `GET /api/menu` | browse.menu, browse.archived | — |
+| `PUT /api/menu` | menu, menuStock | — |
+| `GET /api/sales/today` | browse.receipts, browse.average, sales.today, sales.products.today, sales.receipt.today | — |
+| `POST /api/checkout` | counter.cash | The cashier confirms cash received before a sale can post. |
+| `POST /api/holds/claim` | hold | — |
+| `POST /api/holds/release` | counter.return | — |
+| `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |
+| `GET /api/holds` | counter.list | — |
+| `POST /api/holds` | hold | — |
+| `POST /api/holds/discard` | hold | — |
+| `GET /api/closing/shortages` | closing.shortages | — |
+| `PUT /api/closing/shortages` | closing.shortage | — |
+| `GET /api/closing` | closing.current, closing.previous, closing.saved, closing.refresh, closing.settings | — |
+| `PUT /api/closing/settings` | closing.cutoff, closing.signer | — |
+| `PUT /api/closing/submit` | closing.cash, closing.count, closing.submit | — |
+| `PUT /api/closing/sign` | closing.sign | Only the designated second signer can attest the count. |
+| `GET /api/intelligence` | intelligence | — |
+| `POST /api/production-advice` | productionAdvice | — |
+| `POST /api/production-advice/review` | productionAdvice | The operator requests model review of the selected forecast. |
+| `GET /api/recipes` | browse.recipe | — |
+| `PUT /api/recipes` | recipe, yield, packaging.set, packaging.remove, packaging.clear | — |
+| `GET /api/batches` | batch, receiving.open, shipment.history, stock.pending | — |
+| `PUT /api/batches/:number/output` | production.output, transfer.output | — |
+| `PUT /api/batches/:number/production` | production.stage, schedule | — |
+| `PUT /api/batches/:number/label` | production.label | The operator triggers label printing. |
+| `PUT /api/batches/:number/receipts` | transfer.receive, shipment.receive, shipment.expired, stock.expiredTransfer | — |
+| `PUT /api/batches/:number/dispatches` | transfer.dispatch, shipment.send, shipment.labels | — |
+| `PUT /api/batches` | batch | — |
+| `PUT /api/purchases` | purchase | — |
+| `PUT /api/batches/:number/waste/:location` | stock.report, transfer.waste | Reporting staff provide photo evidence. |
+| `PUT /api/batches/:number/waste/:id/decision` | stock.approve, stock.reject | — |
+| `GET /api/waste/photos/:id` | stock.pending | A reviewer inspects the selected waste report photo. |
+| `PUT /api/batches/:number/replenishments` | transfer.request | — |
+| `PUT /api/batches/:number/replenishments/cancel` | stock.cancel | — |
+| `GET /api/inventory` | inventory.show | — |
+| `PUT /api/inventory` | inventory.count, inventory.dispose, inventory.approve, inventory.reject | — |
+| `GET /api/materials/calendar` | alerts | — |
+| `PUT /api/materials/calendar` | alerts | — |
+| `GET /api/materials/procurement` | procurement.suppliers, procurement.purchasing, procurement.show, prices, procurement.print | — |
+| `PUT /api/materials/procurement` | procurement.supplier, procurement.indent, procurement.low, procurement.quote, procurement.order, procurement.close, alerts | — |
+| `GET /api/materials` | materials.view | — |
+| `PUT /api/materials/receipts` | materials.receive, receipt | — |
+| `PUT /api/materials/issues` | materials.issue | — |
+| `GET /api/materials/settlements` | materials.bills | — |
+| `PUT /api/materials/settlements` | materials.bills | — |
+| `GET /api/materials/book` | materials.view, materials.expired, materials.low, alerts | — |
+| `PUT /api/materials/profile` | materials.edit | — |
+| `GET /api/materials/catalog` | materials.catalog | — |
+| `PUT /api/materials/catalog` | materials.add | — |
+| `GET /api/materials/bills` | materials.bills | — |
+| `PUT /api/materials/bills` | materials.bills, procurement.receive, procurement.document | The operator chooses any local invoice file and reviews extracted fields. |
+| `GET /api/materials/trace` | materials.view | — |
+| `POST /api/assistant/check` | settings.open | The operator chooses which isolated sample checks to send. |
+| `POST /api/assistant` | — | Common authorized dispatch for every action in the catalogue. |
+| `POST /api/assistant/batch` | batch | — |
+| `POST /api/assistant/recipe` | recipe, yield, packaging.set, packaging.remove, packaging.clear | — |
+| `POST /api/assistant/hold` | hold | — |
+| `POST /api/assistant/order` | order | — |
+| `POST /api/assistant/menu` | menu | — |
+| `POST /api/assistant/insight` | All reports | — |
+
+Generated from the installed action catalogue and route coverage. Use `pnpm docs:actions` after reviewing changes.

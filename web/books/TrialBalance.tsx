@@ -46,8 +46,21 @@ function sides(row: TrialRow) {
   }
 }
 
-function AccountRow({ row, books, period }: { row: TrialRow; books: Books; period: boolean }) {
-  const [expanded, toggle] = useState(false)
+function balance(value: bigint) {
+  if (value === 0n) return inr(0)
+  return value > 0n ? inr(value) + ' Dr' : inr(-value) + ' Cr'
+}
+
+function Explanation({ row, period }: { row: TrialRow; period: boolean }) {
+  if (!period) return <p>Opening balance for {row.name} was {balance(row.end)}.</p>
+  return <p>{row.name} started at {balance(row.start)}. Debits of {inr(row.debit)} and credits
+    of {inr(row.credit)} brought the closing balance to {balance(row.end)}.</p>
+}
+
+type RowProps = { row: TrialRow; books: Books; period: boolean; selected: boolean }
+
+function AccountRow({ row, books, period, selected }: RowProps) {
+  const [expanded, toggle] = useState(selected && !!row.sources.length)
   return <>
     <tr><th scope="row">
       <button aria-label={'View entries for ' + row.code} disabled={!row.sources.length} aria-expanded={expanded}
@@ -56,21 +69,26 @@ function AccountRow({ row, books, period }: { row: TrialRow; books: Books; perio
       </button>
     </th><Amounts period={period} sums={sides(row)}/></tr>
     {expanded && <tr className="trial-sources"><td colSpan={period ? 7 : 3}>
+      <Explanation row={row} period={period}/>
       <History entries={books.entries} rows={row.sources}/>
     </td></tr>}
   </>
 }
 
-function Statement({ report, books }: { report: Trial; books: Books }) {
+function Statement({ report, books, code }: { report: Trial; books: Books; code?: string }) {
+  const selected = report.rows.find(row => row.code === code)
   if (!report.period && !report.cutover) return <p>No opening balances were posted. Choose a period to see its activity.</p>
   return <>
     <Caption report={report}/>
+    {code && !selected && <p role="alert">Account {code} is not in this company’s chart.</p>}
+    {selected && !selected.sources.length && <p role="status">No entries contribute to {selected.name} in this report.</p>}
     {report.period && <p>Dr means debit and Cr means credit. Starting balances include any opening entry.</p>}
     <table className="trial-grid" aria-label="Trial balance">
       <thead><tr><th scope="col">Account</th>
         {(report.period ? columns : opening).map(key => <th scope="col" key={key}>{key}</th>)}
       </tr></thead>
-      <tbody>{report.rows.map(row => <AccountRow row={row} key={row.code} books={books} period={!!report.period}/>)}</tbody>
+      <tbody>{report.rows.map(row => <AccountRow row={row} key={row.code}
+        selected={row === selected} books={books} period={!!report.period}/>)}</tbody>
       <tfoot><tr><th scope="row">Total</th><Amounts period={!!report.period} sums={report.total}/></tr></tfoot>
     </table>
     <p>Choose an account to inspect the entries behind its balance. A dash represents zero.</p>
@@ -87,7 +105,7 @@ export function TrialBalance({ editor }: { editor: Editor }) {
   const report = readReport(books, scope)
   return <section className="workspace-card workspace-stack trial">
     <div className="books-row"><h2>Trial balance</h2><Scope editor={editor} scope={scope}/></div>
-    {report ? <Statement key={scope} report={report} books={books}/> :
+    {report ? <Statement key={scope + editor.fields.code} report={report} books={books} code={editor.fields.code}/> :
       <p role="alert" className="workspace-error">{report === null
         ? 'A posting has missing references. Check the history before using the report.'
         : 'No accounting period starts on this date. Choose an existing period.'}</p>}

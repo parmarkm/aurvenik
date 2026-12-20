@@ -1,3 +1,4 @@
+import { connectionPrompt } from './connectionPrompt'
 import type { LogoSlot } from './branding'
 import { settingsSchema, type Section, type Settings } from './settings'
 import { privatePrompt } from './staffPrompt'
@@ -21,7 +22,7 @@ function containsConnection(text: string) {
 
 // Keep configuration, contact data and incomplete requests out of inference.
 export function sensitiveSettingsPrompt(text: string) {
-  return containsConnection(text) || /\b(?:phone|address|footer|business name|contact details?|logos?|ai settings)\b/iu.test(text)
+  return containsConnection(text) || /\b(?:phone|address|footer|business name|contact details?|logos?|ai settings|(?:enable|disable|configure|test) ai)\b/iu.test(text)
 }
 
 function navigation(text: string): SettingsProposal | undefined {
@@ -31,7 +32,7 @@ function navigation(text: string): SettingsProposal | undefined {
     const task = name === 'ai' || name === 'branding' ? name : name?.startsWith('receipt') ? 'receipt' : 'general'
     return { task, action: 'open' }
   }
-  if (/^(?:(?:enable|disable|configure) ai|test ai (?:connection|workflows?|model))[.!?]?$/iu.test(text)) {
+  if (connectionPrompt(text)) {
     return { task: 'ai', action: 'open' }
   }
 }

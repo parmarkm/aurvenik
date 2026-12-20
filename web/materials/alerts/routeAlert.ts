@@ -32,9 +32,15 @@ export function draftIndent(rows: Outlook[], today: string, nav: Location) {
 
 export function routeAlert(request: AlertRequest, book: MaterialBook, nav: Location) {
   if (!book.forecast) return nav.notify('Refresh inventory to load the stock forecast.')
+  if (request.calendar && !book.calendar) return nav.notify('Refresh inventory to load the planning calendar.')
   if (request.indent) {
     nav.alerts(request)
-    return draftIndent(due(book.forecast.rows), book.forecast.today, nav)
+    const { today, rows } = book.forecast
+    const ready = due(rows)
+    if (!request.deliveryDate) return draftIndent(ready, today, nav)
+    const group = deliveryGroups(ready, today).get(request.deliveryDate)
+    if (!group) return nav.notify('No suggested purchases are due for this delivery date.')
+    return draftIndent(group, today, nav)
   }
   if (!request.item) return nav.alerts(request)
   const item = selected(book.items, request.item)

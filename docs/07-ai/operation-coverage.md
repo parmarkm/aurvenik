@@ -4,6 +4,23 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P02-A · Guided changes and answers
+
+See the [current catalogue by role](action-guide.md) for supported examples, including the separate service coverage table. It supersedes earlier availability notes. Ask AI stays accessible when the model is disabled. Local commands use [feature registrations](../../shared/actions/index.ts) and the same review screens. The configured model handles the examples marked **model**. When it cannot answer, keep working manually. No model is selected by brand or installed automatically.
+
+| Try in a practice account | What to compare |
+| --- | --- |
+| “Summarize menu”, “Show details”, “Next page”, “Previous page” | Compare the active product count and rows with Menu items. Each request reads current records. Close Ask AI to discard this context. |
+| “Summarize dashboard” | If there are multiple issues and a configured model, try “Prioritize with AI”. Only issue categories and counts are sent for ranking. Reject missing, duplicate or invented choices and retain the local findings. |
+| “Summarize payables” then “Show details” | Compare supplier balances with the purchase bill register, including credits. This reflects recorded settlements in practice. It does not post entries. |
+| “Record supplier invoice from Grain Mill number CM-01 dated 2026-12-18 for 2 kg of Wheat flour at ₹60/kg plus ₹5 tax lot A1 expiry 2026-12-31” | Review 2,000 g, ₹120 net and ₹5 entered tax. No rates are inferred. Check supplier, lot, dates and amounts. Only an authorized confirmation can receive stock. |
+| “Record payment for purchase bill CM-01 from Grain Mill amount ₹100 on 2026-12-19 reference PAY-1” | An Owner can edit the amount before review. For a duplicate reference across suppliers, name the supplier. A retry resumes the saved command. |
+| “Create journal on 2026-04-06 debit 5000 125.50 debit 5010 25 credit 1100 150.50 narration Supplies” | Set up the three practice accounts and an open period first. Compare the individual lines and balanced totals. Cancel or confirm in Books. |
+| “Add festival Diwali from 2026-11-08 to 2026-11-12” | Check the period in Stock alerts. Review and save with stock review permission. |
+| “Mark 1 unit of shortage #1 as found because Shelf check” | Compare the remaining shortage. Review evidence and confirm using the authorized account. |
+
+Model example tests use scripted responses. A supported example describes an intended workflow. The actual provider and the operator’s records determine what can be proposed. General conversation, arbitrary instructions and autonomous financial or physical actions are outside the contract.
+
 ## What to try
 
 The examples below assume AI is enabled. The new shortcuts use local phrase matching. Exact dates, quantities, names and record numbers come from the operator. A supported read can open a screen or filter an existing list. For other wording the existing classifier and model-backed proposals cover orders, saved orders, sales, menu edits, recipe changes, batch planning and branding. Recognition depends on the configured API and model. No prompt runs SQL.
@@ -130,4 +147,4 @@ For more examples see the [original model-backed workflows](ask-aurvenik.md), [r
 
 ## Limits to keep visible
 
-Account creation on first launch, sign-in and switching accounts require the credential forms. A prompted order and a manual order use the same recipe deduction at checkout. The global prompt box requires enabled AI. A configured system can use these shortcuts during an inference outage. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.
+Account creation on first launch, sign-in and switching accounts require the credential forms. A prompted order and a manual order use the same recipe deduction at checkout. The global prompt box supports local examples and reports during an inference outage or with the model disabled. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.

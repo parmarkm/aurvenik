@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { materialPlanningSchema, newMaterialSchema, planningKeys, type MaterialItem, type NewMaterial } from '../../shared/materialCatalog'
 import { materialProfileSchema, type MaterialProfileInput } from '../../shared/materialProfile'
+import type { CatalogFields } from '../../shared/catalogPrompt'
 import { ApiError } from '../api'
 import { Modal } from '../Modal'
 import { newId } from '../operation'
@@ -9,12 +10,15 @@ import './planningFields.css'
 
 type Kind = MaterialItem['kind']
 type Command = NewMaterial | MaterialProfileInput
-export type EditorDraft = { item: MaterialItem } | { kind: Kind; name: string } | { pending: Command }
+export type EditorDraft =
+  | { item: MaterialItem; fields?: CatalogFields }
+  | { kind: Kind; name: string; fields?: CatalogFields }
+  | { pending: Command }
 type Props = { items: MaterialItem[]; draft: EditorDraft; close: () => void; saved: (item: MaterialItem) => void }
 
 function initialFields(draft: EditorDraft, items: MaterialItem[]) {
-  if ('item' in draft) return { ...draft.item, version: draft.item.version ?? 0 }
-  if (!('pending' in draft)) return draft
+  if ('item' in draft) return { ...draft.item, ...draft.fields, version: draft.item.version ?? 0 }
+  if (!('pending' in draft)) return { name: draft.name, kind: draft.kind, ...draft.fields }
   const input = draft.pending
   if (!('version' in input)) return input
   const item = items.find(entry => entry.code === input.code)

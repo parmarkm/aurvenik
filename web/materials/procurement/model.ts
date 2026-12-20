@@ -5,16 +5,14 @@ import {
   latestSuppliers, procurementStatus, type ProcurementEntry, type ProcurementInput, type ProcurementRecord,
 } from '../../../shared/procurement'
 import type { MaterialBook } from '../api'
-import type { PurchaseDraft, PurchaseOrder } from '../purchasing'
+import type { PurchaseDraft, PurchaseOrder, PurchaseView } from '../purchasing'
 
 export type Kind = PurchaseDraft['action']
 export type Document = ProcurementEntry<Kind>
 export type Proposal = Extract<ProcurementInput, {action: Kind}>
 export type Data = { book: MaterialBook; records: ProcurementRecord[] }
-export type Props = Data & {
+export type Props = Data & PurchaseView & {
   settings?: Settings; showBill?: (bill: MaterialBill) => void
-  startTab?: Kind
-  request?: PurchaseDraft; closeTargetId?: string; showTargetId?: string; lowStock?: boolean
   save: (input: ProcurementInput) => Promise<ProcurementRecord>
   receive: (order: PurchaseOrder) => void; readDocument: () => void; addSupplier: (name?: string) => void
 }

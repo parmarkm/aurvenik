@@ -1,0 +1,40 @@
+import { register, route } from '../../modules/operations/index'
+import { profileOperation, mentionsProfile } from '../profilePrompt'
+import { definePack } from './contract'
+
+export const profile = definePack({
+  owner: 'profile', workspace: 'Settings',
+  priority: [{ resolve: register('profile', profileOperation, ({ read }) => route('general', read ? 'read' : 'review')) }],
+  routes: [],
+  localOnly: [mentionsProfile],
+  local: [
+    ['profile.show.details', 'general', 'admin', 'read', 'Show company profile'],
+    ['profile.details', 'general', 'admin', 'review', 'Set company abbreviation to EFP'],
+    ['profile.details', 'general', 'admin', 'review', 'Set company financial year start to April'],
+    ['profile.show.contacts', 'general', 'admin', 'read', 'Show company contacts'],
+    ['profile.contacts', 'general', 'admin', 'review', 'Set company phone to 9876543210'],
+    ['profile.directors', 'general', 'admin', 'review', 'Add director Asha Rao'],
+    ['profile.show.directors', 'general', 'admin', 'read', 'Show directors'],
+    ['profile.show.directors', 'general', 'admin', 'read', 'Edit director'],
+    ['profile.show.directors', 'general', 'admin', 'read', 'Show authorised signatories'],
+    ['profile.show.licences', 'general', 'admin', 'read', 'Show all company registrations'],
+    ['profile.show.licences', 'general', 'admin', 'read', 'Show company licences'],
+    ['profile.licences', 'general', 'admin', 'review', 'Add licence'],
+    ['profile.licences', 'general', 'admin', 'review', 'Add FSSAI licence'],
+    ['profile.show.licences', 'general', 'admin', 'read', 'Which GSTIN applies to the bakery?'],
+    ['profile.show.licences', 'general', 'admin', 'read', 'Which licences are expiring in the next 60 days?'],
+    ['profile.show.licences', 'general', 'admin', 'read', 'Identify missing statutory information in our company profile'],
+    ['profile.banks', 'general', 'admin', 'review', 'Add bank account'],
+    ['profile.show.banks', 'general', 'admin', 'read', 'Show company bank accounts'],
+    ['profile.show.documents', 'general', 'admin', 'read', 'Show company documents'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add company document'],
+    ['profile.extract', 'general', 'admin', 'read', 'Extract the company details from this incorporation certificate'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add director signature'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add payment QR'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add company logo'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add company seal'],
+    ['profile.licences', 'general', 'admin', 'review', 'Add EPFO licence'],
+    ['profile.documents', 'general', 'admin', 'review', 'Add company document Board resolution'],
+    ['profile.contacts', 'general', 'admin', 'review', 'Clear company alternate phone'],
+  ],
+})
