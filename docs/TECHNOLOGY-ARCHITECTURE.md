@@ -4,6 +4,10 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### Employees and staff
+
+[Decision 015](17-decisions/015-employees-and-access.md) keeps employment separate from credentials. A pure policy intersects role, explicit duty and operating site. The private employee service reads the company, sites and directory through published operations. A named account and an authorized location are resolved by the server. Screen and local prompt use one policy. The stock owner retains shortage decisions and existing replay rules. No employee service owns stock, closing, ledger or password writes.
+
 ### Practice tax
 
 [Decision 014](17-decisions/014-practice-gst.md) keeps exact calculations and dated selection independent from storage. The tax service reads the organization through named operations. It owns its rule revisions and confirmed assessments. Both the Books workspace and local prompt actions use the same validated drafts. Existing checkout, ledger and purchase entries remain independent until their posting phases.

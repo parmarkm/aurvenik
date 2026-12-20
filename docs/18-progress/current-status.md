@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.83 · GST rules and document checks. Run `pnpm dev:demo`. [Practice results](p03-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Prepare the [P04 employees and access brief](../15-roadmap/development.md), starting with responsibilities by site and action and the Executive Chef shortage decision. No P04 implementation has started.
+**Next development task** — [P04](../16-tasks/foundation/P04.md) · EMP-001, the shared role and site policy. [Practice evidence](p04-evidence.md).
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 

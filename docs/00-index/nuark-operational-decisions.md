@@ -33,7 +33,7 @@ If two batches of ten each send eight each, the cashier can see both complete ba
 
 Use separate accounts and permissions for the Chef, Cashier and Executive Chef or Owner. Chef permissions cover production and dispatch. Cashier permissions cover receipt, replenishment requests, sales and closing counts. Executive Chef or Owner permissions cover approvals already defined for waste, discrepancies and refunds. Give helpers their own accounts with the dispatch or receipt permissions they need. Keep second sign-off configurable.
 
-**Open permissions gap at v0.1.59.** The Executive Chef can review waste. The [shortage decision](../10-modules/32-shifts/stock-shortages.md) currently requires the Owner. Preserve the intended authority above and address it explicitly in [P04](../15-roadmap/development.md). Test scoped access without sharing an Owner login or granting unrelated privileges. Advance refunds remain planned.
+**Open permissions gap at v0.1.59.** The Executive Chef can review waste. The [shortage decision](../10-modules/32-shifts/stock-shortages.md) currently requires the Owner. Preserve the intended authority above and address it explicitly in [P04](../15-roadmap/development.md). Test scoped access without sharing an Owner login or granting unrelated privileges. Advance refunds remain planned. [Decision 015](../17-decisions/015-employees-and-access.md) defines the P04 scope and the separate shortage permission.
 
 ## Live MIS, forecasting and AI
 
