@@ -5,6 +5,7 @@
   "modules/operations/index.ts": ["Access","AssistantTask","Operation","Policy","allows","allowsTask","permits","register","resolveOperation","route"],
   "modules/recipes/set-ingredient-mass.ts": ["setIngredientMass"],
   "modules/staff/index.ts": ["StaffIdentity","StaffPermission","StaffRole","StaffSession","hasStaffPermission","mainStaffRoles","staffPermissions","staffRoleLabels","staffRoles"],
+  "modules/tax/index.ts": ["Amounts","Levy","TaxComponents","Totals","documentTotals","lineAmounts","taxSum"],
   "server/activity.ts": ["registerActivity"],
   "server/advice.ts": ["registerAdvice"],
   "server/ai-settings.ts": ["aiInput","prepareAI","readAI"],

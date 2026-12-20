@@ -1,0 +1,6 @@
+{
+  "name": "@aurvenik/tax",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts"
+}

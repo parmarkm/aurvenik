@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.81 · Local release checks. Run `pnpm dev:demo`. [Practice results](p02a-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.82 · Dated GST rules and exact arithmetic. Run `pnpm dev:demo`. [Practice results](p03-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P03](../16-tasks/foundation/P03.md) · Begin GST-001 and GST-002 with [dated rules and practice arithmetic](../17-decisions/014-practice-gst.md). [Results](p03-evidence.md).
+**Next development task** — Connect the [P03](../16-tasks/foundation/P03.md) facts, approvals, screens and local prompts for GST-003 through GST-008.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, tax and live accounting activation remain separate.
+
+# v0.1.82 · Dated GST rules and exact arithmetic
+
+The [P03](../16-tasks/foundation/P03.md) foundation is available to the next workspace increment. No new screen or tax effect in this version. [Evidence](p03-evidence.md).
 
 # v0.1.81 · Local release checks
 
