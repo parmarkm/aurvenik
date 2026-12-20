@@ -1,3 +1,5 @@
+import { activityAllocations } from '../stockRows'
+
 const sale = `
   PERFORM record_activity('Cash sale',
     format('Receipt #%s · ₹%s · %s', NEW.number, ((NEW.receipt->>'total')::numeric / 100)::numeric(20,2),
@@ -12,7 +14,7 @@ const hold = `
       WHEN NEW.state = 'discarded' THEN 'Held order discarded'
       WHEN NEW.claim_id IS NULL THEN 'Payment claim released' ELSE 'Payment claimed' END,
       'Held order #' || NEW.sequence, ARRAY[NEW.operation_id] ||
-        ARRAY(SELECT 'Batch #' || (line->>'batch') FROM counter_stock_orders orders,
+        ARRAY(SELECT 'Batch #' || (line->>'batch') FROM ${activityAllocations} orders,
           jsonb_array_elements(orders.allocation) line WHERE orders.order_id = NEW.operation_id));
   END IF;`
 

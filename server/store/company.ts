@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { companyInputSchema, type Company, type CompanyInput } from '../../shared/company'
+import { CompanyError, companyInputSchema, type Company, type CompanyInput } from '../../shared/company'
 import { write } from './activity/context'
 
 // One immutable creation snapshot for this installation, independent of receipt settings.
@@ -19,9 +19,7 @@ export const createCompany = sql`
   )
 `
 
-export class CompanyError extends Error {
-  constructor(message: string, readonly statusCode: 400 | 409) { super(message) }
-}
+export { CompanyError }
 
 function replay(prior: typeof company.$inferSelect, input: CompanyInput, actor: string) {
   if (prior.operationId !== input.id) {

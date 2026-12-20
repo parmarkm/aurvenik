@@ -1,4 +1,4 @@
-import { and, eq, ne, sql } from 'drizzle-orm'
+import { and, desc, eq, ne, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { BatchPlan } from '../../shared/batches'
@@ -6,7 +6,7 @@ import type { ShortageEvidence, ShortageLocation, ShortageReport, ShortageTotals
 
 type Resolution = { foundQuantity?: number; reason: string; decidedAt: string; decidedBy: string }
 
-export const shortages = pgTable('finished_shortages', {
+const shortages = pgTable('finished_shortages', {
   number: serial('number').primaryKey(),
   batch: integer('batch').notNull(),
   location: text('location').$type<ShortageLocation>().notNull(),
@@ -60,3 +60,33 @@ export async function batchBalances<T extends { number: number; snapshot: Omit<B
   const totals = await shortageTotals(tx)
   return rows.map(row => ({ ...row, snapshot: includeShortages(row.snapshot, totals.get(row.number)) }))
 }
+
+export type ShortageRow = typeof shortages.$inferSelect
+
+export async function shortageList(tx: Read): Promise<ShortageRow[]> {
+  return tx.select().from(shortages).orderBy(desc(shortages.number))
+}
+
+export async function findShortage(tx: Read, number: number) {
+  const [row] = await tx.select().from(shortages).where(eq(shortages.number, number))
+  return row
+}
+
+export async function findDecision(tx: Read, operationId: string) {
+  const [prior] = await tx.select().from(shortages).where(eq(shortages.decisionId, operationId))
+  return prior
+}
+
+export async function recordShortages(tx: Pick<PgliteDatabase, 'insert'>, entries: (typeof shortages.$inferInsert)[]) {
+  if (entries.length) await tx.insert(shortages).values(entries)
+}
+
+export async function resolveShortage(
+  tx: Pick<PgliteDatabase, 'update'>, number: number, status: 'found' | 'missing', decisionId: string, resolution: Resolution,
+) {
+  const [saved] = await tx.update(shortages).set({ status, decisionId, resolution })
+    .where(eq(shortages.number, number)).returning()
+  return report(saved)
+}
+
+export const shortageTableExists = sql`SELECT to_regclass('finished_shortages') AS existing`

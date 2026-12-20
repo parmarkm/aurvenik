@@ -1,8 +1,8 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import type { ServerResponse } from 'node:http'
 import { hasStaffPermission } from '../shared/staff'
 import { staffRole } from './staff'
-import type { dashboardStore } from './store/dashboard'
 
 // Send only invalidations. Every read is a new, authorized snapshot.
 function subscribe(streams: Set<ServerResponse>, stream: ServerResponse) {
@@ -21,7 +21,7 @@ function subscribe(streams: Set<ServerResponse>, stream: ServerResponse) {
   })
 }
 
-export function registerDashboard(app: FastifyInstance, dashboard: ReturnType<typeof dashboardStore>) {
+export function registerDashboard(app: FastifyInstance, dashboard: Services['dashboard']) {
   const streams = new Set<ServerResponse>()
   app.get('/api/dashboard', request => {
     const role = staffRole(request)

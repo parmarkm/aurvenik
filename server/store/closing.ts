@@ -1,7 +1,6 @@
 import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
-import { eq, sql } from 'drizzle-orm'
-import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
+import { readRecord, requiresSignature, saveClose, updateClose } from './closingRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   ClosingError, type ClosingInput, type ClosingPreview, type ClosingRecord, type ClosingSettings, type ClosingView,
@@ -14,27 +13,14 @@ import { readClosingSettings, saveClosingSettings, tradingSchedule } from './clo
 
 export { createClosing } from './closingSettings'
 
-const closes = pgTable('night_closes', {
-  day: text().primaryKey(), record: jsonb().$type<ClosingRecord>().notNull(),
-})
-export const createClosingRecords = sql`
-  CREATE TABLE IF NOT EXISTS night_closes (day text PRIMARY KEY, record jsonb NOT NULL);
-`
+export { createClosingRecords } from './closingRows'
 
 type Read = Pick<PgliteDatabase, 'select'>
 type Write = Pick<PgliteDatabase, 'select' | 'insert' | 'update'>
 
 export async function requiresClosingAccess(tx: Read, username: string) {
   if ((await readClosingSettings(tx)).secondSigner === username) return true
-  const [pending] = await tx.select({ day: closes.day }).from(closes)
-    .where(sql`${closes.record}->'preview'->>'secondSigner' = ${username} AND ${closes.record}->>'signature' IS NULL`)
-    .limit(1)
-  return Boolean(pending)
-}
-
-async function readRecord(tx: Read, day: string) {
-  const [row] = await tx.select().from(closes).where(eq(closes.day, day))
-  return row?.record
+  return requiresSignature(tx, username)
 }
 
 async function review(tx: Read, settings: ClosingSettings, sales: ReadSales, record: ClosingRecord) {
@@ -72,7 +58,7 @@ async function firstSubmission(tx: Write, input: ClosingInput, actor: string, no
   const preview = await previewClose(tx, window, settings, await sales(tx, window))
   validateClose(input, preview, actor)
   const record = { input, preview, submittedBy: actor, submittedAt: now.toISOString() }
-  await tx.insert(closes).values({ day: input.day, record })
+  await saveClose(tx, record)
   await reportShortages(tx, record)
   return record
 }
@@ -87,7 +73,7 @@ async function resubmit(tx: Write, prior: ClosingRecord, input: ClosingInput, ac
   validateClose(input, recount, actor)
   const record = { input, preview: recount, lateSales, submittedBy: actor, submittedAt: now.toISOString() }
   await archiveClose(tx, prior)
-  await tx.update(closes).set({ record }).where(eq(closes.day, input.day))
+  await updateClose(tx, record)
   await reportShortages(tx, record)
   return record
 }
@@ -106,7 +92,7 @@ async function sign(tx: Write, day: string, actor: string, id: string, clock: ()
     throw new ClosingError('Sales changed after submission. Refresh and ask the cashier to recount before signing.', 409)
   }
   const signed = { ...record, signature: { by: actor, at: clock().toISOString() } }
-  await tx.update(closes).set({ record: signed }).where(eq(closes.day, day))
+  await updateClose(tx, signed)
   return signed
 }
 

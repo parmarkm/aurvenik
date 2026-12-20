@@ -1,12 +1,16 @@
 # Development handoff · 20 December 2026
 
-**Last runnable release** — v0.1.77 · ACC-007 · Trial balance. Run `pnpm dev:demo`. [Owner guide](../10-modules/30-finance/books.md) · [Practice results](p02-evidence.md). Previous “next” notes are historical.
+**Last runnable release** — v0.1.78 · Replaceable services and storage ownership. Run `pnpm dev:demo`. [Practice results](p02a-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — [P02-A](../16-tasks/foundation/P02-A.md) · Begin the module and dependency inventory. [Evidence](p02a-evidence.md). P03 is on hold.
+**Next development task** — [P02-A](../16-tasks/foundation/P02-A.md) · Verify the AI workflows and browser interfaces. P03 remains on hold.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 tracks Executive Chef shortage authority and P09 tracks the cash-only close. Books remains a practice ledger. Source posting, tax and live accounting activation remain separate.
+
+# v0.1.78 · Replaceable services and storage ownership
+
+Routes depend on explicit operations. Books can be mounted on its own. Private table operations, transaction coordination and API compatibility have dedicated checks. [Results and limitations](p02a-evidence.md).
 
 # v0.1.77 · Trial balance
 

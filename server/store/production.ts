@@ -7,10 +7,9 @@ import { productionScheduleSchema, type ProductionScheduleInput } from '../../sh
 import { consume } from './inventory'
 import { labelJob } from './batchLabel'
 import { tradingWindow } from './tradingDay'
+import type { ProductionChange } from './batchRows'
 
-export type ProductionChange = (
-  tx: Parameters<typeof consume>[0], batch: BatchPlan,
-) => Promise<Pick<BatchPlan, 'production' | 'output' | 'materialUse' | 'labelJob'> | undefined>
+export type { ProductionChange } from './batchRows'
 
 type Context = { actor: string; clock: () => Date }
 type Use = { quantity: number; actor: string; at: string }

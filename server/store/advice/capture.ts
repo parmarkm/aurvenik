@@ -1,10 +1,9 @@
-import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { productionForecast } from '../../../shared/advice/forecast'
 import type { AdviceInputs, AdviceRow, ProductInput } from '../../../shared/advice/types'
 import { materialNeeds } from '../../../shared/inventory'
 import { identity } from '../inventoryBalances'
-import { forecasts, type Opening } from './history'
+import { saveForecasts, type Opening } from './history'
 import { readAdviceInputs, type Materials } from './inputs'
 
 function opening(row: AdviceRow, event: boolean): Opening {
@@ -45,15 +44,6 @@ function observations(input: AdviceInputs, rows: AdviceRow[]) {
 export async function captureForecast(tx: PgliteDatabase, now: Date, book?: Materials) {
   const input = await readAdviceInputs(tx, now, book)
   const rows = productionForecast(input)
-  if (rows.length) {
-    await tx.insert(forecasts).values(observations(input, rows)).onConflictDoUpdate({
-      target: [forecasts.day, forecasts.productId],
-      set: {
-        stocked: sql`${forecasts.stocked} OR excluded.stocked`,
-        limited: sql`${forecasts.limited} OR excluded.limited`,
-      },
-      setWhere: sql`(excluded.stocked AND NOT ${forecasts.stocked}) OR (excluded.limited AND NOT ${forecasts.limited})`,
-    })
-  }
+  await saveForecasts(tx, observations(input, rows))
   return { today: input.today, asOf: input.asOf, rows }
 }

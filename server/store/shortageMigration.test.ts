@@ -1,10 +1,11 @@
+import { insertBatch } from './batchRows'
 import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { sql } from 'drizzle-orm'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { expect, test } from 'vitest'
 import type { ClosingInput, ClosingRecord } from '../../shared/closing'
-import { createBatches, plans } from './batches'
+import { createBatches } from './batches'
 import { createClosingRecords } from './closing'
 import { createMenu } from './products'
 import { initializeShortages } from './reportShortages'
@@ -50,7 +51,7 @@ async function beforeUpgrade(db: PgliteDatabase) {
   await db.execute(createBatches)
   await db.execute(createClosingRecords)
   await db.execute(createStock)
-  await db.insert(plans).values([batch(), batch(), batch()])
+  for (const row of [batch(), batch(), batch()]) await insertBatch(db, row)
   const first = await legacyClose(db, '2026-12-15', {
     1: { bakery: 3, outlet: 6 }, 2: { bakery: 2, outlet: 7 }, 3: { bakery: 3, outlet: 5 },
   })

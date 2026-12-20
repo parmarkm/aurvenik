@@ -1,6 +1,6 @@
 import { pdfLimit, pdfStart, pngStart } from '../shared/profile/documents'
 import { maxLogoBytes, validLogo } from './logo-png'
-import { CompanyError } from './store/company'
+import { CompanyError } from '../shared/company'
 
 // Check the PDF envelope and cross-reference offset. The server never renders the file.
 function pdfStructure(bytes: Buffer) {

@@ -1,15 +1,14 @@
 import { write } from './activity/context'
 import { createHash } from 'node:crypto'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { BatchError, type BatchPlan } from '../../shared/batches'
 import type { MenuData } from '../../shared/products'
 import { purchaseSchema, type PurchaseInput } from '../../shared/purchases'
-import { plans } from './batches'
+import { batchForCommand, insertBatch, type BatchRow } from './batchRows'
 import { readMenu } from './products'
 import { tradingWindow } from './tradingDay'
 
-type Row = typeof plans.$inferSelect
+type Row = BatchRow
 type Purchase = NonNullable<BatchPlan['purchase']>
 
 function validate(input: PurchaseInput, actor: string) {
@@ -59,15 +58,14 @@ export function purchaseStore(db: PgliteDatabase, clock: () => Date) {
     const { operationId, lot } = input
     const fingerprint = createHash('sha256').update(JSON.stringify(['purchase', actor, input])).digest('hex')
     return write(db, async tx => {
-      const [prior] = await tx.select().from(plans).where(eq(plans.operationId, operationId))
+      const prior = await batchForCommand(tx, operationId)
       if (prior) return replay(prior, input, fingerprint)
       const now = clock()
       checkDates(input, now)
       const { name, barcode } = purchasedItem(input, await readMenu(tx))
       const purchase = { lot, ...(barcode && { barcode }), receivedAt: now.toISOString(), receivedBy: actor }
       const value = snapshot(input, name, purchase)
-      const [saved] = await tx.insert(plans).values({ operationId, fingerprint, snapshot: value })
-        .returning({ number: plans.number })
+      const saved = await insertBatch(tx, { operationId, fingerprint, snapshot: value })
       return { number: saved.number, operationId, ...value }
     })
   }

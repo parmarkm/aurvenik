@@ -3,10 +3,10 @@ import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import type { WasteRecord } from '../../../shared/waste'
-import { createBatches, plans } from '../batchRows'
+import { createBatches, insertBatch, changeBatch, type BatchRow } from '../batchRows'
 import { readOutcomes } from './outcomes'
 
-type Snapshot = typeof plans.$inferInsert['snapshot']
+type Snapshot = BatchRow['snapshot']
 const first = '2026-12-01'
 const today = '2026-12-29'
 const expiry = '2026-12-31'
@@ -37,12 +37,12 @@ test('separates planned and actual days, combines batches once, and ignores purc
   const output = { quantity: 8, manufactured: next, expiry }
   const waste = [report(next + 'T10:30:00Z', 'approved'), report(next + 'T10:31:00Z', 'approved')]
   const purchase = { lot: 'F1', receivedBy: 'chef', receivedAt: next + 'T03:30:00Z' }
-  await db.insert(plans).values([
+  for (const row of [
     batch({ output, waste }), batch({ quantity: 2 }), batch({ manufactured: next, output }),
     batch({ productId: 'cake', quantity: 3 }), batch({ purchase, output }),
     batch({ manufactured: '2026-11-30', output: { ...output, manufactured: first } }),
     batch({ manufactured: today, output: { ...output, manufactured: today } }),
-  ])
+  ]) await insertBatch(db, row)
   const result = await load()
   expect(result).toEqual(new Map([
     ['bread', new Map([
@@ -63,10 +63,10 @@ test('approved waste counts on its original IST report day even for older output
     report(first + 'T12:00:00Z', 'rejected'), report(first + 'T10:00:00Z', 'approved'),
   ]
   const { snapshot, ...id } = batch({ manufactured, output: { manufactured, quantity: 9, expiry }, waste })
-  await db.insert(plans).values({ ...id, snapshot })
+  const { number } = await insertBatch(db, { ...id, snapshot })
   expect((await load()).get('bread')).toEqual(new Map([[first, { planned: 0, produced: 0, waste: 3 }]]))
   waste[2] = { ...waste[2], status: 'approved', decidedAt: today + 'T04:30:00Z', decidedBy: 'owner' }
-  await db.update(plans).set({ snapshot: { ...snapshot, waste } })
+  await changeBatch(db, number, { ...snapshot, waste })
   expect((await load()).get('bread')).toEqual(new Map([
     [first, { planned: 0, produced: 0, waste: 3 }],
     ['2026-12-28', { planned: 0, produced: 0, waste: 1 }],

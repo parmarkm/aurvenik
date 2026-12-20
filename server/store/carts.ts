@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
@@ -8,12 +8,10 @@ import { write } from './activity/context'
 import { cartClaims } from './cartClaims'
 import { checkClaim, cleared } from './paymentClaim'
 import { staleCart } from './cartChecks'
-import { holds } from './holdRows'
-import { stockOrders } from './stockRows'
+import { editCart, openCarts, type StockOrder } from './stockRows'
 
-type Read = Pick<PgliteDatabase, 'select'>
 type Write = Pick<PgliteDatabase, 'select' | 'insert' | 'update'>
-type Order = typeof stockOrders.$inferSelect
+type Order = StockOrder
 type Actor = { username: string; admin: boolean }
 type Clock = () => Date
 
@@ -39,16 +37,6 @@ function snapshot({ orderId, change, allocation }: Order): RecoverableCart {
   return { orderId, command, owner, updatedAt, service, items, allocation }
 }
 
-function openCarts(db: Read, { username, admin }: Actor, id?: string) {
-  return db.select({ cart: stockOrders }).from(stockOrders).leftJoin(holds, eq(holds.operationId, stockOrders.orderId))
-    .where(and(
-      eq(stockOrders.state, 'open'), isNull(holds.operationId),
-      sql`jsonb_array_length(${stockOrders.change}->'items') > 0`,
-      admin ? undefined : sql`${stockOrders.change}->>'owner' = ${username}`,
-      id ? eq(stockOrders.orderId, id) : undefined,
-    )).orderBy(desc(sql`${stockOrders.change}->>'updatedAt'`), stockOrders.orderId)
-}
-
 async function act(tx: Write, input: RecoverCart, user: Actor, clock: Clock, reason: string | null) {
   const { orderId, previous, command } = input
   const actor = user.username
@@ -69,7 +57,7 @@ async function act(tx: Write, input: RecoverCart, user: Actor, clock: Clock, rea
   const change = { ...row.cart.change, payment: undefined, service: result.service, owner: actor, command, previous, updatedAt: actedAt }
   await tx.insert(actions).values({ orderId, previous, command, actor, actedAt, reason, result })
   // Rotate only the edit token. Never rebuild the selected batches or their place in the queue.
-  await tx.update(stockOrders).set({ state, change }).where(eq(stockOrders.orderId, orderId))
+  await editCart(tx, orderId, change, state)
   return result
 }
 

@@ -6,8 +6,8 @@ import { availableBakery, availableOutlet, BatchError, locationBalance, type Bat
 import { includeShortages, shortageTotals } from './shortageRows'
 import { expiredDispatchLinks } from './expiredTransfer'
 import { wasteInputSchema, wasteLocation, type WasteDecision, type WasteInput, type WasteLocation, type WasteRecord } from '../../shared/waste'
-import { plans } from './batches'
-import { stockOrders } from './stockRows'
+import { batchByNumber, changeBatch, type BatchRow } from './batchRows'
+import { readAllocations } from './stockRows'
 
 const photos = pgTable('counter_waste_photos', {
   id: text('id').primaryKey(),
@@ -23,7 +23,7 @@ export const createWaste = sql`
 
 type DatabaseReader = Pick<PgliteDatabase, 'select'>
 async function usedAtOutlet(tx: DatabaseReader, number: number, soldOnly = false) {
-  const orders = await tx.select().from(stockOrders)
+  const orders = await readAllocations(tx)
   return orders.flatMap(order => order.state === 'cancelled' || (soldOnly && order.state !== 'sold') ? [] : order.allocation)
     .reduce((total, line) => total + (line.batch === number ? line.quantity : 0), 0)
 }
@@ -41,7 +41,7 @@ function matches(prior: WasteRecord, photo: string | undefined, { location, inpu
     prior.expiredTransfer === input.expiredTransfer && photo === input.photo && prior.reportedBy === actor
 }
 
-async function newEntry(tx: DatabaseReader, snapshot: typeof plans.$inferSelect['snapshot'], report: Report, now: Date) {
+async function newEntry(tx: DatabaseReader, snapshot: BatchRow['snapshot'], report: Report, now: Date) {
   const { number, input, location, actor } = report
   const { photo: png, ...details } = input
   const entry: WasteRecord = { ...details, location, status: 'pending', reportedAt: now.toISOString(), reportedBy: actor }
@@ -61,7 +61,7 @@ async function report(db: PgliteDatabase, command: Report, clock: () => Date) {
   }
   const input = parsed.data
   return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     if (!row?.snapshot.output) throw new BatchError('Choose a completed batch.', 409)
     const snapshot = row.snapshot
     const records = snapshot.waste ?? []
@@ -73,12 +73,12 @@ async function report(db: PgliteDatabase, command: Report, clock: () => Date) {
     }
     const { entry, png } = await newEntry(tx, snapshot, { ...command, input }, clock())
     await tx.insert(photos).values({ id: input.operationId, png })
-    await tx.update(plans).set({ snapshot: { ...snapshot, waste: [...records, entry] } }).where(eq(plans.number, number))
+    await changeBatch(tx, number, { ...snapshot, waste: [...records, entry] })
     return entry
   })
 }
 
-async function checkDisposal(tx: DatabaseReader, row: typeof plans.$inferSelect, location: WasteLocation) {
+async function checkDisposal(tx: DatabaseReader, row: BatchRow, location: WasteLocation) {
   const totals = (await shortageTotals(tx, row.number)).get(row.number)
   if (!totals?.[location].pending) return
   const sold = location === 'outlet' ? await usedAtOutlet(tx, row.number, true) : 0
@@ -89,17 +89,17 @@ async function checkDisposal(tx: DatabaseReader, row: typeof plans.$inferSelect,
 
 async function decide(db: PgliteDatabase, number: number, id: string, decision: WasteDecision, actor: string, now: Date) {
   return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     const records = row?.snapshot.waste ?? []
     const prior = records.find(record => record.operationId === id)
-    if (!prior) throw new BatchError('Waste report not found.', 400)
+    if (!row || !prior) throw new BatchError('Waste report not found.', 400)
     if (prior.status === decision) return prior
     if (prior.status !== 'pending') throw new BatchError('This waste report has already been reviewed.', 409)
     if (decision === 'approved') await checkDisposal(tx, row, prior.location)
     const entry = { ...prior, status: decision, decidedBy: actor, decidedAt: now.toISOString() }
-    await tx.update(plans).set({ snapshot: {
+    await changeBatch(tx, number, {
       ...row.snapshot, waste: records.map(record => record.operationId === id ? entry : record),
-    } }).where(eq(plans.number, number))
+    })
     return entry
   })
 }

@@ -1,4 +1,5 @@
-import { and, eq, isNull, sql } from 'drizzle-orm'
+import { cleared, type Reservation } from './paymentClaim'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import { bigint, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { Held } from '../../shared/holds'
@@ -8,7 +9,7 @@ import { readMenu } from './products'
 
 export type Terminal = 'discarded' | 'completed'
 
-export const holds = pgTable('counter_holds', {
+const holds = pgTable('counter_holds', {
   operationId: text('operation_id').primaryKey(),
   sequence: serial('sequence').notNull(),
   fingerprint: text('fingerprint').notNull(),
@@ -61,4 +62,33 @@ export async function createHolds(db: PgliteDatabase) {
 export async function find(tx: Pick<PgliteDatabase, 'select'>, operationId: string) {
   const [row] = await tx.select().from(holds).where(eq(holds.operationId, operationId))
   return row
+}
+
+export async function list(db: PgliteDatabase) {
+  const rows = await db.select({ held: holds.held }).from(holds)
+    .where(eq(holds.state, 'active')).orderBy(desc(holds.sequence))
+  return rows.map(row => row.held!)
+}
+
+
+export type HoldRecord = typeof holds.$inferSelect
+
+export const heldOrderIds = sql`SELECT ${holds.operationId} FROM ${holds}`
+
+export async function hasActiveLabel(tx: Pick<PgliteDatabase, 'select'>, label: string) {
+  const [duplicate] = await tx.select({ id: holds.operationId }).from(holds).where(eq(holds.activeLabel, label))
+  return !!duplicate
+}
+
+export async function saveHold(tx: Pick<PgliteDatabase, 'insert'>, hold: typeof holds.$inferInsert) {
+  await tx.insert(holds).values(hold)
+}
+
+export async function updateClaim(tx: Pick<PgliteDatabase, 'update'>, id: string, value: Reservation) {
+  await tx.update(holds).set(value).where(eq(holds.operationId, id))
+}
+
+export async function finishHold(tx: Pick<PgliteDatabase, 'update'>, operationId: string, state: Terminal) {
+  await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
+    .where(eq(holds.operationId, operationId))
 }

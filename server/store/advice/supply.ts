@@ -1,15 +1,14 @@
-import { asc, sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { batchLocations } from '../../../shared/batches'
 import { materialNeeds, type MaterialNeed } from '../../../shared/inventory'
-import { plans } from '../batchRows'
+import { batchesForSupply, type BatchRow } from '../batchRows'
 import { identity } from '../inventoryBalances'
 import { batchUsage } from '../closingStock'
 import { batchBalances } from '../shortageRows'
 import { availableBatch } from '../stock'
 import { dayWindow, shiftDay } from '../tradingDay'
 
-type Row = typeof plans.$inferSelect
+type Row = BatchRow
 type Supply = ReturnType<typeof emptySupply>
 type Usage = Awaited<ReturnType<typeof batchUsage>>
 
@@ -64,16 +63,7 @@ function recentWaste({ waste }: Row['snapshot'], start: string, asOf: string) {
 }
 
 async function relevantPlans(tx: PgliteDatabase, today: string, since: string) {
-  // Expired output no longer covers demand but may still have been discarded this week.
-  const { snapshot } = plans
-  const rows = await tx.select().from(plans).where(sql`
-    ${snapshot}->'purchase' IS NULL AND (
-      coalesce(${snapshot}#>>'{output,expiry}', ${snapshot}->>'expiry') >= ${today}
-      OR EXISTS (
-        SELECT 1 FROM jsonb_array_elements(${snapshot}->'waste') w WHERE w->>'reportedAt' >= ${since}
-      )
-    )
-  `).orderBy(asc(plans.number))
+  const rows = await batchesForSupply(tx, today, since)
   return batchBalances(tx, rows)
 }
 

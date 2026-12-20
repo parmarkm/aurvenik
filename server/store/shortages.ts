@@ -1,21 +1,23 @@
 import { write } from './activity/context'
-import { desc, eq, inArray } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { locationBalance } from '../../shared/batches'
 import { ClosingError } from '../../shared/closing'
 import { shortageDecisionSchema, type ShortageDecision, type ShortageReport } from '../../shared/shortages'
-import { plans } from './batches'
+import { batchesByNumber } from './batchRows'
 import { batchUsage } from './closingStock'
-import { includeShortages, report, shortages, shortageTotals } from './shortageRows'
+import {
+  findDecision, findShortage, includeShortages, report, recordShortages, resolveShortage,
+  shortageList, shortageTotals, type ShortageRow,
+} from './shortageRows'
 
 type Read = Pick<PgliteDatabase, 'select'>
-type Row = typeof shortages.$inferSelect
+type Row = ShortageRow
 
 // A stock loss must not consume a customer's reservation or a unit set aside as waste.
 async function withConflicts(tx: Read, entries: ShortageReport[]) {
   const pending = entries.filter(entry => entry.status === 'pending')
   if (!pending.length) return entries
-  const rows = await tx.select().from(plans).where(inArray(plans.number, pending.map(entry => entry.batch)))
+  const rows = await batchesByNumber(tx, pending.map(entry => entry.batch))
   const snapshots = new Map(rows.map(row => [row.number, row.snapshot]))
   const { sold, reserved } = await batchUsage(tx, new Set())
   const totals = await shortageTotals(tx)
@@ -31,7 +33,7 @@ async function withConflicts(tx: Read, entries: ShortageReport[]) {
 }
 
 export async function listShortages(tx: Read) {
-  const rows = await tx.select().from(shortages).orderBy(desc(shortages.number))
+  const rows = await shortageList(tx)
   return withConflicts(tx, rows.map(report))
 }
 
@@ -45,7 +47,7 @@ function replay(row: Row, input: ShortageDecision, actor: string) {
 }
 
 async function checkDecision(tx: Read, input: ShortageDecision) {
-  const [row] = await tx.select().from(shortages).where(eq(shortages.number, input.number))
+  const row = await findShortage(tx, input.number)
   if (!row) throw new ClosingError('Stock shortage not found.', 404)
   if (row.status !== 'pending') throw new ClosingError('This shortage has already been reviewed. Refresh to see the outcome.', 409)
   if (input.decision === 'found' && (input.foundQuantity ?? 1) > row.quantity) {
@@ -64,7 +66,7 @@ async function checkDecision(tx: Read, input: ShortageDecision) {
 async function keepRemainder(tx: Pick<PgliteDatabase, 'insert'>, row: Row, found?: number) {
   if (!found || found === row.quantity) return
   const evidence = { ...row.evidence, fromShortage: row.number }
-  await tx.insert(shortages).values({ batch: row.batch, location: row.location, quantity: row.quantity - found, evidence })
+  await recordShortages(tx, [{ batch: row.batch, location: row.location, quantity: row.quantity - found, evidence }])
 }
 
 function decide(db: PgliteDatabase, clock: () => Date, command: ShortageDecision, actor: string) {
@@ -73,16 +75,14 @@ function decide(db: PgliteDatabase, clock: () => Date, command: ShortageDecision
     const parsed = shortageDecisionSchema.safeParse(command)
     if (!parsed.success) throw new ClosingError('Select a shortage, a decision and a review reason.', 400)
     const input = parsed.data
-    const [prior] = await tx.select().from(shortages).where(eq(shortages.decisionId, input.operationId))
+    const prior = await findDecision(tx, input.operationId)
     if (prior) return replay(prior, input, actor)
     const row = await checkDecision(tx, input)
     await keepRemainder(tx, row, input.foundQuantity)
     const resolution = {
       reason: input.reason, decidedAt: clock().toISOString(), decidedBy: actor, foundQuantity: input.foundQuantity,
     }
-    const [saved] = await tx.update(shortages).set({ status: input.decision, decisionId: input.operationId, resolution })
-      .where(eq(shortages.number, input.number)).returning()
-    return report(saved)
+    return resolveShortage(tx, input.number, input.decision, input.operationId, resolution)
   })
 }
 

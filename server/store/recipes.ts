@@ -1,8 +1,7 @@
 import { write } from './activity/context'
 import { checkMaterialNames } from './materialCatalogNames'
 import { createHash, randomUUID } from 'node:crypto'
-import { desc, eq, inArray, sql } from 'drizzle-orm'
-import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
+import { appendRecipe, findRecipeEdit, initializeRecipes, readRecipe, readRecipes, seedRecipe } from './recipeRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { setIngredientMass } from '../../modules/recipes/set-ingredient-mass'
 import type { MenuData } from '../../shared/products'
@@ -11,15 +10,7 @@ import {
 } from '../../shared/recipes'
 import { readMenu } from './products'
 
-const versions = pgTable('counter_recipe_history', {
-  operationId: text('operation_id').primaryKey(),
-  fingerprint: text('fingerprint').notNull(),
-  productId: text('product_id').notNull(),
-  revision: integer('revision').notNull(),
-  yieldUnits: integer('yield_units'),
-  packaging: jsonb('packaging').$type<NonNullable<Recipe['packaging']>>(),
-  ingredients: jsonb('ingredients').$type<Recipe['ingredients']>().notNull(),
-})
+export { readRecipe, readRecipes } from './recipeRows'
 
 const cake: Recipe = {
   productId: 'pineapple', revision: 1, yieldUnits: 1,
@@ -53,45 +44,15 @@ const cappuccino: Recipe = {
 async function seed(db: PgliteDatabase, menu: MenuData, sample: Recipe, name: string) {
   if (!menu.products.some(item => item.active && item.id === sample.productId && item.name === name)) return
   // A custom recipe already owns revision 1. Never replace its ingredients.
-  await db.insert(versions).values({
-    ...sample, operationId: 'seed:' + sample.productId, fingerprint: '',
-  }).onConflictDoNothing()
+  await seedRecipe(db, sample)
 }
 
 export async function createRecipes(db: PgliteDatabase, withCafeRecipe = false) {
-  await db.execute(sql`
-    CREATE TABLE IF NOT EXISTS counter_recipe_history (
-      operation_id text PRIMARY KEY,
-      fingerprint text NOT NULL,
-      product_id text NOT NULL,
-      revision integer NOT NULL CHECK (revision > 0),
-      ingredients jsonb NOT NULL,
-      UNIQUE (product_id, revision)
-    )
-  `)
-  await db.execute(sql`ALTER TABLE counter_recipe_history ADD COLUMN IF NOT EXISTS yield_units integer CHECK (yield_units BETWEEN 1 AND 999)`)
-  await db.execute(sql`ALTER TABLE counter_recipe_history ADD COLUMN IF NOT EXISTS packaging jsonb`)
+  await initializeRecipes(db)
   const menu = await readMenu(db)
   await seed(db, menu, cake, 'Pineapple Cake')
   await seed(db, menu, bread, 'Sourdough Loaf')
   if (withCafeRecipe) await seed(db, menu, cappuccino, 'Cappuccino')
-}
-
-function recipe({ productId, revision, ingredients, yieldUnits, packaging }: typeof versions.$inferSelect): Recipe {
-  return { productId, revision, ingredients, ...(yieldUnits && { yieldUnits }), ...(packaging && { packaging }) }
-}
-
-export async function readRecipe(db: Pick<PgliteDatabase, 'select'>, productId: string) {
-  const [row] = await db.select().from(versions)
-    .where(eq(versions.productId, productId)).orderBy(desc(versions.revision)).limit(1)
-  return row ? recipe(row) : undefined
-}
-
-export async function readRecipes(db: Pick<PgliteDatabase, 'selectDistinctOn'>, ids?: string[]) {
-  const rows = await db.selectDistinctOn([versions.productId]).from(versions)
-    .where(ids ? inArray(versions.productId, ids) : undefined)
-    .orderBy(versions.productId, desc(versions.revision))
-  return rows.map(recipe)
 }
 
 function checkProduct(menu: MenuData, edit: RecipeEdit) {
@@ -124,9 +85,9 @@ function nextVersion(edit: RecipeEdit, current?: Recipe): Recipe {
   return { ...current, productId, ingredients, revision: edit.revision + 1, ...(yieldUnits && { yieldUnits }) }
 }
 
-function replay(prior: typeof versions.$inferSelect, fingerprint: string) {
+function replay(prior: { fingerprint: string; saved: Recipe }, fingerprint: string) {
   if (prior.fingerprint !== fingerprint) throw new RecipeError('This change ID was already used.', 409)
-  return recipe(prior)
+  return prior.saved
 }
 
 function materialNames(change: RecipeEdit['change']) {
@@ -144,12 +105,12 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
   // PGlite serializes transactions. Replay the approved version before looking
   // at the latest menu or recipe, even when the product has since been archived.
   return write(db, async tx => {
-    const [prior] = await tx.select().from(versions).where(eq(versions.operationId, operationId))
+    const prior = await findRecipeEdit(tx, operationId)
     if (prior) return replay(prior, fingerprint)
     checkProduct(await readMenu(tx), edit)
     const next = nextVersion(edit, await readRecipe(tx, edit.productId))
     await checkMaterialNames(tx, materialNames(edit.change))
-    await tx.insert(versions).values({ ...next, operationId, fingerprint })
+    await appendRecipe(tx, { ...next, operationId, fingerprint })
     return next
   })
 }

@@ -1,9 +1,10 @@
+import { soldQuantities } from './saleRows'
 import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { materialNeeds, type InventoryView } from '../../shared/inventory'
 import type { MaterialItem } from '../../shared/materialCatalog'
 import type { DailyDemand, PlanningDemand } from '../../shared/planning/demand'
-import { plans } from './batchRows'
+import { manufacturedBatches, pendingRecipes } from './batchRows'
 import { identity } from './inventoryBalances'
 import { readMenu } from './products'
 import { readRecipes } from './recipes'
@@ -45,11 +46,7 @@ async function activeMaterials(tx: PgliteDatabase, codes: Codes) {
 }
 
 async function plannedNeeds(tx: PgliteDatabase, codes: Codes, today: string) {
-  const pending = await tx.select({ recipe: plans.snapshot }).from(plans).where(sql`
-    ${plans.snapshot}->'production' IS NULL AND ${plans.snapshot}->'output' IS NULL
-    AND ${plans.snapshot}->'purchase' IS NULL AND ${plans.snapshot}->'materialUse' IS NULL
-    AND ${plans.snapshot}->>'expiry' >= ${today}
-  `)
+  const pending = await pendingRecipes(tx, today)
   const due = dailyTotals()
   for (const { recipe } of pending) {
     const day = recipe.manufactured < today ? today : recipe.manufactured
@@ -65,13 +62,12 @@ async function soldBatches(tx: PgliteDatabase, today: string) {
   // Checkout saves the IST calendar day independently of any night-close cutoff.
   // Limit this read to quantities. No receipt details or commercial totals leave the database.
   const { rows } = await tx.execute<SoldBatch>(sql`
-    SELECT business_day::text AS day, plan.number AS batch, sum((part->>'quantity')::int)::int AS sold,
-      (plan.snapshot#>>'{output,quantity}')::int AS made
-    FROM counter_sales sale
-      CROSS JOIN LATERAL jsonb_array_elements(sale.receipt->'batches') part
-      JOIN counter_batch_plans plan ON plan.number = (part->>'batch')::int
-    WHERE sale.business_day <= ${today}::date AND plan.snapshot->'purchase' IS NULL
-    GROUP BY business_day, plan.number ORDER BY business_day, plan.number
+    SELECT business_day::text AS day, plan.number AS batch, sum(sale.quantity)::int AS sold,
+      plan.quantity AS made
+    FROM ${soldQuantities} sale
+      JOIN ${manufacturedBatches} plan ON plan.number = sale.batch
+    WHERE sale.business_day <= ${today}::date
+    GROUP BY business_day, plan.number, plan.quantity ORDER BY business_day, plan.number
   `)
   return rows
 }

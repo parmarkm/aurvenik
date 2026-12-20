@@ -1,9 +1,9 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { directoryInputSchema, type Directory } from '../shared/directory'
-import type { directoryStore } from './store/staffDirectory'
 import { staffActor, type StaffOptions } from './staff'
 
-export type DirectoryStore = ReturnType<typeof directoryStore>
+export type DirectoryStore = Services['directory']
 
 export function staffSource(file?: StaffOptions, db?: DirectoryStore) {
   async function read(): Promise<Directory> {

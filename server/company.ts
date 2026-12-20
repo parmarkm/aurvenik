@@ -1,6 +1,7 @@
-import { z } from 'zod'
+import type { Services } from './ports'
 import { registerBooks } from './books'
-import { CompanyError } from './store/company'
+import { z } from 'zod'
+import { CompanyError } from '../shared/company'
 import type { FastifyInstance } from 'fastify'
 import type { StaffSource } from './directory'
 import type { CompanyInput } from '../shared/company'
@@ -9,7 +10,6 @@ import type { BrandInput } from '../shared/tradingBrand'
 import type { ProfileInput } from '../shared/profile'
 import type { RegistrationInput } from '../shared/registration'
 import type { SiteInput } from '../shared/site'
-import type { organizationStore } from './store/organization'
 
 const mappingQuery = z.strictObject({
   page: z.string().regex(/^[1-9]\d*$/).transform(Number).pipe(z.int().positive()).optional(),
@@ -17,7 +17,7 @@ const mappingQuery = z.strictObject({
 
 const revision = z.string().regex(/^[1-9]\d{0,9}$/).transform(Number).pipe(z.int32().positive())
 
-function registerDocuments(app: FastifyInstance, company: ReturnType<typeof organizationStore>) {
+function registerDocuments(app: FastifyInstance, company: Services['company']) {
   app.get('/api/company/documents', async () => company.documents())
   app.get<{ Params: { revision: string } }>('/api/company/documents/:revision', async (request, reply) => {
     const parsed = revision.safeParse(request.params.revision)
@@ -28,8 +28,13 @@ function registerDocuments(app: FastifyInstance, company: ReturnType<typeof orga
   })
 }
 
-export function registerCompany(app: FastifyInstance, company: ReturnType<typeof organizationStore>, staff: StaffSource) {
+// Compatibility for callers that mount the original combined routes directly.
+export function registerCompany(app: FastifyInstance, company: Services['company'] & Services['books'], staff: StaffSource) {
   registerBooks(app, company)
+  registerOrganization(app, company, staff)
+}
+
+export function registerOrganization(app: FastifyInstance, company: Services['company'], staff: StaffSource) {
   registerDocuments(app, company)
   app.get('/api/company/profile', async () => company.profile())
   app.put<{ Body: ProfileInput }>('/api/company/profile', { bodyLimit: 9 * 1024 * 1024 }, async request =>

@@ -1,3 +1,4 @@
+import type { Services } from './ports'
 import { evaluationId } from '../shared/evaluations'
 import { evaluate } from './assistant/evaluation'
 import { staffRole } from './staff'
@@ -16,9 +17,8 @@ import { proposeProduct } from './assistant/product'
 import type { Credentials } from './assistant/credentials'
 import { ApiFailure } from './assistant/transport'
 import type { registerSettings } from './settings'
-import type { openStore } from './store'
 
-type Operations = Pick<Awaited<ReturnType<typeof openStore>>, 'menu' | 'today' | 'recipes' | 'batches'>
+type Operations = Pick<Services, 'menu' | 'today' | 'recipes' | 'batches'>
 type Connection = ReturnType<typeof registerSettings>
 type Handler<T> = (input: T, config: ModelConfig, key: string | undefined, request: FastifyRequest) => Promise<unknown>
 

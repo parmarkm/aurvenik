@@ -1,8 +1,7 @@
 import { write } from './activity/context'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { claimSeconds, HoldError, holdClaimSchema, type Held, type HoldClaim } from '../../shared/holds'
-import { find, holds } from './holdRows'
+import { find, updateClaim } from './holdRows'
 import { reserveHeldStock } from './stock'
 import { busy, cleared, owner, type Reservation } from './paymentClaim'
 
@@ -19,13 +18,13 @@ async function reserve(tx: Transaction, input: HoldClaim, row: Active, now: Date
     return { seconds: Math.floor((row.claimUntil - now.getTime()) / 1000) }
   }
   const claimUntil = now.getTime() + claimSeconds * 1000
-  await tx.update(holds).set({ claimId: input.claimId, claimUntil }).where(eq(holds.operationId, input.operationId))
+  await updateClaim(tx, input.operationId, { claimId: input.claimId, claimUntil })
   return { seconds: claimSeconds }
 }
 
 async function release(tx: Transaction, input: HoldClaim, row: Reservation) {
   if (row.claimId && row.claimId !== input.claimId) throw busy()
-  if (row.claimId) await tx.update(holds).set(cleared).where(eq(holds.operationId, input.operationId))
+  if (row.claimId) await updateClaim(tx, input.operationId, cleared)
   return { released: true } as const
 }
 

@@ -1,13 +1,12 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { defaultSettings, probeSchema, settingsSchema, type ModelConfig, type Section } from '../shared/settings'
 import { checkConnection, checkModel } from './assistant/access'
 import type { Credentials } from './assistant/credentials'
 import { aiInput, prepareAI, readAI } from './ai-settings'
 import { knownLogos } from './logos'
-import type { LogoStore } from './store/logos'
-import type { openStore } from './store'
 
-type Storage = Awaited<ReturnType<typeof openStore>>['settings']
+type Storage = Services['settings']
 
 function registerChecks(app: FastifyInstance, keys: Credentials) {
   const checks = { test: checkConnection, 'test-model': checkModel }
@@ -29,7 +28,7 @@ function settingsReader(storage: Storage, config?: ModelConfig) {
 }
 
 async function savePreference(
-  section: Exclude<Section, 'ai'>, body: unknown, storage: Storage, logos?: LogoStore,
+  section: Exclude<Section, 'ai'>, body: unknown, storage: Storage, logos?: Services['logos'],
 ) {
   const input = settingsSchema.shape[section].safeParse(body)
   if (!input.success) return input.error.issues[0].message
@@ -40,7 +39,7 @@ async function savePreference(
 }
 
 export function registerSettings(
-  app: FastifyInstance, storage: Storage, keys: Credentials, config?: ModelConfig, logos?: LogoStore,
+  app: FastifyInstance, storage: Storage, keys: Credentials, config?: ModelConfig, logos?: Services['logos'],
 ) {
   const current = settingsReader(storage, config)
   app.get('/api/settings', current)

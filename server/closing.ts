@@ -1,17 +1,16 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { ClosingError, closingInputSchema, closingSettingsSchema } from '../shared/closing'
 import { shortageDecisionSchema } from '../shared/shortages'
-import type { shortageStore } from './store/shortages'
 import { hasStaffPermission } from '../shared/staff'
 import type { StaffSource } from './directory'
 import { staffActor, staffRole } from './staff'
-import type { closingStore } from './store/closing'
 
 const query = z.strictObject({ period: z.enum(['current', 'previous']).default('current'), day: z.iso.date().optional() })
 const signature = z.strictObject({ day: z.iso.date(), id: z.uuid() })
 
-type Store = ReturnType<typeof closingStore>
+type Store = Services['closing']
 
 function registerReview(app: FastifyInstance, store: Store, staff: StaffSource) {
   async function signers() {
@@ -35,7 +34,7 @@ function registerReview(app: FastifyInstance, store: Store, staff: StaffSource) 
   })
 }
 
-function registerShortageReview(app: FastifyInstance, store: ReturnType<typeof shortageStore>) {
+function registerShortageReview(app: FastifyInstance, store: Services['shortages']) {
   app.get('/api/closing/shortages', () => store.list())
   app.put('/api/closing/shortages', async request => {
     if (staffRole(request) !== 'admin') throw new ClosingError('Sign in as an administrator to review shortages.', 403)
@@ -45,7 +44,7 @@ function registerShortageReview(app: FastifyInstance, store: ReturnType<typeof s
   })
 }
 
-export function registerClosing(app: FastifyInstance, store: Store, staff: StaffSource, shortages?: ReturnType<typeof shortageStore>) {
+export function registerClosing(app: FastifyInstance, store: Store, staff: StaffSource, shortages?: Services['shortages']) {
   if (shortages) registerShortageReview(app, shortages)
   registerReview(app, store, staff)
   app.put('/api/closing/submit', { bodyLimit: 512 * 1024 }, async request => {

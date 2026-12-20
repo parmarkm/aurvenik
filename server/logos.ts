@@ -1,8 +1,8 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import type { Branding } from '../shared/branding'
 import { maxLogoBytes, validLogo } from './logo-png'
-import type { LogoStore } from './store/logos'
 
 const digest = /^[a-f0-9]{64}$/
 const upload = z.strictObject({ data: z.string() })
@@ -11,14 +11,14 @@ const path = '/api/branding/logos'
 const bodyLimit = 4 * Math.ceil(maxLogoBytes / 3) + 1024
 
 // The branding schema already limits non-digest choices to built-in options.
-export async function knownLogos({ primaryLogo, secondaryLogo }: Branding, logos?: LogoStore) {
+export async function knownLogos({ primaryLogo, secondaryLogo }: Branding, logos?: Services['logos']) {
   for (const id of new Set([primaryLogo, secondaryLogo])) {
     if (digest.test(id) && !(await logos?.has(id))) return false
   }
   return true
 }
 
-export function registerLogos(app: FastifyInstance, logos: LogoStore) {
+export function registerLogos(app: FastifyInstance, logos: Services['logos']) {
   app.post(path, { bodyLimit }, async (request, reply) => {
     const input = upload.safeParse(request.body)
     if (!input.success) return reply.code(400).send({ message: 'Choose one PNG logo to upload.' })

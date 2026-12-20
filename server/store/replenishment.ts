@@ -1,16 +1,15 @@
 import { write } from './activity/context'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { BatchError, availableBakery } from '../../shared/batches'
 import { includeShortages, shortageTotals } from './shortageRows'
 import { outstanding, type ReplenishmentInput } from '../../shared/replenishment'
-import { plans } from './batches'
+import { batchByNumber, changeBatch } from './batchRows'
 
 async function request(
   db: PgliteDatabase, number: number, input: ReplenishmentInput, now: Date, calendar: Intl.DateTimeFormat,
 ) {
   return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     const snapshot = row?.snapshot
     if (!snapshot?.output) throw new BatchError('Choose a completed batch.', 409)
     const requests = snapshot.replenishments ?? []
@@ -26,22 +25,21 @@ async function request(
       throw new BatchError('The bakery has fewer unrequested units. Refresh the batch.', 409)
     }
     const entry = { ...input, requestedAt: now.toISOString(), sent: 0 }
-    await tx.update(plans).set({ snapshot: { ...snapshot, replenishments: [...requests, entry] } })
-      .where(eq(plans.number, number))
+    await changeBatch(tx, number, { ...snapshot, replenishments: [...requests, entry] })
     return entry
   })
 }
 
 async function cancel(db: PgliteDatabase, number: number, id: string) {
   return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     const requests = row?.snapshot.replenishments ?? []
     const entry = requests.find(item => item.operationId === id)
-    if (!entry) throw new BatchError('Replenishment request not found.', 400)
+    if (!row || !entry) throw new BatchError('Replenishment request not found.', 400)
     if (!outstanding(entry)) return entry
     const cancelled = { ...entry, cancelled: true as const }
     const snapshot = { ...row.snapshot, replenishments: requests.map(item => item === entry ? cancelled : item) }
-    await tx.update(plans).set({ snapshot }).where(eq(plans.number, number))
+    await changeBatch(tx, number, snapshot)
     return cancelled
   })
 }

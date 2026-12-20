@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
-import { plans } from '../batchRows'
+import { insertBatch } from '../batchRows'
 import { openStore } from '../index'
 import { readInventory } from '../inventory'
 import { readMaterialCatalog } from '../materialCatalog'
@@ -46,7 +46,7 @@ async function sell(store: Store, quantity: number) {
 async function legacyPlan(path: string) {
   const client = new PGlite(path)
   try {
-    await drizzle(client).insert(plans).values({
+    await insertBatch(drizzle(client), {
       operationId: randomUUID(), fingerprint: 'legacy',
       snapshot: {
         ...bread, quantity: 10, recipeRevision: 2, name: 'Sourdough Loaf', days: 1, manufactured: day, expiry: tomorrow,

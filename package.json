@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.77",
+  "version": "0.1.78",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -12,6 +12,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:e2e": "pnpm build && playwright test",
+    "check:contracts": "node scripts/compatibility/index.mjs",
     "lint": "eslint modules shared server web tests"
   },
   "dependencies": {

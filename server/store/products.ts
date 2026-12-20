@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { desc, eq, lte, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { plans } from './batchRows'
+import { hasBatch } from './batchRows'
 import { catalog } from '../../shared/catalog'
 import { menuEditSchema, MenuError, validateProduct, type MenuData, type MenuEdit, type MenuProduct } from '../../shared/products'
 
@@ -71,8 +71,7 @@ function nextVersion(menu: MenuData, edit: MenuEdit) {
 
 async function protectRule(tx: Pick<PgliteDatabase, 'select'>, prior: MenuProduct | undefined, product: MenuProduct) {
   if (!prior || (prior.stockMode ?? 'batch') === (product.stockMode ?? 'batch')) return
-  const [plan] = await tx.select({ number: plans.number }).from(plans)
-    .where(sql`${plans.snapshot}->>'productId' = ${product.id}`).limit(1)
+  const plan = await hasBatch(tx, product.id)
   if (plan) throw new MenuError('This item has a batch or delivery. Keep its stock rule and create a separate item for a different rule.', 409)
 }
 

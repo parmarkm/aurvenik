@@ -102,3 +102,8 @@ export function materialCatalogStore(db: PgliteDatabase, clock: Clock) {
     add: (input: NewMaterial, actor: string) => add(db, clock, input, actor),
   }
 }
+
+export async function hasMaterialCatalog(tx: Pick<PgliteDatabase, 'execute'>) {
+  const catalog = await tx.execute(sql`SELECT to_regclass('production_material_catalog') AS installed`)
+  return !!catalog.rows[0]?.installed
+}

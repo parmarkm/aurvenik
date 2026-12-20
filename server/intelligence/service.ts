@@ -1,10 +1,10 @@
+import type { Services } from '../ports'
 import type { FastifyInstance } from 'fastify'
 import type { IntelligenceReport, Snapshot } from '../../shared/intelligence/report'
-import { tradingWindow } from '../store/tradingDay'
-import type { intelligenceStore } from '../store/intelligence'
+import { tradingWindow } from '../../shared/tradingDay'
 import { startScheduler, type SchedulerStatus } from './scheduler'
 
-type Source = ReturnType<typeof intelligenceStore>
+type Source = Services['intelligence']
 const interval = 60_000
 
 function outdated(status: SchedulerStatus, now: Date, snapshot?: Snapshot) {

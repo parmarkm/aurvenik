@@ -1,35 +1,25 @@
 import { write } from './activity/context'
 import { checkMaterialNames } from './materialCatalogNames'
 import { isDeepStrictEqual } from 'node:util'
-import { asc, eq, sql } from 'drizzle-orm'
-import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
+import { findReceipt, insertReceipt, readReceipts } from './receiptRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { MaterialError, materialKey, type MaterialReceipt, type MaterialReceiptInput, type MaterialTotal } from '../../shared/materials'
+import { MaterialError, materialKey, type MaterialReceiptInput, type MaterialTotal } from '../../shared/materials'
 
-export const receipts = pgTable('production_material_receipts', {
-  id: text().primaryKey(),
-  receipt: jsonb().$type<MaterialReceipt>().notNull(),
-})
-export const createMaterials = sql`CREATE TABLE IF NOT EXISTS production_material_receipts (id text PRIMARY KEY, receipt jsonb NOT NULL)`
+export { createMaterials, readReceipts } from './receiptRows'
 
 async function receive(db: PgliteDatabase, input: MaterialReceiptInput, actor: string, clock: () => Date) {
   return write(db, async tx => {
-    const [prior] = await tx.select().from(receipts).where(eq(receipts.id, input.operationId))
+    const prior = await findReceipt(tx, input.operationId)
     if (prior) {
-      const { receivedAt, receivedBy, ...saved } = prior.receipt
+      const { receivedAt, receivedBy, ...saved } = prior
       if (actor !== receivedBy || !isDeepStrictEqual(saved, input)) throw new MaterialError('This receipt ID was already used.', 409)
       return { ...saved, receivedAt, receivedBy }
     }
     await checkMaterialNames(tx, [input])
     const receipt = { ...input, receivedAt: clock().toISOString(), receivedBy: actor }
-    await tx.insert(receipts).values({ id: input.operationId, receipt })
+    await insertReceipt(tx, receipt)
     return receipt
   })
-}
-
-export async function readReceipts(db: Pick<PgliteDatabase, 'select'>) {
-  const rows = await db.select().from(receipts).orderBy(asc(receipts.id))
-  return rows.map(row => row.receipt)
 }
 
 async function totals(db: PgliteDatabase): Promise<MaterialTotal[]> {

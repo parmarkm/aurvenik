@@ -4,6 +4,12 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Apply the [P02-A checks](16-tasks/foundation/P02-A.md) before adding further phases.
 
+### Replacing a service
+
+[Server service contracts](../server/ports/index.ts) describe the operations available at composition. Route handlers consume the relevant capability, for example [Books](../server/books.ts) uses only the [ledger contract](../server/ports/organization.ts). The [database composition root](../server/store/index.ts) verifies its implementation against those contracts. It supplies a separate ledger and preserves the original combined company interface for callers upgrading from P02. [Checkout](../server/store/checkout.ts) coordinates hold, stock, material and sale operations within the original transaction. The owning adapters keep their table handles private. A new adapter must preserve error classes, actor checks, ordering, transactional effects and replay behaviour.
+
+Run `pnpm check:contracts` from a full Git checkout. It compares TypeScript contracts against P02, including generic parameters. Add an earlier release hash after the command to check its exports too. Compiler compatibility and the [adapter replacement test](../server/ports.test.ts) complement the business workflow tests.
+
 ### First runnable boundary
 
 The [counter sale](10-modules/18-pos/v0.1-counter-sale.md) uses one Fastify process serving a React build. Drizzle connects to PGlite, embedded PostgreSQL with a single connection and a private, persistent directory. This keeps the sample counter runnable without a separate database service. The server locks its data directory. Checkout transactions save one immutable receipt per operation ID, including the price snapshots and the request fingerprint. Today's report uses the outlet's local day in Asia/Kolkata.

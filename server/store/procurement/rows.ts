@@ -1,12 +1,12 @@
-import { desc, sql } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { ProcurementInput, ProcurementRecord } from '../../../shared/procurement'
-import { bills } from '../materialBillsRows'
+export { orderBills } from '../materialBillsRows'
 
 type Reader = Pick<PgliteDatabase, 'select'>
 
-export const events = pgTable('procurement_events', {
+const events = pgTable('procurement_events', {
   number: serial().primaryKey(),
   operationId: text('operation_id').notNull().unique(),
   actor: text().notNull(),
@@ -34,7 +34,14 @@ export async function readProcurement(tx: Reader) {
   return rows.map(document)
 }
 
-export async function orderBills(tx: Reader, orderId: string) {
-  const rows = await tx.select({ bill: bills.bill }).from(bills).where(sql`${bills.bill}->>'orderId' = ${orderId}`)
-  return rows.map(row => row.bill)
+export type ProcurementEvent = typeof events.$inferSelect
+
+export async function previousDocument(tx: Reader, operationId: string) {
+  const [prior] = await tx.select().from(events).where(eq(events.operationId, operationId))
+  return prior
+}
+
+export async function appendDocument(tx: Pick<PgliteDatabase, 'insert'>, entry: typeof events.$inferInsert) {
+  const [row] = await tx.insert(events).values(entry).returning()
+  return document(row)
 }

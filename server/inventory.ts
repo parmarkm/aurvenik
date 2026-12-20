@@ -1,12 +1,12 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { DirectoryError } from '../shared/directory'
 import { inventorySchema } from '../shared/inventory'
 import { MaterialError } from '../shared/materials'
 import { hasStaffPermission } from '../shared/staff'
 import { staffActor, staffRole } from './staff'
-import type { inventoryStore } from './store/inventory'
 
-export function registerInventory(app: FastifyInstance, store: ReturnType<typeof inventoryStore>) {
+export function registerInventory(app: FastifyInstance, store: Services['inventory']) {
   app.get('/api/inventory', () => store.read())
   app.put('/api/inventory', async request => {
     const parsed = inventorySchema.safeParse(request.body)

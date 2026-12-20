@@ -1,3 +1,5 @@
+import { hasCloses, priorCutoffs } from './closingRows'
+import { hasSales } from './saleRows'
 import { write } from './activity/context'
 import { desc, eq, lte, sql } from 'drizzle-orm'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -28,9 +30,7 @@ const changes = pgTable('trading_cutoffs', {
 // Older versions retained the cutoff in each submitted close but had no settings history.
 // Recover both known boundaries. In a legacy conflict the earlier close keeps its end.
 async function legacyBoundaries(tx: Write, initial: string) {
-  const { rows } = await tx.execute<{ day: string; cutoff: string }>(sql`
-    SELECT day, record->'preview'->>'cutoff' AS cutoff FROM night_closes ORDER BY day DESC
-  `)
+  const rows = await priorCutoffs(tx)
   const dates = new Map([[baseline, initial]])
   for (const { day, cutoff } of rows) {
     dates.set(day, cutoff)
@@ -72,7 +72,7 @@ export async function tradingSchedule(tx: Read, now: Date) {
 
 async function scheduleChange(tx: Write, now: Date, cutoff: string) {
   const { rows } = await tx.execute<{ started: boolean }>(sql`
-    SELECT EXISTS (SELECT FROM counter_sales) OR EXISTS (SELECT FROM night_closes) AS started
+    SELECT ${hasSales} OR ${hasCloses} AS started
   `)
   const { current } = await tradingSchedule(tx, now)
   // Keep both boundaries of the open day. The following day bridges to the requested time.

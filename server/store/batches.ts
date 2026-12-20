@@ -3,8 +3,7 @@ import type { LabelRequest } from '../../shared/batchLabel'
 import { requestLabel } from './batchLabel'
 import type { ProductionScheduleInput } from '../../shared/productionSchedule'
 import { createHash } from 'node:crypto'
-import { desc, eq } from 'drizzle-orm'
-import { plans } from './batchRows'
+import { batchByNumber, batchForCommand, changeBatch, insertBatch, readBatches, type BatchRow } from './batchRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   BatchError, batchInputSchema, expiryDate, type BatchOutputInput, type OutletReceiptInput, type BatchBook, type BatchInput, type BatchPlan,
@@ -21,15 +20,15 @@ import { complete, schedule, type ProductionChange } from './production'
 type BusinessDay = () => string
 type Snapshot = Omit<BatchPlan, 'operationId' | 'number'>
 
-export { createBatches, plans } from './batchRows'
+export { createBatches } from './batchRows'
 
-function plan({ operationId, number, snapshot }: typeof plans.$inferSelect): BatchPlan {
+function plan({ operationId, number, snapshot }: BatchRow): BatchPlan {
   return { operationId, number, ...snapshot }
 }
 
 async function read(db: PgliteDatabase, day: BusinessDay): Promise<BatchBook> {
   return db.transaction(async tx => {
-    const rows = await tx.select().from(plans).orderBy(desc(plans.number))
+    const rows = await readBatches(tx, 'newest')
     return { today: day(), plans: (await batchBalances(tx, rows)).map(plan) }
   })
 }
@@ -64,7 +63,7 @@ function snapshot(input: BatchInput, name: string, recipe?: Recipe): Snapshot {
   }
 }
 
-function replay(prior: typeof plans.$inferSelect, fingerprint: string) {
+function replay(prior: BatchRow, fingerprint: string) {
   if (prior.fingerprint !== fingerprint) throw new BatchError('This batch ID was already used.', 409)
   return plan(prior)
 }
@@ -78,29 +77,25 @@ async function save(db: PgliteDatabase, input: BatchInput, day: BusinessDay): Pr
   // Serialized PGlite transactions resolve retries before checking the current
   // business day or reviewing the latest menu and recipe.
   return write(db, async tx => {
-    const [prior] = await tx.select().from(plans).where(eq(plans.operationId, operationId))
+    const prior = await batchForCommand(tx, operationId)
     if (prior) return replay(prior, fingerprint)
     if (data.manufactured !== day()) throw new BatchError('Use today’s date and review the batch again.', 409)
     const name = productName(data, await readMenu(tx))
     const recipe = await readRecipe(tx, data.productId)
-    const [row] = await tx.insert(plans).values({
-      operationId, fingerprint, snapshot: snapshot(data, name, recipe),
-    }).returning()
-    if (!row) throw new Error('Missing batch after save.')
+    const row = await insertBatch(tx, { operationId, fingerprint, snapshot: snapshot(data, name, recipe) })
     return plan(row)
   })
 }
 
 async function recordProduction(db: PgliteDatabase, number: number, change: ProductionChange) {
   return write(db, async tx => {
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     if (!row) throw new BatchError('Saved batch plan not found.', 400)
     if (row.snapshot.purchase) throw new BatchError('Purchased lots cannot be produced in the bakery.', 409)
     const current = plan(row)
     const update = await change(tx, current)
     if (!update) return current
-    const [saved] = await tx.update(plans).set({ snapshot: { ...row.snapshot, ...update } })
-      .where(eq(plans.number, number)).returning()
+    const saved = await changeBatch(tx, number, { ...row.snapshot, ...update })
     return plan(saved)
   })
 }

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { plans } from '../batchRows'
+import { batchSnapshots } from '../batchRows'
 import { shiftDay } from '../tradingDay'
 
 type Outcome = { planned: number; produced: number; waste: number }
@@ -12,7 +12,7 @@ function outcomeQuery(today: string) {
   return sql`
     SELECT snapshot->>'productId' AS "productId", event.day,
       sum(event.planned)::int AS planned, sum(event.produced)::int AS produced, sum(event.waste)::int AS waste
-    FROM ${plans}
+    FROM ${batchSnapshots} AS batches
     CROSS JOIN LATERAL (
       SELECT snapshot->>'manufactured', (snapshot->>'quantity')::int, 0, 0
       UNION ALL

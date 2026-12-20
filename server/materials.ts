@@ -1,5 +1,5 @@
+import type { Services } from './ports'
 import { z } from 'zod'
-import type { openStore } from './store'
 import { newMaterialSchema } from '../shared/materialCatalog'
 import { materialProfileSchema } from '../shared/materialProfile'
 import { billInputSchema } from '../shared/materialBills'
@@ -9,9 +9,8 @@ import { MaterialError, materialReceiptSchema } from '../shared/materials'
 import { settlementInputSchema } from '../shared/materialSettlement'
 import { DirectoryError } from '../shared/directory'
 import { staffActor, staffRole } from './staff'
-import type { materialsStore } from './store/materials'
 
-export function registerMaterials(app: FastifyInstance, store: ReturnType<typeof materialsStore>) {
+export function registerMaterials(app: FastifyInstance, store: Services['materials']) {
   app.get('/api/materials', async () => store.totals())
   app.put('/api/materials/receipts', async request => {
     const input = materialReceiptSchema.safeParse(request.body)
@@ -20,7 +19,7 @@ export function registerMaterials(app: FastifyInstance, store: ReturnType<typeof
   })
 }
 
-type Book = Partial<Pick<Awaited<ReturnType<typeof openStore>>,
+type Book = Partial<Pick<Services,
   'materialIssues' | 'materialSettlements' | 'materialCatalog' | 'materialBills' | 'materialTrace' | 'materialBook'>>
 
 function registerIssues(app: FastifyInstance, issues: NonNullable<Book['materialIssues']>) {

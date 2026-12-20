@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished } from 'vitest'
-import type { RecoverCart } from '../../shared/carts'
-import { receiveBreadIngredients } from '../../tests/bakery-store'
-import { openStore } from './index'
+import type { RecoverCart } from '../shared/carts'
+import { receiveBreadIngredients } from './bakery-store'
+import { openStore } from '../server/store'
 
 export const cashier = { username: 'sam', admin: false }
 export const admin = { username: 'owner', admin: true }

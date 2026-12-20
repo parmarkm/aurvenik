@@ -1,7 +1,13 @@
-import { HoldError, type HoldInput } from '../../shared/holds'
+import { HoldError, type HoldInput, type Held } from '../../shared/holds'
 import type { KitchenTicket } from '../../shared/kitchen'
 import type { MenuData } from '../../shared/products'
-import type { holds } from './holdRows'
+
+type TicketSource = {
+  held: Held | null
+  state: string
+  ticketLines: KitchenTicket['lines'] | null
+  sequence: number
+}
 
 // A changed menu cannot establish what a cashier saw at the time of the hold.
 export function ticketLines(input: HoldInput, menu: MenuData): KitchenTicket['lines'] | null {
@@ -16,7 +22,7 @@ export function ticketLines(input: HoldInput, menu: MenuData): KitchenTicket['li
   return lines
 }
 
-export function kitchenTicket(row: typeof holds.$inferSelect | undefined): KitchenTicket {
+export function kitchenTicket(row: TicketSource | undefined): KitchenTicket {
   if (!row?.held || row.state !== 'active') {
     throw new HoldError('This order is no longer on hold. Check the held orders list.', 409)
   }

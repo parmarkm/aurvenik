@@ -1,0 +1,51 @@
+import type { RecoverableCart } from '../../shared/carts'
+import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../../shared/closing'
+import type { Checkout, Sale, SalesSummary } from '../../shared/contracts'
+import type { Held, HoldClaim, HoldInput } from '../../shared/holds'
+import type { KitchenTicket } from '../../shared/kitchen'
+import type { MenuData, MenuEdit } from '../../shared/products'
+import type { ShortageDecision, ShortageReport } from '../../shared/shortages'
+import type { BatchAllocation, CounterStock, StockChange } from '../../shared/stock'
+
+type Actor = { username: string; admin: boolean }
+type CloseReport = Omit<ClosingView, 'accounts'>
+
+export interface CounterServices {
+  menu: {
+    read(): Promise<MenuData>
+    save(edit: MenuEdit): Promise<MenuData>
+  }
+  checkout(input: Checkout, actor?: string): Promise<Sale>
+  today(): Promise<SalesSummary>
+  holds: {
+    claim(input: HoldClaim): Promise<{ seconds: number }>
+    release(input: HoldClaim): Promise<{ readonly released: true }>
+    list(): Promise<Held[]>
+    ticket(operationId: string): Promise<KitchenTicket>
+    hold(input: HoldInput, actor?: string): Promise<Held>
+    discard(operationId: string): Promise<{ operationId: string }>
+  }
+  carts: {
+    list(user: Actor): Promise<RecoverableCart[]>
+    recover(input: unknown, user: Actor): Promise<RecoverableCart>
+    release(input: unknown, user: Actor): Promise<{ orderId: string; command: string }>
+    claim(input: unknown, actor: string): Promise<{ seconds: number }>
+    unclaim(input: unknown, actor: string): Promise<{ readonly released: true }>
+  }
+  stock: {
+    read(): Promise<CounterStock>
+    reserve(input: StockChange, actor?: string): Promise<{ command: string; allocation: BatchAllocation[] }>
+  }
+  shortages: {
+    list(): Promise<ShortageReport[]>
+    decide(input: ShortageDecision, actor: string): Promise<ShortageReport>
+  }
+  closing: {
+    view(previous: boolean): Promise<CloseReport>
+    review(day: string): Promise<CloseReport>
+    saved(day: string): Promise<ClosingRecord>
+    saveSettings(value: ClosingSettings): Promise<ClosingSettings>
+    submit(input: ClosingInput, actor: string): Promise<ClosingRecord>
+    sign(day: string, actor: string, id: string): Promise<ClosingRecord>
+  }
+}

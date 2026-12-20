@@ -1,9 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { readInventory } from './inventory'
-import { bills, readMaterialBills } from './materialBillsRows'
+import { findInvoice, insertInvoice, readMaterialBills } from './materialBillsRows'
 import { offsetDeficits } from './materialLots'
 import {
   billInputSchema, billReferenceKey, billTotals, type BillInput, type MaterialBill,
@@ -12,7 +11,7 @@ import type { MaterialItem } from '../../shared/materialCatalog'
 import { MaterialError, materialKey } from '../../shared/materials'
 import { write } from './activity/context'
 import { readMaterialCatalog } from './materialCatalog'
-import { receipts } from './materials'
+import { receiveInvoiceLines } from './receiptRows'
 import { tradingWindow } from './tradingDay'
 import { checkPurchaseOrder } from './procurement/acceptance'
 import { lockProcurement } from './procurement/rows'
@@ -68,9 +67,9 @@ async function post(tx: Pick<PgliteDatabase, 'insert'>, bill: MaterialBill) {
   const row = {
     id: bill.operationId, supplierKey: materialKey(bill.supplier), invoiceKey: billReferenceKey(bill.invoiceNumber), bill,
   }
-  const [saved] = await tx.insert(bills).values(row).onConflictDoNothing().returning({ id: bills.id })
+  const saved = await insertInvoice(tx, row)
   if (!saved) throw new MaterialError('This supplier invoice has already been received. Check the saved bill.', 409)
-  await tx.insert(receipts).values(stockEntries(bill))
+  await receiveInvoiceLines(tx, stockEntries(bill))
   return bill
 }
 
@@ -79,8 +78,8 @@ export function materialBillsStore(db: PgliteDatabase, clock: () => Date) {
     const input = validate(command, actor)
     return write(db, async tx => {
       await tx.execute(lockProcurement)
-      const [prior] = await tx.select().from(bills).where(eq(bills.id, input.operationId))
-      if (prior) return replay(prior.bill, input, actor)
+      const prior = await findInvoice(tx, input.operationId)
+      if (prior) return replay(prior, input, actor)
       const now = clock()
       checkDates(input, now)
       await checkPurchaseOrder(tx, input)

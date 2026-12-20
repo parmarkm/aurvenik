@@ -13,13 +13,13 @@ import { reviewEffect } from './inventoryReview'
 import { inventoryLots, lotAllocator } from './materialLots'
 import type { MaterialBill } from '../../shared/materialBills'
 import { readMaterialBills } from './materialBillsRows'
-import { readReceipts } from './materials'
+import { readReceipts } from './receiptRows'
 
 type Effect = { movements: InventoryMovement[]; review?: InventoryReview }
 type Reader = Pick<PgliteDatabase, 'select'>
 type Writer = Pick<PgliteDatabase, 'select' | 'insert'>
 
-export const entries = pgTable('production_inventory_entries', {
+const entries = pgTable('production_inventory_entries', {
   sequence: serial().primaryKey(),
   id: text().unique().notNull(),
   actor: text().notNull(),
@@ -148,3 +148,17 @@ export function inventoryStore(db: PgliteDatabase, clock: () => Date) {
     save: (input: InventoryInput, actor: string) => save(db, input, actor, clock),
   }
 }
+
+export async function recordSupplierReturn(
+  tx: Pick<PgliteDatabase, 'insert'>, operationId: string, actor: string, fingerprint: string, movement: InventoryMovement,
+) {
+  await tx.insert(entries).values({
+    id: 'return:' + operationId, actor, fingerprint, effect: { movements: [movement] },
+  })
+}
+
+export const inventoryMaterials = sql`
+  SELECT movement->>'kind', movement->>'name'
+    FROM ${entries}, jsonb_array_elements(effect->'movements') movement
+  UNION ALL SELECT effect#>>'{review,kind}', effect#>>'{review,name}' FROM ${entries}
+`

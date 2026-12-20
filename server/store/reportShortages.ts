@@ -1,8 +1,8 @@
-import { sql } from 'drizzle-orm'
+import { latestCounts } from './closingRows'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { ClosingRecord, ClosingStock } from '../../shared/closing'
 import type { ShortageLocation } from '../../shared/shortages'
-import { createShortages, shortages } from './shortageRows'
+import { createShortages, recordShortages, shortageTableExists } from './shortageRows'
 
 function discrepancy(record: ClosingRecord, row: ClosingStock, location: ShortageLocation) {
   const expected = row[location]
@@ -21,15 +21,13 @@ export async function reportShortages(tx: Pick<PgliteDatabase, 'insert'>, record
   const entries = record.preview.stock.flatMap(row => [
     ...discrepancy(record, row, 'bakery'), ...discrepancy(record, row, 'outlet'),
   ])
-  if (entries.length) await tx.insert(shortages).values(entries)
+  await recordShortages(tx, entries)
 }
 
 // Pre-v0.1.42 counts had no decision or hold. The most recent physical count of each
 // batch is the only one that can describe an outstanding gap during the upgrade.
 async function importLatestCounts(tx: Pick<PgliteDatabase, 'execute' | 'insert'>) {
-  const { rows } = await tx.execute<{ record: ClosingRecord }>(sql`
-    SELECT record FROM night_closes ORDER BY record->>'submittedAt' DESC, day DESC
-  `)
+  const rows = await latestCounts(tx)
   const seen = new Set<number>()
   for (const { record } of rows) {
     const stock = record.preview.stock.filter(row => !seen.has(row.batch))
@@ -40,7 +38,7 @@ async function importLatestCounts(tx: Pick<PgliteDatabase, 'execute' | 'insert'>
 
 export async function initializeShortages(db: PgliteDatabase) {
   await db.transaction(async tx => {
-    const result = await tx.execute(sql`SELECT to_regclass('finished_shortages') AS existing`)
+    const result = await tx.execute(shortageTableExists)
     if (result.rows[0].existing) return
     await tx.execute(createShortages)
     await importLatestCounts(tx)

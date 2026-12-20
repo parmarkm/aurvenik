@@ -1,14 +1,13 @@
 import { write } from './activity/context'
-import { movementKey, movements, previousMovement, type Transfer } from './movementLog'
-import { eq } from 'drizzle-orm'
+import { movementKey, saveMovement, previousMovement, type Transfer } from './movementLog'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { availableBakery, BatchError, outletReceiptSchema, type BatchPlan, type OutletReceiptInput } from '../../shared/batches'
 import { linkDispatch } from '../../shared/replenishment'
 import { dispatchBalances, unusedPieces, type DispatchBalance } from '../../shared/transfer'
-import { plans } from './batchRows'
+import { batchByNumber, changeBatch, type BatchRow } from './batchRows'
 import { includeShortages, shortageTotals } from './shortageRows'
 
-type Snapshot = typeof plans.$inferSelect['snapshot']
+type Snapshot = BatchRow['snapshot']
 const conflict = (message: string) => new BatchError(message, 409)
 const duplicate = () => conflict('This movement ID was already used.')
 
@@ -73,7 +72,7 @@ export async function moveStock(db: PgliteDatabase, number: number, movement: Tr
   return write(db, async tx => {
     const prior = await previousMovement(tx, key)
     if (prior?.result) return prior.result
-    const [row] = await tx.select().from(plans).where(eq(plans.number, number))
+    const row = await batchByNumber(tx, number)
     if (!row?.snapshot.output) throw conflict('Record actual production before receiving stock.')
     if (row.snapshot.purchase) throw conflict('Purchased stock is already at the outlet.')
     const balances = (await shortageTotals(tx, number)).get(number)
@@ -84,8 +83,8 @@ export async function moveStock(db: PgliteDatabase, number: number, movement: Tr
     const apply = command.kind === 'dispatch' ? dispatch : receive
     const patch = apply(plan, command, context.clock().toISOString())
     const result = { ...plan, ...patch }
-    await tx.insert(movements).values({ ...key, result })
-    await tx.update(plans).set({ snapshot: { ...row.snapshot, ...patch } }).where(eq(plans.number, number))
+    await saveMovement(tx, { ...key, result })
+    await changeBatch(tx, number, { ...row.snapshot, ...patch })
     return result
   })
 }

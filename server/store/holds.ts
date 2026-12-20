@@ -1,12 +1,11 @@
 import { write } from './activity/context'
 import { createHash } from 'node:crypto'
-import { desc, eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '../../shared/holds'
 import type { MenuData } from '../../shared/products'
 import { claims } from './holdClaims'
 import { checkClaim, cleared } from './paymentClaim'
-import { find, holds, type Terminal } from './holdRows'
+import { find, finishHold, hasActiveLabel, list, saveHold, type HoldRecord, type Terminal } from './holdRows'
 import { kitchenTicket, ticketLines } from './holdTickets'
 import { staleCart } from './cartChecks'
 import { cancelStock, checkStock } from './stock'
@@ -23,13 +22,7 @@ function fingerprint({ label, items, service, menuRevision }: HoldInput) {
   return createHash('sha256').update(payload).digest('hex')
 }
 
-async function list(db: PgliteDatabase) {
-  const rows = await db.select({ held: holds.held }).from(holds)
-    .where(eq(holds.state, 'active')).orderBy(desc(holds.sequence))
-  return rows.map(row => row.held!)
-}
-
-function replay(row: typeof holds.$inferSelect, key: string) {
+function replay(row: HoldRecord, key: string) {
   if (!row.held) throw closed(row.state)
   if (row.fingerprint !== key) {
     throw new HoldError('This order is already on hold. Open the saved order to continue.', 409)
@@ -73,13 +66,13 @@ async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: 
     if (prior && prior.held?.cartCommand !== data.cartCommand) throw staleCart()
     if (prior) return replay(prior, key)
     if (await sold(tx, operationId)) throw closed('completed')
-    const [duplicate] = await tx.select().from(holds).where(eq(holds.activeLabel, activeLabel))
+    const duplicate = await hasActiveLabel(tx, activeLabel)
     if (duplicate) throw new HoldError('Another order is using that name. Choose a different name.', 409)
     const menu = await readMenu(tx)
     const lines = checkedLines(data, menu)
     if (day) await checkAvailableForHold(tx, data, menu, actor, day, clock())
     const held: Held = { ...data, createdAt: clock().toISOString() }
-    await tx.insert(holds).values({
+    await saveHold(tx, {
       operationId, fingerprint: key, state: 'active', activeLabel, held, ticketLines: lines,
     })
     return held
@@ -99,8 +92,7 @@ async function closeHold(tx: Transaction, operationId: string, state: Terminal, 
   if (prior.state !== 'active') throw closed(prior.state)
   if (state === 'completed' && prior.held?.cartCommand && !claimId) throw staleCart()
   checkClaim(prior, now, claimId)
-  await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
-    .where(eq(holds.operationId, operationId))
+  await finishHold(tx, operationId, state)
   return !!claimId
 }
 

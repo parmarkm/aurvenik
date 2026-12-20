@@ -1,11 +1,10 @@
-import { desc } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { SalesSummary } from '../../shared/contracts'
 import type { DashboardBatch, DashboardData } from '../../shared/dashboard'
 import { outstanding } from '../../shared/replenishment'
 import { readMaterialBook } from './materialBook'
 import { batchBalances } from './shortageRows'
-import { plans } from './batches'
+import { readBatches, type BatchRow } from './batchRows'
 import { tradingSchedule } from './closingSettings'
 import { batchUsage, hadActivity, stockRow } from './closingStock'
 import { availableBatch } from './stock'
@@ -16,7 +15,7 @@ type Window = ReturnType<typeof tradingWindow>
 type ReadSales = (tx: Read, window: Window) => Promise<SalesSummary>
 type Usage = Awaited<ReturnType<typeof batchUsage>>
 
-function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: string): DashboardBatch {
+function batchDetails(row: BatchRow, usage: Usage, today: string): DashboardBatch {
   const { snapshot, number } = row
   const sold = usage.sold.get(number) ?? 0
   const reserved = usage.reserved.get(number) ?? 0
@@ -34,7 +33,7 @@ function batchDetails(row: typeof plans.$inferSelect, usage: Usage, today: strin
 
 async function liveBatches(tx: Read, window: Window, today: string, report: SalesSummary) {
   const usage = await batchUsage(tx, new Set(report.sales.map(sale => sale.operationId)))
-  const rows = await tx.select().from(plans).orderBy(desc(plans.number))
+  const rows = await readBatches(tx, 'newest')
   const balances = await batchBalances(tx, rows)
   return balances.flatMap(row => {
     const batch = batchDetails(row, usage, today)

@@ -1,10 +1,10 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { activityQuery } from '../shared/activity'
 import { staffActor, staffRole } from './staff'
-import { asOperator } from './store/activity/context'
-import type { activityStore } from './store/activity'
+import { asOperator } from './operator'
 
-export function registerActivity(app: FastifyInstance, history: ReturnType<typeof activityStore>) {
+export function registerActivity(app: FastifyInstance, history: Services['activity']) {
   app.addHook('preHandler', (request, _reply, done) => {
     // Authentication events supply the identity verified inside the handler.
     if (!request.routeOptions.url?.startsWith('/api/')) return done()

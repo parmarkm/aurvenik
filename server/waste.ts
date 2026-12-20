@@ -1,10 +1,10 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { BatchError } from '../shared/batches'
 import { wasteDecisionSchema, wasteInputSchema, wasteLocation } from '../shared/waste'
 import { maxLogoBytes, validLogo } from './logo-png'
 import { staffActor } from './staff'
-import type { wasteStore } from './store/waste'
 
 const batch = z.coerce.number().int().min(1).max(2147483647)
 const id = z.uuid()
@@ -15,7 +15,7 @@ function photoIsValid(data: string) {
   return bytes.length <= maxLogoBytes && bytes.toString('base64') === data && validLogo(bytes)
 }
 
-export function registerWaste(app: FastifyInstance, store: ReturnType<typeof wasteStore>) {
+export function registerWaste(app: FastifyInstance, store: Services['waste']) {
   app.put<{ Params: { number: string; location: string } }>(
     path + '/:location', { bodyLimit: 4 * Math.ceil(maxLogoBytes / 3) + 8192 }, async request => {
       const number = batch.safeParse(request.params.number)

@@ -1,11 +1,10 @@
-import { desc } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { batchLocations } from '../../shared/batches'
 import { materialNeeds, type MaterialRecipe } from '../../shared/inventory'
 import { materialByCode, materialCodeSchema, type MaterialItem } from '../../shared/materialCatalog'
 import { MaterialError, materialKey } from '../../shared/materials'
 import type { MaterialTrace, TraceBatch, TraceRecipe, TraceSale } from '../../shared/materialTrace'
-import { plans } from './batchRows'
+import { readBatches, type BatchRow } from './batchRows'
 import { batchUsage, stockRow } from './closingStock'
 import { readInventory } from './inventory'
 import { identity } from './inventoryBalances'
@@ -16,7 +15,7 @@ import { batchBalances } from './shortageRows'
 import { availableBatch } from './stock'
 import { tradingWindow } from './tradingDay'
 
-type Row = typeof plans.$inferSelect
+type Row = BatchRow
 type Usage = Awaited<ReturnType<typeof batchUsage>>
 
 function recipeAmount(recipe: MaterialRecipe, item: MaterialItem) {
@@ -73,7 +72,7 @@ function finishedStock(row: Row, usage: Usage, today: string) {
 }
 
 async function linkedBatches(tx: PgliteDatabase, item: MaterialItem, now: Date, posted: Map<number, number>): Promise<TraceBatch[]> {
-  const rows = await tx.select().from(plans).orderBy(desc(plans.number))
+  const rows = await readBatches(tx, 'newest')
   const linked = rows.filter(({ snapshot }) => !snapshot.purchase && recipeAmount(snapshot, item))
   if (!linked.length) return []
   const key = identity(item)

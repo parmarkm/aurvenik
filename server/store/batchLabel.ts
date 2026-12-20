@@ -1,7 +1,7 @@
 import { BatchError } from '../../shared/batches'
 import { labelRequestSchema, type BatchLabelJob, type LabelRequest } from '../../shared/batchLabel'
 import { planCode } from '../../shared/planCode'
-import type { ProductionChange } from './production'
+import type { ProductionChange } from './batchRows'
 
 export function labelJob(number: number, createdAt: string): BatchLabelJob {
   return { id: planCode(number), createdAt, attempts: [] }

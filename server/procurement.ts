@@ -1,12 +1,12 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { DirectoryError } from '../shared/directory'
 import { MaterialError } from '../shared/materials'
 import { procurementSchema } from '../shared/procurement'
 import { hasStaffPermission } from '../shared/staff'
 import { staffActor, staffRole } from './staff'
-import type { procurementStore } from './store/procurement'
 
-export function registerProcurement(app: FastifyInstance, store: ReturnType<typeof procurementStore>) {
+export function registerProcurement(app: FastifyInstance, store: Services['procurement']) {
   app.get('/api/materials/procurement', () => store.read())
   app.put('/api/materials/procurement', { bodyLimit: 32 * 1024 }, async request => {
     const parsed = procurementSchema.safeParse(request.body)

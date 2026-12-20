@@ -10,8 +10,8 @@ import {
 } from '../../shared/materialSettlement'
 import { MaterialError, materialKey } from '../../shared/materials'
 import { write } from './activity/context'
-import { entries, readInventory } from './inventory'
-import { bills } from './materialBillsRows'
+import { recordSupplierReturn, readInventory } from './inventory'
+import { findInvoice } from './materialBillsRows'
 import { tradingWindow } from './tradingDay'
 
 type Reader = Pick<PgliteDatabase, 'select'>
@@ -21,7 +21,7 @@ type Return = Extract<MaterialSettlement, { action: 'return' }>
 const settlements = pgTable('production_material_settlements', {
   sequence: serial().primaryKey(),
   id: text().unique().notNull(),
-  billId: text('bill_id').notNull().references(() => bills.id),
+  billId: text('bill_id').notNull(),
   supplierKey: text('supplier_key').notNull(),
   refKind: text('ref_kind').notNull(),
   refKey: text('ref_key').notNull(),
@@ -60,12 +60,12 @@ function replay(saved: MaterialSettlement, input: SettlementInput, actor: string
 }
 
 async function loadBill(tx: Reader, input: SettlementInput, now: Date) {
-  const [row] = await tx.select().from(bills).where(eq(bills.id, input.billId)).for('update')
-  if (!row) throw new MaterialError('Choose an existing supplier bill.', 400)
-  if (input.date < row.bill.invoiceDate || input.date > tradingWindow(now, '00:00').day) {
+  const bill = await findInvoice(tx, input.billId, true)
+  if (!bill) throw new MaterialError('Choose an existing supplier bill.', 400)
+  if (input.date < bill.invoiceDate || input.date > tradingWindow(now, '00:00').day) {
     throw new MaterialError('Choose a date from the invoice date through today.', 400)
   }
-  return row.bill
+  return bill
 }
 
 function validateAmount(input: SettlementInput, bill: MaterialBill, rows: MaterialSettlement[]) {
@@ -106,9 +106,7 @@ async function removeStock(tx: Writer, entry: Return, line: BillLine) {
     picks: [{ receiptId, quantity }], reason: reference + ' · ' + reason,
   }
   const fingerprint = createHash('sha256').update(JSON.stringify(entry)).digest('hex')
-  await tx.insert(entries).values({
-    id: 'return:' + entry.operationId, actor, fingerprint, effect: { movements: [movement] },
-  })
+  await recordSupplierReturn(tx, entry.operationId, actor, fingerprint, movement)
 }
 
 export function materialSettlementStore(db: PgliteDatabase, clock: () => Date) {

@@ -1,9 +1,10 @@
+import { insertBatch } from './batchRows'
 import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import { batchLocations } from '../../shared/batches'
-import { batchStore, createBatches, plans } from './batches'
+import { batchStore, createBatches } from './batches'
 import { initializeMovements } from './movementLog'
 import { createShortages } from './shortageRows'
 
@@ -25,7 +26,7 @@ test('reserve existing IDs on upgrade once and leave original counts intact', as
   const db = drizzle(client)
   await db.execute(createBatches)
   await db.execute(createShortages)
-  await db.insert(plans).values({ operationId: randomUUID(), fingerprint: 'old', snapshot })
+  await insertBatch(db, { operationId: randomUUID(), fingerprint: 'old', snapshot })
   await initializeMovements(db)
   await initializeMovements(db)
   const batches = batchStore(db, () => day, () => new Date(at))

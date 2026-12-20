@@ -1,3 +1,4 @@
+import type { Services } from './ports'
 import { access, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -19,7 +20,7 @@ function assistantConfig() {
   return baseUrl && model ? { baseUrl, model } : undefined
 }
 
-async function serve(store: Awaited<ReturnType<typeof openStore>>) {
+async function serve(store: Services) {
   const host = process.env.HOST || '127.0.0.1'
   const file = process.env.AURVENIK_STAFF_FILE
   const secure = process.env.AURVENIK_SECURE_COOKIES === '1'

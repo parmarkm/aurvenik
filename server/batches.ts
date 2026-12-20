@@ -1,3 +1,4 @@
+import type { Services } from './ports'
 import { labelRequestSchema } from '../shared/batchLabel'
 import { staffActor } from './staff'
 import { productionScheduleSchema } from '../shared/productionSchedule'
@@ -6,9 +7,8 @@ import { BatchError, batchInputSchema, batchOutputSchema, outletReceiptSchema, t
 import type { ModelConfig } from '../shared/settings'
 import { batchQuantityIssue } from '../shared/recipeYield'
 import { proposeBatch } from './assistant/batch'
-import type { openStore } from './store'
 
-type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu' | 'batches'>
+type Storage = Pick<Services, 'recipes' | 'menu' | 'batches'>
 
 export function registerBatches(app: FastifyInstance, batches: Storage['batches']) {
   app.get('/api/batches', async () => batches.read())

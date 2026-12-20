@@ -18,14 +18,18 @@ export async function initializeOrganization(db: PgliteDatabase) {
   await db.execute(createRegistrations)
 }
 
-export function organizationStore(db: PgliteDatabase, clock: () => Date) {
+export function companyServices(db: PgliteDatabase, clock: () => Date) {
   return {
     ...companyStore(db, clock),
-    ...booksStore(db, clock),
     ...profileStore(db, clock),
     ...tradingBrandStore(db, clock),
     ...siteStore(db, clock),
     ...registrationStore(db, clock),
     ...mappingStore(db),
   }
+}
+
+// Compatibility for installations using the original combined factory.
+export function organizationStore(db: PgliteDatabase, clock: () => Date) {
+  return { ...companyServices(db, clock), ...booksStore(db, clock) }
 }

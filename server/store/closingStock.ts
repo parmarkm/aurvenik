@@ -1,14 +1,13 @@
-import { asc, ne } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { batchLocations } from '../../shared/batches'
 import type { ClosingStock } from '../../shared/closing'
 import { approvedWaste } from '../../shared/waste'
 import { batchBalances } from './shortageRows'
-import { plans } from './batches'
-import { stockOrders } from './stockRows'
+import { readBatches, type BatchRow } from './batchRows'
+import { readAllocations } from './stockRows'
 import type { tradingWindow } from './tradingDay'
 
-export function stockRow({ number, snapshot }: typeof plans.$inferSelect, sold: number, reserved: number): ClosingStock {
+export function stockRow({ number, snapshot }: BatchRow, sold: number, reserved: number): ClosingStock {
   const { bakery, transit, received } = batchLocations(snapshot)
   const bakeryWaste = approvedWaste(snapshot, 'bakery')
   const outletWaste = approvedWaste(snapshot, 'outlet')
@@ -23,7 +22,7 @@ export function stockRow({ number, snapshot }: typeof plans.$inferSelect, sold: 
   }
 }
 
-export function hadActivity(snapshot: typeof plans.$inferSelect['snapshot'], window: ReturnType<typeof tradingWindow>) {
+export function hadActivity(snapshot: BatchRow['snapshot'], window: ReturnType<typeof tradingWindow>) {
   const within = (timestamp?: string) => Boolean(timestamp && timestamp >= window.start && timestamp < window.end)
   const produced = !snapshot.purchase && snapshot.output?.manufactured === window.day
   return produced || snapshot.dispatches?.some(row => within(row.dispatchedAt)) ||
@@ -32,8 +31,7 @@ export function hadActivity(snapshot: typeof plans.$inferSelect['snapshot'], win
 }
 
 export async function batchUsage(db: Pick<PgliteDatabase, 'select'>, saleIds: Set<string>) {
-  const orders = await db.select({ orderId: stockOrders.orderId, state: stockOrders.state, allocation: stockOrders.allocation })
-    .from(stockOrders).where(ne(stockOrders.state, 'cancelled'))
+  const orders = await readAllocations(db)
   const sold = new Map<number, number>()
   const reserved = new Map<number, number>()
   const soldToday = new Set<number>()
@@ -48,7 +46,7 @@ export async function batchUsage(db: Pick<PgliteDatabase, 'select'>, saleIds: Se
 }
 
 export async function closingStock(db: Pick<PgliteDatabase, 'select'>, window: ReturnType<typeof tradingWindow>, saleIds: Set<string>) {
-  const batches = await db.select().from(plans).orderBy(asc(plans.number))
+  const batches = await readBatches(db)
   const { sold, reserved, soldToday } = await batchUsage(db, saleIds)
   const completed = batches.filter(row => row.snapshot.output)
   const balances = await batchBalances(db, completed)

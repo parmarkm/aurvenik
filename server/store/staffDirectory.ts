@@ -1,6 +1,5 @@
 import { write } from './activity/context'
 import { randomUUID } from 'node:crypto'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import {
   activeStaffLimit, DirectoryError, directoryInputSchema, directoryUsername,
@@ -11,7 +10,7 @@ import { accountsSchema, ownerSetupSchema, type OwnerSetup, type StaffAccount } 
 import { accessEntry, accessLog } from './staffAccess'
 import { requiresClosingAccess } from './closing'
 import { directoryProof, fingerprint } from './staffDirectoryProof'
-import { credentials, events, readAccount, readDirectory } from './staffDirectoryRows'
+import { insertAccounts, editAccess, readAccount, readDirectory, recordDirectoryChange, readDirectoryChange } from './staffDirectoryRows'
 
 export { createDirectory } from './staffDirectoryRows'
 
@@ -57,10 +56,10 @@ async function storeAccess(tx: Transaction, input: DirectoryInput, existing?: Di
     }
   }
   if (existing) {
-    await tx.update(credentials).set({ role, active, verifier }).where(eq(credentials.username, username))
+    await editAccess(tx, username, { role, active, verifier })
   } else {
     if (!verifier) throw new DirectoryError('A password is required.', 400)
-    await tx.insert(credentials).values({ username, role, active, verifier })
+    await insertAccounts(tx, [{ username, role, active, verifier }])
   }
 }
 
@@ -70,7 +69,7 @@ async function commit(tx: Transaction, current: Directory, input: DirectoryInput
   const result = changeAccount(current, input, existing)
   const proof = await directoryProof(input)
   await storeAccess(tx, input, existing, proof.verifier)
-  await tx.insert(events).values({
+  await recordDirectoryChange(tx, {
     operationId: input.operationId, revision: result.revision, actor, outlet: 'local', subject: input.username,
     action: !existing ? 'create' : input.password ? 'update-with-password' : 'update-access',
     changedAt: clock().toISOString(), fingerprint: proof.fingerprint, salt: proof.salt, result,
@@ -81,7 +80,7 @@ async function commit(tx: Transaction, current: Directory, input: DirectoryInput
 async function save(tx: Transaction, input: DirectoryInput, actor: string, clock: Clock) {
   const current = await readDirectory(tx)
   authorize(current, actor)
-  const [prior] = await tx.select().from(events).where(eq(events.operationId, input.operationId))
+  const prior = await readDirectoryChange(tx, input.operationId)
   if (!prior) return commit(tx, current, input, actor, clock)
   if (prior.actor !== actor || prior.fingerprint !== (await directoryProof(input, prior.salt)).fingerprint) {
     throw new DirectoryError('This staff change ID has already been used.', 409)
@@ -108,8 +107,8 @@ async function seed(tx: Transaction, accounts: StaffAccount[], clock: Clock) {
     throw new DirectoryError('Import up to three valid staff accounts with an administrator. The username local-demo is reserved.', 400)
   }
   const result = { revision: 1, accounts: parsed.data.map(({ username, role }) => ({ username, role, active: true })) }
-  await tx.insert(credentials).values(parsed.data.map(item => ({ ...item, active: true })))
-  await tx.insert(events).values({
+  await insertAccounts(tx, parsed.data.map(item => ({ ...item, active: true })))
+  await recordDirectoryChange(tx, {
     operationId: randomUUID(), revision: result.revision, actor: 'local-demo', outlet: 'local', subject: 'directory',
     action: 'import-staff-file', changedAt: clock().toISOString(), fingerprint: fingerprint(parsed.data), result,
   })

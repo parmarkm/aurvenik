@@ -12,7 +12,7 @@ export type Opening = Pick<AdviceRow, 'mode' | 'demand' | 'recipeRevision' | 'ga
     algorithm: 1; base: number; samples: number; event: boolean
   }
 
-export const forecasts = pgTable('production_forecasts', {
+const forecasts = pgTable('production_forecasts', {
   day: text().notNull(),
   productId: text('product_id').notNull(),
   capturedAt: text('captured_at').notNull(),
@@ -79,4 +79,17 @@ export async function readHistory(tx: PgliteDatabase, today: string, sales: Sale
     byProduct.set(productId, item)
   }
   return byProduct
+}
+
+export async function saveForecasts(tx: Pick<PgliteDatabase, 'insert'>, rows: Saved[]) {
+  if (rows.length) {
+    await tx.insert(forecasts).values(rows).onConflictDoUpdate({
+      target: [forecasts.day, forecasts.productId],
+      set: {
+        stocked: sql`${forecasts.stocked} OR excluded.stocked`,
+        limited: sql`${forecasts.limited} OR excluded.limited`,
+      },
+      setWhere: sql`(excluded.stocked AND NOT ${forecasts.stocked}) OR (excluded.limited AND NOT ${forecasts.limited})`,
+    })
+  }
 }

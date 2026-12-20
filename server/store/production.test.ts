@@ -1,8 +1,9 @@
+import { insertBatch } from './batchRows'
 import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
-import { batchStore, createBatches, plans } from './batches'
+import { batchStore, createBatches } from './batches'
 import { receiveBreadIngredients } from '../../tests/bakery-store'
 import { openStore } from './index'
 
@@ -114,7 +115,7 @@ test('resuming a pre-ledger production does not backfill ingredient use', async 
   const day = () => '2026-12-13'
   const batches = batchStore(db, day, () => new Date(now))
   // The old installation had production and yield data but no inventory tables.
-  await db.insert(plans).values({
+  await insertBatch(db, {
     operationId: randomUUID(), fingerprint: 'legacy',
     snapshot: {
       ...bread, recipeRevision: 2, name: 'Bread', quantity: 5, manufactured: day(), days: 7,

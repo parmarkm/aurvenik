@@ -1,7 +1,7 @@
 import type { BatchAllocation } from '../../shared/stock'
-import type { StockClaim, stockOrders } from './stockRows'
+import type { StockClaim, StockOrder } from './stockRows'
 
-type Order = typeof stockOrders.$inferSelect
+type Order = StockOrder
 type Queued = StockClaim & { orderId: string }
 
 function claimsOf(order: Order) {

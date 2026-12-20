@@ -1,9 +1,9 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { HoldError, holdClaimSchema, holdInputSchema } from '../shared/holds'
 import { staffActor } from './staff'
-import type { openStore } from './store'
 
-type Holds = Awaited<ReturnType<typeof openStore>>['holds']
+type Holds = Services['holds']
 const identifier = holdInputSchema.pick({ operationId: true })
 
 export function registerHolds(app: FastifyInstance, holds: Holds) {

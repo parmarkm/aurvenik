@@ -1,4 +1,3 @@
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { CartError, cartClaimSchema } from '../../shared/carts'
 import { claimSeconds } from '../../shared/holds'
@@ -10,7 +9,7 @@ import { find } from './holdRows'
 import { readMenu } from './products'
 import { checkSaleMaterials } from './saleMaterials'
 import { checkStock } from './stock'
-import { stockOrders } from './stockRows'
+import { editCart, findStockOrder } from './stockRows'
 
 function parse(input: unknown) {
   const result = cartClaimSchema.safeParse(input)
@@ -21,15 +20,14 @@ function parse(input: unknown) {
 async function unclaim(db: PgliteDatabase, input: unknown, actor: string) {
   const order = parse(input)
   return write(db, async tx => {
-    const where = eq(stockOrders.orderId, order.operationId)
-    const [cart] = await tx.select().from(stockOrders).where(where)
+    const cart = await findStockOrder(tx, order.operationId)
     checkCartVersion(cart, order, actor)
     const current = cart.change.payment
     if (current && current.claimId !== order.claimId) throw staleCart()
     // Keep the cancelled claim ID so a delayed duplicate cannot reopen its cash window.
     if (current?.claimUntil) {
       const payment = { claimId: current.claimId, claimUntil: 0 }
-      await tx.update(stockOrders).set({ change: { ...cart.change, payment } }).where(where)
+      await editCart(tx, order.operationId, { ...cart.change, payment })
     }
     return { released: true } as const
   })
@@ -53,7 +51,7 @@ export function cartClaims(db: PgliteDatabase, clock: () => Date, day: (date: Da
         return { seconds: Math.floor((current.claimUntil - now.getTime()) / 1000) }
       }
       const payment = { claimId, claimUntil: now.getTime() + claimSeconds * 1000 }
-      await tx.update(stockOrders).set({ change: { ...cart.change, payment } }).where(eq(stockOrders.orderId, operationId))
+      await editCart(tx, operationId, { ...cart.change, payment })
       return { seconds: claimSeconds }
     })
   }

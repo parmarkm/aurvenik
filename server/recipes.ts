@@ -1,3 +1,4 @@
+import type { Services } from './ports'
 import { packagingFor, packagingPrompt, packagingRequest } from '../shared/packaging'
 import { requestedRecipeYield } from '../shared/recipeYield'
 import { menuKey, type MenuData } from '../shared/products'
@@ -6,9 +7,8 @@ import type { FastifyInstance } from 'fastify'
 import { RecipeError, recipeChangeSchema, recipeEditSchema, validateRecipeChange } from '../shared/recipes'
 import type { ModelConfig } from '../shared/settings'
 import { proposeRecipe } from './assistant/recipe'
-import type { openStore } from './store'
 
-type Storage = Pick<Awaited<ReturnType<typeof openStore>>, 'recipes' | 'menu'>
+type Storage = Pick<Services, 'recipes' | 'menu'>
 
 export function registerRecipes(app: FastifyInstance, recipes: Storage['recipes']) {
   app.get('/api/recipes', async () => recipes.list())

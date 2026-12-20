@@ -1,8 +1,7 @@
-import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { findMaterial, looksLikeMaterialCode, materialByCode, type MaterialItem } from '../../shared/materialCatalog'
 import { MaterialError, materialKey } from '../../shared/materials'
-import { readMaterialCatalog } from './materialCatalog'
+import { hasMaterialCatalog, readMaterialCatalog } from './materialCatalog'
 
 type Reference = Pick<MaterialItem, 'kind' | 'name'>
 type Reader = Pick<PgliteDatabase, 'select' | 'execute'>
@@ -11,8 +10,7 @@ type Reader = Pick<PgliteDatabase, 'select' | 'execute'>
 // name field would create a second balance that the actual recipe could never use.
 export async function checkMaterialNames(tx: Reader, refs: Reference[]) {
   if (!refs.length) return
-  const catalog = await tx.execute(sql`SELECT to_regclass('production_material_catalog') AS installed`)
-  if (!catalog.rows[0]?.installed) return
+  if (!await hasMaterialCatalog(tx)) return
   const items = await readMaterialCatalog(tx)
   for (const { kind, name } of refs) {
     const item = materialByCode(items, name)

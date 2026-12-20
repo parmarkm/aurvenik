@@ -2,8 +2,8 @@ import { registerIntelligence } from './intelligence/service'
 import { registerAdvice } from './advice'
 import { CartError } from '../shared/carts'
 import { registerCarts } from './carts'
-import { registerCompany } from './company'
-import { CompanyError } from './store/company'
+import { registerOrganization } from './company'
+import { CompanyError } from '../shared/company'
 import { registerActivity } from './activity'
 import { registerPlanningCalendar } from './planningCalendar'
 import { registerProcurement } from './procurement'
@@ -35,10 +35,9 @@ import { ApiFailure } from './assistant/transport'
 import { registerLogos } from './logos'
 import { registerSettings } from './settings'
 import { registerStaff, staffActor, type StaffOptions } from './staff'
-import type { openStore } from './store'
 
-type FullStore = Awaited<ReturnType<typeof openStore>>
-type Store = Pick<FullStore, 'today' | 'checkout' | 'settings' | 'menu' | 'batches' | 'holds' | 'recipes'> & Partial<FullStore>
+import type { Installed as Store } from './ports'
+import { registerBooks } from './books'
 type Assistant = Parameters<typeof askAssistant>[2]
 
 const messages = new Map([
@@ -128,7 +127,12 @@ export function buildApp(
 ) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure)
-  if (store.company) registerCompany(app, store.company, directory)
+  if (store.company) registerOrganization(app, store.company, directory)
+  if (store.books) registerBooks(app, store.books)
+  else if (store.company?.books && store.company.saveBook) {
+    const { books, saveBook } = store.company
+    registerBooks(app, { books, saveBook })
+  }
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)

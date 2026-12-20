@@ -1,3 +1,7 @@
+import { batchSnapshots } from './batchRows'
+import { recipeMaterials } from './recipeRows'
+import { receiptMaterials } from './receiptRows'
+import { inventoryMaterials } from './inventory'
 import { createHash } from 'node:crypto'
 import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
@@ -11,15 +15,13 @@ type Reference = Pick<MaterialItem, 'kind' | 'name'>
 export async function referencedMaterials(tx: Pick<PgliteDatabase, 'execute'>) {
   const { rows } = await tx.execute<Reference>(sql`
     WITH recipes AS (
-      SELECT ingredients, packaging FROM counter_recipe_history
-      UNION ALL SELECT snapshot->'ingredients', snapshot->'packaging' FROM counter_batch_plans
+      ${recipeMaterials}
+      UNION ALL SELECT snapshot->'ingredients', snapshot->'packaging' FROM ${batchSnapshots} AS batches
     ), refs(kind, name) AS (
       SELECT 'ingredient', line->>'name' FROM recipes, jsonb_array_elements(ingredients) line
       UNION ALL SELECT 'packaging', line->>'name' FROM recipes, jsonb_array_elements(packaging) line
-      UNION ALL SELECT receipt->>'kind', receipt->>'name' FROM production_material_receipts
-      UNION ALL SELECT movement->>'kind', movement->>'name'
-        FROM production_inventory_entries, jsonb_array_elements(effect->'movements') movement
-      UNION ALL SELECT effect#>>'{review,kind}', effect#>>'{review,name}' FROM production_inventory_entries
+      UNION ALL ${receiptMaterials}
+      UNION ALL ${inventoryMaterials}
     )
     SELECT DISTINCT kind, name FROM refs
       WHERE kind IN ('ingredient', 'packaging') AND name IS NOT NULL ORDER BY kind, name

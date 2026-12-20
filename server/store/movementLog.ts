@@ -1,3 +1,4 @@
+import { historicalTransfers } from './batchRows'
 import { createHash } from 'node:crypto'
 import { eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
@@ -6,7 +7,7 @@ import { BatchError, type BatchPlan, type OutletReceiptInput } from '../../share
 
 export type Transfer = { input: OutletReceiptInput; actor: string; kind: 'dispatch' | 'receive' }
 
-export const movements = pgTable('counter_transfer_commands', {
+const movements = pgTable('counter_transfer_commands', {
   operationId: text('operation_id').primaryKey(),
   batch: integer('batch').notNull(),
   actor: text('actor'),
@@ -26,10 +27,7 @@ export async function initializeMovements(db: PgliteDatabase) {
     )`)
     await tx.execute(sql`
       INSERT INTO counter_transfer_commands (operation_id, batch)
-      SELECT item->>'operationId', p.number FROM counter_batch_plans p
-      CROSS JOIN LATERAL jsonb_array_elements(
-        COALESCE(p.snapshot->'dispatches','[]'::jsonb) || COALESCE(p.snapshot->'receipts','[]'::jsonb)
-      ) AS item WHERE item->>'operationId' IS NOT NULL ON CONFLICT DO NOTHING`)
+      SELECT operation_id, batch FROM ${historicalTransfers} AS transfers ON CONFLICT DO NOTHING`)
   })
 }
 
@@ -46,4 +44,8 @@ export async function previousMovement(tx: Pick<PgliteDatabase, 'select'>, key: 
     throw new BatchError('This movement ID was already used.', 409)
   }
   return prior
+}
+
+export async function saveMovement(tx: Pick<PgliteDatabase, 'insert'>, movement: ReturnType<typeof movementKey> & { result: BatchPlan }) {
+  await tx.insert(movements).values(movement)
 }

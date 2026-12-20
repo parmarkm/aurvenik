@@ -13,3 +13,7 @@ export const companyInputSchema = z.strictObject({
 
 export type CompanyInput = z.infer<typeof companyInputSchema>
 export type Company = Pick<CompanyInput, 'legalName' | 'companyType'> & { id: string; createdAt: string }
+
+export class CompanyError extends Error {
+  constructor(message: string, readonly statusCode: 400 | 409) { super(message) }
+}

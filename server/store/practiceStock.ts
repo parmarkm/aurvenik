@@ -1,12 +1,12 @@
 import type { BatchPlan } from '../../shared/batches'
 import { materialNeeds } from '../../shared/inventory'
-import type { openStore } from './index'
+import type { Services } from '../ports'
 
 const batchId = '51b33987-c992-48fb-a6df-bdbb30050001'
 const dispatchId = '51b33987-c992-48fb-a6df-bdbb30050002'
 const receiptId = '51b33987-c992-48fb-a6df-bdbb30050003'
 
-type Store = Awaited<ReturnType<typeof openStore>>
+type Store = Pick<Services, 'materials' | 'recipes' | 'batches'>
 
 async function prepareLoaves(store: Store, plan: BatchPlan) {
   if (plan.recipeRuns && !plan.materialUse) {
@@ -20,7 +20,7 @@ async function prepareLoaves(store: Store, plan: BatchPlan) {
 }
 
 // Explicit practice databases only. Never add sample quantities to a business database.
-export async function preparePracticeStock(store: Awaited<ReturnType<typeof openStore>>) {
+export async function preparePracticeStock(store: Pick<Services, 'materials' | 'recipes' | 'batches'>) {
   const { batches, recipes, materials } = store
   const book = await recipes.list()
   const cafe = book.find(recipe => recipe.productId === 'coffee')

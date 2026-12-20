@@ -1,7 +1,7 @@
+import type { Services } from './ports'
 import type { FastifyInstance } from 'fastify'
 import { BatchError } from '../shared/batches'
 import { replenishmentSchema } from '../shared/replenishment'
-import type { replenishmentStore } from './store/replenishment'
 
 function batchNumber(value: string) {
   const number = Number(value)
@@ -9,7 +9,7 @@ function batchNumber(value: string) {
   return number
 }
 
-export function registerReplenishment(app: FastifyInstance, store: ReturnType<typeof replenishmentStore>) {
+export function registerReplenishment(app: FastifyInstance, store: Services['replenishments']) {
   app.put<{ Params: { number: string } }>('/api/batches/:number/replenishments', async request => {
     const input = replenishmentSchema.safeParse(request.body)
     if (!input.success) throw new BatchError('Check the request and quantity.', 400)

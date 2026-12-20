@@ -1,9 +1,9 @@
-import { desc, sql } from 'drizzle-orm'
+import { desc, eq, sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { MaterialBill } from '../../shared/materialBills'
 
-export const bills = pgTable('production_material_bills', {
+const bills = pgTable('production_material_bills', {
   id: text().primaryKey(),
   supplierKey: text('supplier_key').notNull(),
   invoiceKey: text('invoice_key').notNull(),
@@ -30,4 +30,22 @@ export function readMaterialBillTotals(db: Pick<PgliteDatabase, 'select'>) {
     invoiceDate: sql<string>`${bills.bill}->>'invoiceDate'`,
     total: sql`${bills.bill}->>'total'`.mapWith(Number),
   }).from(bills).orderBy(desc(sql`${bills.bill}->>'invoiceDate'`), desc(bills.id))
+}
+
+type Reader = Pick<PgliteDatabase, 'select'>
+
+export async function findInvoice(tx: Reader, id: string, lock = false) {
+  const query = tx.select({ bill: bills.bill }).from(bills).where(eq(bills.id, id))
+  const [row] = await (lock ? query.for('update') : query)
+  return row?.bill
+}
+
+export async function insertInvoice(tx: Pick<PgliteDatabase, 'insert'>, row: typeof bills.$inferInsert) {
+  const [saved] = await tx.insert(bills).values(row).onConflictDoNothing().returning({ id: bills.id })
+  return !!saved
+}
+
+export async function orderBills(tx: Reader, orderId: string) {
+  const rows = await tx.select({ bill: bills.bill }).from(bills).where(sql`${bills.bill}->>'orderId' = ${orderId}`)
+  return rows.map(row => row.bill)
 }

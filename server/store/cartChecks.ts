@@ -2,9 +2,9 @@ import { isDeepStrictEqual } from 'node:util'
 import { CartError } from '../../shared/carts'
 import type { Checkout, OrderItem } from '../../shared/contracts'
 import type { StockChange } from '../../shared/stock'
-import type { stockOrders } from './stockRows'
+import type { StockOrder } from './stockRows'
 
-type Order = typeof stockOrders.$inferSelect
+type Order = StockOrder
 
 export function staleCart() {
   return new CartError('This cart was changed, moved or closed. Check open carts and Sales before starting another.', 409)

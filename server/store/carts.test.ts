@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, onTestFinished, test } from 'vitest'
 import {
   admin, bread, cashier, clock, coffee, conflict, loaf, payment, recover, request, service, setup, type Cart, type Store,
-} from './cartFixture'
+} from '../../tests/cart-fixture'
 import { openStore } from './index'
 
 test('recovery preserves the last piece, rejects a stale tab and keeps the original receipt on retry', async () => {

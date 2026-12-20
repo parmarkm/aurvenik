@@ -1,6 +1,5 @@
 import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
-import { eq } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { availableBakery, availableOutlet } from '../../shared/batches'
 import { batchBalances } from './shortageRows'
@@ -9,20 +8,20 @@ import type { Checkout } from '../../shared/contracts'
 import type { Held } from '../../shared/holds'
 import { requiresStock, type MenuData } from '../../shared/products'
 import { StockError, type BatchAllocation, type StockChange } from '../../shared/stock'
-import { plans } from './batches'
+import { readBatches, type BatchRow } from './batchRows'
 import { checkClaim, cleared } from './paymentClaim'
 import { find } from './holdRows'
 import { checkSaleMaterials } from './saleMaterials'
 import { readMenu } from './products'
 import { allocate, stockItems, summarizeStock } from './stockAllocation'
 import { reserveClaims, stockPriority } from './stockPriority'
-import { stockOrders } from './stockRows'
+import { closeReservation, findStockOrder, readStockOrders, storeReservation, type StockOrder } from './stockRows'
 
 type Transaction = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'insert' | 'update'>
 type Closed = (tx: Transaction, orderId: string) => Promise<boolean>
-type Prior = typeof stockOrders.$inferSelect | undefined
+type Prior = StockOrder | undefined
 
-export function availableBatch({ number, snapshot }: typeof plans.$inferSelect, day: string, spent: number) {
+export function availableBatch({ number, snapshot }: BatchRow, day: string, spent: number) {
   const expiry = snapshot.output?.expiry ?? snapshot.expiry
   const sellable = expiry >= day
   return {
@@ -34,8 +33,8 @@ export function availableBatch({ number, snapshot }: typeof plans.$inferSelect, 
 }
 
 async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: string) {
-  const rows = await tx.select().from(plans)
-  const priority = stockPriority(await tx.select().from(stockOrders))
+  const rows = await readBatches(tx)
+  const priority = stockPriority(await readStockOrders(tx))
   const balances = await batchBalances(tx, rows)
   const batches = balances.map(row => {
     const batch = availableBatch(row, day, priority.sold.get(row.number) ?? 0)
@@ -44,14 +43,9 @@ async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: 
   return { batches, next: priority.next }
 }
 
-async function existing(tx: Pick<Transaction, 'select'>, id: string) {
-  const [record] = await tx.select().from(stockOrders).where(eq(stockOrders.orderId, id))
-  return record
-}
-
 export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string, claimedHold = false) {
   const { operationId: orderId, items } = order
-  const prior = await existing(tx, orderId)
+  const prior = await findStockOrder(tx, orderId)
   if (!claimedHold) checkCartVersion(prior, order, actor)
   const { batches } = await availability(tx, day, orderId)
   const wanted = byProduct(stockItems(items, batches, menu.products))
@@ -75,12 +69,12 @@ export async function settleStock(
 ) {
   const prior = await checkStock(tx, order, day, menu, actor, claimedHold)
   if (!claimedHold) checkClaim(prior?.change.payment ?? cleared, now, order.claimId)
-  if (prior) await tx.update(stockOrders).set({ state: 'sold' }).where(eq(stockOrders.orderId, order.operationId))
+  if (prior) await closeReservation(tx, order.operationId, 'sold')
   return prior?.allocation
 }
 
 export async function cancelStock(tx: Pick<Transaction, 'update'>, orderId: string) {
-  await tx.update(stockOrders).set({ state: 'cancelled' }).where(eq(stockOrders.orderId, orderId))
+  await closeReservation(tx, orderId, 'cancelled')
 }
 
 function sameChange(a: StockChange, b: StockChange) {
@@ -93,8 +87,7 @@ async function saveReservation(
 ) {
   const claims = reserveClaims(prior, allocation, next)
   const value = { change: { ...input, ...stamp, claims }, allocation }
-  await tx.insert(stockOrders).values({ orderId: input.orderId, state: 'open', ...value })
-    .onConflictDoUpdate({ target: stockOrders.orderId, set: value })
+  await storeReservation(tx, input.orderId, value)
   return { command: input.command, allocation }
 }
 
@@ -102,7 +95,7 @@ async function saveReservation(
 // lines can claim missing units, and no existing pick can move or lose priority.
 export async function reserveHeldStock(tx: Transaction, held: Held, command: string, day: string, now: Date) {
   const { operationId: orderId, items } = held
-  const prior = await existing(tx, orderId)
+  const prior = await findStockOrder(tx, orderId)
   if (prior && prior.state !== 'open') throw new StockError('This reservation is already closed.')
   const { batches, next } = await availability(tx, day, orderId)
   const menu = await readMenu(tx)
@@ -123,7 +116,7 @@ export async function reserveHeldStock(tx: Transaction, held: Held, command: str
 }
 
 async function reserve(tx: Transaction, input: StockChange, day: string, sold: Closed, actor: string, now: Date) {
-  const prior = await existing(tx, input.orderId)
+  const prior = await findStockOrder(tx, input.orderId)
   checkCartEdit(prior, input, actor)
   if (await find(tx, input.orderId) || await sold(tx, input.orderId) || (prior && prior.state !== 'open')) {
     if (input.service) throw staleCart()
