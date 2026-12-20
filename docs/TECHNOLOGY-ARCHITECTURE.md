@@ -2,13 +2,13 @@
 
 **Architecture baseline for one business and up to three users.** Keep one local application and one source of business records. Give each feature a narrow interface so it can be built and tested independently inside that application.
 
-[Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Apply the [P02-A checks](16-tasks/foundation/P02-A.md) before adding further phases.
+[Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
 ### Replacing a service
 
 [Server service contracts](../server/ports/index.ts) describe the operations available at composition. Route handlers consume the relevant capability, for example [Books](../server/books.ts) uses only the [ledger contract](../server/ports/organization.ts). The [database composition root](../server/store/index.ts) verifies its implementation against those contracts. It supplies a separate ledger and preserves the original combined company interface for callers upgrading from P02. [Checkout](../server/store/checkout.ts) coordinates hold, stock, material and sale operations within the original transaction. The owning adapters keep their table handles private. A new adapter must preserve error classes, actor checks, ordering, transactional effects and replay behaviour.
 
-Run `pnpm check:contracts` from a full Git checkout. It compares TypeScript contracts against P02, including generic parameters. Add an earlier release hash after the command to check its exports too. Compiler compatibility and the [adapter replacement test](../server/ports.test.ts) complement the business workflow tests.
+Run `pnpm check:contracts` from a full Git checkout. It compares TypeScript contracts against P02 and v0.1.79, including generic parameters. The previous push or pull request base is also checked in CI. Add an earlier release hash after the command to check its exports too. Compiler compatibility and the [adapter replacement test](../server/ports.test.ts) complement the business workflow tests.
 
 ### Connecting a feature to the assistant
 

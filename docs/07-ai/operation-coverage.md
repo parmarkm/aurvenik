@@ -23,7 +23,7 @@ Model example tests use scripted responses. A supported example describes an int
 
 ## What to try
 
-The examples below assume AI is enabled. The new shortcuts use local phrase matching. Exact dates, quantities, names and record numbers come from the operator. A supported read can open a screen or filter an existing list. For other wording the existing classifier and model-backed proposals cover orders, saved orders, sales, menu edits, recipe changes, batch planning and branding. Recognition depends on the configured API and model. No prompt runs SQL.
+With model access off, try “Show archived menu items”, “Set recipe yield for Sourdough Loaf to 10 units” or “Receive 500 g of Wheat flour” as the Owner. Inspect a draft, edit it, then cancel. These commands use local parsing. The [offline browser checks](../../tests/local-assistant.spec.ts) cover the handoff from Ask AI into the ordinary editor. The [catalogue](action-guide.md) distinguishes these shortcuts from requests that require a configured model. Exact dates, quantities, names and record numbers come from the operator. A supported read can open a screen or filter an existing list. For other wording the existing classifier and model-backed proposals cover orders, saved orders, sales, menu edits, recipe changes, batch planning and branding. Recognition depends on the configured API and model. No prompt runs SQL.
 
 | Screen or control | Example prompt | What still needs a person |
 | --- | --- | --- |

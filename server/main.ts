@@ -20,7 +20,7 @@ function assistantConfig() {
   return baseUrl && model ? { baseUrl, model } : undefined
 }
 
-async function serve(store: Services) {
+async function connection(store: Pick<Services, 'directory'>) {
   const host = process.env.HOST || '127.0.0.1'
   const file = process.env.AURVENIK_STAFF_FILE
   const secure = process.env.AURVENIK_SECURE_COOKIES === '1'
@@ -31,6 +31,11 @@ async function serve(store: Services) {
   if (!['127.0.0.1', '::1'].includes(host) && (!configured || !secure)) {
     throw Object.assign(new Error('Staff accounts and secure cookies are required for network binding.'), { code: 'ESTAFFHOST' })
   }
+  return { host, secure }
+}
+
+async function serve(store: Services) {
+  const { host, secure } = await connection(store)
   const app = buildApp(store, assistantConfig(), undefined, undefined, secure)
   try {
     await app.register(fastifyStatic, { root: webRoot })

@@ -15,7 +15,7 @@ import { useMenu, type MenuState } from './products/useMenu'
 import { Products } from './products/Products'
 import { Menu } from './Menu'
 import { Cart } from './Cart'
-import { useOrder } from './order'
+import { useOrder, type Order } from './order'
 import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
@@ -58,40 +58,73 @@ function useMenuFilters() {
   return { category, selectCategory, search, setSearch }
 }
 
+type Navigation = ReturnType<typeof useNavigation>
+type CounterProps = {
+  order: Order
+  filters: ReturnType<typeof useMenuFilters>
+  settings: () => void
+  enabled: boolean
+  navigation: Pick<Navigation, 'mobileCart' | 'setMobileCart'>
+}
+
+function Counter({ order, filters, settings, enabled, navigation }: CounterProps) {
+  const { mobileCart, setMobileCart } = navigation
+  return <main className={mobileCart ? 'counter show-cart' : 'counter'}>
+    <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
+    <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>
+  </main>
+}
+
+type WorkspaceProps = Pick<CounterProps, 'order' | 'filters' | 'settings'> & {
+  navigation: Navigation
+  menu: MenuState
+  prefs: Preferences
+  books: ReturnType<typeof useBooksGuard>
+}
+
+function Workspace({ navigation, menu, prefs, books, order, filters, settings }: WorkspaceProps) {
+  const { page, go, openBatch, startProductId } = navigation
+  if (isSettings(page)) return <SettingsPage section={page} prefs={prefs} select={go}/>
+  if (page === 'Dashboard') return <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense>
+  if (page === 'Staff') return <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense>
+  if (page === 'Books') return <Suspense fallback={<p role="status">Loading books…</p>}>
+    <Books key={books.editor} mark={books.mark} block={books.block}/>
+  </Suspense>
+  if (page === 'Activity log') return <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense>
+  if (page === 'Inventory management') return <Suspense fallback={<p role="status">Loading inventory…</p>}>
+    <Materials settings={prefs.current}/>
+  </Suspense>
+  if (page === 'Night close') return <NightClose/>
+  if (page === 'Sales') return <Sales/>
+  const enabled = prefs.current.ai.enabled
+  if (page === 'Point of sale') return <Counter navigation={navigation} order={order}
+    enabled={enabled} settings={settings} filters={filters}/>
+  const Editor = workspaces[page]
+  return <Editor openRecipes={() => go('Recipes')} openBatch={openBatch} startProductId={startProductId}
+    menu={menu} enabled={enabled} settings={settings}
+    openMaterial={(code: string) => go('Inventory management', { task: 'inventory', text: 'Show material ' + code })}/>
+}
+
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
   const books = useBooksGuard()
-  const { page, go, mobileCart, setMobileCart, openBatch, startProductId, route } = useNavigation(prefs, books)
+  const navigation = useNavigation(prefs, books)
+  const { page, go, route } = navigation
   const [assistant, setAssistant] = useState(false)
   const filters = useMenuFilters()
-  const Workspace = page === 'Batches' || page === 'Recipes' || page === 'Menu items' ? workspaces[page] : null
-  const enabled = prefs.current.ai.enabled
-  const settings = () => go('ai')
   const order = useOrder(prefs.current.general.defaultService, menu)
   useSwitchGuard(order, prefs, books.pending)
+  const settings = () => go('ai')
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
   function launch(request: Request) {
-    if (enabled && go(destination[request.task], request)) setAssistant(false)
+    if (go(destination[request.task], request)) setAssistant(false)
   }
   return <PromptRoute.Provider value={route}>
-    <Header blocked={books.busy} count={order.count} logo={prefs.current.branding.primaryLogo} page={page} go={go} ask={() => setAssistant(true)}/>
-    {isSettings(page) ? <SettingsPage section={page} prefs={prefs} select={go}/> :
-      page === 'Dashboard' ? <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense> :
-      page === 'Staff' ? <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense> :
-      page === 'Books' ? <Suspense fallback={<p role="status">Loading books…</p>}>
-        <Books key={books.editor} mark={books.mark} block={books.block}/>
-      </Suspense> :
-      page === 'Activity log' ? <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense> :
-      page === 'Inventory management' ? <Suspense fallback={<p role="status">Loading inventory…</p>}><Materials settings={prefs.current}/></Suspense> :
-      page === 'Night close' ? <NightClose/> :
-      page === 'Sales' ? <Sales/> :
-      Workspace ? <Workspace openRecipes={() => go('Recipes')} openBatch={openBatch} startProductId={startProductId} menu={menu} enabled={enabled} settings={settings}
-        openMaterial={(code: string) => go('Inventory management', { task: 'inventory', text: 'Show material ' + code })}/> :
-      <main className={mobileCart ? 'counter show-cart' : 'counter'}>
-        <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
-        <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>
-      </main>}
+    <Header blocked={books.busy} count={order.count} logo={prefs.current.branding.primaryLogo}
+      page={page} go={go} ask={() => setAssistant(true)}/>
+    <Workspace navigation={navigation} menu={menu} prefs={prefs} books={books}
+      order={order} filters={filters} settings={settings}/>
     {assistant && <Assistant launch={launch} close={() => setAssistant(false)} openSettings={settings}/>}
     <CheckoutDialogs order={order} close={closePayment}/>
   </PromptRoute.Provider>

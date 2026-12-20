@@ -13,7 +13,11 @@ function verify(hash, current) {
 }
 
 try {
-  const revisions = new Set([floor, ...process.argv.slice(2)].map(commit))
+  const release = '7a492fdd9ac50b4e3a6791e517f0b96e899d5f8b'
+  const base = process.env.AURVENIK_BASE_SHA
+  const refs = [floor, release, ...process.argv.slice(2)]
+  if (base && !/^0+$/.test(base)) refs.push(base)
+  const revisions = new Set(refs.map(commit))
   const current = currentSources()
   for (const hash of revisions) verify(hash, current)
 } catch (error) {

@@ -18,7 +18,7 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P01 verified in practice · v0.1.60–v0.1.64.** The [Owner walkthrough](../10-modules/01-master-data/company.md) and [23 acceptance results](../18-progress/p01-evidence.md) cover one fictional legal company, one brand, two sites and the dated registration preview. [P01-A](../16-tasks/foundation/P01-A.md) followed across v0.1.65–v0.1.70. [All 12 profile criteria](../18-progress/p01a-evidence.md) passed in practice. Carry the company identifier into P02. The first accounting exercise is one balanced opening entry on a practice ledger after defining its accounts and open period.
 
-**P02 verified in practice · v0.1.71–v0.1.77.** [All 14 acceptance examples](../18-progress/p02-evidence.md) passed. The [Owner guide](../10-modules/30-finance/books.md) shows the account, period, opening, journal, reversal, lock and trial balance steps. Posting from source documents is still disabled. The next brief is P03, beginning with a dated rule and its scope and evidence.
+**P02 verified in practice · v0.1.71–v0.1.77.** [All 14 acceptance examples](../18-progress/p02-evidence.md) passed. The [Owner guide](../10-modules/30-finance/books.md) shows the account, period, opening, journal, reversal, lock and trial balance steps. Posting from source documents is still disabled. The Owner added [P02-A](../16-tasks/foundation/P02-A.md) before any tax work. Apply the [module checks](../13-testing/module-checks.md) to all subsequent phases. See the [evidence log](../18-progress/p02a-evidence.md) for the results.
 
 ## Phase dependencies and exit demonstrations
 

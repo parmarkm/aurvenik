@@ -1,0 +1,37 @@
+name: Module contracts and AI workflows
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:drift
+        env:
+          AURVENIK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm exec vitest run --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Verify screen and prompt workflows
+        run: >-
+          pnpm exec playwright test --workers=1 --timeout=90000
+          tests/company-counter.spec.ts tests/practice-day.spec.ts
+          tests/checkout.spec.ts tests/local-assistant.spec.ts
+          tests/insights.spec.ts tests/production-schedule.spec.ts
+          tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
+          tests/books-switch.spec.ts tests/business-assistance.spec.ts
+          tests/prompt-library.spec.ts tests/browse-prompts.spec.ts

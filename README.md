@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.79 counter demo
+# Aurvenik · v0.1.80 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -244,8 +244,9 @@ Once AI is enabled and saved, open **Settings → AI → Test AI workflows**. Tr
 
 | Command | Checks |
 | --- | --- |
+| `pnpm check:drift` | [Module ownership, contracts, prompt coverage and negative tests](docs/13-testing/module-checks.md). Requires full Git history. |
 | `pnpm lint` | TypeScript lint and unit size warnings |
-| `pnpm build` | Type checking and production UI bundle |
+| `pnpm build` | Module boundaries, current prompt guide, type checking and production UI bundle |
 | `pnpm test` | Database, checkout and settings APIs, and simulated model responses |
 | `pnpm test:e2e` | Desktop and mobile flows with isolated settings and sales |
 

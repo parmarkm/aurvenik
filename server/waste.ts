@@ -15,7 +15,7 @@ function photoIsValid(data: string) {
   return bytes.length <= maxLogoBytes && bytes.toString('base64') === data && validLogo(bytes)
 }
 
-export function registerWaste(app: FastifyInstance, store: Services['waste']) {
+function registerReport(app: FastifyInstance, store: Pick<Services['waste'], 'report'>) {
   app.put<{ Params: { number: string; location: string } }>(
     path + '/:location', { bodyLimit: 4 * Math.ceil(maxLogoBytes / 3) + 8192 }, async request => {
       const number = batch.safeParse(request.params.number)
@@ -27,6 +27,9 @@ export function registerWaste(app: FastifyInstance, store: Services['waste']) {
       return store.report(number.data, location.data, input.data, staffActor(request))
     },
   )
+}
+
+function registerDecision(app: FastifyInstance, store: Pick<Services['waste'], 'decide'>) {
   app.put<{ Params: { number: string; id: string } }>(path + '/:id/decision', async request => {
     const number = batch.safeParse(request.params.number)
     const key = id.safeParse(request.params.id)
@@ -34,6 +37,11 @@ export function registerWaste(app: FastifyInstance, store: Services['waste']) {
     if (!number.success || !key.success || !input.success) throw new BatchError('Check the waste decision.', 400)
     return store.decide(number.data, key.data, input.data.decision, staffActor(request))
   })
+}
+
+export function registerWaste(app: FastifyInstance, store: Services['waste']) {
+  registerReport(app, store)
+  registerDecision(app, store)
   app.get<{ Params: { id: string } }>('/api/waste/photos/:id', async (request, reply) => {
     const key = id.safeParse(request.params.id)
     const photo = key.success ? await store.photo(key.data) : undefined

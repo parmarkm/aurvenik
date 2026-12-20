@@ -49,12 +49,12 @@ function Preview({ order, target, reset, batch }: { order: Order; target: Basket
 
 export function OrderAssistant({ order, enabled, settings }: Props) {
   const { text, edit, error, target, batch, panel, busy, submit } = useOrderReview(order)
-  if (!enabled) return <div className="order-ai setup-ai">
-    <p>Enable AI to type orders. You can always use the menu.</p>
-    <AISettingsButton open={settings}/>
-  </div>
   return <div className="order-ai">
-    <Prompt task="order" label="Order instructions" placeholder={order.count ? 'Make that one cappuccino' :
+    {!enabled && <div className="setup-ai">
+      <p>Local commands are available. Enable AI for free-form orders.</p>
+      <AISettingsButton open={settings}/>
+    </div>}
+    <Prompt task="order" label="Order instructions" placeholder={!enabled ? 'Show current order' : order.count ? 'Make that one cappuccino' :
       'Two cappuccinos and a loaf, takeaway'} value={text} busy={busy} change={edit}
       action="Review order" submit={submit}/>
     {error && <p role="alert">{error}</p>}

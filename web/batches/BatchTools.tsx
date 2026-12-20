@@ -38,10 +38,11 @@ export function BatchTools({ state, enabled, settings, idle, lookup, focus, open
       <AdviceEntry selection={selection} data={data} close={() => select(undefined)} enabled={enabled} openRecipes={openRecipes}
         open={() => advise()} draft={advice => open(undefined, advice)} warn={save.warn}/>}
     {produce && !available(data).length && <RecipeSetup openRecipes={openRecipes}/>}
-    {ai && !save.pending && (enabled ? <BatchPrompt advice={produce ? advise : undefined} showProducts={() => { state.reset(); state.refresh() }}
+    {ai && !save.pending && !enabled && <div className="order-ai setup-ai">
+      <p>Local batch commands are available. Enable AI to describe a new plan.</p><AISettingsButton open={settings}/>
+    </div>}
+    {ai && !save.pending && <BatchPrompt advice={produce ? advise : undefined} showProducts={() => { state.reset(); state.refresh() }}
       lookup={lookup} plans={book.plans} showQueue={focus}
-      data={data} open={produce ? open : undefined} purchase={state.purchase}/> : <div className="order-ai setup-ai">
-      <p>Enable AI to describe a batch.</p><AISettingsButton open={settings}/>
-    </div>)}
+      data={data} open={produce ? open : undefined} purchase={state.purchase}/>}
   </>
 }

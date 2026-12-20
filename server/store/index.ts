@@ -80,17 +80,7 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createLogos)
 }
 
-export async function openStore(dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false) {
-  const client = new PGlite(dataDir)
-  const db = drizzle(client)
-  try {
-    await initialize(db, withCafeRecipe)
-    await installActivity(db, clock)
-  } catch (error) {
-    await client.close()
-    throw error
-  }
-
+function administration(db: PgliteDatabase, clock: Clock) {
   const books = booksStore(db, clock)
   const company = { ...companyServices(db, clock), ...books }
   return {
@@ -100,6 +90,11 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     directory: directoryStore(db, clock),
     dashboard: dashboardStore(db, clock, readSales),
     settings: settingsStore(db),
+  }
+}
+
+function materialServices(db: PgliteDatabase, clock: Clock) {
+  return {
     inventory: inventoryStore(db, clock),
     materials: materialsStore(db, clock),
     materialCatalog: materialCatalogStore(db, clock),
@@ -113,6 +108,11 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     materialBills: materialBillsStore(db, clock),
     materialIssues: materialIssueStore(db, clock),
     materialTrace: materialTraceStore(db, clock),
+  }
+}
+
+function counterServices(db: PgliteDatabase, clock: Clock) {
+  return {
     logos: logoStore(db),
     menu: menuStore(db),
     recipes: recipeStore(db),
@@ -127,6 +127,24 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, readSales),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),
+  }
+}
+
+export async function openStore(dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false) {
+  const client = new PGlite(dataDir)
+  const db = drizzle(client)
+  try {
+    await initialize(db, withCafeRecipe)
+    await installActivity(db, clock)
+  } catch (error) {
+    await client.close()
+    throw error
+  }
+
+  return {
+    ...administration(db, clock),
+    ...materialServices(db, clock),
+    ...counterServices(db, clock),
     close: () => client.close(),
   } satisfies Services
 }

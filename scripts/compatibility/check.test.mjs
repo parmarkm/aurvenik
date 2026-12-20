@@ -1,5 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { compile } from './program.mjs'
+import { identicalTree } from './identical.mjs'
 import { check } from './check.mjs'
 import { commit } from './source.mjs'
 
@@ -72,4 +74,18 @@ test('the table migration keeps operations protected', () => {
 
 test('missing Git history fails closed', () => {
   assert.throws(() => commit('0000000000000000000000000000000000000000'), /Fetch full Git history/)
+})
+
+test('unchanged re-exports require identical transitive types to establish source identity', () => {
+  const old = new Map([
+    ['shared/types.ts', "export type Amount = number"],
+    ['shared/contract.ts', "export type { Amount } from './types'"],
+    ['shared/change.ts', "import type { Amount } from './contract'; export const price = (n: Amount) => n"],
+    ['shared/same.ts', "export const keep = true"],
+  ])
+  const changed = new Map(old).set('shared/types.ts', 'export type Amount = string')
+  const program = compile(old, changed)
+  assert.ok(identicalTree(program, 'shared/same.ts'))
+  assert.equal(identicalTree(program, 'shared/change.ts'), false)
+  assert.match(check(old, changed).errors.join(), /change.ts#price — incompatible/)
 })

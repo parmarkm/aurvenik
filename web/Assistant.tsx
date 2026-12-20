@@ -83,7 +83,7 @@ export function Assistant({ close, openSettings, launch }: Props) {
   if (sales?.receipt) return <Receipt sale={sales.receipt} close={close} invoice={sales.invoice}/>
   return <Modal title="Ask Aurvenik" close={close}>
     {configured === undefined && <p>Checking assistant…</p>}
-    {configured === false && <p>The model is off. Local reports and supported commands are available.</p>}
+    {configured === false && <p>Model access isn’t configured for this session. Local reports and supported commands are available.</p>}
     {configured && <p>Ask one thing at a time. Review changes before saving.</p>}
     {configured !== undefined && <Question enabled={configured} busy={busy} answered={!!result}
       ask={text => lookup(() => askInContext(text, topic, report), text)}/>}

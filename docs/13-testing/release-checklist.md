@@ -11,6 +11,8 @@
 
 ## 2. Verify a behaviour change
 
+- [ ] Follow [the module change procedure](module-checks.md). Identify the owner, consumers, permissions and review boundary. Demonstrate the change with the original callers. Run `pnpm check:drift` from full history. Include any extra base revision in `AURVENIK_BASE_SHA`. Review requested dependencies and public exports before changing either list.
+
 - [ ] Show screen and prompt from equal starting data, the same operation and outcome, switching methods, permission denial, invalid input, cancellation, stale approval and manual fallback during an outage. For a background calculation, verify its authorized review and the owning operation. Never give a model a direct database or payment write.
 - [ ] Prove the effect once on normal use, duplicate and concurrent retry, missing response, restart and rollback. Preserve a separate intentional second action when allowed. Test audit details and actor changes. Confirm print and delivery retries cannot repeat business writes.
 - [ ] Run focused tests and the project checks. Record commands, results, warnings and test environment. Check mobile, desktop, keyboard, shared styles, error recovery and an unobstructed POS for visible changes. Inspect each changed file against the task scope.
@@ -33,4 +35,4 @@ Use one row per acceptance ID in the release entry. Reference the actual test or
 
 Verify the documented baseline against source and release evidence, check that all new requirements lead to a phase and that the active brief has an unambiguous stop. Validate relative links and anchors, review the diff for unrelated files and run `git diff --cached --check`. Record what was checked and what was left untested. Preserve the application version. Steps that exercise changed software do not apply to a documentation-only change.
 
-This is a documented review procedure. It does not install a CI check or certify legal compliance.
+The [automated workflow](../../.github/workflows/architecture.yml) checks module boundaries, typed compatibility, prompt coverage and selected regressions. The reviewer still verifies business semantics, rollout evidence and applicable legal requirements.

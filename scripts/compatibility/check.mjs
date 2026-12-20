@@ -1,4 +1,5 @@
 import ts from 'typescript'
+import { identicalTree } from './identical.mjs'
 import { production } from './source.mjs'
 import { before, after, compile, probe } from './program.mjs'
 
@@ -77,6 +78,7 @@ export function check(previous, current, { migrateTables = false } = {}) {
       if (old.value) result.values++
       if (old.type) result.types++
       const reason = difference(program.getTypeChecker(), old, next.get(name))
+      if (reason === 'incompatible value or call signature' && identicalTree(program, path)) continue
       if (reason) result.errors.push(`${path}#${name} — ${reason}`)
     }
   }

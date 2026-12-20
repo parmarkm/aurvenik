@@ -8,8 +8,6 @@ const roots = ['modules', 'shared', 'server', 'web']
 const support = ['package.json']
 
 export function production(path) {
-  // Moved to tests/cart-fixture.ts. The old Vitest helper was under server/store.
-  if (path === 'server/store/cartFixture.ts') return false
   return roots.includes(path.split('/')[0]) && /\.[cm]?tsx?$/.test(path) && !/\.(test|spec)\.[cm]?tsx?$/.test(path)
 }
 
@@ -18,6 +16,7 @@ export function currentSources() {
   for (const root of roots) {
     for (const file of readdirSync(root, { recursive: true })) {
       const path = join(root, file).replaceAll('\\', '/')
+      if (/\.[cm]?jsx?$/.test(path)) throw new Error('Use a typed module for ' + path)
       if (production(path)) result.set(path, readFileSync(path, 'utf8'))
     }
   }
@@ -44,7 +43,11 @@ function exportedSources(hash) {
   return files.filter(Boolean).map(line => {
     const [metadata, path] = line.split('\t')
     return { id: metadata.split(' ')[2], path }
-  }).filter(({ path }) => production(path) || support.includes(path))
+  }).filter(({ path }) => {
+    // Only the original P02 tree included this Vitest helper under server/store.
+    if (hash === floor && path === 'server/store/cartFixture.ts') return false
+    return production(path) || support.includes(path)
+  })
 }
 
 // Read blobs without checking out a revision or executing code from the reference tree.

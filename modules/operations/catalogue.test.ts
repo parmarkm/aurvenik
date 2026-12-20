@@ -70,6 +70,7 @@ test.each([undefined, ...staffRoles])('help, screen and server enforce each loca
 })
 
 test.each([
+  'Set recipe yield for Sourdough Loaf to 0 units', 'Set recipe yield for Sourdough Loaf to',
   'Start batch without a date', 'Update batch', 'Report outlet waste without a batch',
   'Record units for batch', 'Remove festival', 'Change season winter', 'Receive 2 of item',
 ])('incomplete command stays off provider and unrelated proposal routes: %s', text => {
@@ -79,3 +80,12 @@ test.each([
     expect(checkRoute(path, text, 'admin')).toEqual({ invalid: true })
   }
 })
+
+test.each(['More details', 'Show details for', 'Show details of', 'Prioritize these with AI', 'Refresh'])(
+  'orphan report prompts stay local across assistant handlers: %s', text => {
+    expect(insightRequest(text)).toBeUndefined()
+    for (const path of ['', '/order', '/menu', '/hold', '/recipe', '/batch']) {
+      expect(checkRoute(path, text, 'admin')).toEqual({ invalid: true })
+    }
+  },
+)

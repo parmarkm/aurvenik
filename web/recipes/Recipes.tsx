@@ -70,9 +70,10 @@ function Library({ menu, enabled, settings, book, openBatch }: View) {
   }
   if (!current) return <p>Add an active bakery batch or made-to-order menu item to create a recipe.</p>
   return <>
-    {ai && (enabled ? <RecipePrompt open={proposal} lookup={lookup}/> : <div className="order-ai setup-ai">
-      <p>Enable AI for recipe suggestions.</p><AISettingsButton open={settings}/>
-    </div>)}
+    {ai && !enabled && <div className="order-ai setup-ai">
+      <p>Look up recipes or change yield and packaging locally. Enable AI for suggestions.</p><AISettingsButton open={settings}/>
+    </div>}
+    {ai && <RecipePrompt open={proposal} lookup={lookup}/>}
     <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>
       <RecipeDetails card={current} openBatch={openBatch} open={line => open(manual(current, menu.data.revision, line))}

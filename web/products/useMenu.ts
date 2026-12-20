@@ -11,6 +11,19 @@ export type MenuState = {
   failed: boolean
 }
 
+function useMenuUpdates(update: MenuState['update'], refresh: MenuState['refresh'], stockEnabled: boolean) {
+  const refreshStock = useCallback(() => {
+    void getMenu().then(update).catch(() => undefined)
+  }, [update])
+  useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    if (!stockEnabled) return
+    const interval = window.setInterval(refreshStock, 5000)
+    return () => window.clearInterval(interval)
+  }, [stockEnabled, refreshStock])
+  return refreshStock
+}
+
 export function useMenu() {
   const [data, setData] = useState<MenuData>()
   const [loading, busy] = useState(false)
@@ -29,15 +42,6 @@ export function useMenu() {
       return false
     } finally { busy(false) }
   }, [update])
-  const refreshStock = useCallback(() => {
-    void getMenu().then(update).catch(() => undefined)
-  }, [update])
-  useEffect(() => { void refresh() }, [refresh])
-  const stockEnabled = data?.stock !== undefined
-  useEffect(() => {
-    if (!stockEnabled) return
-    const interval = window.setInterval(refreshStock, 5000)
-    return () => window.clearInterval(interval)
-  }, [stockEnabled, refreshStock])
+  const refreshStock = useMenuUpdates(update, refresh, data?.stock !== undefined)
   return { data, update, refresh, refreshStock, failed, loading }
 }

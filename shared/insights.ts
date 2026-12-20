@@ -68,22 +68,27 @@ function subject(text: string) {
   if (suffix) return { name: suffix[1], detail: suffix[2] === 'breakdown' }
 }
 
+const detailRequest = /^(?:show (?:me )?)?(?:more|more details|details|breakdown|explain|why|explain that|break it down)$/
+const summaryRequest = /^(?:summary|summari[sz]e|show summary|refresh)$/
+const rankRequest = /^prioriti[sz]e (?:this |these )?with ai$/
+
 // Keep incomplete report requests on the counter even when they name
 // private data that the regular task classifier would not recognize.
 export function reservedInsightPrompt(prompt: string) {
   const text = normalize(prompt)
-  return !!subject(text) || /^(?:show (?:me )?)?(?:more|details|why|explain that|break it down|(?:next|first|previous) page)$/.test(text)
+  return !!subject(text) || detailRequest.test(text) || summaryRequest.test(text) || rankRequest.test(text)
+    || /^(?:show (?:me )?)?(?:details (?:of|for)|(?:next|first|previous) page)$/.test(text)
 }
 
 export function insightRequest(prompt: string, prior?: InsightTopic): InsightRequest | undefined {
   const text = normalize(prompt)
-  if (prior === 'dashboard' && /^prioriti[sz]e (?:this |these )?with ai$/.test(text)) {
+  if (prior === 'dashboard' && rankRequest.test(text)) {
     return { topic: prior, detail: false, rank: true }
   }
-  if (prior && /^(?:show (?:me )?)?(?:more|more details|details|breakdown|explain|why|explain that|break it down)$/.test(text)) {
+  if (prior && detailRequest.test(text)) {
     return { topic: prior, detail: true }
   }
-  if (prior && /^(?:summary|summari[sz]e|show summary|refresh)$/.test(text)) return { topic: prior, detail: false }
+  if (prior && summaryRequest.test(text)) return { topic: prior, detail: false }
   const request = subject(text)
   if (!request) return
   const topic = insightKeys.find(key => insightTopics[key].aliases.includes(request.name))

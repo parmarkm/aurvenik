@@ -11,7 +11,7 @@ export const recipes = definePack({
     register('yield', requestedRecipeYield, () => route('recipe', 'review')),
     browse('recipe'),
   ],
-  localOnly: [text => /\bpackaging\b/i.test(text)],
+  localOnly: [text => /\b(?:packaging|recipe\s+yield)\b/i.test(text)],
   local: [
     ['browse.recipe', 'recipe', 'production', 'read', 'Show recipe for Pineapple Cake'],
     ['yield', 'recipe', 'production', 'review', 'Set recipe yield for Sourdough Loaf to 10 units'],

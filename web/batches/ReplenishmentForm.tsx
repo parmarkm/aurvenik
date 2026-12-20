@@ -11,6 +11,18 @@ function pending(key: string) {
   catch { return undefined }
 }
 
+async function postRequest(key: string, number: number, quantity: number, retry?: ReplenishmentInput) {
+  const input = retry ?? { operationId: newId(), quantity }
+  sessionStorage.setItem(key, JSON.stringify(input))
+  await requestReplenishment(number, input)
+  sessionStorage.removeItem(key)
+}
+
+function requestFailure(key: string, err: unknown) {
+  if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(key)
+  return { error: true, text: err instanceof ApiError ? err.message : 'Could not confirm the request. Retry the same entry.' }
+}
+
 function useRequest(number: number, onSaved?: () => void) {
   const key = staffStorageKey('aurvenik.replenishment.v1.' + number)
   const [retry, keep] = useState(() => pending(key))
@@ -23,15 +35,11 @@ function useRequest(number: number, onSaved?: () => void) {
     wait(true)
     notify(undefined)
     try {
-      const input: ReplenishmentInput = retry ?? { operationId: newId(), quantity }
-      sessionStorage.setItem(key, JSON.stringify(input))
-      await requestReplenishment(number, input)
-      sessionStorage.removeItem(key)
+      await postRequest(key, number, quantity, retry)
       notify({ error: false, text: 'Request recorded for the bakery.' })
       onSaved?.()
     } catch (err) {
-      if (err instanceof ApiError && [400, 409].includes(err.status)) sessionStorage.removeItem(key)
-      notify({ error: true, text: err instanceof ApiError ? err.message : 'Could not confirm the request. Retry the same entry.' })
+      notify(requestFailure(key, err))
     } finally {
       keep(pending(key))
       lock.current = false

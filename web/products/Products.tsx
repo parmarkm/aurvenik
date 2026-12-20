@@ -90,6 +90,13 @@ function ProductHeader({ menu, toggle, ai, open }: Actions) {
   </div>
 }
 
+function LocalNotice({ settings }: Pick<Props, 'settings'>) {
+  return <div className="order-ai setup-ai">
+    <p>Local menu commands are available. Enable AI for other changes.</p>
+    <AISettingsButton open={settings}/>
+  </div>
+}
+
 export function Products({ menu, enabled, settings }: Props) {
   const [editor, setEditor] = useState<{ item?: Item; data: MenuState['data'] }>()
   const [ai, show] = useComposer('menu')
@@ -106,9 +113,8 @@ export function Products({ menu, enabled, settings }: Props) {
   }
   return <main className="products-scroll"><div className="products-page">
     <ProductHeader menu={menu} toggle={() => { show(!ai); notify('') }} ai={ai} open={open}/>
-    {ai && (enabled ? <MenuPrompt key={menu.data.revision} data={menu.data} open={open} lookup={lookup}/> :
-      <div className="order-ai setup-ai"><p>Enable AI to describe a menu change.</p>
-        <AISettingsButton open={settings}/></div>)}
+    {ai && !enabled && <LocalNotice settings={settings}/>}
+    {ai && <MenuPrompt key={menu.data.revision} data={menu.data} open={open} lookup={lookup}/>}
     {message && <p role="status">{message}</p>}
     {menu.failed && <p role="alert">Could not refresh. Check the connection and try again.</p>}
     <ProductList data={menu.data} open={open} criteria={criteria} change={change}/>

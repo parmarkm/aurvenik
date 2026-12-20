@@ -71,9 +71,9 @@ function Inbox({ order, holds, enabled }: Control & Props) {
   const { entries, prompt, canHold, canResume, busy } = holds
   if (!entries) return holds.error ? null : <p role="status">Loading held orders…</p>
   return <fieldset className="hold-inbox" disabled={busy}>
-    {enabled && <Prompt task="hold" label="Held order instructions" value={prompt.value}
-      placeholder={canHold ? 'Hold this order as Table 4' : 'Resume Table 4'} change={prompt.change}
-      busy={prompt.busy} submit={prompt.submit} action="Review request"/>}
+    <Prompt task="hold" label="Held order instructions" value={prompt.value}
+      placeholder={!enabled ? 'Show open carts' : canHold ? 'Hold this order as Table 4' : 'Resume Table 4'} change={prompt.change}
+      busy={prompt.busy} submit={prompt.submit} action="Review request"/>
     {prompt.error && <p role="alert">{prompt.error}</p>}
     {canHold && <Holding order={order} holds={holds}/>}
     {order.unavailable && <p>Remove archived items before holding this order.</p>}
