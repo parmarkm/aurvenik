@@ -4,6 +4,10 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### Site stock, recipe development and costing
+
+[Decision 016](17-decisions/016-purchasing-and-stock.md) adds site lots, exact material quantities, private evidence, split invoice matches and trial movements within the same application. Preserve historical quantities and expose compatible read models. [P05-A](16-tasks/foundation/P05-A.md) owns recipe development and release. [P12](16-tasks/foundation/P12.md) consumes versioned evidence for valuation. Neither writes physical quantities directly.
+
 ### Employees and staff
 
 [Decision 015](17-decisions/015-employees-and-access.md) keeps employment separate from credentials. A pure policy intersects role, explicit duty and operating site. The private employee service reads the company, sites and directory through published operations. A named account and an authorized location are resolved by the server. Screen and local prompt use one policy. The stock owner retains shortage decisions and existing replay rules. No employee service owns stock, closing, ledger or password writes.

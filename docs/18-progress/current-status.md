@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.85 · Employees, site duties and shortage review. Run `pnpm dev:demo`. [Practice results](p04-evidence.md). Previous “next” notes are historical.
 
-**Next development task** — Prepare the P05 purchasing and stock brief from the [development roadmap](../15-roadmap/development.md). Start with matching two supplier bills to a single receipt without duplicating stock.
+**Next development task** — Implement [P05 purchasing and stock](../16-tasks/foundation/P05.md) under [Decision 016](../17-decisions/016-purchasing-and-stock.md). [P05-A](../16-tasks/foundation/P05-A.md) and [P12](../16-tasks/foundation/P12.md) are documented future work.
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
