@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { button } from './batch-fixture'
 import { askOwner as ask } from './company-fixture'
-import { findCustomer, saveCustomer } from './customer-ui'
+import { disclose, findCustomer, saveCustomer } from './customer-ui'
 import { customerInput, customerLookup, customerOwner } from './customerFixture'
 import { employeePractice, field, switchToBarista } from './employee-fixture'
 
@@ -12,10 +12,13 @@ test('CUS-01/03 · the Barista can find and edit a consenting profile while pres
     await button(page, 'Add Cappuccino').click()
     await ask(page, 'Find this consenting customer')
     await findCustomer(page)
-    await expect(page.getByText(original.profile.name, { exact: true })).toBeVisible()
+    await expect(button(page, 'Edit customer')).toBeVisible()
+    await expect(button(page, 'Review erasure')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).not.toContainText(original.profile.name)
     await button(page, 'Close').click()
     await ask(page, 'Edit customer')
     await findCustomer(page)
+    await disclose(page, 'edit')
     await field(page, 'Customer name').fill('Updated Visitor')
     await saveCustomer(page)
     await button(page, 'Continue as walk-in').click()

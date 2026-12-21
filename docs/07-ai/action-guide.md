@@ -64,6 +64,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Review customer permissions | local | review | Owner, Café, Barista | `customers.permissions` |
 | Show customer order history | local | read | Owner, Café, Barista | `customers.history` |
 | Verify customer phone | local | manual | Owner, Café, Barista | `customers.verify` |
+| Review customer erasure | local | manual | Owner | `customers.erase` |
 | Link customer to this order | local | review | Owner, Café, Barista | `customers.link` |
 | Continue as walk-in | local | review | Owner, Café, Barista | `customers.unlink` |
 
@@ -590,8 +591,12 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/menu` | browse.menu, browse.archived | — |
 | `PUT /api/menu` | menu, menuStock | — |
 | `GET /api/sales/today` | browse.receipts, browse.average, sales.today, sales.products.today, sales.receipt.today | — |
-| `POST /api/customers/lookup` | customers.find, customers.history, customers.create, customers.edit, customers.permissions, customers.link, customers.verify | Ask before searching by exact phone. Every match still requires operator selection. |
-| `PUT /api/customers` | customers.create, customers.edit, customers.permissions | Review the profile and each separate permission before saving. |
+| `POST /api/customers/lookup` | customers.find, customers.history, customers.create, customers.edit, customers.permissions, customers.link, customers.verify, customers.erase | Ask before searching by exact phone. Every match still requires operator selection. |
+| `POST /api/customers/details` | customers.edit | Ask before disclosing private details for the selected revision. |
+| `POST /api/customers/permissions` | customers.permissions | Review only the contact and marketing choices. Never fetch the full profile. |
+| `POST /api/customers/history` | customers.history | Check permission to show paid history for this selected revision. |
+| `POST /api/customers/erase` | customers.erase | The Owner must check identity, retention and final approval in the private form. |
+| `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
 | `POST /api/checkout` | counter.cash, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms cash before posting. |

@@ -1,9 +1,10 @@
-import { CircleCheck, History, PenLine, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
+import { CircleCheck, History, Link2, PenLine, ShieldCheck } from 'lucide-react'
 import { VerifyButton } from './Availability'
-import type { Customer, CustomerDraft, CustomerOrder } from '../../shared/customers'
+import type { CustomerDraft, CustomerOrder } from '../../shared/customers'
 import { states } from '../../shared/siteOptions'
 import { businessDate, money, receiptNumber, time } from '../format'
-import type { Page } from './types'
+import { selection, type CustomerSummary, type Page, type PanelProps } from './types'
 
 function Billing({ business }: { business: NonNullable<CustomerDraft['business']> }) {
   return <div className="customer-billing">
@@ -13,20 +14,33 @@ function Billing({ business }: { business: NonNullable<CustomerDraft['business']
   </div>
 }
 
-export function Details({ profile, verified }: { profile: CustomerDraft; verified?: string }) {
+type DetailsProps = { profile: CustomerDraft; verified?: string; privateView?: boolean }
+
+export function Details({ profile, verified, privateView }: DetailsProps) {
   return <section className="customer-details">
-    <h3>{profile.name}</h3>
-    <div className="customer-line">{profile.phone}
+    <h3>{privateView ? profile.name : Array.from(profile.name)[0] + '…'}</h3>
+    <div className="customer-line">{privateView ? profile.phone : '•••• ' + profile.phone.slice(-4)}
       {verified && <span className="customer-proof"><CircleCheck size={15}/>Phone verified</span>}</div>
-    {profile.email && <p>{profile.email}</p>}
-    {profile.birthday && <p>Birthday · {profile.birthday} (MM-DD)</p>}
-    {profile.anniversary && <p>Anniversary · {profile.anniversary} (MM-DD)</p>}
-    {profile.business && <Billing business={profile.business}/>}
+    {privateView && profile.email && <p>{profile.email}</p>}
+    {privateView && profile.birthday && <p>Birthday · {profile.birthday} (MM-DD)</p>}
+    {privateView && profile.anniversary && <p>Anniversary · {profile.anniversary} (MM-DD)</p>}
+    {privateView && profile.business && <Billing business={profile.business}/>}
     <p>Order contact {profile.contact ? 'on' : 'off'} · Marketing {profile.campaign ? 'on' : 'off'}</p>
   </section>
 }
 
-type SummaryProps = { customer: Customer; go: (page: Page) => void }
+export function LinkOrder({ customer, select }: Pick<PanelProps, 'select'> & { customer: CustomerSummary }) {
+  const [allowed, set] = useState(false)
+  return <div className="customer-choices workspace-stack">
+    <label className="customer-option"><input type="checkbox" checked={allowed}
+      onChange={event => set(event.target.checked)}/>Permission to link this order to the customer’s history</label>
+    <button className="primary" disabled={!allowed} onClick={() => select(selection(customer))}>
+      <Link2 size={18}/>Link to order
+    </button>
+  </div>
+}
+
+type SummaryProps = { customer: CustomerSummary; go: (page: Page) => void }
 
 export function Summary({ customer, go }: SummaryProps) {
   return <>
@@ -40,9 +54,9 @@ export function Summary({ customer, go }: SummaryProps) {
   </>
 }
 
-export function HistoryList({ customer, orders }: { customer: Customer; orders: CustomerOrder[] }) {
+export function HistoryList({ customer, orders }: { customer: CustomerSummary; orders: CustomerOrder[] }) {
   return <>
-    <div><h3>Order history</h3><p>{customer.profile.name} · Paid orders only</p></div>
+    <div><h3>Order history</h3><p>{selection(customer).display} · Paid orders only</p></div>
     {!orders.length && <p className="workspace-status">No linked orders yet.</p>}
     {orders.map(order => <section key={order.number} className="customer-details">
       <div className="customer-line">

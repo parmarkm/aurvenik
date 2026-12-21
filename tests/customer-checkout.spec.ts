@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { button } from './batch-fixture'
+import { acknowledgeNotice, linkCustomer } from './customer-ui'
 import { customerInput, customerLookup, customerOwner, editCustomer } from './customerFixture'
 import { employeePractice, switchToBarista } from './employee-fixture'
 
@@ -11,14 +12,16 @@ async function link(page: Page, prompt = false) {
     await button(page, 'Order with AI').click()
     await page.getByLabel('Order instructions').fill('Link customer to this order ' + phone)
     await button(page, 'Review order').click()
+    await acknowledgeNotice(page)
     await expect(page.getByLabel('Phone number')).toHaveValue('+91' + phone)
   } else {
     await button(page, 'Customer').click()
+    await acknowledgeNotice(page)
     await page.getByLabel('Phone number').fill(phone)
   }
   await page.getByLabel('Permission to look up this customer').check()
   await button(page, 'Find customer').click()
-  await button(page, 'Link to order').click()
+  await linkCustomer(page)
   await expect(button(page, 'Customer')).toContainText(masked)
   const storage = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))
   expect(storage).not.toContain(phone)
@@ -30,6 +33,7 @@ async function interruptPayment(page: Page, id: string) {
   const bodies: string[] = []
   await page.route('**/api/checkout', async route => {
     bodies.push(route.request().postData()!)
+    expect(route.request().postDataJSON().linkConsent).toBe('DPDP-1')
     expect(route.request().postDataJSON().customer).toEqual({ id, revision: 1 })
     if (bodies.length > 1) return route.continue()
     expect((await route.fetch()).ok()).toBe(true)

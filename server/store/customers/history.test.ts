@@ -18,7 +18,7 @@ test('CUS-08 · return only linked order details newest first, across profile ve
   const history = async (customer: Customer) => (await lookup(customerLookup(customer), customerOwner)).orders
   const buy = (quantity: number, customer?: Customer) => store.checkout({
     operationId: randomUUID(), items: [{ productId: 'coffee', quantity }], service: 'Takeaway',
-    ...(customer && { customer: { id: customer.id, revision: customer.revision } }),
+    ...(customer && { linkConsent: 'DPDP-1' as const, customer: { id: customer.id, revision: customer.revision } }),
   }, customerOwner.username)
   const first = await save(customerInput(), customerOwner)
   const second = await save(customerInput({ phone: '9001234567' }), customerOwner)

@@ -71,10 +71,10 @@ test('CUS-09 company contacts, product barcodes and receipt numbers keep their o
 
 test.each(staffRoles)('CUS-09 customer permissions agree between offline help and server for %s', role => {
   const visible = assistantLibrary(role, 0, false).flatMap(group => group.rows.map(row => row.text))
-  const allowed = ['admin', 'cafe', 'cashier'].includes(role)
   const blocked = { blocked: true, dispatch: false, materialReceipt: false, productReceipt: false, review: [] }
-  expect(prompts).toHaveLength(8)
-  for (const { text } of prompts) {
+  expect(prompts).toHaveLength(9)
+  for (const { text, id } of prompts) {
+    const allowed = id === 'customers.erase' ? role === 'admin' : ['admin', 'cafe', 'cashier'].includes(role)
     expect(visible.includes(text)).toBe(allowed)
     if (allowed) expect(checkRoute('', text, role)).toEqual({ destination: 'order' })
     else expect(() => checkRoute('', text, role)).toThrow(/account/)

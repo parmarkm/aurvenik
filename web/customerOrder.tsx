@@ -1,11 +1,13 @@
 import { createContext, Suspense, useContext, useId, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ChevronRight, UserRound } from 'lucide-react'
 import type { Checkout } from '../shared/contracts'
-import { customerPrompt, type CustomerIntent } from '../shared/customerPrompt'
+import { privacyNotice } from '../shared/customers'
+import { PrivateView, usePermission } from './StaffGate'
+import { customerPrompt, erasurePrompt, type CustomerIntent } from '../shared/customerPrompt'
 import { CustomersModal, type SelectedCustomer } from './customers'
 
 type Link = { operationId: string; selected: SelectedCustomer }
-type Panel = { intent?: CustomerIntent }
+type Panel = { intent?: CustomerIntent; erase?: boolean }
 type Flow = {
   link?: Link
   choose: (link?: Link) => void
@@ -24,7 +26,9 @@ export function CustomerSession({ children }: { children: ReactNode }) {
 
 export function useCustomerRequest() {
   const flow = useContext(CustomerContext)
+  const owner = usePermission('admin')
   return (text: string) => {
+    if (owner && flow && erasurePrompt(text)) return () => flow.show({ erase: true })
     const intent = customerPrompt(text)
     if (intent && flow) return () => flow.show({ intent })
   }
@@ -46,8 +50,12 @@ export function useCashCustomer(order: Checkout) {
 
 export function cashPayload(order: Checkout, selected?: SelectedCustomer): Checkout {
   const payload = { ...order }
-  if (selected) payload.customer = { id: selected.id, revision: selected.revision }
-  else delete payload.customer
+  delete payload.customer
+  delete payload.linkConsent
+  if (selected) {
+    payload.customer = { id: selected.id, revision: selected.revision }
+    payload.linkConsent = privacyNotice.notice
+  }
   return payload
 }
 
@@ -60,6 +68,7 @@ type PickerProps = { operationId: string; count: number; disabled: boolean }
 
 export function CustomerPicker({ operationId, count, disabled }: PickerProps) {
   const flow = useContext(CustomerContext)
+  const owner = usePermission('admin')
   const summary = useId()
   if (!flow) return null
   const selected = current(flow.link, operationId)
@@ -76,7 +85,8 @@ export function CustomerPicker({ operationId, count, disabled }: PickerProps) {
       <UserRound size={17}/>Customer<span id={summary}>{selected?.display ?? 'Walk-in'}</span><ChevronRight size={16}/>
     </button>
     {flow.panel && !disabled && <Suspense fallback={<p role="status">Opening customer…</p>}>
-      <CustomersModal key={operationId} intent={flow.panel.intent} selected={selected}
+      <PrivateView/>
+      <CustomersModal key={operationId} owner={owner} erase={flow.panel.erase} intent={flow.panel.intent} selected={selected}
         canLink={canLink} select={select} clearSelection={() => flow.choose()} close={close}/>
     </Suspense>}
   </>

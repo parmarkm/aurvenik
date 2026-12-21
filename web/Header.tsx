@@ -10,7 +10,7 @@ import type { Section } from '../shared/settings'
 import { hasStaffPermission, staffRoleLabels, type StaffRole, type StaffSession } from '../shared/staff'
 import { batchWorkspace } from './batches/workspace'
 import { logoUrl } from './branding/logos'
-import { usePermission, useStaff } from './StaffGate'
+import { PrivateView, usePermission, useStaff } from './StaffGate'
 import './navigation.css'
 
 const workspaces = [
@@ -57,6 +57,7 @@ function WorkspaceList({ page, go }: Navigation) {
   const role = session.user?.role
   const canReview = usePermission('production')
   return <nav className="workspace-list" aria-label="Main">
+    {staffPage(role, 'general', session) && <PrivateView/>}
     {workspaces.filter(([key]) => staffPage(role, key, session)).map(([key, Icon, description]) => {
       const entry = workspaceEntry(key, session)
       const name = entry?.title ?? (key === 'general' ? 'Settings' : key)

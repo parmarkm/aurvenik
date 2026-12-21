@@ -37,26 +37,46 @@ function useSessionState() {
   return { session, failed, fail, activate }
 }
 
+// Share one read-only session check while private views overlap. The server
+// never renews expiry on a read. Ordinary checkout needs no background traffic.
+function usePrivateChecks(check: (lock: boolean, stillOpen: () => boolean) => void) {
+  const views = useRef(0)
+  const timer = useRef<number>(undefined)
+  return useCallback(() => {
+    if (views.current++ === 0) {
+      const visible = () => { if (!document.hidden) check(false, () => views.current > 0) }
+      visible()
+      timer.current = window.setInterval(visible, 30_000)
+    }
+    return () => {
+      if (--views.current === 0) window.clearInterval(timer.current)
+    }
+  }, [check])
+}
+
 export function useStaffSession() {
   const { session, failed, fail, activate } = useSessionState()
   const revision = useRef(0)
-  const refresh = useCallback(async (lock = false) => {
+  const check = useCallback(async (lock: boolean, stillOpen?: () => boolean) => {
     const attempt = ++revision.current
     if (lock) activate()
     try {
       const next = await staffSession()
       if (attempt === revision.current) activate(next)
     } catch {
-      if (attempt === revision.current) { activate(); fail(true) }
+      // A late network error from an already closed menu must not interrupt POS.
+      if (attempt === revision.current && (!stillOpen || stillOpen())) fail(true)
     }
   }, [activate, fail])
+  const refresh = useCallback((lock = false) => check(lock), [check])
   const notify = useSessionChecks(refresh)
+  const watch = usePrivateChecks(check)
   function enter(next: StaffSession) {
     revision.current++
     activate(next)
     notify()
   }
-  return { session, failed, refresh, enter }
+  return { session, failed, refresh, enter, watch }
 }
 
 export type SessionActions = Pick<ReturnType<typeof useStaffSession>, 'enter' | 'refresh'>

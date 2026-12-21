@@ -5,7 +5,7 @@ import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { BrandingPanel } from '../branding/BrandingPanel'
 import { Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, ShieldCheck, Sparkles, Store } from 'lucide-react'
-import { usePermission } from '../StaffGate'
+import { PrivateView, usePermission } from '../StaffGate'
 import { readable } from '../../shared/branding'
 import type { Section } from '../../shared/settings'
 import type { Preferences } from './useSettings'
@@ -118,6 +118,7 @@ function SettingsEditor({section, prefs, select}: Props) {
   const preview = useBrandReview()
   const [proposal, propose] = useState<CompanyRequest>()
   return <main className="settings-scroll">
+    <PrivateView/>
     <div className="settings-page" data-section={section}>
       <header className="settings-heading">
         <h1>Settings</h1>

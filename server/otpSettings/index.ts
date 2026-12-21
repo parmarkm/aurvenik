@@ -19,7 +19,8 @@ function owner(request: FastifyRequest) {
 export function registerOtpSettings(app: FastifyInstance, store?: OtpSettingsStore, initial?: InitialGateway) {
   const runtime = otpRuntime(store, initial)
   app.get('/api/customers/otp', runtime.status)
-  if (!store) return runtime.use
+  const use = Object.assign(runtime.use, { erase: runtime.erase })
+  if (!store) return use
   app.get('/api/settings/otp', async request => {
     owner(request)
     const view = await runtime.view()
@@ -35,5 +36,5 @@ export function registerOtpSettings(app: FastifyInstance, store?: OtpSettingsSto
       return view
     })
   })
-  return runtime.use
+  return use
 }

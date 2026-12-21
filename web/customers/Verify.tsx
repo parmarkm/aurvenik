@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
-import type { Customer } from '../../shared/customers'
+import { privacyNotice, type Customer } from '../../shared/customers'
 import { time } from '../format'
 import { newId } from '../operation'
-import type { Change } from './types'
+import { selection, type Change, type CustomerSummary } from './types'
 import { useAction } from './useAction'
 
-type Props = Change & { customer: Customer }
+type Props = Change & { customer: CustomerSummary }
 type Challenge = { challengeId: string; expiresAt: string }
 
-function command({ id, revision }: Customer) {
+function command({ id, revision }: CustomerSummary) {
   return { id, revision, operationId: newId() }
 }
 
@@ -23,7 +23,7 @@ function Send({ editor, sent }: { editor: Props; sent: (value: Challenge) => voi
   const { run, error, retry, deliveryFailed, conflict } = useAction<Challenge>(editor)
   if (deliveryFailed || conflict) return <Restart error={error}/>
   function send() {
-    if (allowed) run('/api/customers/otp', { ...command(editor.customer), consent: true }, sent)
+    if (allowed) run('/api/customers/otp', { ...command(editor.customer), consent: true, ...privacyNotice }, sent)
   }
   return <>
     <p>Send one code to confirm access to this number. This does not allow order messages or marketing.</p>
@@ -60,9 +60,9 @@ function Confirm({ editor, challenge }: { editor: Props; challenge: Challenge })
 
 export function Verify(props: Props) {
   const [challenge, sent] = useState<Challenge>()
-  const { name, phone } = props.customer.profile
+  const { display } = selection(props.customer)
   return <>
-    <div><h3>Verify phone</h3><p>{name} · {phone}</p></div>
+    <div><h3>Verify phone</h3><p>{display}</p></div>
     {challenge ? <Confirm editor={props} challenge={challenge}/> : <Send editor={props} sent={sent}/>}
     <button className="customer-text" disabled={props.busy} onClick={props.back}>Back to customer</button>
   </>

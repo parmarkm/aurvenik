@@ -13,6 +13,7 @@ export class OtpError extends Error {
 }
 
 export interface CustomerOtp {
+  forget?(customerId: string): void
   send(target: OtpTarget, operationId: string): Promise<{ challengeId: string; expiresAt: string }>
   verify(target: OtpTarget, challengeId: string, code: string, operationId: string): { verifiedAt: string }
 }

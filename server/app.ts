@@ -18,7 +18,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
 import { registerCustomers } from './customers'
 import type { InitialGateway } from './otpSettings'
-import { cashCheckoutSchema } from '../shared/contracts'
+import { paymentSchema } from '../shared/contracts'
 import { menuEditSchema } from '../shared/products'
 import { registerWaste } from './waste'
 import { registerReplenishment } from './replenishment'
@@ -62,7 +62,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   })
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
-    const input = cashCheckoutSchema.safeParse(request.body)
+    const input = paymentSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     if (input.data.customer && !store.customers) return fail(reply, 400)
     return store.checkout(input.data, staffActor(request))

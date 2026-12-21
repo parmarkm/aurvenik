@@ -29,3 +29,17 @@
   .customer-choices, .customer-details { padding: 12px; }
   .customer-panel .workspace-stack, .customer-panel { gap: 12px; }
 }
+
+.customer-notice {
+  display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--paper);
+  border: 1px solid var(--line);
+}
+.customer-notice h3 { display: flex; align-items: center; gap: 8px; color: var(--green); }
+.customer-notice p { color: var(--ink); }
+.customer-panel summary + .customer-notice { margin-top: 10px; }
+.customer-panel .customer-option:has([data-start]) { margin-top: 10px; }
+
+@media (max-width: 440px) {
+  .customer-notice { padding: 12px; gap: 8px; }
+  .customer-notice p { font-size: 14px; line-height: 1.4; }
+}

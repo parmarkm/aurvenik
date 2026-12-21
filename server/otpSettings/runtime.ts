@@ -28,7 +28,7 @@ function project({ revision, url, enabled, token }: OtpRuntime): OtpView {
 
 function adapter(initial?: InitialGateway) {
   let cached: { revision: number; service: CustomerOtp } | undefined
-  return (config: OtpRuntime) => {
+  function resolveService(config: OtpRuntime) {
     if (!config.revision && initial && 'send' in initial) return initial
     if (cached && cached.revision !== config.revision) cached = undefined
     if (!config.enabled || !config.token) return
@@ -39,6 +39,16 @@ function adapter(initial?: InitialGateway) {
     }
     return cached.service
   }
+  function forget(id: string) {
+    cached?.service.forget?.(id)
+    if (initial && 'send' in initial) initial.forget?.(id)
+  }
+  return { resolveService, forget }
+}
+
+function status(config: OtpRuntime, initial?: InitialGateway) {
+  const injected = !config.revision && initial && 'send' in initial
+  return { enabled: !!injected || (config.enabled && !!config.token) }
 }
 
 export function otpRuntime(store?: OtpSettingsStore, initial?: InitialGateway) {
@@ -47,19 +57,20 @@ export function otpRuntime(store?: OtpSettingsStore, initial?: InitialGateway) {
   const current = () => resolve(store, initial)
   function use<T>(work: (otp: CustomerOtp) => Promise<T>) {
     return run(async () => {
-      const otp = service(await current())
+      const otp = service.resolveService(await current())
       if (!otp) throw new OtpError('Customer OTP is off or unavailable. Continue without verification.', 503)
       return work(otp)
     })
   }
   return {
     use,
+    erase: <T>(id: string, operation: () => Promise<T>) => run(async () => {
+      const result = await operation()
+      service.forget(id)
+      return result
+    }),
     view: async () => project(await current()),
-    status: async () => {
-      const config = await current()
-      const injected = !config.revision && initial && 'send' in initial
-      return { enabled: !!injected || (config.enabled && !!config.token) }
-    },
+    status: async () => status(await current(), initial),
     save: run,
   }
 }

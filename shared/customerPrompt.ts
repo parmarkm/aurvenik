@@ -23,6 +23,13 @@ const phrases: [Action, RegExp][] = [
   ['unlink', /^(?:continue|checkout|check out) as (?:a )?walk[ -]?in$/],
 ]
 
+// Erasure is a separate Owner review. Do not prefill an identifier or
+// accept an approval, reason or second instruction from a prompt.
+export function erasurePrompt(text: string): boolean {
+  if (text.length > 500 || /[;\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text)) return false
+  return /^(?:please )?(?:review customer erasure|erase customer profile)[?.!]?$/i.test(text.trim().replace(/ +/g, ' '))
+}
+
 export function customerPrompt(text: string): CustomerIntent | undefined {
   if (text.length > 500 || /[;\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(text)) return
   const request = text.trim().toLowerCase().replace(/ +/g, ' ').replace(/^please /, '').replace(/[?.]$/, '')

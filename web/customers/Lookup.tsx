@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Search, UserPlus } from 'lucide-react'
-import { lookupSchema, type CustomerView } from '../../shared/customers'
-import type { Busy, Page } from './types'
+import { lookupSchema, privacyNotice, type CustomerView } from '../../shared/customers'
+import type { Busy, PrivatePage as Page } from './types'
 import { useAction } from './useAction'
 
 type Props = Busy & {
@@ -13,7 +13,7 @@ type Props = Busy & {
 
 const titles: Partial<Record<Page, string>> = {
   permissions: 'Review permissions', history: 'Order history', verify: 'Verify phone',
-  edit: 'Edit customer', link: 'Link to this order',
+  edit: 'Edit customer', erase: 'Review erasure', link: 'Link to this order',
 }
 
 function useLookup(props: Props) {
@@ -31,7 +31,7 @@ function useLookup(props: Props) {
     event.preventDefault()
     const query = lookupSchema.safeParse({ phone, consent })
     if (!query.success) return setError(query.error.issues[0].message)
-    run('/api/customers/lookup', query.data, view => view.customer ? props.open(view) : setMissing(true))
+    run('/api/customers/lookup', { ...query.data, ...privacyNotice }, view => view.customer ? props.open(view) : setMissing(true))
   }
   return { phone, change, missing, error, submit, consent, allow }
 }

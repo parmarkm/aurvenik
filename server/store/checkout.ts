@@ -73,7 +73,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const receipt = makeReceipt(input, now, menu)
     const batches = await settleStock(tx, input, calendar.format(now), menu, actor, now, !!claimedHold)
     const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
-    const link = input.customer && await prepareCustomerSale(tx, input.customer, actor)
+    const link = input.customer && await prepareCustomerSale(tx, input.customer, actor, input.linkConsent)
     const snapshot = receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
     const sale = await insertSale(tx, {
       operationId,

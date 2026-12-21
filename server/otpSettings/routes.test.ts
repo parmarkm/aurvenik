@@ -1,3 +1,4 @@
+import { privacyNotice } from '../../shared/customers'
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import { expect, onTestFinished, test, vi } from 'vitest'
@@ -87,7 +88,7 @@ test('OTP-02/03 · validate private input server-side and never forward a saved 
 type Counter = Awaited<ReturnType<typeof counter>>
 
 async function issue({ cafe, ref, send }: Counter) {
-  const payload = { ...ref, consent: true, operationId: randomUUID() }
+  const payload = { ...ref, ...privacyNotice, consent: true, operationId: randomUUID() }
   const reply = await cafe.post(status, payload)
   expect(reply.statusCode).toBe(200)
   const [url, init] = send.mock.calls.at(-1)!
@@ -104,7 +105,7 @@ test('OTP-04/05 · disable overrides startup, invalidates proof and requires set
   expect((await owner.put(disable(0))).json()).toEqual({ revision: 1, enabled: false, url: '', hasToken: false })
   expect((await cafe.get(status)).json()).toEqual({ enabled: false })
   expect((await cafe.post(confirm, old.proof)).statusCode).toBe(503)
-  const payload = { ...ref, consent: true, operationId: randomUUID() }
+  const payload = { ...ref, ...privacyNotice, consent: true, operationId: randomUUID() }
   expect((await cafe.post(status, payload)).statusCode).toBe(503)
   expect(send).toHaveBeenCalledTimes(1)
   const next = { ...enable(1), url: 'https://new.example.invalid/send', token: randomUUID() }

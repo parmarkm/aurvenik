@@ -32,6 +32,7 @@ jobs:
           tests/company-counter.spec.ts tests/practice-day.spec.ts
           tests/checkout.spec.ts tests/local-assistant.spec.ts
           tests/customers.spec.ts tests/customer-checkout.spec.ts tests/customer-otp.spec.ts
+          tests/customer-notice.spec.ts tests/customer-privacy.spec.ts tests/settings-access.spec.ts
           tests/customer-prompts.spec.ts tests/settings-prompts.spec.ts tests/otp-settings.spec.ts
           tests/recipe-import.spec.ts tests/recipe-access.spec.ts tests/recipe-run.spec.ts
           tests/recipe-release.spec.ts tests/recipe-inventory.spec.ts tests/recipes.spec.ts

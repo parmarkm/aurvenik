@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { customerRefSchema } from './customers'
+import { customerRefSchema, privacyNotice } from './customers'
 import type { BatchAllocation } from './stock'
 import type { ReceiptInfo } from './settings'
 
@@ -25,7 +25,13 @@ export const checkoutSchema = z.strictObject({
 // and its exact retry can carry an opaque reference to a reviewed profile.
 export const cashCheckoutSchema = checkoutSchema.extend({ customer: customerRefSchema.optional() })
 
-export type Checkout = z.infer<typeof cashCheckoutSchema>
+// Keep the previous schema for pending sale recovery. An approved link is
+// carried only on final cash submission and never on the editable order.
+export const paymentSchema = cashCheckoutSchema.extend({
+  linkConsent: z.literal(privacyNotice.notice).optional(),
+}).refine(input => !input.linkConsent || !!input.customer)
+
+export type Checkout = z.infer<typeof paymentSchema>
 export type OrderItem = Checkout['items'][number]
 export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
 export type Sale = {

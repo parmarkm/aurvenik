@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { cashCheckoutSchema, type Checkout, type Sale } from '../shared/contracts'
+import { paymentSchema, type Checkout, type Sale } from '../shared/contracts'
 import { checkout, ApiError, releasePayment } from './api'
 import { staffStorageKey } from './staff-storage'
 
@@ -10,9 +10,10 @@ export type Payment = 'checking' | 'editing' | 'stock-rejected' | 'confirm' | 's
 // Only the retry can submit the reviewed customer and original payment claim.
 // Neither can be recycled into later edits or a hold after a failed retry.
 export function restoreCash(text: string) {
-  const checkout = cashCheckoutSchema.parse(JSON.parse(text))
+  const checkout = paymentSchema.parse(JSON.parse(text))
   const draft = { ...checkout }
   delete draft.customer
+  delete draft.linkConsent
   delete draft.claimId
   return { checkout, draft }
 }
@@ -20,7 +21,7 @@ export function restoreCash(text: string) {
 function pendingPayment(storage: string, order: Checkout) {
   const prior = sessionStorage.getItem(storage)
   if (prior) return restoreCash(prior).checkout
-  const checkout = cashCheckoutSchema.parse(order)
+  const checkout = paymentSchema.parse(order)
   sessionStorage.setItem(storage, JSON.stringify(checkout))
   return checkout
 }

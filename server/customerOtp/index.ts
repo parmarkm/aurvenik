@@ -103,8 +103,9 @@ function reserve(pending: Pending, target: OtpTarget, now: number, operationId: 
   allow(pending, target, now)
   const entry = create()
   pending.set(operationId, entry)
+  const challengeId = entry.id
   setTimeout(() => {
-    if (pending.get(operationId) === entry) pending.delete(operationId)
+    if (pending.get(operationId)?.id === challengeId) pending.delete(operationId)
   }, lifetime).unref()
   return entry
 }
@@ -116,6 +117,10 @@ function findChallenge(pending: Pending, target: OtpTarget, challengeId: string,
   if (!row || !same(row.target, target) || pending.has(operationId)) conflict()
   if (records.some(other => other !== row && other.attempts.has(operationId))) conflict()
   return row
+}
+
+function forgetCustomer(pending: Pending, customerId: string) {
+  for (const [id, row] of pending) if (row.target.id === customerId) pending.delete(id)
 }
 
 export function createCustomerOtp({ deliver, clock = () => new Date() }: Options = {}): CustomerOtp {
@@ -140,5 +145,5 @@ export function createCustomerOtp({ deliver, clock = () => new Date() }: Options
     if (typeof code !== 'string' || !/^\d{6}$/.test(code)) incorrect()
     return accept(row, operationId, digest(challengeId, code), now)
   }
-  return { send, verify }
+  return { send, verify, forget: id => forgetCustomer(pending, id) }
 }

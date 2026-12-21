@@ -291,7 +291,7 @@
   "web/branding": ["shared/branding","shared/catalog","shared/settings","type shared/contracts","type web/Modal","type web/settings","web/format","web/photoInput"],
   "web/closing": ["shared/closingPrompt","type shared/closing","type shared/shortages","web/Prompt","web/PromptRoute","web/StaffGate","web/api","web/format","web/operation","web/useLiveUpdates"],
   "web/counterScan": ["shared/basket","shared/planCode","shared/scan","type web/order"],
-  "web/customerOrder": ["shared/customerPrompt","type shared/contracts","web/customers"],
+  "web/customerOrder": ["shared/customerPrompt","shared/customers","type shared/contracts","web/StaffGate","web/customers"],
   "web/customers": ["shared/customers","shared/siteOptions","type shared/customerPrompt","web/Modal","web/format","web/operation","web/request","web/useLeaveWarning"],
   "web/dashboard": ["shared/dashboard","shared/intelligence","shared/planCode","web/Header","web/Photo","web/Prompt","web/PromptRoute","web/StaffGate","web/api","web/batches","web/format","web/intelligence","web/useLiveUpdates"],
   "web/format": ["type shared/contracts"],

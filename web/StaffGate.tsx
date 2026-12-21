@@ -9,6 +9,13 @@ import './auth/access.css'
 
 export const StaffContext = createContext<StaffSession>({ required: true })
 const SwitchGuard = createContext<(reason: string) => void>(() => {})
+const WatchAccess = createContext<() => void | (() => void)>(() => {})
+
+export function PrivateView() {
+  const watch = useContext(WatchAccess)
+  useLayoutEffect(watch, [watch])
+  return null
+}
 
 export function useStaff() {
   return useContext(StaffContext)
@@ -43,7 +50,7 @@ export function useSwitchGuard(order: Order, prefs: Preferences, books: boolean)
   }, [guard, reason])
 }
 
-type WorkspaceProps = SessionActions & { session: StaffSession; children: ReactNode }
+type WorkspaceProps = SessionActions & { session: StaffSession; children: ReactNode; locked: boolean }
 
 function Workspace({ session, children, ...actions }: WorkspaceProps) {
   const [blocked, guard] = useState('')
@@ -54,8 +61,8 @@ function Workspace({ session, children, ...actions }: WorkspaceProps) {
 }
 
 export function StaffGate({ children }: { children: ReactNode }) {
-  const { session, failed, ...actions } = useStaffSession()
-  if (failed) return <main className="staff-card">
+  const { session, failed, watch, ...actions } = useStaffSession()
+  if (failed && !session?.user) return <main className="staff-card">
     <p role="alert">Could not check staff access.</p>
     <button className="secondary" onClick={() => void actions.refresh(true)}>Try again</button>
   </main>
@@ -64,6 +71,8 @@ export function StaffGate({ children }: { children: ReactNode }) {
   if (!session.required || !session.user) {
     return <AccessForm key={String(session.setupRequired)} setup={!!session.setupRequired} {...actions}/>
   }
-  const key = session.context ?? session.user?.username
-  return <Workspace key={key} session={session} {...actions}>{children}</Workspace>
+  const key = [session.context, session.user.username, session.user.role].join(':')
+  return <WatchAccess.Provider value={watch}>
+    <Workspace key={key} session={session} locked={failed} {...actions}>{children}</Workspace>
+  </WatchAccess.Provider>
 }

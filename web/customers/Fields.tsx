@@ -65,7 +65,7 @@ export function NumberWarning() {
 function Choices({ profile, changed }: { profile?: CustomerDraft; changed: boolean }) {
   return <>
     {changed ? <NumberWarning/> : <div className="customer-choices">
-      <p>Record only the permissions the customer gives.</p>
+      <p>Confirm each choice separately. Uncheck a box to withdraw permission.</p>
       <label className="customer-option"><input type="checkbox" name="contact"
         defaultChecked={profile?.contact}/>Contact about orders</label>
       <label className="customer-option"><input type="checkbox" name="campaign"
@@ -79,7 +79,7 @@ export function Fields({ profile, phone, permissions }: FieldsProps) {
   const [value, change] = useState(profile?.phone ?? phone)
   const normalized = normalizePhone(value)
   return <>
-    {permissions ? <p>{profile?.name} · {profile?.phone}</p> : <Identity profile={profile} phone={value} change={change}/>}
-    <Choices key={normalized ?? value} profile={profile} changed={!!profile && normalized !== profile.phone}/>
+    {permissions ? <p>{profile && Array.from(profile.name)[0]}… · •••• {profile?.phone.slice(-4)}</p> : <Identity profile={profile} phone={value} change={change}/>}
+    <Choices key={normalized ?? value} profile={profile} changed={!permissions && !!profile && normalized !== profile.phone}/>
   </>
 }

@@ -42,15 +42,23 @@ async function verifyRedaction(store: Store, customer: Customer, operationId: st
   }
 }
 
-test('linked retries protect customer, revision and operator and consume the cart only once', async () => {
+async function linkedClaim() {
   const { store, customer, order } = await setup()
   const claim = { ...order, claimId: randomUUID() }
   await store.carts.claim(claim, actor)
-  const linked = { ...claim, customer: ref(customer) }
+  const linked = { ...claim, linkConsent: 'DPDP-1' as const, customer: ref(customer) }
+  await expect(store.checkout({ ...claim, customer: ref(customer) }, actor)).rejects.toThrow(/permission/)
+  expect((await store.today()).count).toBe(0)
+  return { store, customer, order, claim, linked }
+}
+
+test('linked retries protect customer, revision and operator and consume the cart only once', async () => {
+  const { store, customer, order, claim, linked } = await linkedClaim()
   const { revision, id } = customer
-  const reordered = { ...claim, items: [...order.items].reverse(), customer: { revision, id } }
+  const reordered = { ...claim, linkConsent: 'DPDP-1' as const, items: [...order.items].reverse(), customer: { revision, id } }
   const [sale, retry] = await Promise.all([store.checkout(linked, actor), store.checkout(reordered, actor)])
   expect(retry).toEqual(sale)
+  expect(await store.checkout({ ...claim, customer: ref(customer) }, actor)).toEqual(sale)
   expect(sale).not.toHaveProperty('customer')
   expect(sale.total).toBe(30000)
   expect((await store.stock.read()).bread.outlet).toBe(11)
@@ -95,7 +103,7 @@ test('reopening after a phone correction keeps history with its customer and rep
   const path = await mkdtemp(join(tmpdir(), 'customer-sale-'))
   onTestFinished(() => rm(path, { recursive: true, force: true }))
   const { store, customer, order } = await setup(path)
-  const linked = { ...order, customer: ref(customer) }
+  const linked = { ...order, linkConsent: 'DPDP-1' as const, customer: ref(customer) }
   const sale = await store.checkout(linked, actor)
   const edit = editCustomer(customer, { phone: '+919876543211' })
   const changed = await store.customers.save(edit, customerOwner)

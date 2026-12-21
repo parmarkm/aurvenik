@@ -1,3 +1,4 @@
+import { privacyNotice } from '../shared/customers'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { buildSignedInApp } from '../tests/fixture-app'
@@ -52,7 +53,8 @@ test('the customer service can be replaced without any company or sales storage'
   const app = buildSignedInApp({ ...counter(), customers })
   onTestFinished(() => app.close())
   const payload = { phone: '98765 43210', consent: true }
-  const response = await app.inject({ method: 'POST', url: '/api/customers/lookup', payload })
+  const response = await app.inject({ method: 'POST', url: '/api/customers/lookup',
+    payload: { ...payload, ...privacyNotice } })
   expect(response.json()).toEqual(missing)
   expect(customers.lookup).toHaveBeenCalledExactlyOnceWith(
     { ...payload, phone: '+919876543210' }, { username: 'fixture-owner', role: 'admin' },

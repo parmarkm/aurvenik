@@ -14,7 +14,9 @@ const selected = { ...customer, display: 'A… · •••• 3210' }
 
 test('only the cash command carries a reviewed reference, never the masked display', () => {
   const payload = cashPayload({ ...order, claimId }, selected)
-  expect(payload).toStrictEqual({ ...order, claimId, customer })
+  expect(payload).toStrictEqual({ ...order, claimId, customer, linkConsent: 'DPDP-1' })
+  expect(restoreCash(JSON.stringify(payload)).draft).toStrictEqual(order)
+  expect(cashPayload(payload)).toStrictEqual({ ...order, claimId })
   expect(cashPayload(payload, selected)).toStrictEqual(payload)
   expect(cashPayload({ ...order, customer })).toStrictEqual(order)
   expect(order).not.toHaveProperty('customer')

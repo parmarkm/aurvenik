@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import type { Customer, CustomerInput } from '../../shared/customers'
+import { privacyNotice, type Customer, type CustomerInput } from '../../shared/customers'
 import { useLeaveWarning } from '../useLeaveWarning'
 import type { Change } from './types'
 import { prepare } from './prepare'
@@ -17,13 +17,13 @@ function Review({ editor, input, revise }: { editor: Props; input: CustomerInput
   useLayoutEffect(() => { title.current?.focus() }, [])
   return <div className="workspace-stack">
     <h3 ref={title} tabIndex={-1}>Review profile</h3>
-    <Details profile={input.profile} verified={changed ? undefined : customer?.verifiedAt}/>
+    <Details profile={input.profile} privateView={!editor.permissions} verified={changed ? undefined : customer?.verifiedAt}/>
     {changed && <NumberWarning/>}
     {action.error && <p role="alert" className="workspace-error">{action.error}</p>}
     <div className="customer-pair">
       <button className="secondary" disabled={busy || action.retry} onClick={revise}>Edit details</button>
       {action.conflict ? <button className="primary" onClick={() => editor.find(input.profile.phone)}>Find customer again</button>
-        : <button className="primary" disabled={busy} onClick={() => action.run('/api/customers', input, saved, 'PUT')}>
+        : <button className="primary" disabled={busy} onClick={() => action.run('/api/customers', { ...input, ...privacyNotice }, saved, 'PUT')}>
           {busy ? 'Saving…' : action.retry ? 'Retry save' : 'Save customer'}
         </button>}
     </div>
@@ -35,6 +35,11 @@ function useReview(props: Props) {
   const [error, setError] = useState('')
   const [dirty, mark] = useState(false)
   useLeaveWarning(dirty)
+  function change(event: FormEvent<HTMLFormElement>) {
+    mark(true)
+    const consent = event.currentTarget.elements.namedItem('consent')
+    if (consent instanceof HTMLInputElement && event.target !== consent) consent.checked = false
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = prepare(new FormData(event.currentTarget), props.customer, props.permissions)
@@ -48,7 +53,7 @@ function useReview(props: Props) {
     setError('')
     stage(parsed.data)
   }
-  return { submit, error, input, mark, revise: () => stage(undefined) }
+  return { submit, error, input, change, revise: () => stage(undefined) }
 }
 
 export function Editor(props: Props) {
@@ -56,7 +61,7 @@ export function Editor(props: Props) {
   const review = useReview(props)
   const title = permissions ? 'Customer permissions' : customer ? 'Edit customer' : 'Add customer'
   return <>
-    <form autoComplete="off" hidden={!!review.input} onChange={() => review.mark(true)} onSubmit={review.submit}>
+    <form autoComplete="off" hidden={!!review.input} onChange={review.change} onSubmit={review.submit}>
       <div className="workspace-stack">
         <h3>{title}</h3>
         <Fields profile={customer?.profile} phone={phone} permissions={permissions}/>

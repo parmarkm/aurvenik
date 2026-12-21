@@ -12,6 +12,9 @@ const receiving: StaffRole[] = [...counter, 'receiving-helper']
 test.each<[string, string, StaffRole[]]>([
   ['GET', '/api/settings', owner], ['HEAD', '/api/settings', owner], ['PUT', '/api/settings/:section', owner],
   ['GET', '/api/settings/otp', owner], ['HEAD', '/api/settings/otp', owner], ['PUT', '/api/settings/otp', owner],
+  ['POST', '/api/customers/erase', owner], ['POST', '/api/customers/lookup', counter],
+  ['POST', '/api/customers/permissions', counter],
+  ['POST', '/api/customers/details', counter], ['POST', '/api/customers/history', counter],
   ['GET', '/api/customers/otp', counter], ['POST', '/api/customers/otp', counter], ['POST', '/api/customers/verify', counter],
   ['GET', '/api/company/books', owner], ['HEAD', '/api/company/books', owner], ['PUT', '/api/company/books', owner],
   ['GET', '/api/company/documents', owner], ['HEAD', '/api/company/documents', owner],

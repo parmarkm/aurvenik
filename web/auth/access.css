@@ -24,6 +24,10 @@
 .access-switch .actions .primary { min-width: 160px; }
 .access-form .primary { margin-top: 4px; }
 
+/* Hide the workspace and every open portal while retaining unsaved drafts
+   in memory. The session gate discards them on a confirmed account change. */
+body:has(.access-lock) > :not(.modal:has(.access-lock)) { display: none !important; }
+
 .staff-bar {
   gap: 12px;
   padding-block: 2px;

@@ -4,3 +4,8 @@ export {
   verifiedCustomer, CustomerError, type Customer, type CustomerInput, type CustomerOrder, type CustomerProof,
   type CustomerRef, type CustomerView,
 } from './state'
+
+export {
+  privatePermissions, type CustomerPermissions,
+  customerErasureSchema, privacyNotice, privateLookup, privateReview, privateSave, privateSend, type CustomerErasure,
+} from './privacy'
