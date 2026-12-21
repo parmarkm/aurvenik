@@ -7,7 +7,7 @@ import { appearance } from './appearance'
 export function Breakdown({ lines, total }: { lines: SaleLine[]; total: number }) {
   return <div className="breakdown">
     {lines.map(line =>
-      <div key={line.productId}>
+      <div key={line.productId + '/' + line.price}>
         <span>{line.quantity} × {line.name}
           {line.quantity > 1 && <small className="unit-price">{money(line.price)} each</small>}
         </span>

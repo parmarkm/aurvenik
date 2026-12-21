@@ -1,0 +1,42 @@
+.billing-workspace, .billing-workspace .workspace-stack { grid-template-columns: minmax(0, 1fr); }
+.billing-workspace :is(.workspace-stack, .workspace-stack > *, .books-row > *, .books-list li > *, .workspace-fields > *) {
+  min-width: 0; max-width: 100%;
+}
+.billing-workspace [hidden] { display: none; }
+.billing-workspace .workspace-control { width: 100%; }
+.billing-workspace .workspace-control:read-only:not(select) { background: var(--paper); }
+.billing-workspace .books-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.billing-workspace .workspace-card > h2 { margin: 0; }
+.billing-workspace .workspace-disclosure { min-height: 38px; }
+.billing-workspace .books-list li { gap: 14px; }
+.billing-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.billing-buttons button { padding-inline: 15px; }
+.billing-grid, .billing-totals { display: grid; gap: 14px; }
+.billing-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; }
+.billing-totals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.billing-totals dt { font-size: 13px; color: var(--subtle); font-weight: 600; }
+.billing-totals dd { margin-top: 4px; color: var(--green); font-size: 21px; font-weight: 700; }
+.billing-due { text-align: right; margin-left: auto; }
+.billing-section { border-top: 1px solid var(--line); padding-top: 16px; }
+.billing-section h3 + p { margin-top: 6px; }
+.billing-consent { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.billing-consent input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--green); }
+.billing-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.billing-item legend { padding-inline: 5px; font-weight: 660; color: var(--green); }
+.billing-item .workspace-disclosure { margin-top: 6px; }
+@media (max-width: 660px) {
+  .billing-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .billing-totals dd { font-size: 18px; }
+  .billing-buttons { width: 100%; }
+  .billing-buttons button { flex: auto; }
+  .billing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .billing-grid .workspace-control { padding-inline: 7px; }
+  .billing-item .workspace-label:first-child { grid-column: 1 / -1; }
+  .billing-item .workspace-label:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 385px) {
+  .billing-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .billing-workspace { display: none !important; }
+}

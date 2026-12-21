@@ -1,7 +1,7 @@
 import { activityAllocations } from '../stockRows'
 
 const sale = `
-  PERFORM record_activity('Cash sale',
+  PERFORM record_activity(CASE WHEN NEW.receipt->>'billing' = 'credit' THEN 'Credit sale' ELSE 'Cash sale' END,
     format('Receipt #%s · ₹%s · %s', NEW.number, ((NEW.receipt->>'total')::numeric / 100)::numeric(20,2),
       (SELECT string_agg(format('%s × %s', line->>'quantity', line->>'name'), ', ')
          FROM jsonb_array_elements(NEW.receipt->'lines') line)),
@@ -27,7 +27,7 @@ const cart = `
       ARRAY(SELECT 'Batch #' || (line->>'batch') FROM jsonb_array_elements(NEW.result->'allocation') line), NEW.actor);`
 
 const reservation = `
-  IF NEW.state = 'open' AND NOT EXISTS (
+  IF NEW.state = 'open' AND NEW.order_id NOT LIKE 'billing/%' AND NOT EXISTS (
     SELECT FROM operator_activity WHERE transaction_id = current_setting('aurvenik.activity')::jsonb->>'transactionId'
       AND action = 'Cart recovered'
   ) THEN

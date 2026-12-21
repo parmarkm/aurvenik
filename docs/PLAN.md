@@ -8,6 +8,7 @@
 | Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
 | What does the Owner record before opening the books? | [P01-A company profile](10-modules/01-master-data/profile.md) |
 | How do we practise company accounting? | [Books](10-modules/30-finance/books.md) · [P02 release briefs](16-tasks/foundation/P02.md) |
+| How do we issue, correct or reprint a sale and see what is due? | [Sales and billing](10-modules/30-finance/billing.md) · [P08 evidence](18-progress/p08-evidence.md) |
 | What protects a customer and who handles a request to erase their profile? | [Privacy procedure and live-use gates](10-modules/26-customers/privacy.md) |
 | How does a cashier record a consenting customer and find their paid orders? | [Customers at the counter](10-modules/26-customers/customers.md) |
 | What depends on what? | [Phases P01–P14 and the first five tasks](15-roadmap/development.md) |

@@ -32,6 +32,7 @@ export type ClosingStock = {
   outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
 }
 export type ClosingPreview = {
+  creditOrders?: number
   endCutoff?: string
   day: string; cutoff: string; secondSigner: string; version: string; cash: number; orders: number; stock: ClosingStock[]
 }

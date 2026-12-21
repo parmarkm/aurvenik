@@ -8,6 +8,7 @@ import type { CounterServices } from './counter'
 import type { MaterialServices } from './materials'
 import type { OtpSettingsStore } from './otpSettings'
 import type { CustomerService } from './customers'
+import type { BillingService } from './billing'
 import type { PayablesService } from './payables'
 import type { StudioService } from './studio'
 import type { SupplyService } from './supply'
@@ -24,6 +25,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   customers?: CustomerService
   otpSettings?: OtpSettingsStore
   payables?: PayablesService
+  billing?: BillingService
   supply?: SupplyService
   studio?: StudioService
   workforce?: WorkforceService

@@ -14,6 +14,7 @@ function CloseSummary({ data, cash }: { data: ClosingView; cash?: number }) {
       ? `${preview.cutoff} to ${preview.endCutoff} IST the next day`
       : `Cutoff ${preview.cutoff} IST`}</p>
     <p>Expected cash {money(preview.cash)} from {preview.orders} paid {preview.orders === 1 ? 'order' : 'orders'}.</p>
+    {preview.creditOrders && <p>On account · {preview.creditOrders} excluded from cash.</p>}
     {cash !== undefined && <p>Cash difference {money(cash - preview.cash)}</p>}
   </>
 }

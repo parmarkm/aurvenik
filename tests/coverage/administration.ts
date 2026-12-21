@@ -2,7 +2,16 @@ import { actions, combine, controlled, sample, type Routes } from './contract'
 
 const connection = (text: string) => sample('settings', 'manual', 'settings.open', text)
 
+const billing = actions('billing', 'review', 'billing.setup', 'billing.issue', 'billing.receipt',
+  'billing.preorder', 'billing.fulfil', 'billing.cancel', 'billing.credit', 'billing.debit')
+
 export const administration: Routes = {
+  'GET /api/company/billing': combine(actions('billing', 'read', 'billing.overview', 'billing.preorders', 'billing.receivables'),
+    actions('billing', 'review', 'billing.receipt')),
+  'POST /api/company/billing/preview': controlled('The Owner provides private facts and checks the calculated proposal.', billing),
+  'PUT /api/company/billing': controlled('Only the Owner confirms the reviewed terms, quantities and posting.', billing),
+  'POST /api/company/billing/document': controlled('Select the private document and print manually.',
+    actions('billing', 'read', 'billing.reprint')),
   'GET /staff/session': controlled('Session verification is tied to the current browser cookie.'),
   'GET /staff/switch-options': controlled('Account selection is part of interactive authentication.'),
   'POST /staff/setup': controlled('First-owner creation requires local human identity and credential entry.'),

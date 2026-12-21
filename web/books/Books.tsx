@@ -13,9 +13,11 @@ import { Periods } from './Periods'
 import { useBooks, isDraft, type Editor, type Guards } from './useBooks'
 import './books.css'
 
+import { billingPrompt, type BillingIntent } from '../../shared/billingPrompt'
+import { Billing } from '../billing'
 import { Payables } from '../payables'
 
-type Links = { tax: () => void; payables: () => void }
+type Links = { billing: () => void; tax: () => void; payables: () => void }
 type LedgerProps = Links & { editor: Editor }
 
 function Page({ editor: e, ...links }: LedgerProps) {
@@ -29,7 +31,7 @@ function Page({ editor: e, ...links }: LedgerProps) {
   return <Browse editor={e} {...links} entries={e.books.entries}/>
 }
 
-function Browse({ editor: e, entries, tax, payables }: LedgerProps & { entries: BookEntry[] }) {
+function Browse({ editor: e, entries, tax, payables, billing }: LedgerProps & { entries: BookEntry[] }) {
   return <>
     <nav aria-label="Books views" className="books-tabs">
       <button aria-pressed={e.view === 'chart'} onClick={() => e.open('chart')}>Accounts</button>
@@ -37,6 +39,7 @@ function Browse({ editor: e, entries, tax, payables }: LedgerProps & { entries: 
       <button aria-pressed={e.view === 'entries'} onClick={() => e.open('entries')}>Entries</button>
       <button aria-pressed={e.view === 'trial'} onClick={() => e.open('trial')}>Trial balance</button>
       <button aria-pressed={e.view === 'history'} onClick={() => e.open('history')}>History</button>
+      <button onClick={billing}>Billing</button>
       <button onClick={payables}>Payables</button>
       <button onClick={tax}>GST &amp; tax</button>
       <button aria-label="Refresh books" onClick={() => e.reload()}><RefreshCw size={16}/></button>
@@ -67,26 +70,33 @@ function Ledger({ guards, ...links }: Links & { guards: Guards }) {
 function useDestination() {
   const route = useContext(PromptRoute)
   const [tax, setTax] = useState<TaxIntent>()
+  const [bill, openBill] = useState<BillingIntent>()
   const [ap, show] = useState<PayableIntent>()
   const supplier = useRef('')
   const pending = route?.pending?.task === 'books' ? route.pending : undefined
+  const sale = pending && billingPrompt(pending.text)
   const gst = pending && taxPrompt(pending.text)
   const request = pending && payablePrompt(pending.text)
   useLayoutEffect(() => {
     if (!pending) return
+    openBill(sale)
     setTax(gst)
     show(request?.currentSupplier && ap && supplier.current ? { ...request, supplier: supplier.current } : request)
-    if (gst || request) route?.clear()
+    if (sale || gst || request) route?.clear()
   }, [pending])
-  return { tax, setTax, ap, show, supplier, opening: gst || request }
+  return { bill, openBill, tax, setTax, ap, show, supplier, opening: sale || gst || request }
 }
 
 export default function Books({ cart = [], ...guards }: Guards & { cart?: CartLine[] }) {
-  const { tax, setTax, ap, show, supplier, opening } = useDestination()
+  const { bill, openBill, tax, setTax, ap, show, supplier, opening } = useDestination()
   if (opening) return <p role="status">Opening Books…</p>
+  if (bill) return <Suspense fallback={<p role="status">Loading billing…</p>}>
+    <Billing guards={guards} intent={bill} back={() => openBill(undefined)}/>
+  </Suspense>
   if (tax) return <TaxWorkspace guards={guards} cart={cart} intent={tax} back={() => setTax(undefined)}/>
   if (ap) return <Suspense fallback={<p role="status">Loading payables…</p>}>
     <Payables guards={guards} intent={ap} back={() => show(undefined)} remember={name => { supplier.current = name }}/>
   </Suspense>
-  return <Ledger guards={guards} tax={() => setTax({ action: 'rules' })} payables={() => show({ action: 'overview' })}/>
+  return <Ledger guards={guards} billing={() => openBill({ action: 'overview' })}
+    tax={() => setTax({ action: 'rules' })} payables={() => show({ action: 'overview' })}/>
 }

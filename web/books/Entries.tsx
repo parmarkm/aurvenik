@@ -1,6 +1,6 @@
 import { LockSummary } from './Periods'
 import { accounts, type BookEntry, type BookChange } from '../../shared/books'
-import { payablePosting, reversedBy, reversedPosting } from '../../shared/books/reverse'
+import { billingPosting, payablePosting, reversedBy, reversedPosting } from '../../shared/books/reverse'
 import type { Posting } from '../../shared/books/posting'
 import { time, businessDate } from '../format'
 import type { Editor } from './useBooks'
@@ -38,6 +38,7 @@ type Records = { entries: BookEntry[]; rows?: BookEntry[]; open?: Editor['open']
 function Correction({ row, entries, open }: Records & { row: BookEntry }) {
   if (!('lines' in row.change)) return null
   if (payablePosting(row.change)) return <p>Linked to Payables · Review adjustments there.</p>
+  if (billingPosting(row.change)) return <p>Linked to Billing · Review adjustments there.</p>
   const correction = reversedBy(entries, row.revision)
   if (correction) return <p>Reversed by #{correction.revision}</p>
   if (!open) return null

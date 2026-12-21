@@ -30,8 +30,10 @@ export function RecountNotice({ data }: { data: ClosingView }) {
     <div className="close-comparison">
       <div><span>Previously expected</span><strong>{money(previous.cash)}</strong></div>
       <div><span>Now expected</span><strong>{money(recount.cash)}</strong></div>
-      <div><span>Additional sales</span><strong>{money(recount.cash - previous.cash)}</strong></div>
+      <div><span>Additional cash sales</span><strong>{money(recount.cash - previous.cash)}</strong></div>
     </div>
+    {(recount.creditOrders ?? 0) > (previous.creditOrders ?? 0) &&
+      <p>Sales on account changed the stock count. They are excluded from cash.</p>}
     <LateSales sales={lateSales}/>
   </section>
 }

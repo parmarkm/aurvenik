@@ -1,0 +1,15 @@
+export const financeActivity = {
+  company_billing: `
+    PERFORM record_activity('Sales billing', format('%s · revision %s', NEW.entry#>>'{change,kind}', NEW.revision),
+      ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,original}', NEW.entry#>>'{document,number}'],
+      NEW.entry->>'actor');`,
+  company_payables: `
+    PERFORM record_activity('Supplier accounting', format('%s · revision %s', NEW.entry#>>'{change,action}', NEW.revision),
+      ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,billId}', NEW.entry#>>'{change,receiptId}'],
+      NEW.entry->>'actor');`,
+  company_books: `
+    IF NEW.proposal->>'source' IN ('payables', 'billing') THEN RETURN NULL; END IF;
+    PERFORM record_activity('Company books updated',
+      format('%s · entry %s', NEW.proposal->>'kind', NEW.revision),
+      ARRAY[NEW.operation_id, NEW.company_id], NEW.actor);`,
+}

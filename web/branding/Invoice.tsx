@@ -41,7 +41,7 @@ function InvoiceItems({ lines }: { lines: SaleLine[] }) {
   return <table>
     <thead><tr><th>Item description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
     <tbody>
-      {lines.map(line => <tr key={line.productId}>
+      {lines.map(line => <tr key={line.productId + '/' + line.price}>
         <td>{line.name}</td>
         <td>{line.quantity}</td>
         <td>{money(line.price)}</td>

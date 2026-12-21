@@ -1,0 +1,62 @@
+.fiscal-paper {
+  min-width: 0; container-type: inline-size; overflow-wrap: anywhere;
+  font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums;
+  color: var(--invoice-ink); background: var(--invoice-paper);
+}
+.fiscal-paper :is(strong, span) { display: block; }
+.fiscal-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-bottom: 2px solid var(--invoice-rule); padding-bottom: 16px;
+}
+.fiscal-heading img { width: 28%; height: 70px; object-fit: contain; object-position: left; }
+.fiscal-heading > div { text-align: end; margin-left: auto; }
+.fiscal-heading small { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.fiscal-heading h3 { font-size: 25px; margin-block: 3px; }
+.fiscal-parties, .fiscal-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding-block: 18px; }
+.fiscal-parties > :last-child { text-align: end; }
+.fiscal-reference { display: flex; flex-wrap: wrap; gap: 3px 16px; padding-bottom: 12px; }
+.fiscal-paper[data-template=stationery] .fiscal-reference {
+  background: var(--invoice-accent); color: var(--invoice-heading); padding: 10px;
+}
+.fiscal-paper li {
+  display: grid; grid-template-columns: 1.65fr 1fr 1fr .86fr; gap: 12px;
+  align-items: start; padding-block: 14px; border-top: 1px solid var(--invoice-rule);
+}
+.fiscal-paper li span { font-size: .92em; }
+.fiscal-paper li > :not(:first-child) { text-align: end; }
+.fiscal-totals { border-top: 2px solid var(--invoice-rule); }
+.fiscal-totals dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.fiscal-totals dd { text-align: end; }
+.fiscal-totals dl > div:last-child {
+  font-size: 1.2em; font-weight: 700; border-top: 1px solid var(--invoice-rule); padding-top: 6px; margin-top: 6px;
+}
+.fiscal-paper footer { white-space: pre-line; text-align: center; padding-top: 12px; }
+
+@container (max-width: 540px) {
+  .fiscal-paper li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px 12px; }
+  .fiscal-paper li > div:nth-child(3) { text-align: start; }
+  .fiscal-parties, .fiscal-totals { grid-template-columns: 1fr; gap: 10px; padding-block: 12px; }
+  .fiscal-parties > :last-child { text-align: start; }
+  .fiscal-heading { display: block; padding-bottom: 12px; }
+  .fiscal-heading img { width: 42%; height: 54px; margin: 0 auto 6px; object-position: center; }
+  .fiscal-heading > div { text-align: center; }
+  .fiscal-heading h3 { font-size: 1.35em; }
+}
+@media screen {
+  .modal:has(> .fiscal-paper) { width: min(760px,96vw); }
+  .modal:has(> .fiscal-paper[data-print-ticket]) { width: min(435px,96vw); }
+  .modal > .fiscal-paper { flex-shrink: 1; overflow: auto; min-height: min(210px, 35dvh); }
+  .modal > .fiscal-paper:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .fiscal-paper { padding: clamp(12px, 2vw, 24px); box-shadow: 0 0 0 1px var(--line); }
+}
+@media print {
+  .fiscal-paper:not([data-print-ticket], [data-print-invoice]) { display: none; }
+  .fiscal-paper { font-size: 10pt; }
+  .fiscal-paper[data-print-ticket] {
+    --invoice-rule: black !important; --invoice-accent: white !important; --invoice-heading: black !important;
+    background: white; color: black; font-size: 9pt;
+  }
+  .fiscal-paper[data-print-ticket] img { filter: grayscale(1); }
+  .fiscal-paper :is(header, li, .fiscal-totals, footer) { break-inside: avoid; }
+  .fiscal-paper li:last-child, .fiscal-totals { break-after: avoid; }
+}

@@ -1,47 +1,25 @@
 import { write } from './activity/context'
 import { isDeepStrictEqual } from 'node:util'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import { availableBakery, availableOutlet } from '../../shared/batches'
-import { batchBalances } from './shortageRows'
+import { availability } from './stock/availability'
 import { byProduct, checkCartEdit, checkCartVersion, staleCart } from './cartChecks'
 import type { Checkout } from '../../shared/contracts'
 import type { Held } from '../../shared/holds'
 import { requiresStock, type MenuData } from '../../shared/products'
 import { StockError, type BatchAllocation, type StockChange } from '../../shared/stock'
-import { readBatches, type BatchRow } from './batchRows'
 import { checkClaim, cleared } from './paymentClaim'
 import { find } from './holdRows'
 import { checkSaleMaterials } from './saleMaterials'
 import { readMenu } from './products'
 import { allocate, stockItems, summarizeStock } from './stockAllocation'
-import { reserveClaims, stockPriority } from './stockPriority'
-import { closeReservation, findStockOrder, readStockOrders, storeReservation, type StockOrder } from './stockRows'
+import { reserveClaims } from './stockPriority'
+import { closeReservation, findStockOrder, storeReservation, type StockOrder } from './stockRows'
 
 type Transaction = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'insert' | 'update'>
 type Closed = (tx: Transaction, orderId: string) => Promise<boolean>
 type Prior = StockOrder | undefined
 
-export function availableBatch({ number, snapshot }: BatchRow, day: string, spent: number) {
-  const expiry = snapshot.output?.expiry ?? snapshot.expiry
-  const sellable = expiry >= day
-  return {
-    number, productId: snapshot.productId, expiry,
-    bakery: sellable ? availableBakery(snapshot) : 0,
-    outlet: sellable ? availableOutlet(snapshot, spent) : 0,
-    held: sellable && !!snapshot.shortages?.outlet.pending,
-  }
-}
-
-async function availability(tx: Pick<Transaction, 'select'>, day: string, own?: string) {
-  const rows = await readBatches(tx)
-  const priority = stockPriority(await readStockOrders(tx))
-  const balances = await batchBalances(tx, rows)
-  const batches = balances.map(row => {
-    const batch = availableBatch(row, day, priority.sold.get(row.number) ?? 0)
-    return { ...batch, outlet: priority.outlet(row.number, batch.outlet, own) }
-  }).sort((a, b) => a.expiry.localeCompare(b.expiry) || a.number - b.number)
-  return { batches, next: priority.next }
-}
+export { availableBatch } from './stock/availability'
 
 export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string, claimedHold = false) {
   const { operationId: orderId, items } = order
@@ -75,6 +53,38 @@ export async function settleStock(
 
 export async function cancelStock(tx: Pick<Transaction, 'update'>, orderId: string) {
   await closeReservation(tx, orderId, 'cancelled')
+}
+
+// A booking must retain its original picks. A new order joins the same queue
+// as counter carts, using the pickup date for expiry eligibility.
+export async function planBillingStock(
+  tx: Pick<Transaction, 'select' | 'selectDistinctOn'>, orderId: string, items: StockChange['items'], day: string, existing: boolean,
+) {
+  const prior = await findStockOrder(tx, orderId)
+  if (existing ? prior?.state !== 'open' || !isDeepStrictEqual(byProduct(items), byProduct(prior.change.items)) : prior) {
+    throw new StockError('This booking changed or closed. Review it in Billing.')
+  }
+  const { batches, next } = await availability(tx, day, orderId)
+  const tracked = stockItems(items, batches, (await readMenu(tx)).products)
+  const allocation = allocate(tracked, batches, prior?.allocation ?? [])
+  if (prior && !isDeepStrictEqual(prior.allocation, allocation)) {
+    throw new StockError('Reserved stock no longer matches this booking. Review it in Billing.')
+  }
+  return { allocation, next }
+}
+
+export async function reserveBillingStock(
+  tx: Transaction, orderId: string, items: StockChange['items'], day: string, existing: boolean,
+) {
+  const { allocation, next } = await planBillingStock(tx, orderId, items, day, existing)
+  if (!existing) await saveReservation(tx, { orderId, command: orderId, items }, undefined, allocation, next)
+  return allocation
+}
+
+export async function cancelBillingStock(tx: Transaction, orderId: string) {
+  const prior = await findStockOrder(tx, orderId)
+  if (prior?.state !== 'open') throw new StockError('This booking is no longer open.')
+  await cancelStock(tx, orderId)
 }
 
 function sameChange(a: StockChange, b: StockChange) {

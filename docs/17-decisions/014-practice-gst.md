@@ -20,3 +20,7 @@ Candidate references for the qualified reviewer include IGST Act sections 7, 8, 
 Start from [CBIC](https://taxinformation.cbic.gov.in/), [India Code](https://www.indiacode.nic.in/), [GST portal](https://www.gst.gov.in/) and the applicable state authority. The development environment returned HTTP 403 for CBIC and India Code on 20 December 2026. These references are research leads. No current classification, slab, exemption, applicable document threshold or legal decision was verified. Keep live activation blocked pending authoritative evidence, reviewer sign-off and the [rollout controls](../13-testing/release-checklist.md).
 
 [Acceptance brief](../16-tasks/foundation/P03.md) · [Evidence](../18-progress/p03-evidence.md)
+
+## P08 practice documents
+
+21 December 2026 · [Billing](../10-modules/30-finance/billing.md) now consumes the assessed sale independently of a saved GST check. The GST workspace retains its existing review role. No rates are supplied by Billing. The practice series uses one sequence per GSTIN, type and April financial year. Separate taxable and exempt or nil-rated supplies. Reverse charge, non-GST supplies and documents requiring a special regime need separate review. An adjustment keeps the original registration and rate evidence. No live document, statutory determination or external filing is authorised.

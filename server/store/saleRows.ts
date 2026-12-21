@@ -1,17 +1,20 @@
-import { desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
-import type { tradingWindow } from './tradingDay'
+import { dayWindow, type tradingWindow } from './tradingDay'
 import type { Sale, SalesSummary } from '../../shared/contracts'
 
 export type Receipt = Omit<Sale, 'number' | 'operationId'>
+type StoredReceipt = Receipt & { billing?: 'cash' | 'credit' }
+type Reader = Pick<PgliteDatabase, 'select'>
+type Window = ReturnType<typeof tradingWindow>
 
 const sales = pgTable('counter_sales', {
   number: serial('number').primaryKey(),
   operationId: text('operation_id').notNull().unique(),
   fingerprint: text('fingerprint').notNull(),
   businessDay: date('business_day').notNull(),
-  receipt: jsonb('receipt').$type<Receipt>().notNull(),
+  receipt: jsonb('receipt').$type<StoredReceipt>().notNull(),
 })
 
 export const createSales = sql`
@@ -24,12 +27,44 @@ export const createSales = sql`
   )
 `
 
+// Historic receipts predate Billing and always represent cash. Stock and
+// demand include both kinds of fulfilment, independent of tender.
+const paid = sql`${sales.receipt}->>'billing' IS DISTINCT FROM 'credit'`
+
+function during({ start, end }: Window) {
+  return sql`(${sales.receipt}->>'createdAt') >= ${start} AND (${sales.receipt}->>'createdAt') < ${end}`
+}
+
+// Only the closing adapter needs the additional fulfilment identifiers.
+export async function readClosingSales(tx: Reader, window: Window) {
+  const paid = await readSales(tx, window)
+  const records = await tx.select({ id: sales.operationId }).from(sales)
+    .where(and(during(window), sql`${sales.receipt}->>'billing' = 'credit'`))
+  return { ...paid, creditIds: records.map(row => row.id) }
+}
+
+export async function readPaidSale(tx: Reader, number: number): Promise<Sale | undefined> {
+  const [row] = await tx.select().from(sales)
+    .where(and(eq(sales.number, number), sql`${sales.receipt}->>'billing' IS NULL`))
+  return row && readSale(row)
+}
+
+const summary = {
+  number: sales.number,
+  createdAt: sql<string>`${sales.receipt}->>'createdAt'`,
+  total: sql`${sales.receipt}->>'total'`.mapWith(Number),
+}
+
+export function readCounterReceipts(tx: Reader, day: string) {
+  const ordinary = sql`${sales.receipt}->>'billing' IS NULL`
+  return tx.select(summary).from(sales).where(and(ordinary, during(dayWindow(day, '00:00')))).orderBy(desc(sales.number))
+}
+
 export function readPaidHistory(db: Pick<PgliteDatabase, 'select'>) {
-  return db.select({
-    number: sales.number,
-    createdAt: sql<string>`${sales.receipt}->>'createdAt'`,
-    total: sql`${sales.receipt}->>'total'`.mapWith(Number),
-  }).from(sales).orderBy(desc(sales.number))
+  // Keep the outer selection open for a caller's own filter. A caller
+  // cannot replace the paid-only predicate when narrowing this history.
+  const eligible = db.select().from(sales).where(paid).as('counter_sales')
+  return db.select(summary).from(eligible).orderBy(desc(sales.number))
 }
 
 export async function readPaidOrders(tx: Pick<PgliteDatabase, 'select'>, ids: string[]) {
@@ -40,11 +75,13 @@ export async function readPaidOrders(tx: Pick<PgliteDatabase, 'select'>, ids: st
     service: sql<Sale['service']>`${sales.receipt}->>'service'`,
     lines: sql<Sale['lines']>`${sales.receipt}->'lines'`,
     total: sql`${sales.receipt}->>'total'`.mapWith(Number),
-  }).from(sales).where(inArray(sales.operationId, ids)).orderBy(desc(sales.number))
+  }).from(sales).where(and(paid, inArray(sales.operationId, ids))).orderBy(desc(sales.number))
 }
 
 function readSale({ number, operationId, receipt }: typeof sales.$inferSelect): Sale {
-  return { number, operationId, ...receipt }
+  const result = { number, operationId, ...receipt }
+  delete result.billing
+  return result
 }
 
 export async function previousSale(tx: Pick<PgliteDatabase, 'select'>, operationId: string) {
@@ -63,12 +100,12 @@ export async function insertSale(tx: Pick<PgliteDatabase, 'insert'>, sale: typeo
   return readSale(row)
 }
 
-export async function readSales(db: Pick<PgliteDatabase, 'select'>, { day, start, end }: ReturnType<typeof tradingWindow>): Promise<SalesSummary> {
+export async function readSales(db: Pick<PgliteDatabase, 'select'>, window: Window): Promise<SalesSummary> {
   const rows = await db.select().from(sales)
-    .where(sql`(${sales.receipt}->>'createdAt') >= ${start} AND (${sales.receipt}->>'createdAt') < ${end}`)
+    .where(and(paid, during(window)))
     .orderBy(desc(sales.number))
   const total = rows.reduce((sum, { receipt }) => sum + receipt.total, 0)
-  return { day, count: rows.length, total, sales: rows.map(readSale) }
+  return { day: window.day, count: rows.length, total, sales: rows.map(readSale) }
 }
 
 export const hasSales = sql`EXISTS (SELECT FROM ${sales})`

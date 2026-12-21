@@ -1,0 +1,64 @@
+import { validateChange, type Books } from '../books'
+import { posting } from '../books/posting'
+import type { Totals } from '../tax'
+import { missingAccounts, readMapping, type Mapping, type Role } from './accounts'
+
+export { labels, mappingSchema, missingAccounts, roleCategory, suggestedCodes, type Mapping, type Role } from './accounts'
+
+type Document = {
+  date: string
+  number: string
+  kind: 'invoice' | 'supply' | 'credit' | 'debit'
+  settlement: 'cash' | 'credit'
+  totals: Totals
+}
+
+const narrations = { invoice: 'Tax invoice', supply: 'Bill of supply', credit: 'Credit note', debit: 'Debit note' }
+const components = ['cgst', 'sgst', 'utgst', 'igst', 'cess'] as const
+
+// The GST owner calculates the amounts. Billing accepts only forward charges
+// and keeps all approved paise without a separate rounding or suspense entry.
+function checkAmounts({ kind, totals }: Document) {
+  const { base, tax, payable, supplier, rounding, recipient } = totals
+  if (rounding !== 0 || recipient !== 0 || supplier !== payable) {
+    throw new RangeError('Review rounding, reverse charge and the approved payable before posting.')
+  }
+  const amounts = [base, payable, ...components.map(part => tax[part])]
+  if (payable <= 0 || amounts.some(amount => !Number.isSafeInteger(amount) || amount < 0)) {
+    throw new RangeError('Enter a positive total and use non-negative integer paise.')
+  }
+  if (kind === 'supply' && components.some(part => tax[part])) throw new RangeError('Review tax on the bill of supply.')
+}
+
+// Notes change balances only. Actual cash refunds are a separate payment event.
+function counterAccount({ kind, settlement }: Document): Role {
+  if (settlement === 'credit') return 'receivable'
+  if (kind === 'debit') throw new RangeError('Only a sale on credit can receive a debit note.')
+  return kind === 'credit' ? 'refunds' : 'cash'
+}
+
+function linesFor(codes: Mapping, doc: Document) {
+  const { payable, base, tax } = doc.totals
+  const amounts = [['revenue', base] as const, ...components.map(part => [part, tax[part]] as const)]
+  const credit = doc.kind === 'credit'
+  return [
+    { code: codes[counterAccount(doc)], side: credit ? 'credit' : 'debit', paise: payable },
+    ...amounts.filter(([, paise]) => paise).map(([role, paise]) => ({
+      code: codes[role], side: credit ? 'debit' : 'credit', paise,
+    })),
+  ]
+}
+
+export function journal(books: Books, mapping: Mapping, doc: Document) {
+  const codes = readMapping(mapping)
+  if (missingAccounts(books, codes).length) throw new RangeError('Confirm billing accounts before posting.')
+  checkAmounts(doc)
+  const narration = narrations[doc.kind] + ' ' + doc.number
+  const proposed = posting.safeParse({
+    kind: 'journal', date: doc.date, narration, lines: linesFor(codes, doc),
+  })
+  if (!proposed.success) throw new RangeError(proposed.error.issues[0].message)
+  const error = validateChange(books.entries, proposed.data)
+  if (error) throw new RangeError(error)
+  return { ...proposed.data, kind: 'journal' as const }
+}

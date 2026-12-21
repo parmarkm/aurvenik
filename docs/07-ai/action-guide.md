@@ -54,6 +54,25 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Configure OTP gateway | local | manual | Owner | `otp.configure` |
 | Disable customer OTP | local | review | Owner | `otp.disable` |
 
+## Books · billing
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open billing | local | read | Owner | `billing.overview` |
+| Show open pre-orders | local | read | Owner | `billing.preorders` |
+| Show customer receivables | local | read | Owner | `billing.receivables` |
+| Configure billing terms | local | review | Owner | `billing.setup` |
+| Prepare this wholesale invoice | local | review | Owner | `billing.issue` |
+| Prepare a retail invoice for 2 Cappuccino | local | review | Owner | `billing.issue` |
+| Show unbilled counter receipts | local | review | Owner | `billing.receipt` |
+| Prepare invoice for receipt 1 | local | review | Owner | `billing.receipt` |
+| Prepare a pre-order | local | review | Owner | `billing.preorder` |
+| Fulfil pre-order 2 | local | review | Owner | `billing.fulfil` |
+| Cancel pre-order 2 | local | review | Owner | `billing.cancel` |
+| Prepare credit note for billing document 3 line 1 amount ₹10 | local | review | Owner | `billing.credit` |
+| Prepare debit note for billing document 3 | local | review | Owner | `billing.debit` |
+| Reprint billing document 3 | local | read | Owner | `billing.reprint` |
+
 ## Counter · customers
 
 | Example | Source | Result | Access | Operation |
@@ -538,6 +557,10 @@ The workflow check compares these entries with the methods and paths registered 
 
 | Method and path | Operations | Operator or system boundary |
 | --- | --- | --- |
+| `GET /api/company/billing` | billing.overview, billing.preorders, billing.receivables, billing.receipt | — |
+| `POST /api/company/billing/preview` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | The Owner provides private facts and checks the calculated proposal. |
+| `PUT /api/company/billing` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | Only the Owner confirms the reviewed terms, quantities and posting. |
+| `POST /api/company/billing/document` | billing.reprint | Select the private document and print manually. |
 | `GET /staff/session` | — | Session verification is tied to the current browser cookie. |
 | `GET /staff/switch-options` | — | Account selection is part of interactive authentication. |
 | `POST /staff/setup` | — | First-owner creation requires local human identity and credential entry. |

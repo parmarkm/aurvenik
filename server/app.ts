@@ -33,6 +33,7 @@ import { registerSettings } from './settings'
 import { registerStaff, staffActor, type StaffOptions } from './staff'
 
 import type { Installed as Store } from './ports'
+import { registerBilling } from './billing'
 import { registerPayables } from './payables'
 import { registerTax } from './tax'
 import { registerBooks } from './books'
@@ -85,9 +86,10 @@ function registerProduction(app: FastifyInstance, store: Store) {
 }
 
 function installOrganization(
-  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables'>, directory: ReturnType<typeof registerStaff>,
+  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables' | 'billing'>, directory: ReturnType<typeof registerStaff>,
 ) {
   if (store.company) registerOrganization(app, store.company, directory)
+  if (store.billing) registerBilling(app, store.billing)
   if (store.payables) registerPayables(app, store.payables)
   if (store.tax) registerTax(app, store.tax)
   if (store.books) registerBooks(app, store.books)

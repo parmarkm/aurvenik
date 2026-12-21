@@ -62,6 +62,7 @@ export async function openCarts(db: Read, { username, admin }: { username: strin
   return db.select({ cart: stockOrders }).from(stockOrders)
     .where(and(
       eq(stockOrders.state, 'open'), sql`${stockOrders.orderId} NOT IN (${heldOrderIds})`,
+      sql`${stockOrders.orderId} NOT LIKE 'billing/%'`,
       sql`jsonb_array_length(${stockOrders.change}->'items') > 0`,
       admin ? undefined : sql`${stockOrders.change}->>'owner' = ${username}`,
       id ? eq(stockOrders.orderId, id) : undefined,

@@ -7,14 +7,16 @@ import { dayWindow, type tradingWindow } from './tradingDay'
 
 type Read = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
-export type ReadSales = (tx: Read, window: Window) => Promise<SalesSummary>
+type CloseSales = SalesSummary & { creditIds?: string[] }
+export type ReadSales = (tx: Read, window: Window) => Promise<CloseSales>
 
-export async function previewClose(tx: Read, window: Window, settings: ClosingSettings, report: SalesSummary) {
-  const stock = await closingStock(tx, window, new Set(report.sales.map(sale => sale.operationId)))
+export async function previewClose(tx: Read, window: Window, settings: ClosingSettings, report: CloseSales) {
+  const credits = report.creditIds ?? []
+  const stock = await closingStock(tx, window, new Set([...credits, ...report.sales.map(sale => sale.operationId)]))
   const { day, cutoff, endCutoff } = window
   const data = {
     day, cutoff, ...(endCutoff && { endCutoff }), secondSigner: settings.secondSigner,
-    stock, cash: report.total, orders: report.count,
+    stock, cash: report.total, orders: report.count, ...(credits.length && { creditOrders: credits.length }),
   }
   return { ...data, version: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
@@ -28,6 +30,8 @@ export async function changedSales(tx: Read, preview: ClosingPreview, sales: Rea
   const window = savedWindow(preview)
   const report = await sales(tx, window)
   if (report.count !== preview.orders || report.total !== preview.cash) return { window, report }
+  // An on-account sale changes physical stock even when the drawer is unchanged.
+  if ((report.creditIds?.length ?? 0) !== (preview.creditOrders ?? 0)) return { window, report }
 }
 
 // Paid receipts are append-only, numbered in commit order and read newest first.

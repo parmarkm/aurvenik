@@ -1,6 +1,7 @@
 import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
 import { otpKeyDirectory, otpSecrets } from './otpSettings/secrets'
 import { customerStore, initializeCustomers } from './customers'
+import { billingStore, createBilling } from './billing'
 import { createPayables, payablesStore } from './payables'
 import { initializeStudio, studioStore } from './studio'
 import { initializeMaterials, materialServices } from './materialServices'
@@ -11,7 +12,7 @@ import { createTax, taxStore } from './tax'
 import { booksStore } from './books'
 import type { Checkout } from '../../shared/contracts'
 import { checkout, readSales, saleExists, calendar } from './checkout'
-import { createSales } from './saleRows'
+import { createSales, readClosingSales } from './saleRows'
 import { cartStore, createCartActions } from './carts'
 import { activityStore, installActivity } from './activity'
 import { initializeMovements } from './movementLog'
@@ -48,6 +49,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await initializeOtpSettings(db)
   await db.execute(createTax)
   await db.execute(createPayables)
+  await db.execute(createBilling)
   await db.execute(createWorkforce)
 }
 
@@ -81,6 +83,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     books,
     tax: taxStore(db, clock),
     customers: customerStore(db, clock),
+    billing: billingStore(db, clock),
     payables: payablesStore(db, clock),
     workforce: workforceStore(db, clock),
     directory: directoryStore(db, clock, checkAccountLink),
@@ -104,7 +107,7 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
     checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor),
     shortages: shortageStore(db, clock),
-    closing: closingStore(db, clock, readSales),
+    closing: closingStore(db, clock, readClosingSales),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),
   }
 }

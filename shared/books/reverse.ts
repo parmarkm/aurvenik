@@ -19,9 +19,14 @@ export function payablePosting(change: BookEntry['change']) {
   return change.kind === 'journal' && 'source' in change && change.source === 'payables'
 }
 
+export function billingPosting(change: BookEntry['change']) {
+  return change.kind === 'journal' && 'source' in change && change.source === 'billing'
+}
+
 export function reviewReversal(entries: BookEntry[], change: Reversal) {
   const target = originalPosting(entries, change.original)
   if (target && payablePosting(target)) return 'Review this supplier adjustment in Payables.'
+  if (target && billingPosting(target)) return 'Select a posted opening or journal.'
   return checkReversal(entries, change)
 }
 

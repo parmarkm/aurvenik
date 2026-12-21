@@ -1,3 +1,4 @@
+import { financeActivity } from './finance'
 import { customerActivity } from './customers'
 import { supplyActivity } from './supply'
 import { batchActivity } from './batches'
@@ -82,15 +83,7 @@ export const projections = {
     PERFORM record_activity('Practice GST ' || CASE WHEN NEW.entry ? 'rule' THEN 'rule approved' ELSE 'check saved' END,
       format('Revision %s', NEW.revision), ARRAY[NEW.operation_id, NEW.company_id], NEW.entry->>'actor');`,
   ...customerActivity,
-  company_payables: `
-    PERFORM record_activity('Supplier accounting', format('%s · revision %s', NEW.entry#>>'{change,action}', NEW.revision),
-      ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,billId}', NEW.entry#>>'{change,receiptId}'],
-      NEW.entry->>'actor');`,
-  company_books: `
-    IF NEW.proposal->>'source' = 'payables' THEN RETURN NULL; END IF;
-    PERFORM record_activity('Company books updated',
-      format('%s · entry %s', NEW.proposal->>'kind', NEW.revision),
-      ARRAY[NEW.operation_id, NEW.company_id], NEW.actor);`,
+  ...financeActivity,
   company_profile_history: `
     PERFORM record_activity('Company profile updated',
       format('%s · revision %s', NEW.section, NEW.revision),

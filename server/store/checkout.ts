@@ -5,17 +5,19 @@ import type { Checkout, OrderItem, Sale, SaleLine } from '../../shared/contracts
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { write } from './activity/context'
 import { staleCart } from './cartChecks'
+import { billedLines, billingKey, type BilledOrder } from './checkout/billing'
 import { prepareCustomerSale } from './customers'
 import { completeHold } from './holds'
 import { readMenu } from './products'
-import { prepareSaleMaterials } from './saleMaterials'
+import { checkSaleMaterials, prepareSaleMaterials } from './saleMaterials'
 import { insertSale, previousSale, type Receipt } from './saleRows'
 import { readSettings } from './settings'
-import { settleStock } from './stock'
+import { cancelBillingStock, planBillingStock, reserveBillingStock, settleStock } from './stock'
 
-export { readSales, saleExists } from './saleRows'
+export { readCounterReceipts, readPaidSale, readSales, saleExists } from './saleRows'
 
 type Clock = () => Date
+type Writer = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'execute' | 'insert' | 'update'>
 export const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
 function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision }: Checkout, actor: string): string {
@@ -58,6 +60,31 @@ function replay(prior: { fingerprint: string; sale: Sale }, key: string, cartCom
   return prior.sale
 }
 
+type Settlement = {
+  input: Checkout
+  menu: MenuData
+  receipt: Receipt & { billing?: 'cash' | 'credit' }
+  key: string
+  actor: string
+  now: Date
+  claimedHold?: boolean
+}
+
+async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claimedHold }: Settlement) {
+  const businessDay = calendar.format(now)
+  const batches = await settleStock(tx, input, businessDay, menu, actor, now, !!claimedHold)
+  const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
+  const link = input.customer && await prepareCustomerSale(tx, input.customer, actor, input.linkConsent)
+  const snapshot = receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
+  const sale = await insertSale(tx, {
+    operationId: input.operationId, fingerprint: key, businessDay,
+    receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
+  })
+  await recordUsage(sale.number)
+  await link?.(sale)
+  return sale
+}
+
 export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input, actor)
@@ -71,18 +98,40 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
-    const batches = await settleStock(tx, input, calendar.format(now), menu, actor, now, !!claimedHold)
-    const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
-    const link = input.customer && await prepareCustomerSale(tx, input.customer, actor, input.linkConsent)
-    const snapshot = receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
-    const sale = await insertSale(tx, {
-      operationId,
-      fingerprint: key,
-      businessDay: calendar.format(now),
-      receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
-    })
-    await recordUsage(sale.number)
-    await link?.(sale)
-    return sale
+    return settle(tx, { input, menu, receipt, key, actor, now, claimedHold: !!claimedHold })
   })
+}
+
+type StockReview = Pick<BilledOrder, 'orderId' | 'items' | 'preorder'> & { readyDay?: string }
+
+export async function previewBilledStock(
+  tx: Pick<Writer, 'select' | 'selectDistinctOn'>, { orderId, items, preorder, readyDay }: StockReview, now: Date,
+) {
+  const day = readyDay ?? calendar.format(now)
+  if (day < calendar.format(now)) throw new MenuError('Check the collection date.', 400)
+  const { allocation } = await planBillingStock(tx, billingKey(orderId), items, day, preorder)
+  if (!readyDay) await checkSaleMaterials(tx, items, await readMenu(tx), now, allocation)
+  return allocation
+}
+
+export function reservePreorder(tx: Writer, orderId: string, items: OrderItem[], readyDay: string, now: Date) {
+  if (readyDay < calendar.format(now)) throw new MenuError('Check the collection date.', 400)
+  return reserveBillingStock(tx, billingKey(orderId), items, readyDay, false)
+}
+
+export function cancelPreorder(tx: Writer, orderId: string) {
+  return cancelBillingStock(tx, billingKey(orderId))
+}
+
+// Billing owns approval, replay and fiscal totals. A fresh approval joins
+// regular checkout at stock settlement in the caller's transaction.
+export async function issueBilledSale(tx: Writer, order: BilledOrder, actor: string, now: Date): Promise<Sale> {
+  const { orderId, service, items, totals, credit, preorder } = order
+  const operationId = billingKey(orderId)
+  const menu = await readMenu(tx)
+  const input = { operationId, service, items, menuRevision: menu.revision }
+  const base = makeReceipt(input, now, menu)
+  const receipt: Settlement['receipt'] = { ...base, ...billedLines(base.lines, totals), billing: credit ? 'credit' : 'cash' }
+  await reserveBillingStock(tx, operationId, items, calendar.format(now), preorder)
+  return settle(tx, { input, menu, receipt, key: operationId, actor, now })
 }

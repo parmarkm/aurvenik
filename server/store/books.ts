@@ -90,13 +90,23 @@ export async function appendAccounts(tx: Writer, books: Books, changes: readonly
   return created
 }
 
-export async function appendPayableJournal(tx: Writer, command: BookInput, actor: string, at: string) {
+async function appendSource(tx: Writer, command: BookInput, actor: string, at: string, source: 'payables' | 'billing') {
   const input = validate(command, actor)
-  if (input.change.kind !== 'journal') throw new CompanyError('Payables requires a journal.', 400)
+  if (input.change.kind !== 'journal') {
+    throw new CompanyError(source === 'payables' ? 'Payables requires a journal.' : 'Billing requires a journal.', 400)
+  }
   if (await priorEntry(tx, input.id)) throw new CompanyError('This journal operation was already used.', 409)
   // Only the source adapter may add this marker to the immutable proposal after strict input validation.
-  const change = { ...input.change, source: 'payables' as const }
+  const change = { ...input.change, source }
   return append(tx, await readBooks(tx), { ...input, change }, actor, at)
+}
+
+export async function appendPayableJournal(tx: Writer, command: BookInput, actor: string, at: string) {
+  return appendSource(tx, command, actor, at, 'payables')
+}
+
+export async function appendBillingJournal(tx: Writer, command: BookInput, actor: string, at: string) {
+  return appendSource(tx, command, actor, at, 'billing')
 }
 
 export function booksStore(db: PgliteDatabase, clock: () => Date) {
