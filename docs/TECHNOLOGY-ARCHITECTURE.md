@@ -16,6 +16,10 @@ The [recipe development port](../server/ports/studio.ts) keeps the [Recipes work
 
 The [supply adapter](../server/store/supply/index.ts) verifies the frozen run and lot before a managed issue. At a site with a managed run, new trial issues need a permanent run ID. Legacy receipts remain replayable. An Owner can link an earlier issue without moving the balance. Maintain the [operating and recovery procedure](10-modules/06-recipes/trials.md) with this boundary.
 
+### Customer operations
+
+[P07](16-tasks/foundation/P07.md) keeps an optional customer service behind the counter's authenticated boundary. The customer owner handles private records, versioned permissions, proof and links to paid sales. Checkout coordinates stock, receipt and optional association in one transaction. Prompts open the same local reviews. The only external capability is explicit code delivery to an operator-configured HTTPS adapter. Neither an assistant nor a client may assert verification. Exclude personal fields from receipts, carts, audit summaries and model inputs.
+
 ### Supplier payables and input tax
 
 [P06](16-tasks/foundation/P06.md) adds an optional Owner-only service to Books. Local prompts and manual entry share typed review operations. One transaction composes the existing Books and settlement owners. A private source link protects the paired journals, settlement and lot. Inventory keeps physical authority. Separate input-credit rules track use and evidence without external calls. Retain all historical identifiers and refuse stale approvals. Actual filing and bank execution remain separate from the practice ledger.

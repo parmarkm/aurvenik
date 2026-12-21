@@ -2,7 +2,9 @@
 
 **Last runnable release** — v0.1.91 · [Supplier payables and input credit](../10-modules/30-finance/payables.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in as Owner. Open **Workspaces → Books → Payables** or ask “Open payables”. Use a practice company with a dated site registration, an open accounting period and fictional supplier invoices. The Owner must approve each posting. [P06 evidence](p06-evidence.md) covers AP-01 through AP-11.
 
-**Next action** — Rehearse the [10 kg example](../10-modules/30-finance/payables.md) with the intended chart, confirm the unbilled account clears and compare the supplier statement and line-level tax to Books. Keep bank activity, government filings and live cutover outside the demo. P07 Customers is the next planned development phase. It remains unstarted.
+**Active task** — [P07 · Customers](../16-tasks/foundation/P07.md). The Owner authorized development after v0.1.91. Start with isolated profile and verification rules, then wire the counter. [Verification record](p07-evidence.md).
+
+**Independent P06 rehearsal** — Rehearse the [10 kg example](../10-modules/30-finance/payables.md) with the intended chart, confirm the unbilled account clears and compare the supplier statement and line-level tax to Books. Keep bank activity, government filings and live cutover outside the demo.
 
 **Previous release** — v0.1.90 · [Payables calculation and journal rules](p06-evidence.md). The independent rules preceded the integrated workspace.
 
