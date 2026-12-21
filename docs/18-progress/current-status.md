@@ -1,8 +1,10 @@
-# Development handoff · 20 December 2026
+# Development handoff · 21 December 2026
 
-**Last runnable release** — v0.1.91 · [Supplier payables and input credit](../10-modules/30-finance/payables.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in as Owner. Open **Workspaces → Books → Payables** or ask “Open payables”. Use a practice company with a dated site registration, an open accounting period and fictional supplier invoices. The Owner must approve each posting. [P06 evidence](p06-evidence.md) covers AP-01 through AP-11.
+**Last runnable release** — v0.1.92 · [Customer rules and phone verification](p07-evidence.md). These rules are isolated. Use the previous counter workflow until the integrated release.
 
-**Active task** — [P07 · Customers](../16-tasks/foundation/P07.md). The Owner authorized development after v0.1.91. Start with isolated profile and verification rules, then wire the counter. [Verification record](p07-evidence.md).
+**Previous release** — v0.1.91 · [Supplier payables and input credit](../10-modules/30-finance/payables.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in as Owner. Open **Workspaces → Books → Payables** or ask “Open payables”. Use a practice company with a dated site registration, an open accounting period and fictional supplier invoices. The Owner must approve each posting. [P06 evidence](p06-evidence.md) covers AP-01 through AP-11.
+
+**Active task** — [P07 · Customers](../16-tasks/foundation/P07.md). The Owner authorized development after v0.1.91. Connect the private registry, saved sales, counter dialog and local prompts. Run CUS-01 through CUS-09. [Verification record](p07-evidence.md).
 
 **Independent P06 rehearsal** — Rehearse the [10 kg example](../10-modules/30-finance/payables.md) with the intended chart, confirm the unbilled account clears and compare the supplier statement and line-level tax to Books. Keep bank activity, government filings and live cutover outside the demo.
 
