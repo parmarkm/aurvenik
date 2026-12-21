@@ -24,6 +24,8 @@ Use role permissions as an upper bound. For linked accounts the Owner explicitly
 | Decide counted shortages | Executive Chef | Separate permission at each position |
 | Pay a supplier or record a credit | Owner | Company. A stock return is a separate existing stock review. |
 | Review the ledger, GST and employee assignments | Owner | Company. Operational sales and purchase reports retain their current limits. |
+| Inspect or change Settings, including [OTP configuration](../16-tasks/foundation/P07-OTP.md) | Owner | Server and screen both require the admin permission. Only the Owner sees the gateway address. No role can read a saved token. |
+| Verify a customer's phone | Owner, Café or Barista | Counter only. Requires enabled delivery and explicit permission for each send. No gateway details are exposed to staff. |
 | Salary | No operational permission in P04 | P10 owns payroll. A job title or inventory permission never grants payroll rights. |
 
 The Owner retains all current administrative rights. Existing role checks for checkout, count, sign-off, production, waste and shared stock availability remain. Receiving a product gives no material receipt right. A scoped Executive Chef can read and decide only permitted shortage reports. Supply a report number, find its stored location and check permission there. Preserve counts, reason, actor, time, reservation conflicts and partial recovery. Show the same response for missing and inaccessible reports. A stock review alone cannot open cash counts, closing settings, signatures or Books.

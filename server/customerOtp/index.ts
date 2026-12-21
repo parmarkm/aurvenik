@@ -2,7 +2,7 @@ import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from 
 import { OtpError, unavailable, type CustomerOtp, type Delivery, type OtpTarget } from './types'
 
 export { OtpError, type CustomerOtp, type Delivery, type OtpTarget } from './types'
-export { configuredDelivery } from './delivery'
+export { configuredDelivery, environmentGateway, type OtpGateway } from './delivery'
 
 const lifetime = 5 * 60_000
 type Options = { deliver?: Delivery; clock?: () => Date }

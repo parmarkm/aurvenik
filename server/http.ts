@@ -8,6 +8,7 @@ import { BasketError } from '../shared/basket'
 import { HoldError } from '../shared/holds'
 import { BatchError } from '../shared/batches'
 import { CustomerError } from '../shared/customers'
+import { OtpSettingsError } from '../shared/otpSettings'
 import { OtpError } from './customerOtp'
 import { PayableError } from '../shared/payables'
 import { StudioError } from '../shared/studio'
@@ -42,7 +43,12 @@ export function protectRequests(app: FastifyInstance) {
     if (request.headers['sec-fetch-site'] === 'cross-site') return fail(reply, 403)
   })
   app.setNotFoundHandler((_request, reply) => fail(reply, 404))
+  registerErrors(app)
+}
+
+function registerErrors(app: FastifyInstance) {
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof OtpSettingsError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof CustomerError || error instanceof OtpError) {
       const issue = error instanceof CustomerError ? 'customer' : 'delivery'
       return reply.code(error.statusCode).send({ message: error.message, issue })

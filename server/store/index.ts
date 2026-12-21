@@ -1,3 +1,5 @@
+import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
+import { otpKeyDirectory, otpSecrets } from './otpSettings/secrets'
 import { customerStore, initializeCustomers } from './customers'
 import { createPayables, payablesStore } from './payables'
 import { initializeStudio, studioStore } from './studio'
@@ -43,6 +45,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createDirectory)
   await initializeOrganization(db)
   await initializeCustomers(db)
+  await initializeOtpSettings(db)
   await db.execute(createTax)
   await db.execute(createPayables)
   await db.execute(createWorkforce)
@@ -106,7 +109,10 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
   }
 }
 
-export async function openStore(dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false) {
+export async function openStore(
+  dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false,
+  secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined),
+) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
   try {
@@ -120,6 +126,7 @@ export async function openStore(dataDir?: string, clock: Clock = () => new Date(
 
   return {
     ...administration(db, clock),
+    otpSettings: otpSettingsStore(db, secrets),
     ...materialServices(db, clock),
     ...counterServices(db, clock),
     close: () => client.close(),

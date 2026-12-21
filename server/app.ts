@@ -17,7 +17,7 @@ import { registerClosing } from './closing'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
 import { registerCustomers } from './customers'
-import type { CustomerOtp } from './customerOtp'
+import type { InitialGateway } from './otpSettings'
 import { cashCheckoutSchema } from '../shared/contracts'
 import { menuEditSchema } from '../shared/products'
 import { registerWaste } from './waste'
@@ -101,12 +101,12 @@ function installOrganization(
 
 export function buildApp(
   store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false,
-  app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }), otp?: CustomerOtp,
+  app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }), otp?: InitialGateway,
 ) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure, store.workforce)
   installOrganization(app, store, directory)
-  if (store.customers) registerCustomers(app, store.customers, otp)
+  if (store.customers) registerCustomers(app, store.customers, otp, store.otpSettings)
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)

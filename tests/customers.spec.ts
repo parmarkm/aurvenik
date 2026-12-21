@@ -70,26 +70,29 @@ async function addExample(page: Page) {
   await saveCustomer(page)
 }
 
-test('CUS-05/07 · code requires separate permission and an unavailable sender never blocks walk-in', async ({ page }) => {
+test('OTP-05 · disabled verification asks for no personal details and never blocks a walk-in', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
   await employeePractice(page, async () => {
     await addExample(page)
-    await button(page, 'Verify phone').click()
-    await expect(button(page, 'Send code')).toBeDisabled()
-    await button(page, 'Back to customer').click()
+    await expect(button(page, 'Verification off')).toBeDisabled()
     await button(page, 'Order history').click()
     await expect(page.getByText('No linked orders yet.')).toBeVisible()
     await button(page, 'Close').click()
+    const calls: string[] = []
+    page.on('request', request => { if (request.url().includes('/api/customers')) calls.push(request.method()) })
     await askOwner(page, 'Verify customer phone')
-    await findCustomer(page)
-    await field(page, 'Permission to send one code').check()
-    await button(page, 'Send code').click()
-    await expect(page.getByRole('alert')).toContainText('Code delivery unavailable')
-    await expect(button(page, 'Retry request')).toHaveCount(0)
-    await button(page, 'Back to customer').click()
-    await button(page, 'Verify phone').click()
-    await expect(button(page, 'Send code')).toBeDisabled()
+    await expect(page.getByText(/Phone verification is off/)).toBeVisible()
+    await expect(field(page, 'Phone number')).toHaveCount(0)
+    await expect(button(page, 'Send code')).toHaveCount(0)
+    await expectCustomerFits(page)
+    await button(page, 'Close').click()
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.route('**/api/customers/otp', route => route.abort('connectionreset'))
+    await askOwner(page, 'Verify customer phone')
+    await expect(page.getByText(/Phone verification is unavailable/)).toBeVisible()
     await button(page, 'Continue as walk-in').click()
     await expect(button(page, 'Customer')).toContainText('Walk-in')
+    expect(calls).not.toContain('POST')
   })
 })
 

@@ -54,6 +54,12 @@ export const administration: Routes = {
   'POST /api/branding/logos': controlled('The operator selects a local image file.',
     actions('settings', 'manual', 'settings.uploadLogo')),
   'GET /api/branding/logos/:id': actions('settings', 'read', 'settings.preview'),
+  'GET /api/counter/preferences': controlled('Authenticated screens load only the preferences needed to operate the counter.'),
+  'GET /api/customers/otp': controlled('Counter staff can check availability without seeing gateway details.',
+    actions('customers', 'manual', 'customers.verify')),
+  'GET /api/settings/otp': actions('otp', 'read', 'otp.open'),
+  'PUT /api/settings/otp': controlled('The Owner enters credentials privately and approves changes before saving.',
+    actions('otp', 'manual', 'otp.configure'), actions('otp', 'review', 'otp.enable', 'otp.disable')),
   'GET /api/settings': actions('settings', 'read', 'settings.open'),
   'PUT /api/settings/:section': combine(
     actions('settings', 'review', 'settings.businessName', 'settings.address', 'settings.phone',

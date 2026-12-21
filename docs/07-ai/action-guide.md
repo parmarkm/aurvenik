@@ -45,6 +45,15 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Settings · otp
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open OTP settings | local | read | Owner | `otp.open` |
+| Enable customer OTP | local | review | Owner | `otp.enable` |
+| Configure OTP gateway | local | manual | Owner | `otp.configure` |
+| Disable customer OTP | local | review | Owner | `otp.disable` |
+
 ## Counter · customers
 
 | Example | Source | Result | Access | Operation |
@@ -563,6 +572,10 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/dashboard/events` | — | Event stream transports refresh notifications to signed-in screens. |
 | `POST /api/branding/logos` | settings.uploadLogo | The operator selects a local image file. |
 | `GET /api/branding/logos/:id` | settings.preview | — |
+| `GET /api/counter/preferences` | — | Authenticated screens load only the preferences needed to operate the counter. |
+| `GET /api/customers/otp` | customers.verify | Counter staff can check availability without seeing gateway details. |
+| `GET /api/settings/otp` | otp.open | — |
+| `PUT /api/settings/otp` | otp.configure, otp.enable, otp.disable | The Owner enters credentials privately and approves changes before saving. |
 | `GET /api/settings` | settings.open | — |
 | `PUT /api/settings/:section` | settings.businessName, settings.address, settings.phone, settings.defaultService, settings.footer, settings.showContact, settings.removeLogo, branding, settings.open | — |
 | `POST /api/settings/ai/test` | settings.open | The operator approves a connection to the configured endpoint. |

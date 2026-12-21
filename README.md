@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.93 counter demo
+# Aurvenik · v0.1.94 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -97,7 +97,7 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 | Check counts and cash, review shortages or sign a close | **Workspaces → Night close** |
 | Receive bought-in products for resale | **Workspaces → Receive products → Receive resale product** |
 | Edit products, prices, stock rules and barcodes | **Workspaces → Menu items** |
-| Configure business details, branding, receipts or the AI API | **Workspaces → Settings** |
+| Configure business details, branding, receipts, AI or customer OTP as Owner | **Workspaces → Settings** |
 
 [Counter screenshot](docs/05-ux-design/counter/checkout.png) · [Workspace menu](docs/05-ux-design/counter/workspaces.png) · [Completed batch](docs/05-ux-design/counter/batch-actions.png) · [Owner setup](docs/05-ux-design/counter/owner-setup.png) · [Staff permissions](docs/05-ux-design/counter/staff-roles.png) · [Coffee stock after checkout](docs/05-ux-design/counter/coffee-stock.png) · [Dashboard](docs/05-ux-design/counter/dashboard.png) · [Inventory management](docs/05-ux-design/counter/materials.png) · [Wheat flour trace](docs/05-ux-design/counter/material-trace.png) · [Mobile prompts](docs/05-ux-design/counter/prompt-library.png) · [Stock shortages](docs/05-ux-design/counter/stock-shortage.png) · [Mobile stock review](docs/05-ux-design/counter/stock-recovery-mobile.png)
 
@@ -222,11 +222,12 @@ The [branding guide](docs/09-core/configuration/branding.md) covers individual u
 
 ## Configure your counter
 
-Open **Workspaces → Settings**. Each section has its own **Save changes** button. Saved settings stay in the local database after a restart.
+Sign in as **Owner** and open **Workspaces → Settings**. Each section has its own **Save changes** button. Preferences survive a restart. Server credentials are kept separately from the business database.
 
 - **General** sets the business name, contact details and default order type. An order already in the basket keeps its current type.
 - **Receipts** lets you preview the footer and choose whether to show contact details. Previous receipts keep the details recorded at checkout.
 - **Branding** controls the primary logo for the counter and A4, the secondary receipt logo, print font, invoice layout and palette.
+- **OTP** controls optional customer phone verification. Turn on **Enable customer OTP**, supply the HTTPS gateway URL and bearer token, then save. Turning it off and saving clears the gateway and cancels pending codes. The [setup and recovery guide](docs/10-modules/26-customers/customers.md#owner-setup) covers server credentials, existing environment settings and the provider contract.
 - **AI** lets you set up a local API or turn off prompt handling. **Ask AI → AI settings** opens the same page.
 
 ### Connect an AI API

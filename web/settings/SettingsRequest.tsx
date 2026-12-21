@@ -1,4 +1,5 @@
 import { profilePrompt } from '../../shared/profilePrompt'
+import { mentionsOtpConfiguration, otpPrompt } from '../../shared/otpPrompt'
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { companyRequest, type CompanyRequest } from './company/companyRequest'
@@ -39,26 +40,45 @@ function mergeable(section: string, prefs: Preferences) {
   return (section === 'details' || section === 'contacts') && section === prefs.profile?.section
 }
 
+function proposeOtp({ section, prefs }: Props, text: string) {
+  const intent = otpPrompt(text)
+  if (!intent || !prefs.otp || section !== 'general' || prefs.dirty || prefs.privateDirty) return false
+  prefs.openProfile(undefined)
+  prefs.otp.open(intent)
+  return true
+}
+
+function proposePreference(props: Props, value: string) {
+  const { prefs, section } = props
+  const company = section === 'general' && companyRequest(value)
+  const request = settingsPrompt(value)
+  const preset = section === 'branding' && requestedBranding(value)
+  if (!company && request?.task !== section && !preset) return false
+  prefs.otp?.open()
+  prefs.openProfile(undefined)
+  if (company) props.propose(company)
+  else if (request?.task === section) apply(props, request)
+  else if (preset) prefs.change('branding', { ...prefs.values.branding, ...preset })
+  return true
+}
+
 function useSubmission(props: Props) {
   const [text, edit] = useState('')
   const [invalid, warn] = useState(false)
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
+    if (mentionsOtpConfiguration(value)) {
+      edit('')
+      return warn(!proposeOtp(props, value))
+    }
     const intent = section === 'general' && profilePrompt(value)
     if (intent && !prefs.dirty && (!prefs.privateDirty || mergeable(intent.section, prefs))) {
       warn(false)
+      prefs.otp?.open()
       return prefs.openProfile(intent)
     }
-    if (intent || prefs.privateDirty) return warn(true)
-    prefs.openProfile(undefined)
-    const company = section === 'general' && companyRequest(value)
-    if (company) return props.propose(company)
-    const request = settingsPrompt(value)
-    if (request?.task === section) return apply(props, request)
-    const preset = section === 'branding' && requestedBranding(value)
-    if (preset) return prefs.change('branding', { ...prefs.values.branding, ...preset })
-    warn(true)
+    warn(!!intent || prefs.privateDirty || !proposePreference(props, value))
   }
   return { value: text, change: (value: string) => { warn(false); edit(value) }, invalid, submit }
 }
@@ -68,7 +88,7 @@ export function SettingsRequest(props: Props) {
   const [visible, show] = useComposer(section)
   const { invalid, ...input } = useSubmission(props)
   if (section === 'ai' || prefs.load !== 'ready') return null
-  const example = examples[section]
+  const example = prefs.otp?.panel ? 'Configure OTP gateway' : examples[section]
   return <>
     <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
       <Sparkles size={17}/>Settings prompt

@@ -3,7 +3,7 @@ import { access, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
 import lockfile from 'proper-lockfile'
-import { configuredDelivery, createCustomerOtp } from './customerOtp'
+import { environmentGateway } from './customerOtp'
 import { buildApp } from './app'
 import { readStaffAccounts } from './staff-config'
 import { openStore } from './store'
@@ -37,8 +37,7 @@ async function connection(store: Pick<Services, 'directory'>) {
 
 async function serve(store: Services) {
   const { host, secure } = await connection(store)
-  const otp = createCustomerOtp({ deliver: configuredDelivery() })
-  const app = buildApp(store, assistantConfig(), undefined, undefined, secure, undefined, otp)
+  const app = buildApp(store, assistantConfig(), undefined, undefined, secure, undefined, environmentGateway())
   try {
     await app.register(fastifyStatic, { root: webRoot })
     const address = await app.listen({

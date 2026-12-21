@@ -2,7 +2,9 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
   confirmCodeSchema, CustomerError, customerSchema, lookupSchema, requestCodeSchema, type CustomerRef,
 } from '../shared/customers'
-import { createCustomerOtp, type CustomerOtp, type OtpTarget } from './customerOtp'
+import type { CustomerOtp, OtpTarget } from './customerOtp'
+import { registerOtpSettings, type InitialGateway } from './otpSettings'
+import type { OtpSettingsStore } from './ports/otpSettings'
 import { sessionCurrent } from './operator'
 import type { CustomerService } from './ports/customers'
 import { identity } from './staffIdentity'
@@ -41,7 +43,10 @@ async function confirm(service: CustomerService, otp: CustomerOtp, request: Fast
   return service.verify({ ...ref, verifiedAt: evidence.verifiedAt }, identity(request))
 }
 
-export function registerCustomers(app: FastifyInstance, service: CustomerService, otp = createCustomerOtp()) {
+export function registerCustomers(
+  app: FastifyInstance, service: CustomerService, initial?: InitialGateway, settings?: OtpSettingsStore,
+) {
+  const withOtp = registerOtpSettings(app, settings, initial)
   app.post('/api/customers/lookup', async request => {
     const input = lookupSchema.safeParse(request.body)
     if (!input.success) throw new CustomerError('Enter a valid phone and confirm permission to look up the customer.')
@@ -52,6 +57,6 @@ export function registerCustomers(app: FastifyInstance, service: CustomerService
     if (!input.success) throw new CustomerError('Check customer details and permission to save.')
     return service.save(input.data, identity(request))
   })
-  app.post('/api/customers/otp', request => send(service, otp, request))
-  app.post('/api/customers/verify', request => confirm(service, otp, request))
+  app.post('/api/customers/otp', request => withOtp(otp => send(service, otp, request)))
+  app.post('/api/customers/verify', request => withOtp(otp => confirm(service, otp, request)))
 }

@@ -6,6 +6,7 @@ import { Lookup } from './Lookup'
 import { HistoryList, Summary } from './Summary'
 import { Editor } from './Editor'
 import { Verify } from './Verify'
+import { Availability } from './Availability'
 import { selection, type Page, type PanelProps } from './types'
 import './customers.css'
 
@@ -39,12 +40,15 @@ type Panel = ReturnType<typeof usePanel>
 function Pages({ panel, props }: { panel: Panel; props: PanelProps }) {
   const { view: { customer, orders }, page, go } = panel
   if (page === 'unlink') return <p>Continue without a customer on this order?</p>
+  if (page === 'find' && panel.action === 'verify') return <Availability><Lookup {...panel}/></Availability>
   if (page === 'find') return <Lookup {...panel}/>
   if (page === 'create' || page === 'edit' || page === 'permissions') {
     return <Editor {...panel} customer={customer} permissions={page === 'permissions'}/>
   }
   if (!customer) return null
-  if (page === 'verify') return <Verify {...panel} customer={customer}/>
+  if (page === 'verify') return <Availability key={page} back={panel.back}>
+    <Verify {...panel} customer={customer}/>
+  </Availability>
   if (page === 'history') return <>
     <button className="customer-text" onClick={panel.back}>Back to customer</button>
     <HistoryList customer={customer} orders={orders}/>

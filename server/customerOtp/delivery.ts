@@ -1,3 +1,4 @@
+import { gatewayToken, gatewayUrl } from '../../shared/otpSettings'
 import { unavailable, type Delivery } from './types'
 
 // Require an explicit gateway acknowledgement, without retaining arbitrary response bodies.
@@ -21,17 +22,18 @@ async function confirmed(response: Response) {
   }
 }
 
-function endpoint(raw?: string) {
-  if (!raw || !URL.canParse(raw)) return
-  const url = new URL(raw)
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return
-  return url
+export type OtpGateway = { url: string; token: string }
+
+export function environmentGateway(): OtpGateway | undefined {
+  const url = gatewayUrl.safeParse(process.env.AURVENIK_CUSTOMER_OTP_URL)
+  const token = gatewayToken.safeParse(process.env.AURVENIK_CUSTOMER_OTP_TOKEN)
+  if (url.success && token.success) return { url: url.data, token: token.data }
 }
 
-export function configuredDelivery(): Delivery | undefined {
-  const url = endpoint(process.env.AURVENIK_CUSTOMER_OTP_URL)
-  const token = process.env.AURVENIK_CUSTOMER_OTP_TOKEN
-  if (!url || !token || !/^[!-~]+$/.test(token)) return
+export function configuredDelivery(source = environmentGateway()): Delivery | undefined {
+  if (!source || !gatewayUrl.safeParse(source.url).success || !gatewayToken.safeParse(source.token).success) return
+  const url = new URL(source.url)
+  const token = source.token
   return async ({ phone, code, operationId }) => {
     try {
       const response = await fetch(url, {

@@ -2,6 +2,7 @@ import type { StaffPermission } from '../shared/staff'
 
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
   if (url === '/api/intelligence' || url === '/api/production-advice' || url === '/api/production-advice/review') return 'production'
+  if (url === '/api/settings' || url.startsWith('/api/settings/')) return 'admin'
   if (url === '/api/customers' || url.startsWith('/api/customers/')) return 'counter'
   if (url === '/api/carts/release') return 'admin'
   if (url === '/api/carts' || url === '/api/carts/recover' || url === '/api/carts/claim' || url === '/api/carts/unclaim') return 'counter'

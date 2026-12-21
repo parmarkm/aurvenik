@@ -1,4 +1,5 @@
-import { CircleCheck, History, PenLine, ShieldCheck, Smartphone } from 'lucide-react'
+import { CircleCheck, History, PenLine, ShieldCheck } from 'lucide-react'
+import { VerifyButton } from './Availability'
 import type { Customer, CustomerDraft, CustomerOrder } from '../../shared/customers'
 import { states } from '../../shared/siteOptions'
 import { businessDate, money, receiptNumber, time } from '../format'
@@ -33,7 +34,7 @@ export function Summary({ customer, go }: SummaryProps) {
     <div className="customer-pair">
       <button className="secondary" onClick={() => go('edit')}><PenLine size={17}/>Edit customer</button>
       <button className="secondary" onClick={() => go('permissions')}><ShieldCheck size={18}/>Permissions</button>
-      <button className="secondary" onClick={() => go('verify')}><Smartphone size={18}/>Verify phone</button>
+      <VerifyButton open={() => go('verify')}/>
       <button className="secondary" onClick={() => go('history')}><History size={18}/>Order history</button>
     </div>
   </>

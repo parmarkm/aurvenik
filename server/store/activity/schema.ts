@@ -1,3 +1,4 @@
+import { customerActivity } from './customers'
 import { supplyActivity } from './supply'
 import { batchActivity } from './batches'
 import { orderActivity } from './orders'
@@ -80,11 +81,7 @@ export const projections = {
   company_tax_history: `
     PERFORM record_activity('Practice GST ' || CASE WHEN NEW.entry ? 'rule' THEN 'rule approved' ELSE 'check saved' END,
       format('Revision %s', NEW.revision), ARRAY[NEW.operation_id, NEW.company_id], NEW.entry->>'actor');`,
-  customer_events: `
-    PERFORM record_activity('Customer record', format('%s · revision %s', NEW.action, NEW.revision),
-      ARRAY[NEW.operation_id], NEW.actor);`,
-  customer_sales: `
-    PERFORM record_activity('Customer order', 'Linked at checkout', ARRAY[NEW.sale_id], NEW.actor);`,
+  ...customerActivity,
   company_payables: `
     PERFORM record_activity('Supplier accounting', format('%s · revision %s', NEW.entry#>>'{change,action}', NEW.revision),
       ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,billId}', NEW.entry#>>'{change,receiptId}'],

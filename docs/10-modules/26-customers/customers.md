@@ -1,6 +1,6 @@
 # P07 · Customers at the counter
 
-**Practice guide for v0.1.93.** Keep **Walk-in** for an anonymous sale. A cashier can still charge, hold, cancel or print without asking a customer any questions. Customer records are optional.
+**Practice guide for v0.1.94.** Keep **Walk-in** for an anonymous sale. A cashier can still charge, hold, cancel or print without asking a customer any questions. Customer records are optional.
 
 ## Rehearse a visit
 
@@ -15,7 +15,7 @@ Use `pnpm install --frozen-lockfile` and `pnpm dev:demo` on isolated practice da
 
 ## Screen and prompt pairs
 
-Use **Ask AI** or **Order with AI**. These [eight local commands](../../07-ai/action-guide.md) open the same controls even with model access off. Enter personal details only in the private fields. A phone in a supported request can prefill the form. It never starts a lookup. The operator checks permission, reviews changes, enters any verification code and confirms cash.
+Use **Ask AI** or **Order with AI**. These [eight counter commands](../../07-ai/action-guide.md) open the same controls even with model access off. Enter personal details only in the private fields. A phone in a supported request can prefill the form. It never starts a lookup. The operator checks permission, reviews changes, enters any verification code and confirms cash.
 
 | Counter control | Example |
 | --- | --- |
@@ -38,14 +38,32 @@ Use **Ask AI** or **Order with AI**. These [eight local commands](../../07-ai/ac
 
 ## Optional phone verification
 
-The operator asks permission for **one code**, then chooses **Send code**. Enter the six digits only in **Verification code**. A successful code records control of this number at that time. It grants no messaging rights and makes no assertion about legal identity. Unavailable delivery, refusal and failed codes allow walk-in service and leave an unverified phone unverified.
+**Off by default.** Walk-ins, saving a profile and linking a paid order work without codes. An Owner, Café operator or Barista sees availability in **Customer**. When off or unavailable, the counter cannot send or verify codes. The “Verify customer phone” prompt explains this before asking for a phone number.
+
+When the service is available, the operator asks permission for **one code**, then chooses **Send code**. Enter the six digits only in **Verification code**. A successful code records control of this number at that time. It grants no messaging rights and makes no assertion about legal identity. Unavailable delivery, refusal and failed codes allow walk-in service and leave an unverified phone unverified.
 
 A code expires in five minutes, after three incorrect attempts, on replacement or on server restart. It belongs to the same operator, session, number and profile revision. A lost response can be retried during that challenge. If it expired, find the profile again and check the verification mark first. A new send needs fresh permission. The practice service permits one send per number per minute and ten per operator in five minutes. These limits and open challenges live in the server process.
 
-### Gateway requirements for a future approved trial
+### Owner setup
 
-Delivery is disabled by default. The [server adapter](../../../server/customerOtp/delivery.ts) reads `AURVENIK_CUSTOMER_OTP_URL` and `AURVENIK_CUSTOMER_OTP_TOKEN` at startup. Supply a private HTTPS endpoint without embedded credentials, query or fragment and a bearer token through server configuration only. Keep secrets, private backups and provider logs out of source control. Use an isolated test gateway and fictional recipients until the Owner approves a provider.
+1. As **Owner**, choose **Workspaces → Settings → OTP**, or ask “Open OTP settings”. The saved status is shown above the switch. Only the Owner can view the gateway or change the setting. A counter operator can still ask for a verification code with the customer's permission.
+2. Switch on **Enable customer OTP**, or ask “Enable customer OTP”. Enter the approved **Gateway URL** including `https://` and its delivery path. Do not include credentials, query parameters, access keys or fragments. Enter only the token in **Bearer token**. Leave out the `Bearer ` prefix. Never paste a token into an AI prompt.
+3. Choose **Save changes**. The new setting applies to the running counter without a restart. Saving validates and stores the configuration without contacting the provider. A successful save does not confirm that the gateway can deliver. Use an isolated test provider and fictional recipients for a delivery rehearsal.
+4. To rotate credentials, open **OTP** or ask “Configure OTP gateway”. A stored token never appears on screen. A different URL requires a fresh token. A pending approval can be retried with **Retry save**. If another Owner session changed the configuration, reload the saved settings before editing.
+5. To stop service, turn the switch off or ask “Disable customer OTP”, then save. The server clears the active endpoint and token reference. Disabling or replacing the gateway invalidates unconfirmed codes. A code already sent cannot be recalled. Re-enabling requires the URL and a token again. Earlier verified profiles, consent choices and paid history remain unchanged.
 
-The adapter sends an HTTPS POST with bearer authorization, `Idempotency-Key` equal to the operation ID and a JSON body containing only `phone`, `code` and `operationId`. The gateway must deduplicate that ID durably, including across restarts. Return 2xx with `{"ok":true}` within five seconds. Redirects, errors or uncertain delivery never create a verified profile. Delivery is the only external integration for this feature. No reverse lookup, Truecaller, campaign, loyalty, fiscal invoice or payment gateway is activated.
+Prompts prepare the form locally. Only the Owner's explicit save applies a change. Unsaved edits can be discarded. Configuration never grants marketing permission.
+
+### Storage and recovery
+
+The [private store](../../../server/store/otpSettings/index.ts) keeps the URL, revision and an opaque reference in the local database. The bearer token is a separate, unencrypted server-side credential under `~/.config/aurvenik/otp-keys`. Protect the server account, home directory and backups. The directory and file modes on POSIX are `0700` and `0600`. Activity records the operator, operation, new state and revision. It omits both the token and URL.
+
+A [legacy installation](../../../server/customerOtp/delivery.ts) with valid `AURVENIK_CUSTOMER_OTP_URL` and `AURVENIK_CUSTOMER_OTP_TOKEN` continues using them until the first settings save. The saved switch takes precedence across restarts, including an explicit **off**. The app does not edit environment variables. Retire unused credentials with the provider.
+
+Database-only recovery, moving to another computer or restoring a version from before credential rotation may leave the saved token unavailable. Delivery stays blocked. Use **Settings → OTP** to enter a new token and save. Old files are removed after replacement or disable where possible. A failed cleanup can leave an unused private file with no active reference. A restore from before the first settings save may use legacy environment values. Keep those unset during an isolated rehearsal.
+
+### Gateway contract
+
+The [server adapter](../../../server/customerOtp/delivery.ts) sends an HTTPS POST with bearer authorization, `Idempotency-Key` equal to the operation ID and a JSON body containing only `phone`, `code` and `operationId`. The gateway must deduplicate that ID durably, including across restarts. Return 2xx with `{"ok":true}` within five seconds. Redirects, errors or uncertain delivery never create a verified profile. Delivery is the only external integration for this feature. No reverse lookup, Truecaller, campaign, loyalty, fiscal invoice or payment gateway is activated.
 
 Before live use the Owner must review staff access, customer notices, consent, correction and deletion requests, retention of older versions, backup protection, gateway terms and applicable legal obligations. This release keeps revision history and has no automated erasure schedule. A practice test does not establish compliance.

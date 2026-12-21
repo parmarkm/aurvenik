@@ -12,12 +12,16 @@ function command({ id, revision }: Customer) {
   return { id, revision, operationId: newId() }
 }
 
+function Restart({ error }: { error?: string }) {
+  return <p role="alert" className="workspace-error">
+    {error} Go back and ask for permission again before requesting a new code.
+  </p>
+}
+
 function Send({ editor, sent }: { editor: Props; sent: (value: Challenge) => void }) {
   const [allowed, allow] = useState(false)
-  const { run, error, retry, deliveryFailed } = useAction<Challenge>(editor)
-  if (deliveryFailed) return <p role="alert" className="workspace-error">
-    {error} To start over, go back and ask for permission again after a minute.
-  </p>
+  const { run, error, retry, deliveryFailed, conflict } = useAction<Challenge>(editor)
+  if (deliveryFailed || conflict) return <Restart error={error}/>
   function send() {
     if (allowed) run('/api/customers/otp', { ...command(editor.customer), consent: true }, sent)
   }
@@ -33,8 +37,9 @@ function Send({ editor, sent }: { editor: Props; sent: (value: Challenge) => voi
 }
 
 function Confirm({ editor, challenge }: { editor: Props; challenge: Challenge }) {
-  const { run, error, retry } = useAction<Customer>(editor)
+  const { run, error, retry, deliveryFailed, conflict } = useAction<Customer>(editor)
   const [code, setCode] = useState('')
+  if (deliveryFailed || conflict) return <Restart error={error}/>
   function confirm(event: FormEvent) {
     event.preventDefault()
     const data = { ...command(editor.customer), challengeId: challenge.challengeId, code }

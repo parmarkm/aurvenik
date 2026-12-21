@@ -1,4 +1,7 @@
 import { useLeaveWarning } from '../useLeaveWarning'
+import { usePermission } from '../StaffGate'
+import { request } from '../request'
+import { useOtpSection } from './otp/useOtpSection'
 import type { ProfileIntent } from '../../shared/profilePrompt'
 import { useCallback, useEffect, useState } from 'react'
 import { defaultSettings, settingsSchema, type Section, type Settings } from '../../shared/settings'
@@ -7,19 +10,32 @@ import { ApiError, saveSettings, settings, uploadLogo } from '../api'
 import { readLogo, resolveLogos, validateDraft } from '../branding/logos'
 
 type Message = { error: boolean; text: string }
+type CounterPreferences = { [K in Section]?: Partial<Settings[K]> }
+
+async function readPreferences(admin: boolean): Promise<Settings> {
+  if (admin) return { ...defaultSettings, ...await settings() }
+  const values = await request<CounterPreferences>('/api/counter/preferences')
+  return {
+    general: { ...defaultSettings.general, ...values.general },
+    branding: { ...defaultSettings.branding, ...values.branding },
+    receipt: { ...defaultSettings.receipt, ...values.receipt },
+    ai: { ...defaultSettings.ai, enabled: values.ai?.enabled === true },
+  }
+}
 
 function useStoredSettings() {
+  const admin = usePermission('admin')
   const [current, setCurrent] = useState(defaultSettings)
   const [load, setLoad] = useState<'loading' | 'ready' | 'error'>('loading')
   const reload = useCallback(async () => {
     setLoad('loading')
     try {
-      setCurrent({ ...defaultSettings, ...await settings() })
+      setCurrent(await readPreferences(admin))
       setLoad('ready')
     } catch {
       setLoad('error')
     }
-  }, [])
+  }, [admin])
   useEffect(() => { void reload() }, [reload])
   return { current, load, reload, setCurrent }
 }
@@ -36,12 +52,14 @@ function changed(current: Settings, draft: Settings) {
 function usePrivateProfile(dirty: boolean) {
   const [profile, openProfile] = useState<ProfileIntent>()
   const [privateDirty, markProfile] = useState(false)
+  const otp = useOtpSection()
   useLeaveWarning(dirty || privateDirty)
   function close() {
+    otp.open()
     openProfile(undefined)
     markProfile(false)
   }
-  return { profile, openProfile, privateDirty, markProfile, close }
+  return { profile, openProfile, privateDirty, markProfile, close, otp }
 }
 
 function useDraft(current: Settings) {
@@ -89,7 +107,7 @@ function logoHandler(draft: ReturnType<typeof useDraft>, setBusy: (busy: boolean
   }
 }
 
-export type Preferences = ReturnType<typeof useSettings>
+export type Preferences = Omit<ReturnType<typeof useSettings>, 'otp'> & { otp?: ReturnType<typeof useOtpSection> }
 
 export function useSettings() {
   const { current, setCurrent, ...loading } = useStoredSettings()
@@ -115,5 +133,5 @@ export function useSettings() {
       setBusy(false)
     }
   }
-  return { ...loading, ...draft, current, save, busy: busy || readingLogo, chooseLogo, readingLogo }
+  return { ...loading, ...draft, current, save, busy: busy || readingLogo || draft.otp.busy, chooseLogo, readingLogo }
 }

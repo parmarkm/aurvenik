@@ -4,6 +4,8 @@ import { defaultSettings, probeSchema, settingsSchema, type ModelConfig, type Se
 import { checkConnection, checkModel } from './assistant/access'
 import type { Credentials } from './assistant/credentials'
 import { aiInput, prepareAI, readAI } from './ai-settings'
+import { staffRole } from './staffIdentity'
+import { hasStaffPermission } from '../shared/staff'
 import { knownLogos } from './logos'
 
 type Storage = Services['settings']
@@ -38,11 +40,28 @@ async function savePreference(
   await storage.write(section, input.data)
 }
 
+function registerReads(app: FastifyInstance, current: ReturnType<typeof settingsReader>) {
+  app.get('/api/settings', current)
+  app.get('/api/counter/preferences', async request => {
+    const { general, receipt, branding, ai } = await current()
+    const available = { enabled: ai.enabled }
+    if (!hasStaffPermission(staffRole(request), 'production')) {
+      return {
+        general: { defaultService: general.defaultService },
+        branding: { primaryLogo: branding.primaryLogo }, ai: available,
+      }
+    }
+    // Purchase documents use the same printable identity as receipts.
+    const printable = receipt.showContact ? general : { ...general, address: '', phone: '' }
+    return { general: printable, branding, receipt, ai: available }
+  })
+}
+
 export function registerSettings(
   app: FastifyInstance, storage: Storage, keys: Credentials, config?: ModelConfig, logos?: Services['logos'],
 ) {
   const current = settingsReader(storage, config)
-  app.get('/api/settings', current)
+  registerReads(app, current)
   app.put<{ Params: { section: string } }>('/api/settings/:section', async (request, reply) => {
     const section = settingsSchema.keyof().safeParse(request.params.section)
     if (!section.success) return reply.code(404).send({ message: 'Unknown settings section.' })

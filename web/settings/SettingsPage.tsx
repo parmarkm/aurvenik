@@ -4,7 +4,8 @@ import { CompanyCard } from './company/CompanyCard'
 import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { BrandingPanel } from '../branding/BrandingPanel'
-import { Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, Sparkles, Store } from 'lucide-react'
+import { Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, ShieldCheck, Sparkles, Store } from 'lucide-react'
+import { usePermission } from '../StaffGate'
 import { readable } from '../../shared/branding'
 import type { Section } from '../../shared/settings'
 import type { Preferences } from './useSettings'
@@ -14,11 +15,13 @@ import { Receipts } from './Receipts'
 import './settings.css'
 
 const Profile = lazy(() => import('./profile/Profile'))
+const OtpPanel = lazy(() => import('./otp/OtpPanel'))
 
 const sections = [
   ['general', Store, 'General'],
   ['profile', Building2, 'Company profile'],
   ['ai', Sparkles, 'AI'],
+  ['otp', ShieldCheck, 'OTP'],
   ['receipt', ReceiptText, 'Receipts'],
   ['branding', Palette, 'Branding'],
 ] as const
@@ -70,30 +73,35 @@ function SettingsForm({section, prefs, preview}: Editor) {
   </form>
 }
 
-function SettingsSections({ section, select, prefs }: Props) {
-  function navigate(key: Section | 'profile') {
-    if (key === 'profile') {
-      if (prefs.profile || prefs.busy) return
-      if (section !== 'general' && !select('general')) return
-      if (section === 'general' && prefs.dirty) {
-        if (!window.confirm('Discard unsaved changes?')) return
-        prefs.discard()
-      }
-      return prefs.openProfile({ section: 'details', action: 'show' })
-    }
-    if (key === 'general' && prefs.profile) {
-      if (!prefs.privateDirty || window.confirm('Discard unsaved changes?')) prefs.discard()
-    } else select(key)
+function enterGeneral({ section, select, prefs }: Props) {
+  if (section !== 'general') return select('general')
+  if ((prefs.dirty || prefs.privateDirty) && !window.confirm('Discard unsaved changes?')) return false
+  prefs.discard()
+  return true
+}
+
+function SettingsSections(props: Props) {
+  const { section, select, prefs } = props
+  const active = prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
+  function navigate(key: Section | 'profile' | 'otp') {
+    if (active === key || prefs.busy) return
+    if (key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
+    if (!enterGeneral(props)) return
+    if (key === 'otp') prefs.otp?.open({ action: 'open' })
+    if (key === 'profile') prefs.openProfile({ section: 'details', action: 'show' })
   }
   return <div className="settings-list" role="group" aria-label="Settings sections">
     {sections.map(([key, Icon, name]) =>
-      <button key={key} aria-pressed={(prefs.profile ? 'profile' : section) === key} onClick={() => navigate(key)}>
+      <button key={key} aria-pressed={active === key} onClick={() => navigate(key)}>
         <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
       </button>)}
   </div>
 }
 
 function SettingsContent({section, prefs, preview, proposal}: Editor & { proposal?: CompanyRequest }) {
+  if (prefs.otp?.panel) return <Suspense fallback={<p role="status">Loading OTP settings…</p>}>
+    <OtpPanel key={prefs.otp.panel.key} intent={prefs.otp.panel.intent} mark={prefs.markProfile} block={prefs.otp.block}/>
+  </Suspense>
   if (prefs.profile) return <Suspense fallback={<p role="status">Loading company profile…</p>}>
     <Profile dirty={prefs.privateDirty} intent={prefs.profile} mark={prefs.markProfile} open={prefs.openProfile}/>
   </Suspense>
@@ -126,5 +134,6 @@ function SettingsEditor({section, prefs, select}: Props) {
 }
 
 export function SettingsPage(props: Props) {
+  if (!usePermission('admin')) return <p role="alert">Only the Owner can open Settings.</p>
   return <SettingsEditor key={props.section} {...props}/>
 }

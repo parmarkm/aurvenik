@@ -42,7 +42,7 @@ export function Lookup(props: Props) {
     <div><h3>{titles[props.action] ?? 'Find customer'}</h3>
       <p>Ask for permission before searching by exact phone number.</p></div>
     <label className="workspace-label">Phone number
-      <input data-start className="workspace-control" type="tel" placeholder="10 digits or +country code"
+      <input data-start autoFocus={props.action === 'verify'} className="workspace-control" type="tel" placeholder="10 digits or +country code"
         value={form.phone} maxLength={48} disabled={props.busy} onChange={e => form.change(e.target.value)}/>
     </label>
     <label className="customer-option"><input type="checkbox" checked={form.consent} disabled={props.busy}
