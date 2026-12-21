@@ -33,3 +33,7 @@ The Owner retains all current administrative rights. Existing role checks for ch
 ## Confidentiality and continuity
 
 Keep employee data and commands local. Both entry paths resolve the same authorized operations and require human approval. A form or a prompt cannot supply authority. Recheck current role, assignment and data at approval. Audit changes and denials without recording sensitive payloads. Reject stale reviews, and repeat a lost approval with its original ID and actor. Revoke the affected session after an access change. Switching accounts invalidates previews. Retain existing accounts, sales, stock, history and operational reports during upgrade. No payroll, refunds, stock migration, P05 work or live rollout is authorized here.
+
+## Customer privacy and Settings
+
+21 December 2026 · The Owner requires [DP-01 through DP-04](../16-tasks/foundation/P07-privacy.md). The existing admin permission alone authorises the Settings menu, settings prompts and configuration endpoints. The same permission is required for erasure, alongside current counter access. No role gains this authority by holding a separate review or production duty. Use the [privacy procedure](../10-modules/26-customers/privacy.md) before granting any future access.

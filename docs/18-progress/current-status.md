@@ -1,5 +1,7 @@
 # Development handoff · 21 December 2026
 
+**Active task** — [P07 privacy and restricted Settings](../16-tasks/foundation/P07-privacy.md). Verify DP-01 through DP-04 on fictional data before P08. The [privacy runbook](../10-modules/26-customers/privacy.md) governs live-use decisions.
+
 **Last runnable release** — v0.1.94 · [Owner-controlled customer verification](../10-modules/26-customers/customers.md#owner-setup). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The Owner can open **Workspaces → Settings → OTP** or ask “Open OTP settings”. Fresh installations default to off. Enter an approved HTTPS gateway URL and bearer token only in the dedicated fields. Explicitly saving off overrides the older environment configuration and clears the active credential. [Release evidence](p07-evidence.md) tracks OTP-01 through OTP-05.
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
