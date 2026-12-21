@@ -16,7 +16,9 @@ import { registerMaterialBook, registerMaterials } from './materials'
 import { registerClosing } from './closing'
 import Fastify, { type FastifyInstance } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
-import { checkoutSchema } from '../shared/contracts'
+import { registerCustomers } from './customers'
+import type { CustomerOtp } from './customerOtp'
+import { cashCheckoutSchema } from '../shared/contracts'
 import { menuEditSchema } from '../shared/products'
 import { registerWaste } from './waste'
 import { registerReplenishment } from './replenishment'
@@ -60,8 +62,9 @@ function registerCounter(app: FastifyInstance, store: Store) {
   })
   app.get('/api/sales/today', async () => store.today())
   app.post('/api/checkout', async (request, reply) => {
-    const input = checkoutSchema.safeParse(request.body)
+    const input = cashCheckoutSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
+    if (input.data.customer && !store.customers) return fail(reply, 400)
     return store.checkout(input.data, staffActor(request))
   })
 }
@@ -98,11 +101,12 @@ function installOrganization(
 
 export function buildApp(
   store: Store, assistant?: Assistant, keys = createCredentials(), staff?: StaffOptions, secure = false,
-  app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }),
+  app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }), otp?: CustomerOtp,
 ) {
   protectRequests(app)
   const directory = registerStaff(app, staff, store.directory, secure, store.workforce)
   installOrganization(app, store, directory)
+  if (store.customers) registerCustomers(app, store.customers, otp)
   if (store.activity) registerActivity(app, store.activity)
   if (store.dashboard) registerDashboard(app, store.dashboard)
   if (store.logos) registerLogos(app, store.logos)

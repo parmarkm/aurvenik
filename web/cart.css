@@ -19,6 +19,16 @@
 }
 .service button svg { width: 17px; height: 17px; }
 .service button[aria-pressed=true] { color: var(--green); background: #fff; box-shadow: 0 1px 4px #1828201c; }
+.cart-customer {
+  display: flex; align-items: center; gap: 8px; margin: 8px var(--inset) 0;
+  min-height: 40px; padding: 0 8px; border-radius: 9px;
+  color: var(--green); font-size: 14px; font-weight: 600;
+}
+.cart-customer:hover { background: var(--mint); }
+.cart-customer span {
+  margin-left: auto; color: var(--subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cart-customer svg { flex-shrink: 0; }
 .empty-cart {
   flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column;
   padding: 32px 18px 60px; text-align: center; min-height: 0; overflow: auto;

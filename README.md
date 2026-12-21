@@ -1,8 +1,10 @@
-# Aurvenik · v0.1.92 counter demo
+# Aurvenik · v0.1.93 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 [Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
+
+**Customers at the counter** — Walk-in stays selected by default. After recording a company, add an item and choose **Customer** in the basket or ask “Find this consenting customer”. Find or create a fictional profile, choose **Link to order**, confirm cash and check **Order history**. Phone verification is optional and delivery is off by default. Follow the [customer walkthrough](docs/10-modules/26-customers/customers.md) for permissions, verification and recovery.
 
 **Company setup** — Run `pnpm dev:demo` and sign in as Owner. Open **Workspaces → Settings → General**. Follow the [practice guide](docs/10-modules/01-master-data/company.md) to record a fictional legal company, link the saved trading name, add the bakery and café, and record each site’s reviewed registration periods. Check carefully before confirming. The legal company, sites and periods are read-only once saved.
 

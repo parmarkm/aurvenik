@@ -5,6 +5,7 @@ import type { Checkout, OrderItem, Sale, SaleLine } from '../../shared/contracts
 import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { write } from './activity/context'
 import { staleCart } from './cartChecks'
+import { prepareCustomerSale } from './customers'
 import { completeHold } from './holds'
 import { readMenu } from './products'
 import { prepareSaleMaterials } from './saleMaterials'
@@ -17,7 +18,7 @@ export { readSales, saleExists } from './saleRows'
 type Clock = () => Date
 export const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items, claimId, cartCommand }: Checkout): string {
+function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision }: Checkout, actor: string): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
@@ -25,7 +26,10 @@ function fingerprint({ service, items, claimId, cartCommand }: Checkout): string
   // Preserve the fingerprint of earlier payments with no reservation.
   const payload = claimId === undefined ? [service, cart] : [service, cart, claimId]
   const target = cartCommand ? [...payload, { cartCommand }] : payload
-  return createHash('sha256').update(JSON.stringify(target)).digest('hex')
+  // Leave historical walk-in hashes unchanged. A linked payment belongs to
+  // one operator and customer revision, independent of JSON property order.
+  const approval = customer ? [...target, { actor, id: customer.id, revision: customer.revision, menuRevision }] : target
+  return createHash('sha256').update(JSON.stringify(approval)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -44,8 +48,9 @@ function makeReceipt(input: Checkout, now: Date, menu: MenuData): Receipt {
   return { createdAt: now.toISOString(), service: input.service, lines, total }
 }
 
-function replay(prior: { fingerprint: string; sale: Sale }, key: string): Sale {
+function replay(prior: { fingerprint: string; sale: Sale }, key: string, cartCommand?: string): Sale {
   if (prior.fingerprint !== key) {
+    if (cartCommand) throw staleCart()
     throw Object.assign(new Error('This checkout ID was used for a different order.'), {
       statusCode: 409,
     })
@@ -55,13 +60,12 @@ function replay(prior: { fingerprint: string; sale: Sale }, key: string): Sale {
 
 export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string): Promise<Sale> {
   const { operationId } = input
-  const key = fingerprint(input)
+  const key = fingerprint(input, actor)
   // PGlite serializes transactions on its single connection. Replay the snapshot
   // before looking at today's prices, even when a product is no longer sold.
   return write(db, async (tx) => {
     const prior = await previousSale(tx, operationId)
-    if (prior && input.cartCommand && prior.fingerprint !== key) throw staleCart()
-    if (prior) return replay(prior, key)
+    if (prior) return replay(prior, key, input.cartCommand)
 
     const now = clock()
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
@@ -69,8 +73,8 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const receipt = makeReceipt(input, now, menu)
     const batches = await settleStock(tx, input, calendar.format(now), menu, actor, now, !!claimedHold)
     const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
-    const saved = await readSettings(tx)
-    const snapshot = receiptInfo({ ...defaultSettings, ...saved })
+    const link = input.customer && await prepareCustomerSale(tx, input.customer, actor)
+    const snapshot = receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
     const sale = await insertSale(tx, {
       operationId,
       fingerprint: key,
@@ -78,6 +82,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
       receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
     })
     await recordUsage(sale.number)
+    await link?.(sale)
     return sale
   })
 }

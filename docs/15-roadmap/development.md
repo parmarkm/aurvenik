@@ -26,7 +26,9 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P05 · v0.1.86–v0.1.87.** [Site stock](../10-modules/08-inventory/site-stock.md) separates receipt, billing and trial usage. See the [PUR-01 through PUR-09 checks](../18-progress/p05-evidence.md). Supplier return allocation on matched invoices, accounting and ITC remain in P06. [P05-A](../16-tasks/foundation/P05-A.md) follows with private development, recorded trials and kitchen SOPs. See the [practice walkthrough](../10-modules/06-recipes/trials.md) and [verification record](../18-progress/p05a-evidence.md) for v0.1.88–v0.1.89. [P12](../16-tasks/foundation/P12.md) records the source mapping and the remaining valuation decisions.
 
-**P06 · v0.1.90–v0.1.91.** [Supplier accounting walkthrough](../10-modules/30-finance/payables.md) and [AP-01 to AP-11](../18-progress/p06-evidence.md). The Owner posts selected inventory invoices, reviews unbilled amounts, settlements, returns and input credit from Books or local prompts. Live filing, external payment execution and cost allocation need separate review. P07 remains the next planned phase.
+**P06 · v0.1.90–v0.1.91.** [Supplier accounting walkthrough](../10-modules/30-finance/payables.md) and [AP-01 to AP-11](../18-progress/p06-evidence.md). The Owner posts selected inventory invoices, reviews unbilled amounts, settlements, returns and input credit from Books or local prompts. Live filing, external payment execution and cost allocation need separate review.
+
+**P07 · v0.1.92–v0.1.93.** [Customers at the counter](../10-modules/26-customers/customers.md) and [CUS-01 through CUS-09](../18-progress/p07-evidence.md). Cashiers can record consent, select a customer, review linked paid history and continue anonymously. The practice release uses the OTP option. Leave external delivery off pending Owner review. P08 sales and billing needs separate authorization.
 
 ## Phase dependencies and exit demonstrations
 

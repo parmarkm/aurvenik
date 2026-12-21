@@ -24,7 +24,7 @@ const lookups = [
 function Message({ input, text, change, busy }: Editor) {
   return <div className="question">
     <Sparkles size={19}/>
-    <textarea ref={input} rows={3} aria-label="AI request" maxLength={500} value={text} disabled={busy}
+    <textarea ref={input} autoComplete="off" rows={3} aria-label="AI request" maxLength={500} value={text} disabled={busy}
       placeholder="Ask a question or describe a task…" onChange={event => change(event.target.value)}
       onKeyDown={event => {
         if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return

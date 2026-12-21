@@ -7,6 +7,7 @@ import type { Order } from './order'
 import { money } from './format'
 import { Photo } from './Photo'
 import { canClear, Charge, ClearReview, ReturnReview } from './CounterReview'
+import { CustomerPicker } from './customerOrder'
 
 function Service({order}: {order: Order}) {
   return <div className="service" role="group" aria-label="Order type">
@@ -84,6 +85,8 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
       <Clear order={order}/>
     </div>
     <Service order={order}/>
+    <CustomerPicker operationId={order.operationId} count={order.count}
+      disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
     {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
       {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy || order.heldStock} key={line.productId}/>)}

@@ -1,9 +1,9 @@
 import { forgetStockCart, reservedCart, useStockReservation } from './useStockReservation'
-import { pendingCashKey, type Payment } from './useCheckoutSubmission'
+import { pendingCashKey, restoreCash, type Payment } from './useCheckoutSubmission'
 import { usePayment } from './usePayment'
 import type { RecoverableCart } from '../shared/carts'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { checkoutSchema, type Checkout, type OrderItem } from '../shared/contracts'
+import type { Checkout, OrderItem } from '../shared/contracts'
 import { setQuantity, type Basket } from '../shared/basket'
 import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
@@ -14,7 +14,7 @@ import { sum } from './format'
 
 function initialOrder(service: Checkout['service'], menuRevision: number): Checkout {
   const stored = sessionStorage.getItem(pendingCashKey())
-  if (stored) return checkoutSchema.parse(JSON.parse(stored))
+  if (stored) return restoreCash(stored).draft
   return heldDraft() ?? reservedCart() ?? { items: [], service, menuRevision, operationId: newId() }
 }
 

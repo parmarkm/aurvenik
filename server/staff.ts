@@ -40,7 +40,10 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
     const user = signedIn(request)
     if (!user) return next()
     const current = () => sessions.matched(request)?.user === user
-    if (path === '/api/company/payables' || path?.startsWith('/api/studio')) return withSessionCheck(current, next)
+    const customer = path === '/api/customers' || path?.startsWith('/api/customers/')
+    if (customer || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
+      return withSessionCheck(current, next)
+    }
     if (!duty) return next()
     const number = (request.body as { number?: number } | null)?.number
     asApproval({ user, duty, current, number }, next)

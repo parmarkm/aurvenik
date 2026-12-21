@@ -7,6 +7,7 @@ import type { Order } from './order'
 import { Modal, type Close } from './Modal'
 import { receiptNumber } from './format'
 import { Breakdown, ThermalReceipt } from './branding/ThermalReceipt'
+import { CustomerCaption } from './customerOrder'
 import './print.css'
 
 type ReceiptProps = { sale: Sale; close: Close; paid?: boolean; invoice?: boolean }
@@ -28,6 +29,7 @@ function Confirm({ order, close }: DialogProps) {
   return <Modal title="Cash payment" close={saving ? undefined : close}>
     {(order.resumed || order.cartCommand) && <p>Cash review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
     <p>Confirm the cash received for this {order.service.toLowerCase()} order.</p>
+    <CustomerCaption operationId={order.operationId}/>
     <Breakdown lines={order.lines} total={order.amount}/>
     <div className="actions">
       <button disabled={saving} className="secondary" onClick={close}>Cancel</button>
@@ -50,6 +52,11 @@ function StaleOrder({ order, close }: DialogProps) {
 }
 
 function StockRejected({ order, close }: DialogProps) {
+  if (order.customerIssue) return <Modal title="Review customer" close={close}>
+    <p>{order.stockIssue}</p>
+    <p>No sale was recorded. Select the customer again or continue as a walk-in. Check any cash already received.</p>
+    <button className="primary" onClick={close}>Review order</button>
+  </Modal>
   const materials = /^(Insufficient |Set the recipe yield)/.test(order.stockIssue ?? '')
   return <Modal title={materials ? 'Check recipe and stock' : 'Check outlet stock'} close={close}>
     <p>{order.stockIssue || 'Review the available quantity before trying again.'}</p>

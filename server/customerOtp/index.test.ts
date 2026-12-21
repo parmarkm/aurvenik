@@ -54,7 +54,8 @@ test('CUS-05 · expire at five minutes or on restart, without sharing proof betw
 
 test('CUS-05 · stop after three mistakes and count identical failed retries only once', async () => {
   const { send, verify, code } = fixture()
-  const { challengeId } = await send(target, randomUUID())
+  const request = randomUUID()
+  const { challengeId } = await send(target, request)
   const first = randomUUID()
   const attempt = (op = randomUUID(), value = other(code())) => verify(target, challengeId, value, op)
   for (let i = 0; i < 5; i++) expect(() => attempt(first)).toThrow(/Incorrect/)
@@ -62,6 +63,7 @@ test('CUS-05 · stop after three mistakes and count identical failed retries onl
   expect(() => attempt()).toThrow(/Incorrect/)
   expect(() => attempt()).toThrow(/expired/)
   expect(() => attempt(randomUUID(), code())).toThrow(/expired/)
+  await expect(send(target, request)).rejects.toMatchObject({ statusCode: 409 })
 })
 
 test('CUS-05 · phone cooldown survives account switches and the replacement invalidates the first code', async () => {

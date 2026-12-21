@@ -1,4 +1,4 @@
-import { desc, eq, sql } from 'drizzle-orm'
+import { desc, eq, inArray, sql } from 'drizzle-orm'
 import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { tradingWindow } from './tradingDay'
@@ -30,6 +30,17 @@ export function readPaidHistory(db: Pick<PgliteDatabase, 'select'>) {
     createdAt: sql<string>`${sales.receipt}->>'createdAt'`,
     total: sql`${sales.receipt}->>'total'`.mapWith(Number),
   }).from(sales).orderBy(desc(sales.number))
+}
+
+export async function readPaidOrders(tx: Pick<PgliteDatabase, 'select'>, ids: string[]) {
+  if (!ids.length) return []
+  return tx.select({
+    number: sales.number,
+    createdAt: sql<string>`${sales.receipt}->>'createdAt'`,
+    service: sql<Sale['service']>`${sales.receipt}->>'service'`,
+    lines: sql<Sale['lines']>`${sales.receipt}->'lines'`,
+    total: sql`${sales.receipt}->>'total'`.mapWith(Number),
+  }).from(sales).where(inArray(sales.operationId, ids)).orderBy(desc(sales.number))
 }
 
 function readSale({ number, operationId, receipt }: typeof sales.$inferSelect): Sale {

@@ -80,7 +80,10 @@ function accept(record: Challenge, operationId: string, digest: Buffer, now: num
   if (record.state !== 'active' || attempts.size >= 3) conflict()
   if (!timingSafeEqual(record.expected, digest)) {
     attempts.set(operationId, { digest })
-    if (attempts.size >= 3) conflict()
+    if (attempts.size >= 3) {
+      record.state = 'closed'
+      conflict()
+    }
     incorrect()
   }
   const verifiedAt = new Date(now).toISOString()

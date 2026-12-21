@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { customerRefSchema } from './customers'
 import type { BatchAllocation } from './stock'
 import type { ReceiptInfo } from './settings'
 
@@ -20,7 +21,11 @@ export const checkoutSchema = z.strictObject({
   ),
 })
 
-export type Checkout = z.infer<typeof checkoutSchema>
+// Claims and holds use the original cart schema. Only the cash confirmation
+// and its exact retry can carry an opaque reference to a reviewed profile.
+export const cashCheckoutSchema = checkoutSchema.extend({ customer: customerRefSchema.optional() })
+
+export type Checkout = z.infer<typeof cashCheckoutSchema>
 export type OrderItem = Checkout['items'][number]
 export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
 export type Sale = {

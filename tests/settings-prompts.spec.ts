@@ -74,7 +74,14 @@ test('when AI is off the local prompt still prepares a draft for manual review',
   await page.goto('/')
   await openWorkspace(page, 'Settings')
   await button(page, 'Settings prompt').click()
-  await page.getByLabel('Settings instructions').fill('Set phone to invalid')
+  const text = page.getByLabel('Settings instructions')
+  for (const example of ['Set receipt footer to OTP 123456', 'Set receipt footer to customer 9876543210']) {
+    await text.fill(example)
+    await button(page, 'Preview').click()
+    expect(await text.evaluate(node => (node as HTMLInputElement).validationMessage)).toContain('Verify phone')
+    await expect(button(page, 'Save changes')).toBeDisabled()
+  }
+  await text.fill('Set phone to invalid')
   await button(page, 'Preview').click()
   await expect(page.getByRole('alert')).toContainText('Try')
   await expect(button(page, 'Save changes')).toBeDisabled()

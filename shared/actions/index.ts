@@ -17,6 +17,7 @@ import { planning } from './planning'
 import { procurement } from './procurement'
 import { recipes } from './recipes'
 import { trials } from './trials'
+import { customers } from './customers'
 import { counter } from './counter'
 import { closing } from './closing'
 import { examples, type ActionPack } from './contract'
@@ -26,7 +27,7 @@ export { workspaces, type PromptExample, type ActionPack } from './contract'
 // Only this composition point knows which owners are installed. Priority
 // handlers run before ordinary routes. Order resolves deliberate overlaps.
 export const actionPacks: readonly ActionPack[] = [
-  tax, books, payables, profile, procurement, company, dashboard, production, transfers, menu,
+  customers, tax, books, payables, profile, procurement, company, dashboard, production, transfers, menu,
   settings, staff, workforce, planning, inventory, supply, recipes, trials, counter, closing,
 ]
 

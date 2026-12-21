@@ -8,6 +8,7 @@ import type { SaleLine } from '../shared/contracts'
 import { money, sum } from './format'
 import type { Order } from './order'
 import { Prompt } from './Prompt'
+import { useCustomerRequest } from './customerOrder'
 
 type Props = { order: Order; enabled: boolean; settings: () => void }
 
@@ -49,6 +50,13 @@ function Preview({ order, target, reset, batch }: { order: Order; target: Basket
 
 export function OrderAssistant({ order, enabled, settings }: Props) {
   const { text, edit, error, target, batch, panel, busy, submit } = useOrderReview(order)
+  const customerRequest = useCustomerRequest()
+  function review(instructions: string) {
+    const open = customerRequest(instructions)
+    if (!open) return submit(instructions)
+    edit('')
+    open()
+  }
   return <div className="order-ai">
     {!enabled && <div className="setup-ai">
       <p>Local commands are available. Enable AI for free-form orders.</p>
@@ -56,7 +64,7 @@ export function OrderAssistant({ order, enabled, settings }: Props) {
     </div>}
     <Prompt task="order" label="Order instructions" placeholder={!enabled ? 'Show current order' : order.count ? 'Make that one cappuccino' :
       'Two cappuccinos and a loaf, takeaway'} value={text} busy={busy} change={edit}
-      action="Review order" submit={submit}/>
+      action="Review order" submit={review}/>
     {error && <p role="alert">{error}</p>}
     {panel && <CounterReview order={order} panel={panel} close={() => edit('')}/>}
     {target && <Preview order={order} batch={batch} target={target} reset={() => edit('')}/>}

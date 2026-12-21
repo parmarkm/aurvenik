@@ -1,3 +1,4 @@
+import { customerPrompt, mentionsCustomer } from '../shared/customerPrompt'
 import type { AssistantTask } from '../shared/tasks'
 import { usePromptRoute } from './PromptRoute'
 import { LoaderCircle, Sparkles } from 'lucide-react'
@@ -14,17 +15,26 @@ type Props = {
   action: string
 }
 
+function protectFields(input: HTMLInputElement, task: AssistantTask) {
+  const text = input.value
+  if (!/\p{Nd}/u.test(text) || !mentionsCustomer(text) || (task === 'order' && customerPrompt(text))) return true
+  input.setCustomValidity('Use Customer on the counter. Enter a verification code only in Verify phone.')
+  input.reportValidity()
+  return false
+}
+
 export function Prompt(props: Props) {
   const { label, placeholder, value, busy, submit, change, action } = props
   usePromptRoute(props)
   return <form className="prompt" onSubmit={event => {
     event.preventDefault()
-    if (value.trim() && !busy) submit(value)
+    const input = event.currentTarget.querySelector('input')
+    if (input && value.trim() && !busy && protectFields(input, props.task)) submit(value)
   }}>
     <div>
       <Sparkles size={18}/>
-      <input aria-label={label} autoFocus maxLength={500} value={value}
-        onChange={e => change(e.target.value)} placeholder={placeholder}/>
+      <input autoComplete="off" aria-label={label} autoFocus maxLength={500} value={value}
+        onChange={e => { e.target.setCustomValidity(''); change(e.target.value) }} placeholder={placeholder}/>
     </div>
     <button className="primary" disabled={busy || !value.trim()}>
       {busy ? <><LoaderCircle className="animate-spin" size={17}/>Checking…</> : action}

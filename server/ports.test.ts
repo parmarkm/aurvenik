@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { buildSignedInApp } from '../tests/fixture-app'
 import { counterFixture } from '../tests/menu-fixture'
@@ -41,4 +42,32 @@ test('a legacy combined adapter still works and a replacement ledger takes prior
   expect((await legacy.inject(url)).json()).toEqual((await replacement.inject(url)).json())
   expect(company.books).toHaveBeenCalledOnce()
   expect(books.books).toHaveBeenCalledOnce()
+})
+
+test('the customer service can be replaced without any company or sales storage', async () => {
+  const missing = { customer: null, orders: [] }
+  const customers: NonNullable<Services['customers']> = {
+    lookup: vi.fn(async () => structuredClone(missing)), save: vi.fn(), target: vi.fn(), verify: vi.fn(),
+  }
+  const app = buildSignedInApp({ ...counter(), customers })
+  onTestFinished(() => app.close())
+  const payload = { phone: '98765 43210', consent: true }
+  const response = await app.inject({ method: 'POST', url: '/api/customers/lookup', payload })
+  expect(response.json()).toEqual(missing)
+  expect(customers.lookup).toHaveBeenCalledExactlyOnceWith(
+    { ...payload, phone: '+919876543210' }, { username: 'fixture-owner', role: 'admin' },
+  )
+})
+
+test('a counter with no customer service rejects a linked sale and still accepts walk-ins', async () => {
+  const store = counter()
+  const app = buildSignedInApp(store)
+  onTestFinished(() => app.close())
+  const sale = { operationId: randomUUID(), service: 'Takeaway', items: [{ productId: 'coffee', quantity: 1 }] }
+  const customer = { id: randomUUID(), revision: 1 }
+  const path = { method: 'POST' as const, url: '/api/checkout' }
+  expect((await app.inject({ ...path, payload: { ...sale, customer } })).statusCode).toBe(400)
+  expect(store.checkout).not.toHaveBeenCalled()
+  expect((await app.inject({ ...path, payload: sale })).statusCode).toBe(200)
+  expect(store.checkout).toHaveBeenCalledExactlyOnceWith(sale, 'fixture-owner')
 })

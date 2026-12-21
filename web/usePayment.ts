@@ -4,6 +4,7 @@ import type { Held } from '../shared/holds'
 import { ApiError, getCarts, getHolds, getMenu } from './api'
 import { useClaim } from './holds/useClaim'
 import { pendingCashKey, useCheckoutSubmission, type Payment } from './useCheckoutSubmission'
+import { cashPayload, useCashCustomer } from './customerOrder'
 
 async function isCurrent(order: Checkout, resumed?: Held) {
   if (resumed) return (await getHolds()).some(item => item.operationId === resumed.operationId)
@@ -37,27 +38,35 @@ function confirmPrice(
   }
 }
 
+function authorizedSubmission(payment: Payment, ready: () => boolean, submit: () => Promise<void>) {
+  return () => {
+    if (payment === 'retry' || (payment === 'confirm' && ready())) return submit()
+  }
+}
+
 export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
-  const { pay: submit, stockIssue, explain } = useCheckoutSubmission(claim.payload, setPayment, paid => {
+  const customer = useCashCustomer(order)
+  const payload = cashPayload(claim.payload, customer.selected)
+  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(payload, setPayment, paid => {
     claim.clear()
     setReceipt(paid)
     reset()
     setPayment('editing')
   })
 
-  function pay() {
-    if (payment === 'retry' || (payment === 'confirm' && claim.ready())) return submit()
-  }
-
   function cancel() {
     claim.cancel()
     if (payment === 'rejected') reset()
+    if (payment === 'stock-rejected' && customerIssue) customer.forget()
     setPayment('editing')
     setReceipt(null)
   }
 
-  return { payment, receipt, pay, stockIssue, confirm: confirmPrice(order, setPayment, claim.acquire, explain, resumed), cancel }
+  return {
+    payment, receipt, pay: authorizedSubmission(payment, claim.ready, submit), stockIssue, ...(customerIssue && { customerIssue }),
+    confirm: confirmPrice(order, setPayment, claim.acquire, explain, resumed), cancel,
+  }
 }

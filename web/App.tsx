@@ -19,6 +19,7 @@ import { useOrder, type Order } from './order'
 import { Sales } from './Sales'
 import { Assistant } from './Assistant'
 import { CheckoutDialogs } from './Payment'
+import { CustomerSession, useCustomerRequest } from './customerOrder'
 
 const Materials = lazy(() => import('./materials/Materials').then(module => ({ default: module.Materials })))
 const Books = lazy(() => import('./books/Books'))
@@ -107,21 +108,30 @@ function Workspace({ navigation, menu, prefs, books, order, filters, settings }:
     openMaterial={(code: string) => go('Inventory management', { task: 'inventory', text: 'Show material ' + code })}/>
 }
 
+function useAssistant(go: Navigation['go']) {
+  const [assistant, setAssistant] = useState(false)
+  const customerRequest = useCustomerRequest()
+  function launch(request: Request) {
+    const open = request.task === 'order' ? customerRequest(request.text) : undefined
+    if (!go(destination[request.task], open ? undefined : request)) return
+    setAssistant(false)
+    open?.()
+  }
+  return { assistant, setAssistant, launch }
+}
+
 function Session({ menu }: { menu: MenuState }) {
   const prefs = useSettings()
   const books = useBooksGuard()
   const navigation = useNavigation(prefs, books)
   const { page, go, route } = navigation
-  const [assistant, setAssistant] = useState(false)
+  const { assistant, setAssistant, launch } = useAssistant(go)
   const filters = useMenuFilters()
   const order = useOrder(prefs.current.general.defaultService, menu)
   useSwitchGuard(order, prefs, books.pending)
   const settings = () => go('ai')
   const closePayment = () => { if (order.receipt) go('Point of sale'); order.cancel() }
 
-  function launch(request: Request) {
-    if (go(destination[request.task], request)) setAssistant(false)
-  }
   return <PromptRoute.Provider value={route}>
     <Header blocked={books.busy} count={order.count} logo={prefs.current.branding.primaryLogo}
       page={page} go={go} ask={() => setAssistant(true)}/>
@@ -134,7 +144,7 @@ function Session({ menu }: { menu: MenuState }) {
 
 export function App() {
   const { data, ...controls } = useMenu()
-  if (data) return <Session menu={{ ...controls, data }}/>
+  if (data) return <CustomerSession><Session menu={{ ...controls, data }}/></CustomerSession>
   return <main className="m-auto text-center">
     {controls.failed ? <>
       <p role="alert">Could not load the menu. Check the local server.</p>

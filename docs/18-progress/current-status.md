@@ -1,10 +1,12 @@
 # Development handoff · 21 December 2026
 
-**Last runnable release** — v0.1.92 · [Customer rules and phone verification](p07-evidence.md). These rules are isolated. Use the previous counter workflow until the integrated release.
+**Last runnable release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
+
+**Next action** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal and permission withdrawal. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial. [P08 · Sales and billing](../15-roadmap/development.md) requires separate authorization.
+
+**Previous release** — v0.1.92 · [Customer rules and phone verification](p07-evidence.md). The isolated rules preceded the counter integration.
 
 **Previous release** — v0.1.91 · [Supplier payables and input credit](../10-modules/30-finance/payables.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in as Owner. Open **Workspaces → Books → Payables** or ask “Open payables”. Use a practice company with a dated site registration, an open accounting period and fictional supplier invoices. The Owner must approve each posting. [P06 evidence](p06-evidence.md) covers AP-01 through AP-11.
-
-**Active task** — [P07 · Customers](../16-tasks/foundation/P07.md). The Owner authorized development after v0.1.91. Connect the private registry, saved sales, counter dialog and local prompts. Run CUS-01 through CUS-09. [Verification record](p07-evidence.md).
 
 **Independent P06 rehearsal** — Rehearse the [10 kg example](../10-modules/30-finance/payables.md) with the intended chart, confirm the unbilled account clears and compare the supplier statement and line-level tax to Books. Keep bank activity, government filings and live cutover outside the demo.
 

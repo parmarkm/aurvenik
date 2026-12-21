@@ -4,6 +4,12 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P07 · Customers
+
+Owner, Café and Barista use **Customer**, **Ask AI** or **Order with AI**. [Eight prompts](../10-modules/26-customers/customers.md#screen-and-prompt-pairs) and [their registered operations](../../shared/actions/customers.ts) open local reviews. Try “Find this consenting customer”, “Review customer permissions” and “Show customer order history”. Enter the phone in the dedicated form. Confirm search and save separately. Neither a prompt nor a provider can grant permission, claim verification or confirm cash.
+
+[Routing tests](../../modules/operations/customers.test.ts) cover role denials, mixed or unsupported requests and configured or unavailable models. [Profile](../../tests/customers.spec.ts), [verification](../../tests/customer-otp.spec.ts) and [checkout](../../tests/customer-checkout.spec.ts) tests switch between the manual and prompt paths. A code belongs only in the private verification field. Keep private data out of free-form prompts.
+
 ## P06 · Payables and input tax
 
 Open [Books → Payables](../10-modules/30-finance/payables.md) as Owner. [All eighteen operations](../../shared/actions/payables.ts) have local examples in the [action guide](action-guide.md). The [operation checks](../../modules/operations/payables.test.ts) exercise parsing, private routing, permission denial and model independence. Try “How much do we owe City Mill and how much tax is pending?” to open the filtered statement. “Review ITC for invoice CM-01 line 1” opens the same decision as **Input tax → Review ITC**. “Return goods for invoice CM-01 line 1” still requires the quantity, reason, credit reference, destination, review and confirmation. Supplier balances in Inventory continue to describe the operational register.

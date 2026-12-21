@@ -45,6 +45,19 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Counter · customers
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Find this consenting customer | local | read | Owner, Café, Barista | `customers.find` |
+| Add a customer | local | review | Owner, Café, Barista | `customers.create` |
+| Edit customer | local | review | Owner, Café, Barista | `customers.edit` |
+| Review customer permissions | local | review | Owner, Café, Barista | `customers.permissions` |
+| Show customer order history | local | read | Owner, Café, Barista | `customers.history` |
+| Verify customer phone | local | manual | Owner, Café, Barista | `customers.verify` |
+| Link customer to this order | local | review | Owner, Café, Barista | `customers.link` |
+| Continue as walk-in | local | review | Owner, Café, Barista | `customers.unlink` |
+
 ## Books · tax
 
 | Example | Source | Result | Access | Operation |
@@ -564,7 +577,11 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/menu` | browse.menu, browse.archived | — |
 | `PUT /api/menu` | menu, menuStock | — |
 | `GET /api/sales/today` | browse.receipts, browse.average, sales.today, sales.products.today, sales.receipt.today | — |
-| `POST /api/checkout` | counter.cash | The cashier confirms cash received before a sale can post. |
+| `POST /api/customers/lookup` | customers.find, customers.history, customers.create, customers.edit, customers.permissions, customers.link, customers.verify | Ask before searching by exact phone. Every match still requires operator selection. |
+| `PUT /api/customers` | customers.create, customers.edit, customers.permissions | Review the profile and each separate permission before saving. |
+| `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
+| `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
+| `POST /api/checkout` | counter.cash, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms cash before posting. |
 | `POST /api/holds/claim` | hold | — |
 | `POST /api/holds/release` | counter.return | — |
 | `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |
