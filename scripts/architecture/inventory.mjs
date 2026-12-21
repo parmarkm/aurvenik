@@ -25,6 +25,10 @@ function dependency(node) {
   }
 }
 
+function candidates(base) {
+  return [base, base + '.ts', base + '.tsx', base + '/index.ts', base + '/index.tsx']
+}
+
 function resolve(files, path, spec) {
   if (spec.startsWith('@aurvenik/')) {
     const module = 'modules/' + spec.slice('@aurvenik/'.length) + '/index.ts'
@@ -34,7 +38,7 @@ function resolve(files, path, spec) {
   if (!spec.startsWith('.')) return spec
   const base = posix.join(posix.dirname(path), spec).replace(/\.([cm]?)js$/, '.$1ts')
   if (/\.(css|png|svg|woff2)$/.test(base)) return
-  const resolved = [base, base + '.ts', base + '.tsx', base + '/index.ts', base + '/index.tsx'].find(name => files.has(name))
+  const resolved = candidates(base).find(name => files.has(name))
   if (base === 'node_modules/tesseract-wasm/dist' && path.endsWith('.d.ts')) return 'tesseract-wasm/dist'
   if (base.startsWith('node_modules/') && base.endsWith('.wasm?url')) return base.slice('node_modules/'.length)
   if (!resolved) throw new Error(path + ' cannot resolve ' + spec)
@@ -67,7 +71,7 @@ function inspect(path, files) {
       const { spec, ...edge } = ref
       if (!spec || !ts.isStringLiteralLike(spec)) throw new Error(path + ':' + line() + ' needs a literal module path')
       const target = resolve(files, path, spec.text)
-      if (target) imports.push({ target, ...edge, line: line() })
+      if (target) imports.push({ target, specifier: spec.text, ...edge, line: line() })
     }
     ts.forEachChild(node, visit)
   }
@@ -77,6 +81,29 @@ function inspect(path, files) {
 
 export function inventory(files) {
   return new Map([...files.keys()].filter(production).sort().map(path => [path, inspect(path, files)]))
+}
+
+// Simulate Vite's extension search on case-insensitive volumes, even on Linux.
+// Keep the historical inventory readable so we can compare earlier revisions.
+export function portablePaths(graph) {
+  const errors = []
+  const folded = new Map()
+  for (const path of graph.keys()) {
+    const key = path.toLowerCase()
+    if (folded.has(key)) errors.push(folded.get(key) + ' and ' + path + ' collide on a case-insensitive volume')
+    folded.set(key, path)
+  }
+  for (const [path, file] of graph) {
+    for (const { target, specifier, line } of file.imports) {
+      if (!graph.has(target) || !specifier.startsWith('.')) continue
+      const base = posix.join(posix.dirname(path), specifier).toLowerCase()
+      const first = candidates(base).find(name => folded.has(name))
+      if (first && folded.get(first) !== target) {
+        errors.push(path + ':' + line + ' → ' + target + ' resolves to ' + folded.get(first) + ' on a case-insensitive volume')
+      }
+    }
+  }
+  return errors
 }
 
 export function cycles(graph) {

@@ -94,3 +94,21 @@ test('ports do not load external runtime modules, even platform builtins', () =>
   match(violations, /runtime dependency in a service contract/)
   match(violations, /server dependency/)
 })
+
+test('extensionless imports must select the same file on case-insensitive volumes', () => {
+  const files = new Map([
+    ['web/trials/worksheets.ts', 'export const latestSheets = () => []'],
+    ['web/trials/Worksheets.tsx', 'export const Sheet = () => null'],
+    ['web/trials/Record.tsx', "import { Sheet } from './Worksheets'"],
+  ])
+  match(verify(inventory(files), {}).join(), /Record.tsx:1.*Worksheets\.tsx.*worksheets\.ts/)
+  files.set('web/trials/WorksheetViews.tsx', 'export const Sheet = () => null')
+  files.set('web/trials/Worksheets.tsx', "export { Sheet } from './WorksheetViews'")
+  files.set('web/trials/Record.tsx', "import { Sheet } from './WorksheetViews'; import { latestSheets } from './worksheets'")
+  deepEqual(verify(inventory(files), {}), [])
+})
+
+test('files with identical case-folded paths cannot share one checkout', () => {
+  const graph = inventory(new Map([['web/trials/Run.ts', ''], ['web/trials/run.ts', '']]))
+  match(verify(graph, {}).join(), /Run\.ts.*run\.ts/)
+})

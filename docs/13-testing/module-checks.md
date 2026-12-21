@@ -2,6 +2,10 @@
 
 Use this procedure for [Decision 013](../17-decisions/013-module-boundaries.md) and the [release checklist](release-checklist.md). A consumer is another part of Aurvenik that uses a published operation. An implementation change should leave its callers, accepted inputs, returned results, errors, permissions and retry behaviour intact. Test behaviour as well as syntax.
 
+## Portable imports
+
+Choose distinct module names wherever Vite probes extensions. In v0.1.96 the Trials import `./Worksheets` reached `Worksheets.tsx` on Linux. On a case-insensitive volume the earlier `.ts` lookup found `worksheets.ts` and the build failed before startup. Preserve existing typed exports when moving the view. The architecture check must reject an import that selects a different source under case-insensitive lookup, including imports inside one owner.
+
 ## 1. Find the owner and callers
 
 Run from the project root with Node 24, pnpm 11.25.0 and a full Git checkout.

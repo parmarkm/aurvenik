@@ -1,5 +1,5 @@
 import { isBuiltin } from 'node:module'
-import { cycles } from './inventory.mjs'
+import { cycles, portablePaths } from './inventory.mjs'
 
 // Keep the transaction context separate from subscriptions that consume row
 // projections. Each flat adapter owns its operations, independent of workflows
@@ -61,6 +61,7 @@ export function dependencies(graph) {
 
 export function verify(graph, surfaces, approved) {
   const errors = cycles(graph).map(path => 'runtime cycle ' + path.join(' → '))
+  errors.push(...portablePaths(graph))
   const owners = dependencies(graph)
   for (const cycle of cycles(owners)) errors.push('owner cycle ' + cycle.join(' → '))
   if (approved) {

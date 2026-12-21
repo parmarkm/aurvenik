@@ -53,3 +53,19 @@ pnpm exec playwright test --workers=1 --timeout=120000 tests/{billing,billing-or
 3. For a real incident stop writes, compare operations, notes, documents, balances and audit against the authoritative records and reapply [erasure safeguards](../10-modules/26-customers/privacy.md) first. Never overwrite newer activity with a restored practice copy.
 
 Inspect the merchandise, dates, local effective rules, supplier and recipient registrations and retention requirements before using any real data. No legal validation, live e-invoicing, filings, real customer processing, LAN trial, real model session or physical print was performed. Payment and refund execution, cost valuation and statutory reconciliation remain P09, P12 and P13 respectively.
+
+## v0.1.97 · Portable worksheet imports
+
+The v0.1.96 release `af69286` passed 3,787 local tests and the [GitHub verification](https://github.com/parmarkm/aurvenik/actions/runs/50814010888). The Owner then reported missing `Sheet` and `Worksheets` exports during the Mac build. The Linux build had missed a case-insensitive resolution conflict. This maintenance release covers startup only. The sales rehearsal and P09 boundary remain unchanged.
+
+| ID | Acceptance | Verification |
+| --- | --- | --- |
+| BUILD-01 | The same recipe-trial worksheet UI builds with either filename lookup. Existing imports and public exports remain compatible. | Passed in simulation. The original [record screen](../../web/trials/Record.tsx) import failed in a disposable Linux copy with `Worksheets.ts` aliased to `worksheets.ts`. With the same alias in place the fixed `pnpm dev:demo` built, started and returned HTTP 200. The [worksheet workflow](../../tests/recipe-worksheet.spec.ts) passed. |
+| BUILD-02 | Detect this ambiguity locally and in CI without changing existing contract or permission checks. | The [architecture tests](../../scripts/architecture/boundaries.test.mjs) caught the original ambiguous import and exact case collisions. The same check accepted the separate view name. The [contract checks](../13-testing/module-checks.md) include `af69286` and both release baselines. |
+
+The [view](../../web/trials/WorksheetViews.tsx) is byte-for-byte unchanged. [The existing path](../../web/trials/Worksheets.tsx) retains its exports. No new business action, model permission, data change or dependency was required. Native macOS and physical printers were unavailable. Use `git pull --ff-only origin main` and `pnpm dev:demo` from an existing checkout. Keep the practice data directory intact.
+
+- `pnpm build` succeeded. `pnpm lint` reported zero errors and ten existing warnings. The existing Vite main chunk size warning remains.
+- `pnpm exec vitest run web/trials shared/trials modules/operations/trials.test.ts modules/operations/trialPrompt.test.ts --maxWorkers=2` passed all 94 tests.
+- `pnpm exec playwright test --workers=1 --timeout=120000 tests/{recipe-import,recipe-run,recipe-worksheet,checkout,counter-shift}.spec.ts` passed all eight cases. They included manual and prompt trial access, worksheet edits, print preview, checkout retries and the 10 → 7 → 5 practice shift.
+- `AURVENIK_BASE_SHA=af69286 pnpm check:drift` passed all 23 checker tests, 8 service and ownership tests and 979 AI action and workflow tests. The dependency scan found no cycles. All three typed contract comparisons passed.
