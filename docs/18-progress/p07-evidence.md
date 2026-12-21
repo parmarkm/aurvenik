@@ -44,3 +44,7 @@ Tested the isolated release tree with `pnpm exec vitest run shared/customers ser
 - Visual review at 1280 × 800 and 375 × 725 confirmed the existing POS menu and Charge button, a single masked customer row, and the consent control on the phone layout. Keyboard lookup, closing with Escape and completing the linked ₹120 cappuccino sale worked. Automated phone checks also ran at 320 and 360 pixels wide.
 - All reported results are local. GitHub reported that a billing lock prevented the hosted check from starting on v0.1.92. Do not infer hosted success from publication.
 - Actual customer contacts, live SMS, external identity checks, campaigns, real model use, retention approval and shop rollout are outside the test. The Owner must decide these separately. No official billing or tax obligation is established by customer details.
+
+## Optional OTP settings · before coding
+
+Compared v0.1.93 (`25839b7`) with the [Owner's follow-up](../16-tasks/foundation/P07-OTP.md). The settings navigation is restricted, but the full general settings API currently allows authenticated reads. The OTP provider is fixed at startup. No saved switch exists. OTP-01 through OTP-05 are pending. Preserve P07 history, consent, walk-ins and the two protected compatibility baselines.
