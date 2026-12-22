@@ -1,4 +1,4 @@
-# Development handoff · 21 December 2026
+# Development handoff · 22 December 2026
 
 **Last runnable release** — v0.1.97 · [Mac build fix for recipe trial worksheets](p08-evidence.md#v0197--portable-worksheet-imports). From the checkout, run `git pull --ff-only origin main` and `pnpm dev:demo`. Dependencies, accounts, practice records and AI actions are unchanged. For the first installation, use `pnpm install --frozen-lockfile` before starting the demo. The P08 rehearsal below is still the next action.
 
@@ -10,7 +10,9 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Next action** — Rehearse the [two practice sales](../10-modules/30-finance/billing.md#compare-the-figures) as Owner. Match the converted ₹120 café receipt and ₹105 interstate credit invoice to stock, cash, receivables, tax components and journal lines. Reprint both layouts. Record any discrepancies before authorizing P09. Keep the independent P07 rehearsal below.
+**Next action** — Complete [P08-A](../16-tasks/foundation/P08-A.md) for automatic issue on the existing cash confirmation. The Owner authorises a reusable receipt format and sale rules in advance. Keep the previous practice rehearsal below.
+
+**P08 rehearsal** — Rehearse the [two practice sales](../10-modules/30-finance/billing.md#compare-the-figures) as Owner. Match the converted ₹120 café receipt and ₹105 interstate credit invoice to stock, cash, receivables, tax components and journal lines. Reprint both layouts. Record any discrepancies before authorizing P09. Keep the independent P07 rehearsal below.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 
