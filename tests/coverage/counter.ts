@@ -35,6 +35,7 @@ export const counterRoutes: Routes = {
     actions('customers', 'manual', 'customers.verify')),
   'POST /api/customers/verify': controlled('Only the private code field accepts a verification code.',
     actions('customers', 'manual', 'customers.verify')),
+  'POST /api/checkout/validate': controlled('Check the current cash order before accepting money.', counter('counter.cash')),
   'POST /api/checkout': controlled('Review the customer or walk-in choice. The cashier confirms cash before posting.',
     counter('counter.cash'), actions('customers', 'review', 'customers.link', 'customers.unlink')),
   'POST /api/holds/claim': holding('Resume Table 4'),

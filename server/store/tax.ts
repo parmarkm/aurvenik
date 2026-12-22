@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { eq, sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { assess, checkInputSchema, ruleInputSchema, validateRule } from '../../shared/tax'
@@ -107,6 +107,19 @@ export function taxStore(db: PgliteDatabase, clock: Clock): TaxService {
 
   const read = () => db.transaction(snapshot, { accessMode: 'read only', isolationLevel: 'repeatable read' })
   return { read, saveRule, saveCheck }
+}
+
+// Counter billing needs applicable sale rules, not previously assessed documents.
+export async function readSaleTax(tx: Database, siteId: string): Promise<TaxBook> {
+  const company = await readCompany(tx)
+  if (!company) throw new CompanyError('Review the selling company.', 400)
+  const rows = await tx.select({ entry: history.entry }).from(history)
+    .where(and(eq(history.companyId, company.id), sql`${history.entry}#>>'{rule,flow}' = 'sale'
+      AND ${history.entry}#>>'{rule,siteId}' = ${siteId}`)).orderBy(history.revision)
+  return {
+    company, brand: await readTradingBrand(tx), sites: await readSites(tx), registrations: await readRegistrations(tx),
+    revision: rows.at(-1)?.entry.revision ?? 0, rules: rows.map(row => row.entry).filter(isRule), checks: [],
+  }
 }
 
 export { snapshot as readTax }

@@ -42,14 +42,14 @@ async function directRequests(page: Page) {
   const api = (path: string) => new URL('/api/' + path, page.url()).href
   const { context } = await (await page.request.get(new URL('/staff/session', page.url()).href)).json()
   const headers = { 'X-Aurvenik-Session': context }
-  for (const endpoint of ['settings', 'settings/otp', 'company/profile', 'company/billing']) {
+  for (const endpoint of ['settings', 'settings/otp', 'company/profile', 'company/billing', 'company/billing/pos']) {
     expect((await page.request.get(api(endpoint), { headers })).status()).toBe(403)
   }
   const write = { headers, data: {} }
-  for (const path of ['settings/general', 'settings/ai', 'settings/branding', 'settings/receipt', 'settings/otp', 'company/billing']) {
+  for (const path of ['settings/general', 'settings/ai', 'settings/branding', 'settings/receipt', 'settings/otp', 'company/billing', 'company/billing/pos']) {
     expect((await page.request.put(api(path), write)).status()).toBe(403)
   }
-  for (const path of ['settings/ai/test', 'company/billing/preview', 'company/billing/document']) {
+  for (const path of ['settings/ai/test', 'company/billing/preview', 'company/billing/document', 'company/billing/pos/preview']) {
     expect((await page.request.post(api(path), write)).status()).toBe(403)
   }
   const report = { headers, data: { topic: 'general', detail: true } }

@@ -5,6 +5,7 @@ import { ApiError, request } from '../request'
 import { PrivateView } from '../StaffGate'
 import { editing, endpoint, type Guards, type Intent } from './navigation'
 import { Browse } from './Browse'
+import { PosBilling } from './PosBilling'
 import { Editor } from './Editor'
 import { Receipt } from './Receipt'
 import './billing.css'
@@ -56,11 +57,12 @@ function Page({ state, guards, back }: Pick<Props, 'guards' | 'back'> & { state:
       <button className="primary" onClick={() => open(intent, '', true)}>Retry</button></div>
   </section> : <p role="status">Loading billing…</p>
   if (!editing(intent)) return <Browse {...{ view, intent, open, back, reload }}/>
-  if (intent.action !== 'setup' && !view.policy) return <section className="workspace-card workspace-stack">
+  if ((intent.action !== 'setup' || intent.pos) && !view.policy) return <section className="workspace-card workspace-stack">
     <p>Review your sales accounts and payment terms before billing.</p>
     <div className="books-actions"><button className="secondary" onClick={home}>Cancel</button>
       <button className="primary" onClick={() => open({ action: 'setup' })}>Set up billing</button></div>
   </section>
+  if (intent.pos) return <PosBilling key={intent.pos} mode={intent.pos} guards={guards} open={open}/>
   if (intent.action === 'receipt' && !view.receipt) return <Receipt view={view} open={open} cancel={home}/>
   function saved(entry: BillEntry) {
     const next = entry.change.kind === 'preorder' ? 'preorders' : 'overview'
@@ -73,7 +75,7 @@ export function Billing({ intent, guards, back }: Props) {
   const state = useView(intent)
   const page = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
-    guards.mark(!!state.view && editing(state.intent))
+    guards.mark(!!state.view && editing(state.intent) && state.intent.pos !== 'status')
     page.current?.scrollTo(0, 0)
   }, [state.intent, state.view])
   return <main className="workspace-scroll" ref={page}>

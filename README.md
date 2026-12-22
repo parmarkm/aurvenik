@@ -1,10 +1,10 @@
-# Aurvenik · v0.1.97 counter demo
+# Aurvenik · v0.1.98 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 [Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
 
-**Sales and billing** — As Owner, open **Workspaces → Books → Billing** or ask “Prepare this wholesale invoice”. [Set up practice accounts and dated sale rules](docs/10-modules/30-finance/billing.md) before issuing. Use **Bill a receipt** for an existing cash sale. Use **New sale** for a fresh cash or credit order. Review pre-orders, receivables, linked notes and A4 or thermal copies here. Continue with fictional data only.
+**Sales and billing** — As Owner, open **Workspaces → Books → Billing** or ask “Prepare this wholesale invoice”. [Set up practice accounts and dated sale rules](docs/10-modules/30-finance/billing.md) before issuing. Open **POS billing** or ask “Configure POS billing” to [approve both receipt formats and item rules once](docs/10-modules/30-finance/billing.md#automatic-pos-billing). Once active, **Confirm cash** issues the bill and posts the sale. While off or paused, use **Bill a receipt** for an unbilled cash sale. Use **New sale** for a fresh cash or credit order. Review pre-orders, receivables, linked notes and A4 or thermal copies here. Continue with fictional data only.
 
 **Customers at the counter** — Walk-in stays selected by default. After recording a company, add an item and choose **Customer** in the basket or ask “Find this consenting customer”. Share the [privacy notice](docs/10-modules/26-customers/privacy.md) with a fictional adult, ask before searching or saving, then confirm separate permission to link the purchase. Confirm cash and check **Order history** with their permission. Only an Owner can open Settings or review customer erasure. Phone verification is optional and delivery is off by default. Follow the [customer walkthrough](docs/10-modules/26-customers/customers.md) for permissions, verification and recovery.
 

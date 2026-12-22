@@ -2,10 +2,16 @@ import { actions, combine, controlled, sample, type Routes } from './contract'
 
 const connection = (text: string) => sample('settings', 'manual', 'settings.open', text)
 
-const billing = actions('billing', 'review', 'billing.setup', 'billing.issue', 'billing.receipt',
-  'billing.preorder', 'billing.fulfil', 'billing.cancel', 'billing.credit', 'billing.debit')
+const pos = combine(sample('billing', 'review', 'billing.setup', 'Configure POS billing'),
+  sample('billing', 'review', 'billing.setup', 'Pause automatic billing'))
+const billing = combine(sample('billing', 'review', 'billing.setup', 'Configure billing terms'),
+  actions('billing', 'review', 'billing.issue', 'billing.receipt',
+  'billing.preorder', 'billing.fulfil', 'billing.cancel', 'billing.credit', 'billing.debit'))
 
 export const administration: Routes = {
+  'GET /api/company/billing/pos': combine(pos, actions('billing', 'read', 'billing.setup')),
+  'POST /api/company/billing/pos/preview': controlled('Owner reviews the receipt and selected rules or confirms suspension.', pos),
+  'PUT /api/company/billing/pos': controlled('Owner confirms the reviewed change once.', pos),
   'GET /api/company/billing': combine(actions('billing', 'read', 'billing.overview', 'billing.preorders', 'billing.receivables'),
     actions('billing', 'review', 'billing.receipt')),
   'POST /api/company/billing/preview': controlled('The Owner provides private facts and checks the calculated proposal.', billing),

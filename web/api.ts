@@ -7,7 +7,7 @@ export { uploadLogo, settings, saveSettings, checkApi, testModel } from './api/s
 export { status, ask, runCheck } from './api/assistant'
 export { getMenu, saveItem, reviewItem } from './api/menu'
 export { getCarts, recoverCart, releaseCart, reserveStock, reviewOrder } from './api/carts'
-export { checkout, claimPayment, releasePayment } from './api/checkout'
+export { checkout, checkBilling, claimPayment, releasePayment } from './api/checkout'
 export { today } from './api/sales'
 export { getTicket, getHolds, saveHold, discardHold, reviewHold } from './api/holds'
 export { getRecipes, saveRecipe, reviewRecipe } from './api/recipes'

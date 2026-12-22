@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Checkout, Sale } from '../shared/contracts'
 import type { Held } from '../shared/holds'
-import { ApiError, getCarts, getHolds, getMenu } from './api'
+import { ApiError, checkBilling, getCarts, getHolds, getMenu } from './api'
 import { useClaim } from './holds/useClaim'
 import { pendingCashKey, useCheckoutSubmission, type Payment } from './useCheckoutSubmission'
 import { cashPayload, useCashCustomer } from './customerOrder'
@@ -24,7 +24,7 @@ function confirmPrice(
         explain(resumed ? 'This held order is no longer open.' : 'This cart changed or closed on another device. Check Open carts and Sales before taking cash.')
         return change('rejected')
       }
-      const menu = await getMenu()
+      const [menu] = await Promise.all([getMenu(), checkBilling(order)])
       if (menu.revision !== order.menuRevision) return change('stale')
       if ((resumed || order.cartCommand) && !await acquire()) return change('unavailable')
       change('confirm')

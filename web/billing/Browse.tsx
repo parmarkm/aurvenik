@@ -38,7 +38,10 @@ function Actions({ view, open }: Scope) {
   return <section className="workspace-stack workspace-card">
     <div className="books-row">
       <TermSummary terms={view.policy.terms}/>
-      <button className="workspace-disclosure" onClick={() => open({ action: 'setup' })}>Billing terms</button>
+      <div className="billing-buttons">
+        <button className="workspace-disclosure" onClick={() => open({ action: 'setup' })}>Billing terms</button>
+        <button className="workspace-disclosure" onClick={() => open({ action: 'setup', pos: 'status' })}>POS billing</button>
+      </div>
     </div>
     <div className="billing-buttons">
       <button className="primary" onClick={() => open({ action: 'issue' })}><Plus size={17}/>New sale</button>

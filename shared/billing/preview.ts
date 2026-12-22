@@ -48,7 +48,7 @@ function propose(ctx: BillingContext, change: BillChange): Proposal {
 
 function current(ctx: BillingContext, { id, companyId, revision }: BillDraft) {
   if (ctx.books.company?.id !== companyId || ctx.tax.company?.id !== companyId ||
-    ctx.entries.length !== revision || ctx.entries.some(e => e.id === id || e.companyId !== companyId)) {
+    (ctx.counterSeries?.revision ?? ctx.entries.length) !== revision || ctx.entries.some(e => e.id === id || e.companyId !== companyId)) {
     throw new CompanyError('Reload billing and review the current records.', 409)
   }
 }

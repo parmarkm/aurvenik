@@ -1,8 +1,9 @@
 import { isDeepStrictEqual } from 'node:util'
-import { eq, sql } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { BillApproval, BillEntry } from '../../../shared/billing'
+import { fiscalPrefix } from '../../../shared/billing'
 import { CompanyError } from '../../../shared/company'
 
 export type Reader = Pick<PgliteDatabase, 'select' | 'selectDistinctOn'>
@@ -27,6 +28,8 @@ export const createBilling = sql`
       CHECK ((entry->>'revision')::int = revision AND entry ? 'change'),
       CHECK ((entry->>'receipt')::int IS NOT DISTINCT FROM receipt_number)
     );
+    CREATE INDEX IF NOT EXISTS billing_setup ON company_billing (company_id, revision)
+      WHERE entry#>>'{change,kind}' = 'setup';
     CREATE UNIQUE INDEX IF NOT EXISTS billing_series ON company_billing
       ((entry#>>'{document,result,registration,gstin}'), (entry#>>'{document,number}'))
       WHERE entry ? 'document';
@@ -39,6 +42,28 @@ export async function history(tx: Reader, companyId: string) {
   const rows = await tx.select({ entry: events.entry }).from(events)
     .where(eq(events.companyId, companyId)).orderBy(events.revision)
   return rows.map(row => row.entry)
+}
+
+// Read only the two serials and the policy required to validate and post
+// a new walk-in. Existing documents, including buyer details, stay in Books.
+async function latestSerial(tx: Reader, gstin: string, prefix: string) {
+  const number = sql<string>`${events.entry}#>>'{document,number}'`
+  const [last] = await tx.select({ number, date: sql<string>`${events.entry}#>>'{document,date}'` }).from(events)
+    .where(sql`${events.entry} ? 'document' AND ${events.entry}#>>'{document,result,registration,gstin}' = ${gstin}
+      AND ${number} BETWEEN ${prefix + '000001'} AND ${prefix + '999999'}`)
+    .orderBy(desc(number)).limit(1)
+  return last
+}
+
+export async function counterState(tx: Reader, companyId: string, gstin: string, date: string) {
+  const company = eq(events.companyId, companyId)
+  const [last] = await tx.select({ revision: events.revision }).from(events)
+    .where(company).orderBy(desc(events.revision)).limit(1)
+  const [setup] = await tx.select({ entry: events.entry }).from(events)
+    .where(and(company, sql`${events.entry}#>>'{change,kind}' = 'setup'`)).orderBy(desc(events.revision)).limit(1)
+  const invoice = await latestSerial(tx, gstin, fiscalPrefix('invoice', date))
+  const supply = await latestSerial(tx, gstin, fiscalPrefix('supply', date))
+  return { entries: setup ? [setup.entry] : [], counterSeries: { revision: last?.revision ?? 0, gstin, invoice, supply } }
 }
 
 export async function replay(tx: Reader, input: BillApproval, actor: string) {

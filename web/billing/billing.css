@@ -40,3 +40,13 @@
 @media print {
   .billing-workspace { display: none !important; }
 }
+
+.pos-review { display: grid; align-items: start; gap: 18px; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr); }
+.pos-preview { border-radius: 12px; background: var(--paper); padding: 12px; }
+.pos-preview > .receipt { margin: auto; max-width: 320px; background: white; }
+.pos-preview > p { text-align: center; color: var(--subtle); font-size: 14px; }
+.pos-preview .books-tabs button:last-child { margin-left: 0; }
+@media (max-width: 780px) {
+  .pos-review { grid-template-columns: minmax(0, 1fr); }
+  .pos-preview { grid-row: 1; padding: 10px; }
+}

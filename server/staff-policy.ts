@@ -22,7 +22,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && (url === '/api/assistant' || url === '/api/assistant/insight')) return 'read'
   if (method === 'PUT') return putPermission(url)
-  if (method === 'POST' && url === '/api/checkout') return 'counter'
+  if (method === 'POST' && (url === '/api/checkout' || url === '/api/checkout/validate')) return 'counter'
   return 'admin'
 }
 

@@ -4,11 +4,17 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P08-A · Automatic POS billing
+
+The Owner can ask “Configure POS billing”, “Show POS billing status” or “Pause automatic billing”. These [local actions](../../shared/actions/billing.ts) open the [same Owner screens](../10-modules/30-finance/billing.md#automatic-pos-billing) as Books. Approval and pause require explicit confirmation. Unauthorised staff cannot use a prompt to reach the configuration.
+
+A cashier can tap the menu or use **Order with AI** and review “One cappuccino to take away” with a configured provider. Applying a draft leaves the order unpaid. **Charge → Confirm cash** uses the same verified basket, approved format and posting operation in either case. Neither validation nor issue calls a model. Reprinting a paid receipt opens the saved document and waits for the cashier. See the [practice results](../18-progress/p08a-evidence.md).
+
 ## P08 · Sales and billing
 
 [Owner operations](../10-modules/30-finance/billing.md) use [local routing](../../shared/actions/billing.ts) to select the Billing register, terms, receipt, order, receivables, reprint or correction form. “Prepare this wholesale invoice” opens a wholesale sale. “Show unbilled counter receipts” opens the receipt selector. “Prepare credit note for billing document 3 line 1 amount ₹10” fills a proposed adjustment. A B number selects a register entry. A receipt number selects a paid POS order. The two numbers serve different purposes.
 
-The screen displays the masked register or private review and computes amounts through the same service regardless of entry method. Reprint requires the Owner to open one specific document. Type buyer details, consent, tax and movement facts and reasons privately. The assistant cannot approve a sale, invent a classification, collect money, return stock or send an invoice. [Checks](../18-progress/p08-evidence.md) cover both provider modes, all roles and unsupported or combined requests.
+The screen displays the masked register or private review and computes amounts through the same service regardless of entry method. Reprinting from the private Billing register requires the Owner to open one specific document. Type buyer details, consent, tax and movement facts and reasons privately. The assistant cannot approve a sale, invent a classification, collect money, return stock or send an invoice. [Checks](../18-progress/p08-evidence.md) cover both provider modes, all roles and unsupported or combined requests.
 
 ## P07 · Customers
 

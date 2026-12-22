@@ -11,6 +11,9 @@ import { counterFixture } from '../../tests/menu-fixture'
 const examples = actionCatalogue(0).filter(row => row.owner === 'billing')
 
 test.each<[string, BillingIntent]>([
+  ['Configure POS billing', { action: 'setup', pos: 'configure' }],
+  ['Show POS billing status', { action: 'setup', pos: 'status' }],
+  ['Pause automatic billing', { action: 'setup', pos: 'pause' }],
   ['Please prepare this wholesale invoice.', { action: 'issue', market: 'wholesale' }],
   ['Prepare a retail invoice for 2 Cappuccino', { action: 'issue', market: 'retail', quantity: 2, product: 'Cappuccino' }],
   ['Bill receipt #8', { action: 'receipt', receipt: 8 }],

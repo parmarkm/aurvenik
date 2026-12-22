@@ -1,6 +1,8 @@
 # Development handoff · 22 December 2026
 
-**Last runnable release** — v0.1.97 · [Mac build fix for recipe trial worksheets](p08-evidence.md#v0197--portable-worksheet-imports). From the checkout, run `git pull --ff-only origin main` and `pnpm dev:demo`. Dependencies, accounts, practice records and AI actions are unchanged. For the first installation, use `pnpm install --frozen-lockfile` before starting the demo. The P08 rehearsal below is still the next action.
+**Last runnable release** — v0.1.98 · [P08-A automatic POS billing](p08a-evidence.md). Run `git pull --ff-only origin main`, `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload existing tabs. Use fictional data. The Owner enables automatic issue at **Workspaces → Books → Billing → POS billing**. It starts off and existing practice receipts stay unchanged.
+
+**Previous release** — v0.1.97 · [Mac build fix for recipe trial worksheets](p08-evidence.md#v0197--portable-worksheet-imports). From the checkout, run `git pull --ff-only origin main` and `pnpm dev:demo`. Dependencies, accounts, practice records and AI actions are unchanged. For the first installation, use `pnpm install --frozen-lockfile` before starting the demo.
 
 **Previous release** — v0.1.96 · [P08 sales and billing](../16-tasks/foundation/P08.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload existing tabs. Sign in as Owner and choose **Workspaces → Books → Billing** or ask “Open billing”. Use an isolated copy and fictional records. Ordinary POS cash receipts still need same-day review before appearing in the practice ledger. See the [walkthrough](../10-modules/30-finance/billing.md) and [evidence](p08-evidence.md).
 
@@ -10,7 +12,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Next action** — Complete [P08-A](../16-tasks/foundation/P08-A.md) for automatic issue on the existing cash confirmation. The Owner authorises a reusable receipt format and sale rules in advance. Keep the previous practice rehearsal below.
+**Next action** — Rehearse [automatic billing](../10-modules/30-finance/billing.md#automatic-pos-billing) with an Owner and a cashier. Confirm one ₹120 cash sale, match its journal and verify both printed layouts on the intended devices. Keep live tax, licensing and payment approval separate. P09 covers payments and close.
 
 **P08 rehearsal** — Rehearse the [two practice sales](../10-modules/30-finance/billing.md#compare-the-figures) as Owner. Match the converted ₹120 café receipt and ₹105 interstate credit invoice to stock, cash, receivables, tax components and journal lines. Reprint both layouts. Record any discrepancies before authorizing P09. Keep the independent P07 rehearsal below.
 

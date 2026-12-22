@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { eq, sql } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { bookInputSchema, validateChange, type BookEntry, type BookInput, type Books } from '../../shared/books'
@@ -16,11 +16,17 @@ const history = pgTable('company_books', {
   change: jsonb('proposal').$type<BookEntry['change']>().notNull(),
 })
 
+const postingRules = sql`(proposal->>'kind') IN ('account', 'period', 'lock')`
+
 export const createBooks = sql`
-  CREATE TABLE IF NOT EXISTS company_books (
-    operation_id text PRIMARY KEY, company_id text NOT NULL, revision integer NOT NULL CHECK (revision > 0),
-    actor text NOT NULL, at text NOT NULL, proposal jsonb NOT NULL, UNIQUE (company_id, revision)
-  )
+  DO $$ BEGIN
+    CREATE TABLE IF NOT EXISTS company_books (
+      operation_id text PRIMARY KEY, company_id text NOT NULL, revision integer NOT NULL CHECK (revision > 0),
+      actor text NOT NULL, at text NOT NULL, proposal jsonb NOT NULL, UNIQUE (company_id, revision)
+    );
+    CREATE INDEX IF NOT EXISTS company_books_posting_rules
+      ON company_books (company_id, revision) WHERE ${postingRules};
+  END $$
 `
 
 export async function readBooks(tx: Pick<PgliteDatabase, 'select'>): Promise<Books> {
@@ -28,6 +34,18 @@ export async function readBooks(tx: Pick<PgliteDatabase, 'select'>): Promise<Boo
   if (!company) return { company, revision: 0, entries: [] }
   const entries = await tx.select().from(history).where(eq(history.companyId, company.id)).orderBy(history.revision)
   return { company, revision: entries.at(-1)?.revision ?? 0, entries }
+}
+
+// Only for posting a journal. Openings, reversals and reports still need the
+// full history. The latest revision includes every entry, even omitted ones.
+export async function readPostingBooks(tx: Pick<PgliteDatabase, 'select'>): Promise<Books> {
+  const company = await readCompany(tx)
+  if (!company) return { company, revision: 0, entries: [] }
+  const scope = eq(history.companyId, company.id)
+  const [latest] = await tx.select({ revision: history.revision }).from(history)
+    .where(scope).orderBy(desc(history.revision)).limit(1)
+  const entries = await tx.select().from(history).where(and(scope, postingRules)).orderBy(history.revision)
+  return { company, revision: latest?.revision ?? 0, entries }
 }
 
 function replay(prior: BookEntry, input: BookInput, actor: string) {
@@ -98,7 +116,8 @@ async function appendSource(tx: Writer, command: BookInput, actor: string, at: s
   if (await priorEntry(tx, input.id)) throw new CompanyError('This journal operation was already used.', 409)
   // Only the source adapter may add this marker to the immutable proposal after strict input validation.
   const change = { ...input.change, source }
-  return append(tx, await readBooks(tx), { ...input, change }, actor, at)
+  const state = source === 'billing' ? await readPostingBooks(tx) : await readBooks(tx)
+  return append(tx, state, { ...input, change }, actor, at)
 }
 
 export async function appendPayableJournal(tx: Writer, command: BookInput, actor: string, at: string) {

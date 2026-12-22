@@ -1,4 +1,8 @@
 export const financeActivity = {
+  company_pos_approvals: `
+    PERFORM record_activity('POS billing', format('%s · revision %s',
+      CASE WHEN NEW.entry->>'policy' IS NULL THEN 'Paused' ELSE 'Approved' END, NEW.revision),
+      ARRAY[NEW.operation_id, NEW.entry->>'companyId'], NEW.entry->>'actor');`,
   company_billing: `
     PERFORM record_activity('Sales billing', format('%s · revision %s', NEW.entry#>>'{change,kind}', NEW.revision),
       ARRAY[NEW.operation_id, NEW.company_id, NEW.entry#>>'{change,original}', NEW.entry#>>'{document,number}'],

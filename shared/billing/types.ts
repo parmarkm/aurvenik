@@ -8,6 +8,7 @@ import type { TaxBook, TaxDocument, TaxResult, Totals } from '../tax'
 import type { BillChange, BillDraft, BillOrder, Policy, Terms } from './schema'
 
 export type BillDocument = {
+  counter?: { supplierAddress: string; fssai: string; policyRevision: number }
   number: string
   date: string
   kind: 'invoice' | 'supply' | 'credit' | 'debit'
@@ -70,7 +71,11 @@ export type BillingView = {
   outletId?: string
 }
 
+type PreviousSerial = { number: string; date: string }
+export type CounterSeries = { revision: number; gstin: string; invoice?: PreviousSerial; supply?: PreviousSerial }
+
 export type BillingContext = {
+  counterSeries?: CounterSeries
   books: Books
   tax: TaxBook
   entries: BillEntry[]

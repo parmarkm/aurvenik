@@ -94,6 +94,15 @@ export async function saleExists(tx: Pick<PgliteDatabase, 'select'>, operationId
   return Boolean(row)
 }
 
+// Reserve the ordinary POS number so a fiscal issue can reference the receipt
+// before its one immutable insert. Billing owns a separate document series.
+export async function reserveReceiptNumber(tx: Pick<PgliteDatabase, 'execute'>) {
+  const result = await tx.execute<{ number: number }>(sql`
+    SELECT nextval(pg_get_serial_sequence('counter_sales', 'number'))::int AS number
+  `)
+  return result.rows[0].number
+}
+
 export async function insertSale(tx: Pick<PgliteDatabase, 'insert'>, sale: typeof sales.$inferInsert) {
   const [row] = await tx.insert(sales).values(sale).returning()
   if (!row) throw new Error('Missing receipt after checkout.')

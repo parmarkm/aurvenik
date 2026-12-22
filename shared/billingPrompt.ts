@@ -2,6 +2,7 @@ import { parsePaise } from './books/posting'
 import { privatePrompt } from './staffPrompt'
 
 export type BillingIntent = {
+  pos?: 'configure' | 'pause' | 'status'
   action: 'overview' | 'preorders' | 'setup' | 'issue' | 'receipt' | 'preorder' | 'fulfil' | 'cancel'
     | 'credit' | 'debit' | 'reprint' | 'receivables'
   market?: 'retail' | 'wholesale'
@@ -63,5 +64,8 @@ export function billingPrompt(value: string): BillingIntent | undefined {
   if (/^(?:show|review|open|view) (?:(?:customer|accounts) )?receivables$/i.test(text)) return { action: 'receivables' }
   if (/^(?:show|open|view) (?:open )?pre[ -]?orders$/i.test(text)) return { action: 'preorders' }
   if (/^(?:show|open|view) unbilled counter receipts$/i.test(text)) return { action: 'receipt' }
+  if (/^(?:configure|set up|review|enable) (?:automatic|pos) billing$/i.test(text)) return { action: 'setup', pos: 'configure' }
+  if (/^(?:pause|disable) (?:automatic|pos) billing$/i.test(text)) return { action: 'setup', pos: 'pause' }
+  if (/^(?:open|show|view) (?:automatic|pos) billing(?: status)?$/i.test(text)) return { action: 'setup', pos: 'status' }
   return select(text) ?? note(text) ?? order(text)
 }

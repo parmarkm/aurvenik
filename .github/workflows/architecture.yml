@@ -44,6 +44,7 @@ jobs:
           tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
           tests/payables.spec.ts tests/payables-settlements.spec.ts
           tests/billing.spec.ts tests/billing-orders.spec.ts
+          tests/pos-billing.spec.ts tests/pos-fiscal.spec.ts
           tests/books-switch.spec.ts tests/business-assistance.spec.ts
           tests/prompt-library.spec.ts tests/browse-prompts.spec.ts
           tests/employees.spec.ts tests/employee-shortage.spec.ts

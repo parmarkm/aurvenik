@@ -34,7 +34,34 @@ export const paymentSchema = cashCheckoutSchema.extend({
 export type Checkout = z.infer<typeof paymentSchema>
 export type OrderItem = Checkout['items'][number]
 export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
+// Public print facts for approved POS issues. A receipt carries neither the
+// billing record nor its customer, source rule evidence or journal.
+export type FiscalReceipt = {
+  number: string
+  kind: 'invoice' | 'supply'
+  date: string
+  legalName: string
+  gstin: string
+  location: string
+  stateCode: string
+  supplierAddress: string
+  fssai: string
+  policyRevision: number
+  base: number
+  tax: { cgst: number; sgst: number; utgst: number; igst: number; cess: number }
+  lines: {
+    productId: string
+    code: string
+    supply: 'goods' | 'restaurant'
+    treatment: 'taxable' | 'nil' | 'exempt'
+    gstBps: number
+    cessBps: number
+    base: number
+  }[]
+}
+
 export type Sale = {
+  fiscal?: FiscalReceipt
   batches?: BatchAllocation[]
   receiptInfo?: ReceiptInfo
   operationId: string

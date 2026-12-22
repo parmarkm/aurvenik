@@ -10,7 +10,7 @@ import { prepareCustomerSale } from './customers'
 import { completeHold } from './holds'
 import { readMenu } from './products'
 import { checkSaleMaterials, prepareSaleMaterials } from './saleMaterials'
-import { insertSale, previousSale, type Receipt } from './saleRows'
+import { insertSale, previousSale, reserveReceiptNumber, type Receipt } from './saleRows'
 import { readSettings } from './settings'
 import { cancelBillingStock, planBillingStock, reserveBillingStock, settleStock } from './stock'
 
@@ -41,7 +41,7 @@ function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]):
   return { productId, quantity, name: product.name, price: product.price }
 }
 
-function makeReceipt(input: Checkout, now: Date, menu: MenuData): Receipt {
+export function makeReceipt(input: Checkout, now: Date, menu: MenuData): Receipt {
   if ((input.menuRevision ?? 0) !== menu.revision) {
     throw new MenuError('The menu changed. Review the order and its new total before checkout.', 412)
   }
@@ -60,6 +60,9 @@ function replay(prior: { fingerprint: string; sale: Sale }, key: string, cartCom
   return prior.sale
 }
 
+type Issue = Required<Pick<Sale, 'fiscal' | 'receiptInfo'>> & { verify: () => void }
+type AutoIssue = (tx: Writer, sale: Sale, actor: string) => Promise<Issue | undefined>
+
 type Settlement = {
   input: Checkout
   menu: MenuData
@@ -68,24 +71,30 @@ type Settlement = {
   actor: string
   now: Date
   claimedHold?: boolean
+  issue?: AutoIssue
 }
 
-async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claimedHold }: Settlement) {
+async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claimedHold, issue }: Settlement) {
   const businessDay = calendar.format(now)
   const batches = await settleStock(tx, input, businessDay, menu, actor, now, !!claimedHold)
   const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
   const link = input.customer && await prepareCustomerSale(tx, input.customer, actor, input.linkConsent)
-  const snapshot = receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
+  const source = { ...receipt, ...(batches?.length ? { batches } : {}) }
+  const number = issue && await reserveReceiptNumber(tx)
+  const issued = issue && number !== undefined
+    ? await issue(tx, { ...source, number, operationId: input.operationId }, actor) : undefined
+  const snapshot = issued?.receiptInfo ?? receiptInfo({ ...defaultSettings, ...await readSettings(tx) })
   const sale = await insertSale(tx, {
-    operationId: input.operationId, fingerprint: key, businessDay,
-    receipt: { ...receipt, receiptInfo: snapshot, ...(batches?.length ? { batches } : {}) },
+    number, operationId: input.operationId, fingerprint: key, businessDay,
+    receipt: { ...source, receiptInfo: snapshot, ...(issued && { fiscal: issued.fiscal }) },
   })
   await recordUsage(sale.number)
   await link?.(sale)
+  issued?.verify()
   return sale
 }
 
-export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string): Promise<Sale> {
+export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string, issue?: AutoIssue): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input, actor)
   // PGlite serializes transactions on its single connection. Replay the snapshot
@@ -98,7 +107,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
-    return settle(tx, { input, menu, receipt, key, actor, now, claimedHold: !!claimedHold })
+    return settle(tx, { input, menu, receipt, key, actor, now, issue, claimedHold: !!claimedHold })
   })
 }
 

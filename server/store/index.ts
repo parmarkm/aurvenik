@@ -2,6 +2,8 @@ import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
 import { otpKeyDirectory, otpSecrets } from './otpSettings/secrets'
 import { customerStore, initializeCustomers } from './customers'
 import { billingStore, createBilling } from './billing'
+import { automaticBilling, checkCounterBilling } from './billing/automatic'
+import { createPosBilling, posBillingStore } from './billing/pos'
 import { createPayables, payablesStore } from './payables'
 import { initializeStudio, studioStore } from './studio'
 import { initializeMaterials, materialServices } from './materialServices'
@@ -50,6 +52,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createTax)
   await db.execute(createPayables)
   await db.execute(createBilling)
+  await db.execute(createPosBilling)
   await db.execute(createWorkforce)
 }
 
@@ -84,6 +87,10 @@ function administration(db: PgliteDatabase, clock: Clock) {
     tax: taxStore(db, clock),
     customers: customerStore(db, clock),
     billing: billingStore(db, clock),
+    posBilling: {
+      ...posBillingStore(db, clock),
+      check: (input: Checkout, actor: string) => checkCounterBilling(db, clock, input, actor),
+    },
     payables: payablesStore(db, clock),
     workforce: workforceStore(db, clock),
     directory: directoryStore(db, clock, checkAccountLink),
@@ -105,7 +112,7 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     purchases: purchaseStore(db, clock),
     carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
-    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor),
+    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, readClosingSales),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),

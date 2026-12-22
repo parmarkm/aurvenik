@@ -3,16 +3,17 @@ import { billingPolicy, billingRows, previewBilling, type BillDraft, type Billin
   type BillingView } from '../../../shared/billing'
 import { CompanyError } from '../../../shared/company'
 import { defaultSettings, receiptInfo } from '../../../shared/settings'
-import { readBooks } from '../books'
+import { readBooks, readPostingBooks } from '../books'
 import { readCounterReceipts, readPaidSale } from '../checkout'
 import { readMenu } from '../products'
 import { readSettings } from '../settings'
-import { readTax } from '../tax'
+import { readSaleTax, readTax } from '../tax'
 import { tradingWindow } from '../tradingDay'
 import { readMapping } from '../workforce'
 import type { Access } from './access'
 import { allocation } from './allocation'
-import { history, type Reader } from './rows'
+import type { PosPolicy } from '../../../shared/posBilling'
+import { counterState, history, type Reader } from './rows'
 
 async function walkIn(tx: Reader, number: number, today: string) {
   if (!Number.isSafeInteger(number) || number < 1 || number > 2147483647) {
@@ -31,7 +32,7 @@ export async function companyIdOf(tx: Reader) {
   return company.id
 }
 
-async function snapshot(tx: Reader, now: Date, number?: number): Promise<BillingContext> {
+export async function snapshot(tx: Reader, now: Date, number?: number): Promise<BillingContext> {
   const books = await readBooks(tx)
   if (!books.company) throw new CompanyError('Record your legal company in General before billing.', 400)
   const entries = await history(tx, books.company.id)
@@ -45,6 +46,16 @@ async function snapshot(tx: Reader, now: Date, number?: number): Promise<Billing
     info: receiptInfo({ ...defaultSettings, ...await readSettings(tx) }),
     outletId: (await readMapping(tx))?.outletId,
     receipt: number === undefined ? undefined : await walkIn(tx, number, today),
+  }
+}
+
+export async function counterSnapshot(tx: Reader, now: Date, policy: PosPolicy): Promise<BillingContext> {
+  const today = tradingWindow(now, '00:00').day
+  return {
+    today, now: now.toISOString(), info: policy.info, menu: await readMenu(tx),
+    outletId: (await readMapping(tx))?.outletId, books: await readPostingBooks(tx),
+    tax: await readSaleTax(tx, policy.config.siteId),
+    ...await counterState(tx, policy.companyId, policy.gstin, today),
   }
 }
 

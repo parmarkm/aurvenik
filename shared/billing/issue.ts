@@ -1,7 +1,7 @@
 import { assess, type AssessedLine } from '../tax'
 import { saleFacts } from './orders'
 import { check, type BillOrder, type Terms } from './schema'
-import { dueDate, nextNumber } from './series'
+import { dueDate, nextCounterNumber, nextNumber } from './series'
 import type { BillDocument, BillingContext } from './types'
 
 function classification(lines: AssessedLine[]) {
@@ -24,7 +24,9 @@ export function issue(ctx: BillingContext, order: BillOrder, terms: Terms): Bill
   check(totals && totals.payable > 0, 'Review the payable amount.')
   check(!order.receipt || totals.payable === ctx.receipt?.total, 'The billed amount must match the paid receipt.')
   const kind = classification(result.lines)
-  const number = nextNumber(entries, registration.gstin, kind, date)
+  const number = ctx.counterSeries
+    ? nextCounterNumber(ctx.counterSeries, registration.gstin, kind, date)
+    : nextNumber(entries, registration.gstin, kind, date)
   const due = dueDate(date, order.settlement === 'cash' ? 0 : terms.days)
   return {
     number, kind, date, order, terms, due, facts: { ...facts, reference: number }, result, totals, info,

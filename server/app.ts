@@ -18,7 +18,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
 import { registerCustomers } from './customers'
 import type { InitialGateway } from './otpSettings'
-import { paymentSchema } from '../shared/contracts'
+import { checkoutSchema, paymentSchema } from '../shared/contracts'
 import { menuEditSchema } from '../shared/products'
 import { registerWaste } from './waste'
 import { registerReplenishment } from './replenishment'
@@ -33,7 +33,7 @@ import { registerSettings } from './settings'
 import { registerStaff, staffActor, type StaffOptions } from './staff'
 
 import type { Installed as Store } from './ports'
-import { registerBilling } from './billing'
+import { registerBilling, registerPosBilling } from './billing'
 import { registerPayables } from './payables'
 import { registerTax } from './tax'
 import { registerBooks } from './books'
@@ -62,6 +62,16 @@ function registerCounter(app: FastifyInstance, store: Store) {
     return stock ? { ...menu, stock, ...(store.carts && { cartRecovery: true }) } : menu
   })
   app.get('/api/sales/today', async () => store.today())
+  registerPayments(app, store)
+}
+
+function registerPayments(app: FastifyInstance, store: Store) {
+  app.post('/api/checkout/validate', async (request, reply) => {
+    const input = checkoutSchema.safeParse(request.body)
+    if (!input.success) return fail(reply, 400)
+    await store.posBilling?.check(input.data, staffActor(request))
+    return { ok: true }
+  })
   app.post('/api/checkout', async (request, reply) => {
     const input = paymentSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
@@ -86,10 +96,11 @@ function registerProduction(app: FastifyInstance, store: Store) {
 }
 
 function installOrganization(
-  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables' | 'billing'>, directory: ReturnType<typeof registerStaff>,
+  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables' | 'billing' | 'posBilling'>, directory: ReturnType<typeof registerStaff>,
 ) {
   if (store.company) registerOrganization(app, store.company, directory)
   if (store.billing) registerBilling(app, store.billing)
+  if (store.posBilling) registerPosBilling(app, store.posBilling)
   if (store.payables) registerPayables(app, store.payables)
   if (store.tax) registerTax(app, store.tax)
   if (store.books) registerBooks(app, store.books)

@@ -62,6 +62,9 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Show open pre-orders | local | read | Owner | `billing.preorders` |
 | Show customer receivables | local | read | Owner | `billing.receivables` |
 | Configure billing terms | local | review | Owner | `billing.setup` |
+| Configure POS billing | local | review | Owner | `billing.setup` |
+| Show POS billing status | local | read | Owner | `billing.setup` |
+| Pause automatic billing | local | review | Owner | `billing.setup` |
 | Prepare this wholesale invoice | local | review | Owner | `billing.issue` |
 | Prepare a retail invoice for 2 Cappuccino | local | review | Owner | `billing.issue` |
 | Show unbilled counter receipts | local | review | Owner | `billing.receipt` |
@@ -557,6 +560,9 @@ The workflow check compares these entries with the methods and paths registered 
 
 | Method and path | Operations | Operator or system boundary |
 | --- | --- | --- |
+| `GET /api/company/billing/pos` | billing.setup | — |
+| `POST /api/company/billing/pos/preview` | billing.setup | Owner reviews the receipt and selected rules or confirms suspension. |
+| `PUT /api/company/billing/pos` | billing.setup | Owner confirms the reviewed change once. |
 | `GET /api/company/billing` | billing.overview, billing.preorders, billing.receivables, billing.receipt | — |
 | `POST /api/company/billing/preview` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | The Owner provides private facts and checks the calculated proposal. |
 | `PUT /api/company/billing` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | Only the Owner confirms the reviewed terms, quantities and posting. |
@@ -622,6 +628,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
+| `POST /api/checkout/validate` | counter.cash | Check the current cash order before accepting money. |
 | `POST /api/checkout` | counter.cash, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms cash before posting. |
 | `POST /api/holds/claim` | hold | — |
 | `POST /api/holds/release` | counter.return | — |

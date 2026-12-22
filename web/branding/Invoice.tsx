@@ -1,8 +1,10 @@
 import { defaultBranding } from '../../shared/branding'
-import type { Sale, SaleLine } from '../../shared/contracts'
+import type { Sale } from '../../shared/contracts'
 import { businessDate, money, receiptNumber, time } from '../format'
+import { inr } from '../rupee'
 import { merchantName, ReceiptFooter } from '../ReceiptBrand'
 import { appearance } from './appearance'
+import { CounterIssuer, CounterLine, CounterTax, CounterTitle } from './CounterTax'
 import { logoUrl } from './logos'
 import './invoice.css'
 
@@ -12,40 +14,42 @@ function InvoiceHeading({ sale, sample }: Props) {
   const id = sale.receiptInfo?.branding?.primaryLogo ?? defaultBranding.primaryLogo
   return <div className="invoice-heading">
     {id !== 'none' && <img src={logoUrl(id)} alt="Primary logo" data-logo={id === 'aurvenik' ? 'icon' : 'wide'}/>}
-    <div>
+    {sale.fiscal ? <CounterTitle fiscal={sale.fiscal} sample={sample}/> : <div>
       <strong>INVOICE</strong>
       <span>{sample ? 'Preview' : 'Demo'} · {receiptNumber(sale.number)}</span>
-    </div>
+    </div>}
   </div>
 }
 
-function Parties({ sale }: Props) {
-  const info = sale.receiptInfo
+function Parties({ sale, sample }: Props) {
+  const { receiptInfo: info, fiscal } = sale
   const name = merchantName(info)
   return <div className="invoice-details">
     <div>
       Bill to
       <b>Walk-in customer</b>
       <span>{sale.service}</span>
+      {fiscal && !sample && <span>Receipt {receiptNumber(sale.number)} · {time(sale.createdAt)} IST</span>}
     </div>
     <div>
-      {businessDate(sale.createdAt)} · {time(sale.createdAt)} IST
+      {!fiscal && <span>{businessDate(sale.createdAt)} · {time(sale.createdAt)} IST</span>}
       {name && <b>{name}</b>}
-      {info?.address && <span>{info.address}</span>}
+      {fiscal ? <CounterIssuer fiscal={fiscal} merchant={name}/> : info?.address && <span>{info.address}</span>}
       {info?.phone && <span>{info.phone}</span>}
     </div>
   </div>
 }
 
-function InvoiceItems({ lines }: { lines: SaleLine[] }) {
+function InvoiceItems({ sale: { lines, fiscal } }: Props) {
+  const amount = fiscal ? inr : money
   return <table>
     <thead><tr><th>Item description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
     <tbody>
       {lines.map(line => <tr key={line.productId + '/' + line.price}>
-        <td>{line.name}</td>
+        <td>{line.name}{fiscal && <CounterLine fiscal={fiscal} productId={line.productId}/>}</td>
         <td>{line.quantity}</td>
-        <td>{money(line.price)}</td>
-        <td>{money(line.quantity * line.price)}</td>
+        <td>{amount(line.price)}</td>
+        <td>{amount(line.quantity * line.price)}</td>
       </tr>)}
     </tbody>
   </table>
@@ -53,13 +57,16 @@ function InvoiceItems({ lines }: { lines: SaleLine[] }) {
 
 export function Invoice({ sale, sample }: Props) {
   const brand = sale.receiptInfo?.branding ?? defaultBranding
+  const total = sale.fiscal ? inr(sale.total) : money(sale.total)
+  const label = sale.fiscal?.kind === 'supply' ? 'Bill of supply' : sale.fiscal ? 'Tax invoice' : 'Demo invoice'
   return <article className="invoice" data-print-invoice={sample ? undefined : true} data-template={brand.template}
-    style={appearance(brand)} aria-label={sample ? 'Invoice preview' : 'Demo invoice'}>
+    style={appearance(brand)} aria-label={sample ? 'Invoice preview' : label}>
     <InvoiceHeading sale={sale} sample={sample}/>
-    <Parties sale={sale}/>
-    <InvoiceItems lines={sale.lines}/>
+    <Parties sale={sale} sample={sample}/>
+    <InvoiceItems sale={sale}/>
     <div className="invoice-end">
-      <div><span>Paid in cash</span><strong>Total {money(sale.total)}</strong></div>
+      {sale.fiscal && <CounterTax fiscal={sale.fiscal}/>}
+      <div><span>Paid in cash</span><strong>Total {total}</strong></div>
       <ReceiptFooter info={sale.receiptInfo}/>
     </div>
   </article>

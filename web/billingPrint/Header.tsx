@@ -20,7 +20,9 @@ function Issuer({ bill }: { bill: BillDocument }) {
     {bill.tradingName && <span>{bill.tradingName}</span>}
     <span>{site.code} · {site.location}</span>
     <span>{location(site.stateCode)}</span>
+    {bill.counter && <span>{bill.counter.supplierAddress}</span>}
     <span>GSTIN {registration.gstin}</span>
+    {bill.counter?.fssai && <span>FSSAI {bill.counter.fssai}</span>}
     {bill.info.phone && <span>{bill.info.phone}</span>}
   </div>
 }

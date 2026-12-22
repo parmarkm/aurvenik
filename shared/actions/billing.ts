@@ -4,8 +4,8 @@ import { definePack } from './contract'
 
 export const billing = definePack({
   owner: 'billing', workspace: 'Books',
-  priority: [{ resolve: register('billing', billingPrompt, ({ action }) => {
-    const read = ['overview', 'preorders', 'reprint', 'receivables'].includes(action)
+  priority: [{ resolve: register('billing', billingPrompt, ({ action, pos }) => {
+    const read = pos === 'status' || ['overview', 'preorders', 'reprint', 'receivables'].includes(action)
     return route('books', read ? 'read' : 'review')
   }) }],
   routes: [],
@@ -15,6 +15,9 @@ export const billing = definePack({
     ['billing.preorders', 'books', 'admin', 'read', 'Show open pre-orders'],
     ['billing.receivables', 'books', 'admin', 'read', 'Show customer receivables'],
     ['billing.setup', 'books', 'admin', 'review', 'Configure billing terms'],
+    ['billing.setup', 'books', 'admin', 'review', 'Configure POS billing'],
+    ['billing.setup', 'books', 'admin', 'read', 'Show POS billing status'],
+    ['billing.setup', 'books', 'admin', 'review', 'Pause automatic billing'],
     ['billing.issue', 'books', 'admin', 'review', 'Prepare this wholesale invoice'],
     ['billing.issue', 'books', 'admin', 'review', 'Prepare a retail invoice for 2 Cappuccino'],
     ['billing.receipt', 'books', 'admin', 'review', 'Show unbilled counter receipts'],
