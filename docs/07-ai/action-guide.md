@@ -54,6 +54,14 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Configure OTP gateway | local | manual | Owner | `otp.configure` |
 | Disable customer OTP | local | review | Owner | `otp.disable` |
 
+## Counter · refunds
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show pre-order refunds | local | read | Owner, Executive Chef, Café, Barista | `refunds.list` |
+| Approve advance refund for pre-order B12 | local | review | Owner, Executive Chef | `refunds.approve` |
+| Record advance refund for pre-order B12 | local | review | Owner, Café, Barista | `refunds.record` |
+
 ## Counter · advances
 
 | Example | Source | Result | Access | Operation |
@@ -551,10 +559,10 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Open saved close for 2026-12-19 | local | read | Owner, Café, Barista | `closing.saved` |
 | Recount night close | local | read | Owner, Café, Barista | `closing.refresh` |
 | Show stock shortages | local | read | Owner, Café, Barista | `closing.shortages` |
-| Review stock shortages | local | read | Owner | `closing.report` |
-| Review shortage 12 | local | read | Owner | `closing.report` |
-| Mark shortage #1 as found | local | review | Owner | `closing.shortage` |
-| Confirm shortage #1 as missing | local | review | Owner | `closing.shortage` |
+| Review stock shortages | local | read | Owner, Executive Chef | `closing.report` |
+| Review shortage 12 | local | read | Owner, Executive Chef | `closing.report` |
+| Mark shortage #1 as found | local | review | Owner, Executive Chef | `closing.shortage` |
+| Confirm shortage #1 as missing | local | review | Owner, Executive Chef | `closing.shortage` |
 | Set counted cash to ₹300.50 | local | review | Owner, Café, Barista | `closing.cash` |
 | Set bakery count for batch 1 to 3 | local | review | Owner, Café, Barista | `closing.count` |
 | Set outlet count for batch 1 to 2 | local | review | Owner, Café, Barista | `closing.count` |
@@ -563,8 +571,8 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Review night close | local | review | Owner, Café, Barista | `closing.submit` |
 | Sign night close | local | review | Owner, Café, Barista | `closing.sign` |
 | Open night close settings | local | read | Owner | `closing.settings` |
-| Mark 1 unit of shortage #1 as found because Shelf check | local | review | Owner | `closing.shortage` |
-| Confirm shortage #1 as missing because Second count | local | review | Owner | `closing.shortage` |
+| Mark 1 unit of shortage #1 as found because Shelf check | local | review | Owner, Executive Chef | `closing.shortage` |
+| Confirm shortage #1 as missing because Second count | local | review | Owner, Executive Chef | `closing.shortage` |
 
 ## Service coverage
 
@@ -640,6 +648,9 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
+| `GET /api/preorder-refunds` | refunds.list | — |
+| `PUT /api/preorder-refunds/approve` | refunds.approve | The Owner or Executive Chef confirms the reviewed advance refund. |
+| `PUT /api/preorder-refunds/record` | refunds.record | Counter staff verify the actual refund and confirm the recorded payout. |
 | `GET /api/preorder-advances` | advances.list | — |
 | `POST /api/preorder-advances/preview` | advances.receive | — |
 | `PUT /api/preorder-advances` | advances.receive | The cashier checks funds received and confirms the reviewed advance. |

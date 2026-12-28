@@ -88,8 +88,11 @@ async function sign(tx: Write, day: string, actor: string, id: string, clock: ()
   }
   if (record.signature) return record
   if (record !== current) throw outdated()
-  if (await changedSales(tx, record.preview, sales)) {
-    throw new ClosingError('Sales changed after submission. Refresh and ask the cashier to recount before signing.', 409)
+  const change = await changedSales(tx, record.preview, sales)
+  if (change) {
+    const refund = change.report.refunds?.count !== record.preview.refunds?.count
+    const source = refund ? 'Refunds changed' : 'Sales changed'
+    throw new ClosingError(source + ' after submission. Refresh and ask the cashier to recount before signing.', 409)
   }
   const signed = { ...record, signature: { by: actor, at: clock().toISOString() } }
   await updateClose(tx, signed)

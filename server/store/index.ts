@@ -1,3 +1,5 @@
+import { refundStore } from './refunds'
+import { createRefunds, refundCollections, refundedReceipts } from './refunds/rows'
 import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
 import { otpKeyDirectory, otpSecrets } from './otpSettings/secrets'
 import { customerStore, initializeCustomers } from './customers'
@@ -55,6 +57,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createPayables)
   await db.execute(createBilling)
   await db.execute(createAdvances)
+  await db.execute(createRefunds)
   await db.execute(createPosBilling)
   await db.execute(createWorkforce)
 }
@@ -90,7 +93,8 @@ function administration(db: PgliteDatabase, clock: Clock) {
     tax: taxStore(db, clock),
     customers: customerStore(db, clock),
     billing: billingStore(db, clock),
-    advances: advanceStore(db, clock),
+    advances: advanceStore(db, clock, refundedReceipts),
+    refunds: refundStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),
       check: (input: Checkout, actor: string) => checkCounterBilling(db, clock, input, actor),
@@ -119,7 +123,7 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, async (tx, window) =>
-      readClosingSales(tx, window, await advanceCollections(tx, window))),
+      readClosingSales(tx, window, await advanceCollections(tx, window), await refundCollections(tx, window))),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),
   }
 }

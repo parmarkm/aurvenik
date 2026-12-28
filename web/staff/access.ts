@@ -8,7 +8,7 @@ const duties = {
   production: 'Manage recipes and production. Enter materials, bills, issues and counts in Inventory management.',
   dispatch: 'Dispatch stock and report bakery waste.',
   receive: 'Receive finished products only. Request bakery stock and report outlet waste.',
-  counter: 'Take orders, view sales and close the day.',
+  counter: 'Take orders, view sales, record approved refunds and close the day.',
   reviewStock: 'Review waste and stock reports and record supplier returns.',
 } satisfies Record<Exclude<StaffPermission, 'admin' | 'label'>, string>
 
@@ -16,9 +16,11 @@ export function responsibilities(role: StaffRole) {
   if (hasStaffPermission(role, 'admin')) {
     return 'Full access, including accounts, settings, the activity log, supplier payments and credits.'
   }
-  return (Object.keys(duties) as (keyof typeof duties)[])
+  const roleDuties = (Object.keys(duties) as (keyof typeof duties)[])
     .filter(permission => hasStaffPermission(role, permission))
-    .map(permission => duties[permission]).join(' ')
+    .map(permission => duties[permission])
+  if (role === 'executive-chef') roleDuties.push('Approve the return of a pre-order advance.')
+  return roleDuties.join(' ')
 }
 
 export function visibleRoles(accounts: Person[]) {

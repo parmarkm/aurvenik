@@ -44,7 +44,8 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
     if (path === '/api/settings/otp' || path === '/api/checkout/validate' || path?.startsWith('/api/company/billing')) {
       return withSessionCheck(current, next)
     }
-    if (customer || path?.startsWith('/api/preorder-advances') || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
+    if (customer || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
+        path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
       return withSessionCheck(current, next)
     }
     if (!duty) return next()

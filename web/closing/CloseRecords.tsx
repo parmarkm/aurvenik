@@ -26,7 +26,7 @@ export function RecountNotice({ data }: { data: ClosingView }) {
   return <section className="workspace-card workspace-stack close-recount" aria-labelledby="recount-title">
     <div className="workspace-error" role="alert">
       <h2 id="recount-title"><AlertTriangle size={19} aria-hidden="true"/>Recount required</h2>
-      <p>Sales or advances changed after {record.signature ? 'sign-off' : 'submission'}. Review collections, recount cash and stock, then submit for sign-off.</p>
+      <p>Sales, advances or refunds changed after {record.signature ? 'sign-off' : 'submission'}. Review collections, recount cash and stock, then submit for sign-off.</p>
     </div>
     <div className="close-comparison">
       <div><span>Previously expected cash</span><strong>{money(previous.cash)}</strong></div>

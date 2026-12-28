@@ -104,11 +104,23 @@ function checkedJournal(books: Books, date: string, narration: string, lines: Li
 }
 
 export function advanceJournal(books: Books, mapping: Mapping, date: string, revision: number, { amount, method }: AdvanceDraft) {
+  return customerAdvanceJournal(books, mapping, date, revision, { amount, method }, 'receipt')
+}
+
+export function refundAdvanceJournal(books: Books, mapping: Mapping, date: string, revision: number, payment: Pick<AdvanceDraft, 'amount' | 'method'>) {
+  return customerAdvanceJournal(books, mapping, date, revision, payment, 'refund')
+}
+
+function customerAdvanceJournal(books: Books, mapping: Mapping, date: string, revision: number,
+  { amount, method }: Pick<AdvanceDraft, 'amount' | 'method'>, movement: 'receipt' | 'refund',
+) {
   const codes = readMapping(mapping)
   if (missingAccounts(books, codes).length) throw new RangeError('Confirm billing accounts before posting.')
   const code = codes[method]
   if (!code) throw new RangeError('Set up the ' + (method === 'upi' ? 'UPI' : method) + ' clearing account in Billing terms.')
-  return checkedJournal(books, date, 'Customer advance · Pre-order B' + revision, [
-    { code, side: 'debit', paise: amount }, advanceLine(codes, amount, 'credit'),
+  const refund = movement === 'refund'
+  const narration = (refund ? 'Advance refund' : 'Customer advance') + ' · Pre-order B' + revision
+  return checkedJournal(books, date, narration, [
+    { code, side: refund ? 'credit' : 'debit', paise: amount }, advanceLine(codes, amount, refund ? 'debit' : 'credit'),
   ])
 }

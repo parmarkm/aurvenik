@@ -4,6 +4,12 @@ export const financeActivity = {
       format('B%s · ₹%s · %s', NEW.receipt->>'revision',
          ((NEW.receipt->>'amount')::numeric / 100)::numeric(20,2), NEW.receipt->>'method'),
       ARRAY[NEW.operation_id, NEW.booking_id], NEW.receipt->>'actor');`,
+  preorder_refunds: `
+    PERFORM record_activity(
+      CASE WHEN NEW.action = 'approve' THEN 'Advance refund approved' ELSE 'Advance refund recorded' END,
+      format('B%s · ₹%s · %s', NEW.event->>'revision',
+        ((NEW.event->>'amount')::numeric / 100)::numeric(20,2), NEW.event->>'method'),
+      ARRAY[NEW.operation_id, NEW.receipt_id, NEW.event->>'booking'], NEW.event->>'actor');`,
   company_pos_approvals: `
     PERFORM record_activity('POS billing', format('%s · revision %s',
       CASE WHEN NEW.entry->>'policy' IS NULL THEN 'Paused' ELSE 'Approved' END, NEW.revision),

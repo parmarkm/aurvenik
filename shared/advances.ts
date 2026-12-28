@@ -22,7 +22,7 @@ export type AdvanceBooking = {
 export type AdvanceReview = {
   draft: AdvanceDraft; proof: string; revision: number; total: number; received: number; remaining: number
 }
-export type AdvanceView = { bookings: AdvanceBooking[]; receipts: AdvanceReceipt[] }
+export type AdvanceView = { bookings: AdvanceBooking[]; receipts: AdvanceReceipt[]; refunded?: string[] }
 
 export function advancePrompt(text: string) {
   if (/^(?:show|open|view) pre[ -]?order advances[.!?]?$/i.test(text.trim())) return { action: 'list' as const }

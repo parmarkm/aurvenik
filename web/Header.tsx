@@ -38,6 +38,7 @@ export function isSettings(page: Page): page is Section {
 export function staffPage(role: StaffRole | undefined, page: Page, session?: StaffSession) {
   if (!role) return false
   if (hasStaffPermission(role, 'admin') || page === 'Batches' || page === 'Dashboard') return true
+  if (page === 'Sales' && role === 'executive-chef') return !session?.scope?.blocked
   if (page === 'Recipes' || page === 'Inventory management') return hasStaffPermission(role, 'production')
   if (page === 'Night close' && hasStaffPermission(role, 'reviewStock')) return !session || (!session.scope?.blocked && !!session.scope?.review.length)
   if (page === 'Point of sale' || page === 'Sales' || page === 'Night close') return hasStaffPermission(role, 'counter')
@@ -46,6 +47,9 @@ export function staffPage(role: StaffRole | undefined, page: Page, session?: Sta
 
 function workspaceEntry(key: Page, session: StaffSession) {
   const role = session.user?.role
+  if (key === 'Sales' && role === 'executive-chef') {
+    return { title: 'Pre-order refunds', description: 'Review the return of advances' }
+  }
   if (key === 'Batches') return batchWorkspace(role, session.scope)
   if (key === 'Night close' && role === 'executive-chef') {
     return { title: 'Stock shortages', description: 'Check counts and resolve stock on hold' }

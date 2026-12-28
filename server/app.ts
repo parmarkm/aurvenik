@@ -1,3 +1,4 @@
+import { registerRefunds } from './refunds'
 import { protectRequests, fail } from './http'
 import { registerInsights } from './assistant/insights'
 import { registerIntelligence } from './intelligence/service'
@@ -64,6 +65,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   app.get('/api/sales/today', async () => store.today())
   registerPayments(app, store)
   if (store.advances) registerAdvances(app, store.advances)
+  if (store.refunds) registerRefunds(app, store.refunds)
 }
 
 function registerPayments(app: FastifyInstance, store: Store) {

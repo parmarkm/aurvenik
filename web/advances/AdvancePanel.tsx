@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { advanceDraft, type advancePrompt, type AdvanceDraft, type AdvanceBooking, type AdvanceReceipt, type AdvanceReview } from '../../shared/advances'
+import { advanceDraft, type advancePrompt, type AdvanceDraft, type AdvanceBooking, type AdvanceReview, type AdvanceView } from '../../shared/advances'
 import { parsePaise } from '../../shared/books/posting'
 import { time, businessDate } from '../format'
 import { Modal } from '../Modal'
@@ -18,7 +18,7 @@ function AmountReview({ review }: { review: AdvanceReview }) {
   </div>
 }
 
-function History({ bookings, receipts }: { bookings: AdvanceBooking[]; receipts: AdvanceReceipt[] }) {
+function History({ bookings, receipts, refunded }: AdvanceView) {
   if (!receipts.length) return null
   return <details className="workspace-card">
     <summary className="workspace-disclosure">Advance history</summary>
@@ -27,7 +27,7 @@ function History({ bookings, receipts }: { bookings: AdvanceBooking[]; receipts:
       return <li key={receipt.id}>
         <div><strong>Pre-order B{receipt.revision} · {inr(receipt.amount)}</strong>
           <p>{receipt.method.toUpperCase()} · {businessDate(receipt.at)} · {time(receipt.at)} IST · {receipt.actor}</p></div>
-        {status !== 'open' && <span>{status === 'applied' ? 'Applied' : 'Refund due'}</span>}
+        {status !== 'open' && <span>{status === 'applied' ? 'Applied' : refunded?.includes(receipt.id) ? 'Refunded' : 'Refund due'}</span>}
       </li>
     })}</ul>
   </details>

@@ -37,6 +37,7 @@ test.each<[string, string, StaffRole[]]>([
   ['PUT', '/api/batches/:number/waste/outlet', receiving],
   ['PUT', '/api/staff', owner], ['GET', '/api/activity', owner], ['PUT', '/api/closing/shortages', owner],
   ['GET', '/api/closing', counter], ['PUT', '/api/closing/sign', counter], ['PUT', '/api/closing/submit', counter],
+  ['PUT', '/api/preorder-refunds/record', counter],
   ['POST', '/api/checkout', counter], ['POST', '/api/checkout/validate', counter], ['GET', '/api/sales/today', counter],
 ])('%s %s checks the assigned roles', (method, path, allowed) => {
   const permission = mutationPermission(method, path)
@@ -54,6 +55,8 @@ test.each<[string, StaffRole[]]>([
   ['Return stock for purchase bill 123', reviewers], ['Record payment for purchase bill 123', owner],
   ['Record credit note for supplier invoice 123', owner], ['Show staff', owner],
   ['Show average order value today', counter],
+  ['Show pre-order refunds', [...reviewers, 'cafe', 'cashier']],
+  ['Approve advance refund for pre-order B12', reviewers], ['Record advance refund for pre-order B12', counter],
 ])('local AI applies the assigned roles for %s', (text, allowed) => {
   for (const role of staffRoles) {
     if (allowed.includes(role)) expect(checkRoute('', text, role)).toHaveProperty('destination')

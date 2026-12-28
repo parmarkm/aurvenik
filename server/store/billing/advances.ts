@@ -101,14 +101,16 @@ function saveAdvance(db: PgliteDatabase, clock: Clock): AdvanceService['save'] {
   })
 }
 
-export function advanceStore(db: PgliteDatabase, clock: Clock): AdvanceService {
+export function advanceStore(db: PgliteDatabase, clock: Clock, readRefunded?: (tx: Reader, company: string) => Promise<string[]>): AdvanceService {
   return {
     read: user => db.transaction(async tx => {
       await authorize(tx, user)
       const ctx = await snapshot(tx, clock())
-      const receipts = await advanceHistory(tx, companyOf(ctx))
+      const company = companyOf(ctx)
+      const receipts = await advanceHistory(tx, company)
+      const refunded = await readRefunded?.(tx, company)
       verify()
-      return { receipts, bookings: chooseBookings(ctx, receipts) }
+      return { receipts, bookings: chooseBookings(ctx, receipts), ...(refunded?.length && { refunded }) }
     }, readOnly),
     preview: (input, user) => db.transaction(async tx => {
       const access = await authorize(tx, user)

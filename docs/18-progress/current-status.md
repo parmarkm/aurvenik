@@ -1,6 +1,8 @@
 # Development handoff · 22 December 2026
 
-**Last runnable release** — v0.1.101 · [P09 PAY-03 pre-order advances](pay03-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Start in Billing terms to link the advance liability. Use **Sales → Pre-order advances** as cashier and **Books → Billing → Pre-orders** as Owner.
+**Last runnable release** — v0.1.102 · [P09 PAY-04 refunds for cancelled pre-orders](pay04-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Use **Sales → Pre-order refunds** at the counter. The Executive Chef opens **Pre-order refunds** from Workspaces. An approved payout appears in Night close on the return day.
+
+**Previous release** — v0.1.101 · [P09 PAY-03 pre-order advances](pay03-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Start in Billing terms to link the advance liability. Use **Sales → Pre-order advances** as cashier and **Books → Billing → Pre-orders** as Owner.
 
 **Previous release** — v0.1.100 · [P09 PAY-02 counter payments](pay02-evidence.md). Pull main and run `pnpm dev:demo` on practice data. Select Cash, UPI, Card or Split under Charge. The cashier confirms amounts received. The Owner reviews clearing links in **Books → Billing → Billing terms**.
 
@@ -18,7 +20,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Active task** — [P09 PAY-04 refunds for cancelled pre-orders](../16-tasks/foundation/P09.md#pay-04--refund-advances-on-cancelled-pre-orders). The two-day advance and funded-cancellation rehearsal passed on v0.1.101. Implement the approved refund, its posting and Night close projection as a single practice slice. Reuse the existing Sales destination and expose the refund-only entry to the Executive Chef.
+**Next action** — Use the [refund rehearsal](../10-modules/30-finance/preorder-refunds.md) with the intended staff roles. The next [P09](../16-tasks/foundation/P09.md) decision covers provider confirmation and settlement, including repeated or disputed payments. Shop hardware and statutory rules remain field checks.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 

@@ -38,7 +38,7 @@ export const createBilling = sql`
 
 export const lockBilling = sql`LOCK TABLE company_billing IN SHARE ROW EXCLUSIVE MODE`
 
-export async function history(tx: Reader, companyId: string) {
+export async function history(tx: Pick<Reader, 'select'>, companyId: string) {
   const rows = await tx.select({ entry: events.entry }).from(events)
     .where(eq(events.companyId, companyId)).orderBy(events.revision)
   return rows.map(row => row.entry)

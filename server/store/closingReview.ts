@@ -7,13 +7,19 @@ import { dayWindow, type tradingWindow } from './tradingDay'
 
 type Read = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
-type CloseSales = SalesSummary & Pick<ClosingPreview, 'advanceCollected' | 'advanceCount'> & { creditIds?: string[]; tenders?: ClosingPreview['tenders'] | null }
+type CloseSales = SalesSummary & Pick<ClosingPreview, 'advanceCollected' | 'advanceCount'> & {
+  creditIds?: string[]
+  tenders?: ClosingPreview['tenders'] | null
+  refunds?: ClosingPreview['refunds'] | null
+}
 export type ReadSales = (tx: Read, window: Window) => Promise<CloseSales>
 
 function amounts(report: CloseSales) {
-  const { tenders } = report
+  const { tenders, refunds } = report
   if (tenders === null) throw new ClosingError('Recorded payment methods do not match paid sales. Review the receipts before closing.', 409)
-  return { cash: tenders?.cash ?? report.total, ...(tenders && { tenders }) }
+  if (refunds === null) throw new ClosingError('Recorded refunds have invalid payment amounts. Review the refunds before closing.', 409)
+  const cash = (tenders?.cash ?? report.total) - (refunds?.cash ?? 0)
+  return { cash, ...(tenders && { tenders }), ...(refunds && { refunds }) }
 }
 
 export async function previewClose(tx: Read, window: Window, settings: ClosingSettings, report: CloseSales) {
@@ -36,15 +42,22 @@ function savedWindow({ day, cutoff, endCutoff }: ClosingPreview) {
 
 function tenderChanged(preview: ClosingPreview, current: ReturnType<typeof amounts>) {
   return current.cash !== preview.cash ||
+    (current.tenders?.cash ?? current.cash) !== (preview.tenders?.cash ?? preview.cash) ||
     (current.tenders?.upi ?? 0) !== (preview.tenders?.upi ?? 0) ||
     (current.tenders?.card ?? 0) !== (preview.tenders?.card ?? 0)
+}
+
+function refundsChanged(preview: ClosingPreview, current: ReturnType<typeof amounts>) {
+  return current.refunds?.count !== preview.refunds?.count || current.refunds?.cash !== preview.refunds?.cash ||
+    current.refunds?.upi !== preview.refunds?.upi || current.refunds?.card !== preview.refunds?.card
 }
 
 export async function changedSales(tx: Read, preview: ClosingPreview, sales: ReadSales) {
   const window = savedWindow(preview)
   const report = await sales(tx, window)
+  const current = amounts(report)
   if (report.count !== preview.orders || (report.advanceCount ?? 0) !== (preview.advanceCount ?? 0) ||
-      tenderChanged(preview, amounts(report))) return { window, report }
+      tenderChanged(preview, current) || refundsChanged(preview, current)) return { window, report }
   // An on-account sale changes physical stock even when the drawer is unchanged.
   if ((report.creditIds?.length ?? 0) !== (preview.creditOrders ?? 0)) return { window, report }
 }

@@ -38,13 +38,15 @@ function during({ start, end }: Window) {
 
 // Only the closing adapter needs the additional fulfilment identifiers.
 export async function readClosingSales(
-  tx: Reader, window: Window, advances: Parameters<typeof sumTender>[0] = [],
+  tx: Reader, window: Window, advances: Parameters<typeof sumTender>[0] = [], payouts: Parameters<typeof sumTender>[0] = [],
 ) {
   const rows = await paidRows(tx, window)
   const records = await tx.select({ id: sales.operationId }).from(sales)
     .where(and(during(window), sql`${sales.receipt}->>'billing' = 'credit'`))
+  const refunds = payouts.length ? sumTender(payouts) : undefined
   return {
     ...summarize(window, rows),
+    ...(refunds === null ? { refunds } : refunds && { refunds: { ...refunds, count: payouts.length } }),
     tenders: sumTender([
       ...rows.map(({ receipt }) => ({ total: receipt.total - (receipt.advance ?? 0), tender: receipt.tender })),
       ...advances,

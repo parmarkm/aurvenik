@@ -1,7 +1,10 @@
 import type { StaffPermission } from '../shared/staff'
 
-const counterWorkspaces = new Set([
-  '/api/closing', '/api/closing/submit', '/api/closing/sign', '/api/preorder-advances', '/api/preorder-advances/preview',
+const workspacePermissions = new Map<string, StaffPermission | 'read'>([
+  ['/api/closing', 'counter'], ['/api/closing/submit', 'counter'], ['/api/closing/sign', 'counter'],
+  ['/api/preorder-advances', 'counter'], ['/api/preorder-advances/preview', 'counter'],
+  ['/api/preorder-refunds', 'read'], ['/api/preorder-refunds/approve', 'read'],
+  ['/api/preorder-refunds/record', 'counter'],
 ])
 
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
@@ -22,7 +25,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/materials/settlements' && method === 'PUT') return 'reviewStock'
   if (url === '/api/studio' || url.startsWith('/api/studio/')) return 'production'
   if (url === '/api/recipes' || url === '/api/inventory' || url === '/api/materials' || url.startsWith('/api/materials/')) return 'production'
-  if (counterWorkspaces.has(url)) return 'counter'
+  if (workspacePermissions.has(url)) return workspacePermissions.get(url)!
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && (url === '/api/assistant' || url === '/api/assistant/insight')) return 'read'
   if (method === 'PUT') return putPermission(url)

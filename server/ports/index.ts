@@ -1,3 +1,4 @@
+import type { RefundService } from './refunds'
 import type { DashboardData } from '../../modules/dashboard'
 import type { ActivityPage } from '../../shared/activity'
 import type { AdviceInputs, AdviceRow } from '../../shared/advice/types'
@@ -26,6 +27,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   otpSettings?: OtpSettingsStore
   payables?: PayablesService
   advances?: AdvanceService
+  refunds?: RefundService
   billing?: BillingService
   posBilling?: PosBillingService
   supply?: SupplyService

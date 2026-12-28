@@ -40,6 +40,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P09 PAY-03 · v0.1.101.** [Receive a pre-order advance and apply it at pickup](../10-modules/30-finance/preorder-advances.md). The advance posts as a liability, and its receipt and the pickup remainder reach their actual trading days. See [PAY-03 evidence](../18-progress/pay03-evidence.md).
 
+**P09 PAY-04 · v0.1.102.** [Refund an advance on a cancelled pre-order](../10-modules/30-finance/preorder-refunds.md). The Executive Chef or Owner approves the original receipt. Counter staff confirm the payout, which reaches Books and its actual trading day. See [PAY-04 evidence](../18-progress/pay04-evidence.md).
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

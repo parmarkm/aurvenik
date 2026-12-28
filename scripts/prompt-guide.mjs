@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { actionCatalogue, actionPacks } from '../shared/actions/index.ts'
-import { allowsTask, permits } from '../modules/operations/index.ts'
+import { permits } from '../shared/operations.ts'
+import { allowsTask } from '../modules/operations/index.ts'
 import { staffRoles, staffRoleLabels } from '../modules/staff/index.ts'
 import { insightTopics } from '../shared/insights.ts'
 import { groups } from '../tests/coverage/routes.ts'

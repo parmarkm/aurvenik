@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest'
 import { actionCatalogue, actionPacks, type ActionPack, type PromptExample } from '../../shared/actions/index'
 import { insightKeys, insightRequest, insightTopics } from '../../shared/insights'
-import { localOnly, localOperation } from '../../shared/operations'
+import { localOnly, localOperation, permits } from '../../shared/operations'
 import { assistantLibrary } from '../../shared/promptExamples'
 import { staffRoles } from '../../shared/staff'
 import { checkRoute } from '../../server/assistant/promptAccess'
 import { destination } from '../../web/PromptRoute'
 import { staffPage } from '../../web/Header'
-import { allows, allowsTask } from './index'
+import { allowsTask } from './index'
 
 const now = Date.parse('2026-12-14T00:00:00Z')
 const catalogue = actionCatalogue(now)
@@ -52,8 +52,9 @@ test('a missing parser example, changed permission or reassigned screen breaks t
 test.each([undefined, ...staffRoles])('help, screen and server enforce each local operation for %s', role => {
   const visible = new Set(assistantLibrary(role, now).flatMap(group => group.rows.map(row => row.text)))
   const offline = new Set(assistantLibrary(role, now, false).flatMap(group => group.rows.map(row => row.text)))
-  for (const { text, task, access, source } of catalogue) {
-    const allowed = allows(role, access)
+  for (const row of catalogue) {
+    const { text, task, source } = row
+    const allowed = permits(role, row)
     expect(visible.has(text), text).toBe(allowed)
     expect(offline.has(text), text).toBe(allowed && source === 'local')
     if (allowed) expect(staffPage(role, destination[task]), text).toBe(true)

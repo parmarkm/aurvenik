@@ -34,9 +34,9 @@ export async function bookingAdvance(tx: Reader, company: string, booking: strin
   return paid
 }
 
-export async function advanceHistory(tx: Reader, company: string) {
+export async function advanceHistory(tx: Pick<Reader, 'select'>, company: string, id?: string) {
   const rows = await tx.select({ receipt: receipts.receipt }).from(receipts)
-    .where(eq(receipts.company, company)).orderBy(receipts.at, receipts.id)
+    .where(and(eq(receipts.company, company), id ? eq(receipts.id, id) : undefined)).orderBy(receipts.at, receipts.id)
   return rows.map(row => row.receipt)
 }
 

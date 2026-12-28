@@ -30,7 +30,8 @@ export async function checkAssignment(request: FastifyRequest, user: StaffIdenti
   if (user.role === 'admin') return false
   const duty = siteDuty(request)
   const shortage = path === '/api/closing/shortages'
-  if (!duty && !shortage && path !== wastePath && path !== '/api/assistant') return false
+  const refund = path.startsWith('/api/preorder-refunds')
+  if (!duty && !shortage && !refund && path !== wastePath && path !== '/api/assistant') return false
   const scope = await service?.scope(user)
   if (scope?.blocked) denyAssignment()
   if (scope) scopes.set(request, scope)
