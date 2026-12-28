@@ -41,12 +41,12 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
     if (!user) return next()
     const current = () => sessions.matched(request)?.user === user
     const customer = path === '/api/customers' || path?.startsWith('/api/customers/')
-    if (path === '/api/settings/otp' || path?.startsWith('/api/settings/payments') || path === '/api/checkout/validate' || path === '/api/company/demand-drafts' ||
+    if (path === '/api/settings/otp' || path?.startsWith('/api/settings/payments') || path === '/api/settings/upi-sandbox' || path === '/api/checkout/validate' || path === '/api/company/demand-drafts' ||
         path?.startsWith('/api/company/billing')) {
       return withSessionCheck(current, next)
     }
     if (customer || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
-        path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
+        path?.startsWith('/api/upi-sandbox') || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
       return withSessionCheck(current, next)
     }
     if (!duty) return next()

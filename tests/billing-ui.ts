@@ -9,7 +9,7 @@ import { billingClock, billingOwner, setupBilling } from './billingFixture'
 import { field } from './employee-fixture'
 
 type Store = Awaited<ReturnType<typeof openStore>>
-type Team = Awaited<ReturnType<typeof setupBilling>> & { store: Store; barista: string }
+type Team = Awaited<ReturnType<typeof setupBilling>> & { store: Store; barista: string; ownerPassword: string }
 export const choice = (page: Page, name: string) => page.getByRole('combobox', { name, exact: true })
 export const preview = (page: Page) => page.getByRole('article', { name: 'Billing preview' })
 export const main = (page: Page) => page.getByRole('main')
@@ -24,9 +24,9 @@ async function accounts(store: Store) {
   return { password, barista }
 }
 
-export async function practice(page: Page, run: (sample: Team) => Promise<void>, configured = true) {
+export async function practice(page: Page, run: (sample: Team) => Promise<void>, configured = true, sandbox = false) {
   test.setTimeout(150_000)
-  const store = await openStore(undefined, billingClock)
+  const store = await openStore(undefined, billingClock, false, undefined, sandbox)
   const app = buildApp(store)
   try {
     const { password, barista } = await accounts(store)
@@ -37,7 +37,7 @@ export async function practice(page: Page, run: (sample: Team) => Promise<void>,
     await field(page, 'Password').fill(password)
     await button(page, 'Sign in').click()
     await expect(button(page, 'Add Cappuccino')).toBeVisible()
-    await run({ ...setup, store, barista })
+    await run({ ...setup, store, barista, ownerPassword: password })
   } finally {
     await app.close()
     await store.close()

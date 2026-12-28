@@ -1,3 +1,4 @@
+import { useSandboxPayment, type SandboxPayment } from './upiSandbox/usePayment'
 import { useState } from 'react'
 import type { TenderAllocation } from '../shared/tender'
 import type { TenderChoice } from '../shared/tenderPrompt'
@@ -51,14 +52,24 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
   const [paymentChoice, choose] = useState<TenderChoice>()
   const [receipt, setReceipt] = useState<Sale | null>(null)
-  const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
+  const sandbox = useSandboxPayment(completeSandbox)
+  const claim = useClaim(order, payment === 'confirm' && !sandbox.shown, () => setPayment('unavailable'))
   const customer = useCashCustomer(order)
-  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(cashPayload(claim.payload, customer.selected), setPayment, paid => {
+  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(cashPayload(claim.payload, customer.selected), setPayment, complete)
+
+  function complete(paid: Sale) {
     claim.clear()
     setReceipt(paid)
     reset()
     setPayment('editing')
-  })
+  }
+
+  function completeSandbox(paid: Sale) {
+    if (paid.operationId === order.operationId) return complete(paid)
+    claim.cancel()
+    setReceipt(paid)
+    setPayment('editing')
+  }
 
   function cancel() {
     claim.cancel()
@@ -68,7 +79,15 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
     setReceipt(null)
   }
 
+  function startSandbox() {
+    if (payment === 'confirm' && claim.ready()) return sandbox.start(claim.payload)
+  }
+  const canSandbox = !!order.cartCommand && !resumed && !customer.selected
+  const sandboxControls: { sandbox?: SandboxPayment; startSandbox?: () => void } = {
+    sandbox, startSandbox: canSandbox ? startSandbox : undefined,
+  }
   return {
+    ...sandboxControls,
     payment, receipt, ...(paymentChoice && { paymentChoice }), pay: authorizedSubmission(payment, claim.ready, submit), stockIssue, ...(customerIssue && { customerIssue }),
     confirm: confirmPrice(order, setPayment, claim.acquire, explain, choose, resumed),
     cancel,

@@ -53,7 +53,7 @@ const counter: Page[] = [...common, 'Point of sale', 'Sales', 'Night close']
 const all: Page[] = [...production, ...counter.slice(2), 'Staff', 'Activity log', 'Menu items', 'ai', 'general', 'branding', 'receipt']
 
 test.each<[StaffRole | undefined, Page[]]>([
-  [undefined, []], ['admin', all], ['executive-chef', [...production, 'Night close']], ['chef', production],
+  [undefined, []], ['admin', all], ['executive-chef', [...production, 'Sales', 'Night close']], ['chef', production],
   ['cashier', counter], ['cafe', counter], ['receiving-helper', common], ['dispatch-helper', common],
 ])('shows only authorized workspaces for %s', (role, expected) => {
   expect(all.filter(page => staffPage(role, page))).toEqual(expected)
@@ -67,6 +67,15 @@ test('EMP-006 role eligibility alone never opens the shortage workspace for a si
   const restricted = { ...session, scope: { ...scope, review: [] } }
   expect(staffPage(user.role, 'Night close', restricted)).toBe(false)
   expect(staffPage(user.role, 'Night close', { ...session, scope: { ...scope, review: ['bakery'] } })).toBe(true)
-  expect(staffPage(user.role, 'Sales', session)).toBe(false)
   expect(staffPage('admin', 'Night close', { required: true })).toBe(true)
+})
+
+test('PAY-04 keeps the Executive Chef refund entry separate from sales and new UPI controls', () => {
+  const role = 'executive-chef'
+  const user = { username: 'alex', role } as const
+  expect(staffPage(role, 'Sales', { user, required: true })).toBe(true)
+  expect(checkRoute('', 'Show pre-order refunds', role)).toEqual({ destination: 'sales' })
+  expect(() => checkRoute('', 'List today’s receipts', role)).toThrow(/account/)
+  expect(() => checkRoute('', 'Review sandbox UPI checkout', role)).toThrow(/account/)
+  expect(() => checkRoute('', 'Open sandbox UPI simulator', role)).toThrow(/account/)
 })

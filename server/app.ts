@@ -1,3 +1,4 @@
+import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
 import { registerPaymentSettings } from './paymentSettings'
 import { registerRefunds } from './refunds'
@@ -67,6 +68,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   app.get('/api/sales/today', async () => store.today())
   registerPayments(app, store)
   if (store.paymentSettings) registerPaymentSettings(app, store.paymentSettings)
+  if (store.sandboxUpi) registerSandboxUpi(app, store.sandboxUpi)
   if (store.advances) registerAdvances(app, store.advances)
   if (store.refunds) registerRefunds(app, store.refunds)
 }

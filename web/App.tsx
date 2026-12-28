@@ -1,3 +1,4 @@
+import { sandboxReference } from './upiSandbox/location'
 import './workspace.css'
 import { lazy, Suspense } from 'react'
 import { NightClose } from './closing/NightClose'
@@ -29,10 +30,12 @@ const Staff = lazy(() => import('./staff/Staff').then(module => ({ default: modu
 
 function useNavigation(prefs: Preferences, books: ReturnType<typeof useBooksGuard>) {
   const [startProductId, chooseBatch] = useState<string>()
-  const [pending, queue] = useState<Request>()
   const session = useStaff()
   const role = session.user?.role
-  const [page, setPage] = useState<Page>(staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
+  const sandbox = role === 'admin' && !!sandboxReference()
+  const [pending, queue] = useState<Request | undefined>(() => sandbox
+    ? { task: 'general', text: 'Open sandbox UPI simulator' } : undefined)
+  const [page, setPage] = useState<Page>(sandbox ? 'general' : staffPage(role, 'Point of sale') ? 'Point of sale' : 'Batches')
   const [mobileCart, setMobileCart] = useState(false)
   const title = page === 'Batches' ? batchWorkspace(role, session.scope).title : isSettings(page) ? 'Settings'
     : page === 'Night close' && role === 'executive-chef' ? 'Stock shortages' : page

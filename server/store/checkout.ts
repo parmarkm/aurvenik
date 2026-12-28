@@ -103,7 +103,7 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
   return sale
 }
 
-type CheckMethod = (tx: Pick<Writer, 'select'>, input: Checkout) => Promise<void>
+type CheckMethod = (tx: Writer, input: Checkout, now: Date) => Promise<void>
 
 export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string, issue?: AutoIssue, checkMethod?: CheckMethod): Promise<Sale> {
   const { operationId } = input
@@ -118,7 +118,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
-    await checkMethod?.(tx, input)
+    await checkMethod?.(tx, input, now)
     return settle(tx, { input, menu, receipt, key, actor, now, issue, claimedHold: !!claimedHold })
   })
 }

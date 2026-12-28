@@ -1,3 +1,4 @@
+import type { SandboxUpiService } from './upiSandbox'
 import type { DemandDraftService } from './demandDrafts'
 import type { PaymentSettingsService } from './paymentSettings'
 import type { RefundService } from './refunds'
@@ -31,6 +32,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   advances?: AdvanceService
   refunds?: RefundService
   paymentSettings?: PaymentSettingsService
+  sandboxUpi?: SandboxUpiService
   demandDrafts?: DemandDraftService
   billing?: BillingService
   posBilling?: PosBillingService

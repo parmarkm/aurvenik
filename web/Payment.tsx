@@ -1,3 +1,4 @@
+import { SandboxPaymentPanel } from './upiSandbox/PaymentPanel'
 import { useState } from 'react'
 import { Invoice } from './branding/Invoice'
 import { PrintActions } from './branding/PrintActions'
@@ -32,7 +33,7 @@ function Confirm({ order, close }: DialogProps) {
     <CustomerCaption operationId={order.operationId}/>
     <Breakdown lines={order.lines} total={order.amount}/>
     <TenderControls order={order.draft} amount={order.amount} choice={order.paymentChoice}
-      saving={saving} pay={order.pay} close={close}/>
+      saving={saving} pay={order.pay} close={close} startSandbox={order.startSandbox}/>
   </Modal>
 }
 
@@ -65,6 +66,7 @@ function StockRejected({ order, close }: DialogProps) {
 }
 
 export function CheckoutDialogs({ order, close }: DialogProps) {
+  if (order.sandbox?.shown) return <SandboxPaymentPanel payment={order.sandbox} close={close}/>
   if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
   switch (order.payment) {
     case 'checking': return <Modal title="Checking prices"><p role="status">Checking the latest menu…</p></Modal>

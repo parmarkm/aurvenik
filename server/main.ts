@@ -59,7 +59,7 @@ async function run() {
   await mkdir(dataDir, { recursive: true, mode: 0o700 })
   const release = await lockfile.lock(dataDir)
   try {
-    const store = await openStore(dataDir, undefined, true)
+    const store = await openStore(dataDir, undefined, true, undefined, practice)
     try {
       if (practice) {
         await preparePracticeStock(store)

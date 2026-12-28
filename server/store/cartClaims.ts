@@ -58,3 +58,22 @@ export function cartClaims(db: PgliteDatabase, clock: () => Date, day: (date: Da
 
   return { claim, unclaim: (input: unknown, actor: string) => unclaim(db, input, actor) }
 }
+
+// A verified sandbox payment may finish after its original reservation expires.
+// Recheck the exact saved cart and reject any newer active payment claim.
+export async function renewVerifiedCart(
+  tx: Parameters<typeof editCart>[0] & Parameters<typeof findStockOrder>[0], input: unknown, actor: string, now: Date,
+) {
+  const order = parse(input)
+  const cart = await findStockOrder(tx, order.operationId)
+  checkCartVersion(cart, order, actor)
+  if (!cart) throw staleCart()
+  const active = cart.change.payment
+  if (active && active.claimUntil > now.getTime()) {
+    checkClaim(active, now, order.claimId)
+    return
+  }
+  await editCart(tx, order.operationId, {
+    ...cart.change, payment: { claimId: order.claimId, claimUntil: now.getTime() + claimSeconds * 1000 },
+  })
+}

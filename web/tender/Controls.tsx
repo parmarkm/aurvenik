@@ -1,3 +1,4 @@
+import { useSandboxAvailability } from '../upiSandbox/useAvailability'
 import { useState } from 'react'
 import { methodNames, type ChannelPayments } from '../../shared/paymentSettings'
 import { useModes } from './useModes'
@@ -85,7 +86,7 @@ function useTenderReview(order: Checkout, total: number, policy: ChannelPayments
 
 type Props = {
   order: Checkout; amount: number; choice?: TenderChoice; saving: boolean
-  pay: (tender?: TenderAllocation) => void; close: () => void
+  pay: (tender?: TenderAllocation) => void; close: () => void; startSandbox?: () => void
 }
 type State = ReturnType<typeof useTenderReview>
 
@@ -112,8 +113,9 @@ function Confirmation({ state, saving, pay }: Pick<Props, 'saving' | 'pay'> & { 
   </button>
 }
 
-function PaymentReview({ order, amount, choice, saving, pay, close, policy }: Props & { policy: ChannelPayments }) {
+function PaymentReview({ order, amount, choice, saving, pay, close, policy, startSandbox }: Props & { policy: ChannelPayments }) {
   const state = useTenderReview(order, amount, policy, choice)
+  const sandbox = useSandboxAvailability(!!startSandbox && state.method === 'upi')
   return <div className="tender-controls">
     <Methods state={state} disabled={saving || state.checking || !!state.reviewed}/>
     {state.method === 'cash' && <p>Confirm once you have the cash.</p>}
@@ -125,6 +127,9 @@ function PaymentReview({ order, amount, choice, saving, pay, close, policy }: Pr
     <div className="actions">
       <button className="secondary" disabled={saving} onClick={close}>Cancel</button>
       {state.reviewed && <button className="secondary" disabled={saving} onClick={state.reset}>Edit payment</button>}
+      {sandbox && !state.reviewed && <button className="secondary" disabled={saving || state.checking} onClick={startSandbox}>
+        Generate sandbox UPI QR
+      </button>}
       <Confirmation {...{ state, saving, pay }}/>
     </div>
   </div>

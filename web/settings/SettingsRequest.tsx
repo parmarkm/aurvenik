@@ -1,3 +1,4 @@
+import { sandboxOwnerPrompt } from '../../shared/upiSandbox'
 import { paymentSettingsPrompt, mentionsPaymentSettings } from '../../shared/paymentSettings/prompt'
 import { profilePrompt } from '../../shared/profilePrompt'
 import { mentionsOtpConfiguration, otpPrompt } from '../../shared/otpPrompt'
@@ -51,7 +52,7 @@ function proposeOtp({ section, prefs }: Props, text: string) {
 }
 
 function proposePayments({ section, prefs }: Props, text: string) {
-  const intent = paymentSettingsPrompt(text)
+  const intent = sandboxOwnerPrompt(text) ? { action: 'open' as const } : paymentSettingsPrompt(text)
   if (!intent || !prefs.payments || section !== 'general' || prefs.dirty || prefs.privateDirty) return false
   prefs.openProfile(undefined)
   prefs.otp?.open()
@@ -80,7 +81,7 @@ function useSubmission(props: Props) {
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
-    if (paymentSettingsPrompt(value) || mentionsPaymentSettings(value)) {
+    if (sandboxOwnerPrompt(value) || paymentSettingsPrompt(value) || mentionsPaymentSettings(value)) {
       edit('')
       return warn(!proposePayments(props, value))
     }

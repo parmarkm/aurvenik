@@ -54,6 +54,12 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Configure OTP gateway | local | manual | Owner | `otp.configure` |
 | Disable customer OTP | local | review | Owner | `otp.disable` |
 
+## Settings · upiSandbox
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open sandbox UPI simulator | local | review | Owner | `upiSandbox.open` |
+
 ## Settings · paymentSettings
 
 | Example | Source | Result | Access | Operation |
@@ -548,6 +554,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Clear current order | local | review | Owner, Café, Barista | `counter.clear` |
 | Review cash checkout | local | review | Owner, Café, Barista | `counter.cash` |
 | Review UPI checkout | local | review | Owner, Café, Barista | `counter.payment` |
+| Review sandbox UPI checkout | local | review | Owner, Café, Barista | `counter.payment` |
 | Review card checkout | local | review | Owner, Café, Barista | `counter.payment` |
 | Review split checkout | local | review | Owner, Café, Barista | `counter.payment` |
 | Review split checkout with ₹100 cash and ₹200 UPI | local | review | Owner, Café, Barista | `counter.payment` |
@@ -599,6 +606,8 @@ The workflow check compares these entries with the methods and paths registered 
 | --- | --- | --- |
 | `GET /api/company/demand-drafts` | demandDrafts.list | — |
 | `PUT /api/company/demand-drafts` | demandDrafts.receive, demandDrafts.clear, demandDrafts.return | The Owner confirms receipt, bank clearance or return in the private register. |
+| `GET /api/settings/upi-sandbox` | upiSandbox.open | — |
+| `PUT /api/settings/upi-sandbox` | upiSandbox.open | The Owner chooses an outcome for a fictional pending sandbox bill. |
 | `GET /api/settings/payments` | paymentSettings.open | — |
 | `PUT /api/settings/payments` | paymentSettings.drafts | The Owner reviews the outlet payment methods before saving. |
 | `POST /api/settings/payments/simulate` | paymentSettings.test | The Owner runs a fictional test payment and reads its result. |
@@ -677,6 +686,11 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/preorder-advances` | advances.list | — |
 | `POST /api/preorder-advances/preview` | advances.receive | — |
 | `PUT /api/preorder-advances` | advances.receive | The cashier checks funds received and confirms the reviewed advance. |
+| `GET /api/upi-sandbox` | — | Counter shows the sandbox option when enabled in the practice installation. |
+| `POST /api/upi-sandbox` | counter.payment | The cashier requests a QR for the reviewed bill. |
+| `GET /api/upi-sandbox/:id` | counter.payment | The cashier checks the server-verified status of their bill. |
+| `POST /api/upi-sandbox/:id/cancel` | counter.payment | The cashier explicitly cancels a pending sandbox attempt. |
+| `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
 | `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |
 | `POST /api/holds/claim` | hold | — |

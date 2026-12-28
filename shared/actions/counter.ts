@@ -27,6 +27,7 @@ export const counter = definePack({
     ['counter.clear', 'order', 'counter', 'review', 'Clear current order'],
     ['counter.cash', 'order', 'counter', 'review', 'Review cash checkout'],
     ['counter.payment', 'order', 'counter', 'review', 'Review UPI checkout'],
+    ['counter.payment', 'order', 'counter', 'review', 'Review sandbox UPI checkout'],
     ['counter.payment', 'order', 'counter', 'review', 'Review card checkout'],
     ['counter.payment', 'order', 'counter', 'review', 'Review split checkout'],
     ['counter.payment', 'order', 'counter', 'review', 'Review split checkout with ₹100 cash and ₹200 UPI'],

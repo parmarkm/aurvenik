@@ -1,4 +1,9 @@
 export const financeActivity = {
+  sandbox_upi_attempts: `
+    PERFORM record_activity('Sandbox UPI QR created', 'Practice only', ARRAY[NEW.id, NEW.bill], NEW.attempt->>'owner');`,
+  sandbox_upi_outcomes: `
+    PERFORM record_activity('Sandbox UPI outcome', NEW.evidence->>'outcome',
+      ARRAY[NEW.reference, NEW.evidence->>'bill'], NEW.evidence->>'actor');`,
   demand_drafts: `
     PERFORM record_activity('Demand draft', format('%s · %s', NEW.event->>'action', NEW.event->>'number'),
       ARRAY[NEW.operation_id, NEW.draft_id, NEW.invoice_id], NEW.event->>'actor');`,

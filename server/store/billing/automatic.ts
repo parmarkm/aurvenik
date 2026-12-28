@@ -54,23 +54,25 @@ function prepare(context: Awaited<ReturnType<typeof counterSnapshot>>, policy: P
 }
 
 // No number, stock, journal, approval or receipt is reserved by preflight.
+export async function reviewCounterPayment(tx: Reader, now: Date, input: Checkout, actor: string) {
+  const policy = await activePolicy(tx)
+  if (!policy && !input.tender) return
+  await authorizeCounter(tx, actor)
+  if (!policy) {
+    makeReceipt(input, now, await readMenu(tx))
+    return verify()
+  }
+  try {
+    const context = await counterSnapshot(tx, now, policy)
+    const receipt = makeReceipt(input, now, context.menu)
+    prepare(context, policy, { ...receipt, number: 0, operationId: input.operationId })
+    verify()
+  } catch (error) { reject(error) }
+}
+
 export function checkCounterBilling(db: PgliteDatabase, clock: () => Date, input: Checkout, actor: string) {
-  return db.transaction(async tx => {
-    const policy = await activePolicy(tx)
-    if (!policy && !input.tender) return
-    await authorizeCounter(tx, actor)
-    if (!policy) {
-      makeReceipt(input, clock(), await readMenu(tx))
-      return verify()
-    }
-    try {
-      const now = clock()
-      const context = await counterSnapshot(tx, now, policy)
-      const receipt = makeReceipt(input, now, context.menu)
-      prepare(context, policy, { ...receipt, number: 0, operationId: input.operationId })
-      verify()
-    } catch (error) { reject(error) }
-  }, { accessMode: 'read only', isolationLevel: 'repeatable read' })
+  return db.transaction(tx => reviewCounterPayment(tx, clock(), input, actor),
+    { accessMode: 'read only', isolationLevel: 'repeatable read' })
 }
 
 // Only fresh counter settlements enter this operation. Billing's own direct

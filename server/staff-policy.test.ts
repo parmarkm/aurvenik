@@ -10,6 +10,10 @@ const counter: StaffRole[] = [...owner, 'cafe', 'cashier']
 const receiving: StaffRole[] = [...counter, 'receiving-helper']
 
 test.each<[string, string, StaffRole[]]>([
+  ['GET', '/api/upi-sandbox', counter], ['POST', '/api/upi-sandbox', counter],
+  ['GET', '/api/upi-sandbox/:id', counter], ['POST', '/api/upi-sandbox/:id/finish', counter],
+  ['POST', '/api/upi-sandbox/:id/cancel', counter],
+  ['GET', '/api/settings/upi-sandbox', owner], ['PUT', '/api/settings/upi-sandbox', owner],
   ['GET', '/api/settings/payments', owner], ['PUT', '/api/settings/payments', owner],
   ['POST', '/api/settings/payments/simulate', owner], ['GET', '/api/payment-modes', counter],
   ['GET', '/api/company/demand-drafts', owner], ['PUT', '/api/company/demand-drafts', owner],
@@ -58,6 +62,7 @@ test.each<[string, StaffRole[]]>([
   ['Return stock for purchase bill 123', reviewers], ['Record payment for purchase bill 123', owner],
   ['Record credit note for supplier invoice 123', owner], ['Show staff', owner],
   ['Show average order value today', counter],
+  ['Open sandbox UPI simulator', owner], ['Review sandbox UPI checkout', counter],
   ['Open payment settings', owner], ['Enable demand drafts', owner], ['Test simulated payment gateway', owner],
   ['Show demand drafts', owner], ['Record demand draft for invoice TI/26/000001', owner],
   ['Review demand draft clearance', owner], ['Review demand draft return', owner],

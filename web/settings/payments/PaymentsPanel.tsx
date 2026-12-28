@@ -1,3 +1,4 @@
+import { SandboxDesk } from '../../upiSandbox/SandboxDesk'
 import { useEffect, useState } from 'react'
 import { paymentSettingsCommand, type PaymentSettingsCommand, type PaymentSettingsView, type PaymentPolicy } from '../../../shared/paymentSettings'
 import { Modal } from '../../Modal'
@@ -90,6 +91,7 @@ export function PaymentsPanel({ intent, mark, block }: Props) {
         prepare({ id: newId(), scope: view.scope, revision: view.revision, policy: draft })}>Review payment settings</button>}
     </section>
     {view?.policy.gateway === 'simulated' && <GatewayTest focus={intent.action === 'test'}/>}
+    <SandboxDesk/>
     {intent.action === 'test' && view?.policy.gateway === 'off' && <p>Save Simulated gateway to open the test.</p>}
     {reviewed && <PolicyReview command={reviewed} panel={panel} close={() => prepare(undefined)}/>}
   </div>

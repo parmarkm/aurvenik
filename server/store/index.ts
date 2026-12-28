@@ -1,3 +1,6 @@
+import { rejectOtherSandboxTender, sandboxUpiStore } from './upiSandbox'
+import { createSandboxAttempts } from './upiSandbox/attempts'
+import { createSandboxProvider } from './upiSandbox/provider'
 import { demandDraftStore } from './demandDrafts'
 import { createDemandDrafts, draftAllocations } from './demandDrafts/rows'
 import { paymentSettingsStore } from './paymentSettings'
@@ -116,7 +119,11 @@ function administration(db: PgliteDatabase, clock: Clock) {
   }
 }
 
-function counterServices(db: PgliteDatabase, clock: Clock) {
+function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
+  const check: NonNullable<Parameters<typeof checkout>[5]> = async (tx, input, now) => {
+    await checkPaymentMode(tx, input)
+    if (sandbox) await rejectOtherSandboxTender(tx, input, now)
+  }
   return {
     logos: logoStore(db),
     menu: menuStore(db),
@@ -129,7 +136,8 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     purchases: purchaseStore(db, clock),
     carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
-    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling, checkPaymentMode),
+    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling, check),
+    ...(sandbox && { sandboxUpi: sandboxUpiStore(db, clock) }),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, async (tx, window) =>
       readClosingSales(tx, window, await advanceCollections(tx, window), await refundCollections(tx, window))),
@@ -139,12 +147,16 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
 
 export async function openStore(
   dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false,
-  secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined),
+  secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined), sandbox = false,
 ) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
   try {
     await initialize(db, withCafeRecipe)
+    if (sandbox) {
+      await db.execute(createSandboxAttempts)
+      await db.execute(createSandboxProvider)
+    }
     await installActivity(db, clock)
     bindApproval(db)
   } catch (error) {
@@ -156,7 +168,7 @@ export async function openStore(
     ...administration(db, clock),
     otpSettings: otpSettingsStore(db, secrets),
     ...materialServices(db, clock),
-    ...counterServices(db, clock),
+    ...counterServices(db, clock, sandbox),
     close: () => client.close(),
   } satisfies Services
 }

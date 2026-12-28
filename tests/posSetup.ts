@@ -11,9 +11,9 @@ export function order(...products: string[]) {
   return { operationId: randomUUID(), service: 'Takeaway' as const, items }
 }
 
-async function start(dir?: string) {
+async function start(dir?: string, sandbox = false) {
   let now = billingClock()
-  const store = await openStore(dir, () => now, true)
+  const store = await openStore(dir, () => now, true, undefined, sandbox)
   const setup = await store.directory.setup({ username: owner.username, password: randomUUID(), operationId: randomUUID() })
   await store.directory.save({
     operationId: randomUUID(), revision: setup.revision, ...cashier, active: true, password: randomUUID(),
@@ -22,8 +22,8 @@ async function start(dir?: string) {
   return { store, advance, ...await setupBilling(store) }
 }
 
-export async function practice(dir?: string) {
-  const context = await start(dir)
+export async function practice(dir?: string, sandbox = false) {
+  const context = await start(dir, sandbox)
   const { store, cafe, company } = context
   if (!dir) onTestFinished(() => store.close())
   const pos = store.posBilling

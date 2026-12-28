@@ -44,6 +44,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P09 PAY-05 · v0.1.103.** [Configure payment modes and demand drafts](../10-modules/30-finance/payment-settings.md). The Owner chooses counter modes and rehearses a gateway. Books records and clears demand drafts against credit invoices. See [PAY-05 evidence](../18-progress/pay05-evidence.md).
 
+**P09 PAY-06 · v0.1.104.** [Generate a bill-specific practice UPI QR and verify its status](../10-modules/30-finance/sandbox-upi.md). The Owner simulates the outcome and the cashier completes the same bill once. See [PAY-06 evidence](../18-progress/pay06-evidence.md).
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

@@ -18,7 +18,7 @@ async function registeredRoutes() {
   app.addHook('onRoute', ({ method, url }) => {
     for (const verb of [method].flat()) paths.push(verb + ' ' + url)
   })
-  const store = await openStore()
+  const store = await openStore(undefined, undefined, false, undefined, true)
   try {
     buildApp(store, undefined, undefined, undefined, false, app)
     await app.ready()
