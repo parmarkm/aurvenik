@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 import { closingPrompt, shortageReportPrompt } from './closingPrompt'
 
 test.each([
+  ["Reconcile today's collections", { action: 'current' }],
+  ['Reconcile today’s collections?', { action: 'current' }],
   ['Open night close', { action: 'current' }], ['Start the night close.', { action: 'current' }],
   ['Show previous night close', { action: 'previous' }], ['Refresh night close', { action: 'refresh' }],
   ['Recount night close', { action: 'refresh' }], ['Recount the night close.', { action: 'refresh' }],
@@ -34,7 +36,7 @@ test.each([
   'Counted cash 1000000.01', 'Counted cash -1', 'Set bakery count for batch 0 to 5',
   'Set outlet count for batch 1 to -1', 'Set bakery count for batch 1 to 1000001',
   'Submit night close and sign', 'Set second signer to owner and sign', 'Set counted cash to 10 and submit',
-  'Recount night close and sign', 'Recount previous night close',
+  "Reconcile today's collections and sign", 'Recount night close and sign', 'Recount previous night close',
   'Mark shortage as found', 'Mark shortage #0 as found', 'Confirm shortage #-1 as missing',
   'Confirm shortage #2147483648 as missing', 'Mark shortage #1.5 as found',
   'Mark shortage #1 and #2 as found', 'Confirm shortage #1 as missing and sign',

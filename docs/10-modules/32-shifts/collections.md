@@ -1,0 +1,16 @@
+# Collections by payment method
+
+Open **Workspaces → Night close** or ask “Reconcile today's collections”. Both open the same current trading day and work with the model disabled. Use **Trading period** to review the previous day or **Open saved close** to inspect a submitted count.
+
+| Field | Meaning |
+| --- | --- |
+| Expected cash | Cash from paid sales in the selected trading interval. Compare this with the physical cash count. |
+| UPI recorded and Card recorded | Confirmed allocations on the paid sales read by the close. |
+| Total collected | Cash, UPI and card combined, with each paid order counted once. |
+| On account | Credit sales counted for stock at fulfilment. Their balance remains in receivables. |
+
+The practice split fixture uses a ₹300 sale with ₹100 cash and ₹200 UPI. Entering ₹100 as counted cash shows a ₹0 difference. Historic cash-only sales contribute their full paid total to the drawer. A sale with inconsistent recorded payment amounts blocks the close and points staff to the paid receipts.
+
+Submit the physical counts for the separately designated signer. Both staff review the saved collection breakdown. A late sale can require a recount when the drawer amount is unchanged. Earlier signed counts remain available in history. Follow the [late sales walkthrough](late-sales.md) for replacement and sign-off.
+
+The P09 PAY-01 practice release reads and shows payment methods. Use cash at checkout for an interactive practice sale. UPI, card and split collection entry, advances, refunds, gateway settlement and bank reconciliation are planned in [P09](../../16-tasks/foundation/P09.md).

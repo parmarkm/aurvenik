@@ -15,10 +15,12 @@ export const closing = definePack({
   ],
   localOnly: [
     text => /\b(?:signer|cutoff|counted cash|(?:bakery|outlet) count for batch|night close|saved close)\b/i.test(text),
+    text => /\breconcile\b.*\bcollections?\b/i.test(text),
     text => /\bshortages?(?:\b|(?=[\d_]))/i.test(text),
   ],
   local: [
     ['closing.current', 'closing', 'counter', 'read', 'Open night close'],
+    ['closing.current', 'closing', 'counter', 'read', "Reconcile today's collections"],
     ['closing.previous', 'closing', 'counter', 'read', 'Show previous night close'],
     ['closing.saved', 'closing', 'counter', 'read', 'Open saved close for {yesterday}'],
     ['closing.refresh', 'closing', 'counter', 'read', 'Recount night close'],

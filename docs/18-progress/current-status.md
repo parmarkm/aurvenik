@@ -1,6 +1,8 @@
 # Development handoff · 22 December 2026
 
-**Last runnable release** — v0.1.98 · [P08-A automatic POS billing](p08a-evidence.md). Run `git pull --ff-only origin main`, `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload existing tabs. Use fictional data. The Owner enables automatic issue at **Workspaces → Books → Billing → POS billing**. It starts off and existing practice receipts stay unchanged.
+**Last runnable release** — v0.1.99 · [P09 PAY-01 drawer totals](p09-evidence.md). Pull main and run `pnpm dev:demo` on practice data. Night close shows cash, UPI, card and total collections for the selected trading day. “Reconcile today's collections” opens the same view for counter staff.
+
+**Previous release** — v0.1.98 · [P08-A automatic POS billing](p08a-evidence.md). Run `git pull --ff-only origin main`, `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload existing tabs. Use fictional data. The Owner enables automatic issue at **Workspaces → Books → Billing → POS billing**. It starts off and existing practice receipts stay unchanged.
 
 **Previous release** — v0.1.97 · [Mac build fix for recipe trial worksheets](p08-evidence.md#v0197--portable-worksheet-imports). From the checkout, run `git pull --ff-only origin main` and `pnpm dev:demo`. Dependencies, accounts, practice records and AI actions are unchanged. For the first installation, use `pnpm install --frozen-lockfile` before starting the demo.
 
@@ -12,7 +14,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Next action** — Implement [P09 PAY-01](../16-tasks/foundation/P09.md#pay-01--show-drawer-totals-by-payment-method) on isolated practice data. Separate cash, UPI and card in the existing two-person close. The [P08-A rehearsal](p08a-evidence.md#p09-entry-rehearsal) passed in Chromium and against the trial balance. Physical printer output remains a shop check.
+**Next action** — Define the next [P09](../16-tasks/foundation/P09.md) practice slice for recording and confirming payment methods at checkout. Reuse the PAY-01 close projection for the posted amounts. The [P08-A rehearsal](p08a-evidence.md#p09-entry-rehearsal) passed on practice data. Physical printer output remains a shop check.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 
@@ -30,7 +32,7 @@
 
 **Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
-**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks the cash-only close. Books remains a practice ledger. The Owner can post selected purchases. Sales posting, live GST and accounting activation remain separate.
+**Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks payment collection and reconciliation. Books remains a practice ledger. The Owner can post selected purchases. Sales posting, live GST and accounting activation remain separate.
 
 # v0.1.87 · Site deliveries and invoice matching
 

@@ -111,7 +111,10 @@ async function afterSignature(owner: Page, cashier: Page, store: Store) {
 async function afterCutoff(owner: Page, cashier: Page, store: Store) {
   await ask(cashier, 'Recount night close')
   await expect(cashier.getByLabel('Saved close date')).toHaveValue(day)
-  await expect(cashier.getByText('Expected cash ₹360 from 3 paid orders.')).toBeVisible()
+  const form = cashier.locator('form').filter({ has: cashier.getByLabel('Counted cash') })
+  const totals = form.getByLabel('Collections by payment method')
+  await expect(totals.locator('dd').first()).toHaveText('₹360')
+  await expect(totals).toContainText('3 paid orders')
   await cashier.getByLabel('Counted cash').fill('360')
   await button(cashier, 'Submit recount').click()
   await expect(cashier.getByRole('status')).toContainText('Awaiting second sign-off')

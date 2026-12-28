@@ -58,7 +58,7 @@ test('EMP-006 the reviewer role ceiling does not allow cash, signing, settings o
   const operation = localOperation('Review shortage 12')!
   expect(operation).toEqual({ id: 'closing.report', task: 'closing', policy: 'read', access: 'reviewStock' })
   for (const staff of staffRoles) expect(permits(staff, operation)).toBe(staff === 'admin' || staff === role)
-  for (const text of ['Set counted cash to ₹300', 'Sign night close', 'Open close settings', 'Open night close']) {
+  for (const text of ["Reconcile today's collections", 'Set counted cash to ₹300', 'Sign night close', 'Open close settings', 'Open night close']) {
     const request = localOperation(text)!
     expect(permits(role, request)).toBe(false)
     expect(permits(role, { ...request, access: 'reviewStock' })).toBe(false)

@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
 import type { ClosingRecord, ClosingSale, ClosingView } from '../../shared/closing'
 import { businessDate, money, receiptNumber, time } from '../format'
+import { Collections } from './Collections'
 import { CloseCounts } from './CloseCounts'
 
 function when(at: string) {
@@ -25,12 +26,12 @@ export function RecountNotice({ data }: { data: ClosingView }) {
   return <section className="workspace-card workspace-stack close-recount" aria-labelledby="recount-title">
     <div className="workspace-error" role="alert">
       <h2 id="recount-title"><AlertTriangle size={19} aria-hidden="true"/>Recount required</h2>
-      <p>Sales changed after {record.signature ? 'sign-off' : 'submission'}. Recount cash and stock, then send the new totals for approval.</p>
+      <p>Sales changed after {record.signature ? 'sign-off' : 'submission'}. Review collections, recount cash and stock, then submit for sign-off.</p>
     </div>
     <div className="close-comparison">
-      <div><span>Previously expected</span><strong>{money(previous.cash)}</strong></div>
-      <div><span>Now expected</span><strong>{money(recount.cash)}</strong></div>
-      <div><span>Additional cash sales</span><strong>{money(recount.cash - previous.cash)}</strong></div>
+      <div><span>Previously expected cash</span><strong>{money(previous.cash)}</strong></div>
+      <div><span>Now expected cash</span><strong>{money(recount.cash)}</strong></div>
+      <div><span>Cash change</span><strong>{money(recount.cash - previous.cash)}</strong></div>
     </div>
     {(recount.creditOrders ?? 0) > (previous.creditOrders ?? 0) &&
       <p>Sales on account changed the stock count. They are excluded from cash.</p>}
@@ -42,7 +43,8 @@ function PreviousRecord({ record }: { record: ClosingRecord }) {
   const { input, preview, signature } = record
   return <article className="workspace-stack">
     <h3>Submitted by {record.submittedBy} · {when(record.submittedAt)}</h3>
-    <p>Counted cash {money(input.cash)} · Expected {money(preview.cash)} from {preview.orders} paid {preview.orders === 1 ? 'order' : 'orders'}</p>
+    <Collections preview={preview}/>
+    <p>Counted cash {money(input.cash)}</p>
     <p>{signature ? 'Signed by ' + signature.by + ' · ' + when(signature.at) : 'Unsigned'}</p>
     <LateSales sales={record.lateSales}/>
     <CloseCounts stock={preview.stock} counts={input.counts}/>

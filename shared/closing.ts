@@ -1,5 +1,6 @@
 import type { ShortageTotals, ShortageReport } from './shortages'
 import { z } from 'zod'
+import type { TenderTotals } from './tender'
 
 export class ClosingError extends Error {
   constructor(message: string, readonly statusCode: 400 | 403 | 404 | 409) {
@@ -32,6 +33,7 @@ export type ClosingStock = {
   outlet: number; transit: number; waste: number; pendingWaste: number; reserved: number
 }
 export type ClosingPreview = {
+  tenders?: TenderTotals
   creditOrders?: number
   endCutoff?: string
   day: string; cutoff: string; secondSigner: string; version: string; cash: number; orders: number; stock: ClosingStock[]

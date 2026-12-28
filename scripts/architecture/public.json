@@ -317,6 +317,7 @@
   "shared/tax/index.ts": ["Activity","AssessedLine","CheckInput","Flow","RuleDraft","RuleInput","TaxBook","TaxComponents","TaxDocument","TaxLine","TaxRecord","TaxResult","TaxRule","Totals","activeThrough","assess","checkInputSchema","documentSchema","ruleInputSchema","ruleSchema","taxDecimal","taxUnits","validateRule"],
   "shared/tax/place.ts": ["jurisdiction"],
   "shared/taxPrompt.ts": ["TaxIntent","mentionsTax","taxPrompt"],
+  "shared/tender.ts": ["TenderAllocation","TenderTotals","sumTender"],
   "shared/tradingBrand.ts": ["BrandInput","TradingBrand","brandInputSchema"],
   "shared/tradingBrandPrompt.ts": ["tradingBrandOperation","tradingBrandPrompt"],
   "shared/tradingDay.ts": ["dayWindow","shiftDay","tradingWindow"],

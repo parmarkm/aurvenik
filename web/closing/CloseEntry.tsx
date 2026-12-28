@@ -4,6 +4,7 @@ import { signClosing, submitClosing } from '../api'
 import { businessDate, money, time } from '../format'
 import { useStaff } from '../StaffGate'
 import { CloseCounts, completeCounts } from './CloseCounts'
+import { Collections } from './Collections'
 import { LateSales } from './CloseRecords'
 import type { CloseView } from './useCloseView'
 
@@ -13,8 +14,8 @@ function CloseSummary({ data, cash }: { data: ClosingView; cash?: number }) {
     <p>Trading day {preview.day} · {preview.endCutoff
       ? `${preview.cutoff} to ${preview.endCutoff} IST the next day`
       : `Cutoff ${preview.cutoff} IST`}</p>
-    <p>Expected cash {money(preview.cash)} from {preview.orders} paid {preview.orders === 1 ? 'order' : 'orders'}.</p>
-    {preview.creditOrders && <p>On account · {preview.creditOrders} excluded from cash.</p>}
+    <Collections preview={preview}/>
+    {!!preview.creditOrders && <p>On account · {preview.creditOrders} excluded from cash.</p>}
     {cash !== undefined && <p>Cash difference {money(cash - preview.cash)}</p>}
   </>
 }

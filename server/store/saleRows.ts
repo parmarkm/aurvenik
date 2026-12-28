@@ -3,9 +3,10 @@ import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { dayWindow, type tradingWindow } from './tradingDay'
 import type { Sale, SalesSummary } from '../../shared/contracts'
+import { sumTender, type TenderAllocation } from '../../shared/tender'
 
 export type Receipt = Omit<Sale, 'number' | 'operationId'>
-type StoredReceipt = Receipt & { billing?: 'cash' | 'credit' }
+type StoredReceipt = Receipt & { billing?: 'cash' | 'credit'; tender?: TenderAllocation }
 type Reader = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
 
@@ -37,10 +38,14 @@ function during({ start, end }: Window) {
 
 // Only the closing adapter needs the additional fulfilment identifiers.
 export async function readClosingSales(tx: Reader, window: Window) {
-  const paid = await readSales(tx, window)
+  const rows = await paidRows(tx, window)
   const records = await tx.select({ id: sales.operationId }).from(sales)
     .where(and(during(window), sql`${sales.receipt}->>'billing' = 'credit'`))
-  return { ...paid, creditIds: records.map(row => row.id) }
+  return {
+    ...summarize(window, rows),
+    tenders: sumTender(rows.map(row => row.receipt)),
+    creditIds: records.map(row => row.id),
+  }
 }
 
 export async function readPaidSale(tx: Reader, number: number): Promise<Sale | undefined> {
@@ -81,6 +86,7 @@ export async function readPaidOrders(tx: Pick<PgliteDatabase, 'select'>, ids: st
 function readSale({ number, operationId, receipt }: typeof sales.$inferSelect): Sale {
   const result = { number, operationId, ...receipt }
   delete result.billing
+  delete result.tender
   return result
 }
 
@@ -109,10 +115,15 @@ export async function insertSale(tx: Pick<PgliteDatabase, 'insert'>, sale: typeo
   return readSale(row)
 }
 
-export async function readSales(db: Pick<PgliteDatabase, 'select'>, window: Window): Promise<SalesSummary> {
-  const rows = await db.select().from(sales)
-    .where(and(paid, during(window)))
-    .orderBy(desc(sales.number))
+function paidRows(db: Reader, window: Window) {
+  return db.select().from(sales).where(and(paid, during(window))).orderBy(desc(sales.number))
+}
+
+export async function readSales(db: Reader, window: Window): Promise<SalesSummary> {
+  return summarize(window, await paidRows(db, window))
+}
+
+function summarize(window: Window, rows: (typeof sales.$inferSelect)[]): SalesSummary {
   const total = rows.reduce((sum, { receipt }) => sum + receipt.total, 0)
   return { day: window.day, count: rows.length, total, sales: rows.map(readSale) }
 }

@@ -535,6 +535,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Example | Source | Result | Access | Operation |
 | --- | --- | --- | --- | --- |
 | Open night close | local | read | Owner, Café, Barista | `closing.current` |
+| Reconcile today's collections | local | read | Owner, Café, Barista | `closing.current` |
 | Show previous night close | local | read | Owner, Café, Barista | `closing.previous` |
 | Open saved close for 2026-12-19 | local | read | Owner, Café, Barista | `closing.saved` |
 | Recount night close | local | read | Owner, Café, Barista | `closing.refresh` |

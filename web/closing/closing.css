@@ -33,3 +33,16 @@
   .close-comparison > div { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; padding: 8px 12px; }
   .close-comparison strong { font-size: 18px; }
 }
+
+.close-collections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem 1rem;
+  margin: 0;
+}
+
+.close-collections dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

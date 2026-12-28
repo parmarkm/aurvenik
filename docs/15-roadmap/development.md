@@ -34,6 +34,8 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P08-A · v0.1.98.** [Approve retail cash billing once](../16-tasks/foundation/P08-A.md) after P08 and before P09. [POS-01 through POS-06](../18-progress/p08a-evidence.md) cover issue, exception handling, reprints and recovery. Keep the Owner review for changes to the authorised formats and product rules.
 
+**P09 PAY-01 · v0.1.99.** [Drawer totals by payment method](../10-modules/32-shifts/collections.md) cover the split fixture, historic cash and the existing two-person close. See [P09 evidence](../18-progress/p09-evidence.md). The next slice records and confirms payment methods at checkout.
+
 ## Phase dependencies and exit demonstrations
 
 F07 applies to all phases. The dependency column gives the inputs required by each phase. Use the listed order for delivery. Keep partial rollouts on practice data. Break each row into small tasks before coding. A dependency is ready only when its required behaviour has evidence. Business rules in [010](../17-decisions/010-native-accounting.md) and the [operations record](../00-index/nuark-operational-decisions.md) apply throughout.

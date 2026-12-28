@@ -32,6 +32,12 @@ Checkout retains its original entry point. Separate [checkout operations](../ser
 
 The [counter read](../server/store/billing/review.ts) projects the latest billing terms and revision, last committed serial per GSTIN, series and fiscal year, posting chart, periods, locks and sale rules at the selected site. Full Books history remains available to authorised reports. [FiscalReceipt](../shared/contracts.ts) is optional on older sales. Thermal and A4 reuse this restricted snapshot and the approved branding. No customer identity, reviewer evidence or journal travels with that snapshot. Physical printing is a separate user action.
 
+### Collections at close
+
+[P09 PAY-01](16-tasks/foundation/P09.md) keeps the calculation of confirmed payment amounts in [Tender](../shared/tender.ts). The [Sales adapter](../server/store/saleRows.ts) validates and projects paid cash, UPI and card within the close's trading window. Legacy paid receipts supply cash. Credit-sale identifiers travel separately for stock. The optional allocation stays in the private receipt record. The existing sales and reprint responses keep their published fields.
+
+[Closing](../server/store/closingReview.ts) consumes the projection through its injected sales reader. New snapshots carry the totals by method and preserve the existing `cash` field for drawer comparison. Older snapshots retain their signed values. The closed trading interval and distinct signer continue to govern recount and sign-off. The local collections prompt opens the same current-trading-day read with counter permissions.
+
 ### Customer operations
 
 [P07](16-tasks/foundation/P07.md) keeps an optional customer service behind the counter's authenticated boundary. The customer owner handles private records, versioned permissions, proof and links to paid sales. Checkout coordinates stock, receipt and optional association in one transaction. Prompts open the same local reviews. The only external capability is explicit code delivery to an operator-configured HTTPS adapter. Neither an assistant nor a client may assert verification. Exclude personal fields from receipts, carts, audit summaries and model inputs.

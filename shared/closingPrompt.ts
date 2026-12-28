@@ -62,6 +62,7 @@ export function closingPrompt(text: string): ClosingRequest | undefined {
   const prompt = request.replace(/\.$/, '')
   if (/^(?:open|start|show) (?:the )?(?:current )?night close$/.test(prompt)) return { action: 'current' }
   if (/^(?:open|show|review) (?:the )?previous night close$/.test(prompt)) return { action: 'previous' }
+  if (/^reconcile today['’]s collections$/.test(prompt)) return { action: 'current' }
   if (/^(?:refresh|recount) (?:the )?night close$/.test(prompt)) return { action: 'refresh' }
   if (prompt === 'show stock shortages') return { action: 'shortages' }
   if (/^(?:review|submit) (?:the )?night close$/.test(prompt)) return { action: 'submit' }
