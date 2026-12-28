@@ -41,7 +41,8 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
     if (!user) return next()
     const current = () => sessions.matched(request)?.user === user
     const customer = path === '/api/customers' || path?.startsWith('/api/customers/')
-    if (path === '/api/settings/otp' || path === '/api/checkout/validate' || path?.startsWith('/api/company/billing')) {
+    if (path === '/api/settings/otp' || path?.startsWith('/api/settings/payments') || path === '/api/checkout/validate' || path === '/api/company/demand-drafts' ||
+        path?.startsWith('/api/company/billing')) {
       return withSessionCheck(current, next)
     }
     if (customer || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||

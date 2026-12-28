@@ -1,6 +1,8 @@
 # Development handoff · 22 December 2026
 
-**Last runnable release** — v0.1.102 · [P09 PAY-04 refunds for cancelled pre-orders](pay04-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Use **Sales → Pre-order refunds** at the counter. The Executive Chef opens **Pre-order refunds** from Workspaces. An approved payout appears in Night close on the return day.
+**Last runnable release** — v0.1.103 · [P09 PAY-05 payment settings and demand drafts](pay05-evidence.md). Pull main and use `pnpm dev:demo` on practice data. The Owner configures Cash, UPI, Card and Split under **Settings → Payments**. Use **Books → Demand drafts** to receive or resolve a credit-invoice draft.
+
+**Previous release** — v0.1.102 · [P09 PAY-04 refunds for cancelled pre-orders](pay04-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Use **Sales → Pre-order refunds** at the counter. The Executive Chef opens **Pre-order refunds** from Workspaces. An approved payout appears in Night close on the return day.
 
 **Previous release** — v0.1.101 · [P09 PAY-03 pre-order advances](pay03-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Start in Billing terms to link the advance liability. Use **Sales → Pre-order advances** as cashier and **Books → Billing → Pre-orders** as Owner.
 
@@ -20,7 +22,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Active task** — [P09 PAY-05 payment settings and demand drafts](../16-tasks/foundation/P09.md#pay-05--configure-payment-modes-and-rehearse-a-gateway). Preserve staff-confirmed checkout and rehearse provider outcomes in Owner Settings before any live gateway work.
+**Next action** — Rehearse the [payment settings and demand draft walkthrough](../10-modules/30-finance/payment-settings.md) with the intended staff. The next [P09](../16-tasks/foundation/P09.md) decision selects the first live QR or terminal connection and defines provider verification before settlement.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 

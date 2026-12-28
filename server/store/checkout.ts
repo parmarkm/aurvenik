@@ -103,7 +103,9 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
   return sale
 }
 
-export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string, issue?: AutoIssue): Promise<Sale> {
+type CheckMethod = (tx: Pick<Writer, 'select'>, input: Checkout) => Promise<void>
+
+export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string, issue?: AutoIssue, checkMethod?: CheckMethod): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input, actor)
   // PGlite serializes transactions on its single connection. Replay the snapshot
@@ -116,6 +118,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
+    await checkMethod?.(tx, input)
     return settle(tx, { input, menu, receipt, key, actor, now, issue, claimedHold: !!claimedHold })
   })
 }

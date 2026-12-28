@@ -4,13 +4,14 @@ import { CompanyCard } from './company/CompanyCard'
 import type { CompanyRequest } from './company/companyRequest'
 import { SettingsRequest, useBrandReview, type BrandReview } from './SettingsRequest'
 import { BrandingPanel } from '../branding/BrandingPanel'
-import { Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, ShieldCheck, Sparkles, Store } from 'lucide-react'
+import { Banknote, Building2, CheckCircle2, ChevronRight, Palette, ReceiptText, ShieldCheck, Sparkles, Store } from 'lucide-react'
 import { PrivateView, usePermission } from '../StaffGate'
 import { readable } from '../../shared/branding'
 import type { Section } from '../../shared/settings'
 import type { Preferences } from './useSettings'
 import { General } from './General'
 import { AI } from './AI'
+import { PaymentsPanel } from './payments/PaymentsPanel'
 import { Receipts } from './Receipts'
 import './settings.css'
 
@@ -22,6 +23,7 @@ const sections = [
   ['profile', Building2, 'Company profile'],
   ['ai', Sparkles, 'AI'],
   ['otp', ShieldCheck, 'OTP'],
+  ['payments', Banknote, 'Payments'],
   ['receipt', ReceiptText, 'Receipts'],
   ['branding', Palette, 'Branding'],
 ] as const
@@ -82,16 +84,17 @@ function enterGeneral({ section, select, prefs }: Props) {
 
 function SettingsSections(props: Props) {
   const { section, select, prefs } = props
-  const active = prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
-  function navigate(key: Section | 'profile' | 'otp') {
+  const active = prefs.payments?.panel ? 'payments' : prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
+  function navigate(key: Section | 'profile' | 'otp' | 'payments') {
     if (active === key || prefs.busy) return
-    if (key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
+    if (key !== 'payments' && key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
     if (!enterGeneral(props)) return
+    if (key === 'payments') prefs.payments?.open({ action: 'open' })
     if (key === 'otp') prefs.otp?.open({ action: 'open' })
     if (key === 'profile') prefs.openProfile({ section: 'details', action: 'show' })
   }
   return <div className="settings-list" role="group" aria-label="Settings sections">
-    {sections.map(([key, Icon, name]) =>
+    {sections.filter(([key]) => key !== 'payments' || prefs.payments).map(([key, Icon, name]) =>
       <button key={key} aria-pressed={active === key} onClick={() => navigate(key)}>
         <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
       </button>)}
@@ -99,6 +102,8 @@ function SettingsSections(props: Props) {
 }
 
 function SettingsContent({section, prefs, preview, proposal}: Editor & { proposal?: CompanyRequest }) {
+  if (prefs.payments?.panel) return <PaymentsPanel key={prefs.payments.panel.key} intent={prefs.payments.panel.intent}
+    mark={prefs.markProfile} block={prefs.payments.block}/>
   if (prefs.otp?.panel) return <Suspense fallback={<p role="status">Loading OTP settings…</p>}>
     <OtpPanel key={prefs.otp.panel.key} intent={prefs.otp.panel.intent} mark={prefs.markProfile} block={prefs.otp.block}/>
   </Suspense>

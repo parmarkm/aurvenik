@@ -60,29 +60,55 @@ export async function counterSnapshot(tx: Reader, now: Date, policy: PosPolicy):
   }
 }
 
-export async function register(tx: Reader, now: Date, number?: number): Promise<BillingView> {
+export type ReadDraftAllocations = (tx: Pick<Reader, 'select'>, company: string, invoice?: string) =>
+  Promise<Map<string, { held: number; cleared: number }>>
+
+async function outstandingRows(entries: BillingContext['entries'], tx: Reader, company: string, readDrafts?: ReadDraftAllocations) {
+  const rows = billingRows(entries)
+  if (!readDrafts) return rows
+  const balances = await readDrafts(tx, company)
+  return rows.map(row => {
+    const cleared = balances.get(row.id)?.cleared ?? 0
+    return row.outstanding !== undefined && cleared ? { ...row, outstanding: row.outstanding - cleared } : row
+  })
+}
+
+async function checkDraftCredit(tx: Reader, input: BillDraft, ctx: BillingContext, total?: number, readDrafts?: ReadDraftAllocations) {
+  if (!readDrafts || input.change.kind !== 'credit' || !total) return
+  const { original } = input.change
+  const balance = (await readDrafts(tx, input.companyId, original)).get(original)
+  if (!balance || !(balance.held || balance.cleared)) return
+  const outstanding = billingRows(ctx.entries).find(row => row.id === original)?.outstanding ?? 0
+  if (total > outstanding - balance.held - balance.cleared) {
+    throw new CompanyError('The credit exceeds the balance after pending or cleared demand drafts.', 409)
+  }
+  return balance
+}
+
+export async function register(tx: Reader, now: Date, number?: number, readDrafts?: ReadDraftAllocations): Promise<BillingView> {
   const { today, books, menu, entries, receipt, tax, outletId } = await snapshot(tx, now, number)
   const billed = new Set(entries.map(row => row.receipt))
   const receipts = await readCounterReceipts(tx, today)
   return {
     unbilled: receipts.filter(row => !billed.has(row.number)),
     companyId: books.company!.id, revision: entries.length, today, sites: tax.sites, menu,
-    rows: billingRows(entries), policy: billingPolicy(entries), receipt, outletId,
+    rows: await outstandingRows(entries, tx, books.company!.id, readDrafts), policy: billingPolicy(entries), receipt, outletId,
   }
 }
 
 // The server reconstructs the reviewed proposal on approval. Bind the day,
 // the operator and the versions behind the amounts, never a ticking clock.
-export async function review(tx: Reader, now: Date, input: BillDraft, access: Access) {
+export async function review(tx: Reader, now: Date, input: BillDraft, access: Access, readDrafts?: ReadDraftAllocations) {
   const number = input.change.kind === 'issue' ? input.change.order.receipt : undefined
   const context = await snapshot(tx, now, number)
   if (input.change.kind === 'fulfil' || input.change.kind === 'cancel') {
     context.preorderAdvance = await bookingAdvance(tx, input.companyId, input.change.original)
   }
   const assessed = previewBilling(context, input)
+  const draftBalance = await checkDraftCredit(tx, input, context, assessed.document?.totals.payable, readDrafts)
   const output = { ...assessed, batches: await allocation(tx, input, context, assessed) }
   const { books, menu, tax, today, outletId } = context
-  const source = [access, input, today, outletId, books.revision, tax.revision, menu.revision, output]
+  const source = [access, input, today, outletId, books.revision, tax.revision, menu.revision, output, ...(draftBalance ? [draftBalance] : [])]
   const proof = createHash('sha256').update(JSON.stringify(source)).digest('hex')
   return { context, preview: { ...output, proof } }
 }

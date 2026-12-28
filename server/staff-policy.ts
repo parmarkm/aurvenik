@@ -4,7 +4,7 @@ const workspacePermissions = new Map<string, StaffPermission | 'read'>([
   ['/api/closing', 'counter'], ['/api/closing/submit', 'counter'], ['/api/closing/sign', 'counter'],
   ['/api/preorder-advances', 'counter'], ['/api/preorder-advances/preview', 'counter'],
   ['/api/preorder-refunds', 'read'], ['/api/preorder-refunds/approve', 'read'],
-  ['/api/preorder-refunds/record', 'counter'],
+  ['/api/preorder-refunds/record', 'counter'], ['/api/payment-modes', 'counter'],
 ])
 
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {

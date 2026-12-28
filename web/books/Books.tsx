@@ -1,3 +1,5 @@
+import { demandDraftPrompt } from '../../shared/demandDrafts'
+import { DemandDrafts, type DraftIntent } from '../demandDrafts/DemandDrafts'
 import { Suspense, useContext, useLayoutEffect, useRef, useState } from 'react'
 import { PromptRoute } from '../PromptRoute'
 import { TaxWorkspace, type CartLine } from '../tax/TaxWorkspace'
@@ -17,7 +19,7 @@ import { billingPrompt, type BillingIntent } from '../../shared/billingPrompt'
 import { Billing } from '../billing'
 import { Payables } from '../payables'
 
-type Links = { billing: () => void; tax: () => void; payables: () => void }
+type Links = { billing: () => void; tax: () => void; payables: () => void; drafts: () => void }
 type LedgerProps = Links & { editor: Editor }
 
 function Page({ editor: e, ...links }: LedgerProps) {
@@ -31,7 +33,7 @@ function Page({ editor: e, ...links }: LedgerProps) {
   return <Browse editor={e} {...links} entries={e.books.entries}/>
 }
 
-function Browse({ editor: e, entries, tax, payables, billing }: LedgerProps & { entries: BookEntry[] }) {
+function Browse({ editor: e, entries, tax, payables, billing, drafts }: LedgerProps & { entries: BookEntry[] }) {
   return <>
     <nav aria-label="Books views" className="books-tabs">
       <button aria-pressed={e.view === 'chart'} onClick={() => e.open('chart')}>Accounts</button>
@@ -41,6 +43,7 @@ function Browse({ editor: e, entries, tax, payables, billing }: LedgerProps & { 
       <button aria-pressed={e.view === 'history'} onClick={() => e.open('history')}>History</button>
       <button onClick={billing}>Billing</button>
       <button onClick={payables}>Payables</button>
+      <button onClick={drafts}>Demand drafts</button>
       <button onClick={tax}>GST &amp; tax</button>
       <button aria-label="Refresh books" onClick={() => e.reload()}><RefreshCw size={16}/></button>
     </nav>
@@ -72,24 +75,28 @@ function useDestination() {
   const [tax, setTax] = useState<TaxIntent>()
   const [bill, openBill] = useState<BillingIntent>()
   const [ap, show] = useState<PayableIntent>()
+  const [drafts, showDrafts] = useState<DraftIntent>()
   const supplier = useRef('')
   const pending = route?.pending?.task === 'books' ? route.pending : undefined
   const sale = pending && billingPrompt(pending.text)
   const gst = pending && taxPrompt(pending.text)
   const request = pending && payablePrompt(pending.text)
+  const draftRequest = pending && demandDraftPrompt(pending.text)
   useLayoutEffect(() => {
     if (!pending) return
     openBill(sale)
     setTax(gst)
     show(request?.currentSupplier && ap && supplier.current ? { ...request, supplier: supplier.current } : request)
-    if (sale || gst || request) route?.clear()
+    showDrafts(draftRequest)
+    if (sale || gst || request || draftRequest) route?.clear()
   }, [pending])
-  return { bill, openBill, tax, setTax, ap, show, supplier, opening: sale || gst || request }
+  return { bill, openBill, tax, setTax, ap, show, supplier, drafts, showDrafts, opening: sale || gst || request || draftRequest }
 }
 
 export default function Books({ cart = [], ...guards }: Guards & { cart?: CartLine[] }) {
-  const { bill, openBill, tax, setTax, ap, show, supplier, opening } = useDestination()
+  const { bill, openBill, tax, setTax, ap, show, supplier, drafts, showDrafts, opening } = useDestination()
   if (opening) return <p role="status">Opening Books…</p>
+  if (drafts) return <DemandDrafts {...guards} intent={drafts} back={() => showDrafts(undefined)}/>
   if (bill) return <Suspense fallback={<p role="status">Loading billing…</p>}>
     <Billing guards={guards} intent={bill} back={() => openBill(undefined)}/>
   </Suspense>
@@ -98,5 +105,5 @@ export default function Books({ cart = [], ...guards }: Guards & { cart?: CartLi
     <Payables guards={guards} intent={ap} back={() => show(undefined)} remember={name => { supplier.current = name }}/>
   </Suspense>
   return <Ledger guards={guards} billing={() => openBill({ action: 'overview' })}
-    tax={() => setTax({ action: 'rules' })} payables={() => show({ action: 'overview' })}/>
+    drafts={() => showDrafts({ action: 'list' })} tax={() => setTax({ action: 'rules' })} payables={() => show({ action: 'overview' })}/>
 }

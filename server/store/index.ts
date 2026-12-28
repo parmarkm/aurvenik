@@ -1,3 +1,8 @@
+import { demandDraftStore } from './demandDrafts'
+import { createDemandDrafts, draftAllocations } from './demandDrafts/rows'
+import { paymentSettingsStore } from './paymentSettings'
+import { createPaymentSettings } from './paymentSettings/rows'
+import { checkPaymentMode } from './paymentSettings/counter'
 import { refundStore } from './refunds'
 import { createRefunds, refundCollections, refundedReceipts } from './refunds/rows'
 import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
@@ -58,6 +63,8 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createBilling)
   await db.execute(createAdvances)
   await db.execute(createRefunds)
+  await db.execute(createPaymentSettings)
+  await db.execute(createDemandDrafts)
   await db.execute(createPosBilling)
   await db.execute(createWorkforce)
 }
@@ -92,9 +99,11 @@ function administration(db: PgliteDatabase, clock: Clock) {
     books,
     tax: taxStore(db, clock),
     customers: customerStore(db, clock),
-    billing: billingStore(db, clock),
+    billing: billingStore(db, clock, draftAllocations),
+    demandDrafts: demandDraftStore(db, clock),
     advances: advanceStore(db, clock, refundedReceipts),
     refunds: refundStore(db, clock),
+    paymentSettings: paymentSettingsStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),
       check: (input: Checkout, actor: string) => checkCounterBilling(db, clock, input, actor),
@@ -120,7 +129,7 @@ function counterServices(db: PgliteDatabase, clock: Clock) {
     purchases: purchaseStore(db, clock),
     carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
-    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling),
+    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling, checkPaymentMode),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, async (tx, window) =>
       readClosingSales(tx, window, await advanceCollections(tx, window), await refundCollections(tx, window))),

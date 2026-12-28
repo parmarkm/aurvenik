@@ -1,3 +1,5 @@
+import type { DemandDraftService } from './demandDrafts'
+import type { PaymentSettingsService } from './paymentSettings'
 import type { RefundService } from './refunds'
 import type { DashboardData } from '../../modules/dashboard'
 import type { ActivityPage } from '../../shared/activity'
@@ -28,6 +30,8 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   payables?: PayablesService
   advances?: AdvanceService
   refunds?: RefundService
+  paymentSettings?: PaymentSettingsService
+  demandDrafts?: DemandDraftService
   billing?: BillingService
   posBilling?: PosBillingService
   supply?: SupplyService

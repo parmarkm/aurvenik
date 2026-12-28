@@ -1,4 +1,10 @@
 export const financeActivity = {
+  demand_drafts: `
+    PERFORM record_activity('Demand draft', format('%s · %s', NEW.event->>'action', NEW.event->>'number'),
+      ARRAY[NEW.operation_id, NEW.draft_id, NEW.invoice_id], NEW.event->>'actor');`,
+  payment_settings: `
+    PERFORM record_activity('Payment settings', format('Revision %s', NEW.revision),
+      ARRAY[NEW.operation_id, NEW.scope], NEW.actor);`,
   preorder_advances: `
     PERFORM record_activity('Pre-order advance',
       format('B%s · ₹%s · %s', NEW.receipt->>'revision',

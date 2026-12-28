@@ -54,6 +54,23 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Configure OTP gateway | local | manual | Owner | `otp.configure` |
 | Disable customer OTP | local | review | Owner | `otp.disable` |
 
+## Settings · paymentSettings
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Open payment settings | local | read | Owner | `paymentSettings.open` |
+| Enable demand drafts | local | review | Owner | `paymentSettings.drafts` |
+| Test simulated payment gateway | local | review | Owner | `paymentSettings.test` |
+
+## Books · demandDrafts
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show demand drafts | local | read | Owner | `demandDrafts.list` |
+| Record demand draft for invoice TI/26/000001 | local | review | Owner | `demandDrafts.receive` |
+| Review demand draft clearance | local | review | Owner | `demandDrafts.clear` |
+| Review demand draft return | local | review | Owner | `demandDrafts.return` |
+
 ## Counter · refunds
 
 | Example | Source | Result | Access | Operation |
@@ -580,6 +597,12 @@ The workflow check compares these entries with the methods and paths registered 
 
 | Method and path | Operations | Operator or system boundary |
 | --- | --- | --- |
+| `GET /api/company/demand-drafts` | demandDrafts.list | — |
+| `PUT /api/company/demand-drafts` | demandDrafts.receive, demandDrafts.clear, demandDrafts.return | The Owner confirms receipt, bank clearance or return in the private register. |
+| `GET /api/settings/payments` | paymentSettings.open | — |
+| `PUT /api/settings/payments` | paymentSettings.drafts | The Owner reviews the outlet payment methods before saving. |
+| `POST /api/settings/payments/simulate` | paymentSettings.test | The Owner runs a fictional test payment and reads its result. |
+| `GET /api/payment-modes` | — | Counter staff see the permitted methods for checkout and split payment. |
 | `GET /api/company/billing/pos` | billing.setup | — |
 | `POST /api/company/billing/pos/preview` | billing.setup | Owner reviews the receipt and selected rules or confirms suspension. |
 | `PUT /api/company/billing/pos` | billing.setup | Owner confirms the reviewed change once. |

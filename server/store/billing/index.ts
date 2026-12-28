@@ -7,7 +7,7 @@ import { write } from '../activity/context'
 import { lockBooks } from '../books'
 import { authorize, checkSession } from './access'
 import { post } from './post'
-import { companyIdOf, register, review } from './review'
+import { companyIdOf, register, review, type ReadDraftAllocations } from './review'
 import { lockBilling, readDocument, replay } from './rows'
 
 export { createBilling } from './rows'
@@ -15,18 +15,18 @@ export { createBilling } from './rows'
 type Clock = () => Date
 const readOnly = { accessMode: 'read only', isolationLevel: 'repeatable read' } as const
 
-function preview(db: PgliteDatabase, clock: Clock, command: BillDraft, user: StaffIdentity) {
+function preview(db: PgliteDatabase, clock: Clock, command: BillDraft, user: StaffIdentity, readDrafts?: ReadDraftAllocations) {
   return db.transaction(async tx => {
     const access = await authorize(tx, user)
     const parsed = billDraftSchema.safeParse(command)
     if (!parsed.success) throw new CompanyError('Check the billing fields and review again.', 400)
-    const result = await review(tx, clock(), parsed.data, access)
+    const result = await review(tx, clock(), parsed.data, access, readDrafts)
     checkSession()
     return result.preview
   }, readOnly)
 }
 
-function save(db: PgliteDatabase, clock: Clock, command: BillApproval, user: StaffIdentity) {
+function save(db: PgliteDatabase, clock: Clock, command: BillApproval, user: StaffIdentity, readDrafts?: ReadDraftAllocations) {
   return write(db, async tx => {
     const access = await authorize(tx, user)
     const parsed = billApprovalSchema.safeParse(command)
@@ -39,7 +39,7 @@ function save(db: PgliteDatabase, clock: Clock, command: BillApproval, user: Sta
       return prior
     }
     const { proof, ...draft } = parsed.data
-    const result = await review(tx, clock(), draft, access)
+    const result = await review(tx, clock(), draft, access, readDrafts)
     if (result.preview.proof !== proof) throw new CompanyError('Billing changed. Review the current figures again.', 409)
     const entry = await post(tx, draft, access.actor, result.context, result.preview)
     checkSession()
@@ -47,16 +47,16 @@ function save(db: PgliteDatabase, clock: Clock, command: BillApproval, user: Sta
   })
 }
 
-export function billingStore(db: PgliteDatabase, clock: Clock): BillingService {
+export function billingStore(db: PgliteDatabase, clock: Clock, readDrafts?: ReadDraftAllocations): BillingService {
   return {
     read: (user, receipt) => db.transaction(async tx => {
       await authorize(tx, user)
-      const view = await register(tx, clock(), receipt)
+      const view = await register(tx, clock(), receipt, readDrafts)
       checkSession()
       return view
     }, readOnly),
-    preview: (input, user) => preview(db, clock, input, user),
-    save: (input, user) => save(db, clock, input, user),
+    preview: (input, user) => preview(db, clock, input, user, readDrafts),
+    save: (input, user) => save(db, clock, input, user, readDrafts),
     document: (id, user) => write(db, async tx => {
       const { actor } = await authorize(tx, user)
       const document = await readDocument(tx, id, actor, await companyIdOf(tx))

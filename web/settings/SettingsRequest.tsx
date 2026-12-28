@@ -1,3 +1,4 @@
+import { paymentSettingsPrompt, mentionsPaymentSettings } from '../../shared/paymentSettings/prompt'
 import { profilePrompt } from '../../shared/profilePrompt'
 import { mentionsOtpConfiguration, otpPrompt } from '../../shared/otpPrompt'
 import { useState } from 'react'
@@ -44,7 +45,17 @@ function proposeOtp({ section, prefs }: Props, text: string) {
   const intent = otpPrompt(text)
   if (!intent || !prefs.otp || section !== 'general' || prefs.dirty || prefs.privateDirty) return false
   prefs.openProfile(undefined)
+  prefs.payments?.open()
   prefs.otp.open(intent)
+  return true
+}
+
+function proposePayments({ section, prefs }: Props, text: string) {
+  const intent = paymentSettingsPrompt(text)
+  if (!intent || !prefs.payments || section !== 'general' || prefs.dirty || prefs.privateDirty) return false
+  prefs.openProfile(undefined)
+  prefs.otp?.open()
+  prefs.payments.open(intent)
   return true
 }
 
@@ -55,6 +66,7 @@ function proposePreference(props: Props, value: string) {
   const preset = section === 'branding' && requestedBranding(value)
   if (!company && request?.task !== section && !preset) return false
   prefs.otp?.open()
+  prefs.payments?.open()
   prefs.openProfile(undefined)
   if (company) props.propose(company)
   else if (request?.task === section) apply(props, request)
@@ -68,6 +80,10 @@ function useSubmission(props: Props) {
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
+    if (paymentSettingsPrompt(value) || mentionsPaymentSettings(value)) {
+      edit('')
+      return warn(!proposePayments(props, value))
+    }
     if (mentionsOtpConfiguration(value)) {
       edit('')
       return warn(!proposeOtp(props, value))
@@ -76,6 +92,7 @@ function useSubmission(props: Props) {
     if (intent && !prefs.dirty && (!prefs.privateDirty || mergeable(intent.section, prefs))) {
       warn(false)
       prefs.otp?.open()
+      prefs.payments?.open()
       return prefs.openProfile(intent)
     }
     warn(!!intent || prefs.privateDirty || !proposePreference(props, value))
@@ -88,7 +105,7 @@ export function SettingsRequest(props: Props) {
   const [visible, show] = useComposer(section)
   const { invalid, ...input } = useSubmission(props)
   if (section === 'ai' || prefs.load !== 'ready') return null
-  const example = prefs.otp?.panel ? 'Configure OTP gateway' : examples[section]
+  const example = prefs.payments?.panel ? 'Open payment settings' : prefs.otp?.panel ? 'Configure OTP gateway' : examples[section]
   return <>
     <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
       <Sparkles size={17}/>Settings prompt

@@ -1,3 +1,5 @@
+import { registerDemandDrafts } from './demandDrafts'
+import { registerPaymentSettings } from './paymentSettings'
 import { registerRefunds } from './refunds'
 import { protectRequests, fail } from './http'
 import { registerInsights } from './assistant/insights'
@@ -64,6 +66,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   })
   app.get('/api/sales/today', async () => store.today())
   registerPayments(app, store)
+  if (store.paymentSettings) registerPaymentSettings(app, store.paymentSettings)
   if (store.advances) registerAdvances(app, store.advances)
   if (store.refunds) registerRefunds(app, store.refunds)
 }
@@ -72,6 +75,7 @@ function registerPayments(app: FastifyInstance, store: Store) {
   app.post('/api/checkout/validate', async (request, reply) => {
     const input = checkoutReviewSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
+    if (input.data.tender) await store.paymentSettings?.check(input.data)
     await store.posBilling?.check(input.data, staffActor(request))
     return { ok: true }
   })
@@ -99,12 +103,13 @@ function registerProduction(app: FastifyInstance, store: Store) {
 }
 
 function installOrganization(
-  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables' | 'billing' | 'posBilling'>, directory: ReturnType<typeof registerStaff>,
+  app: FastifyInstance, store: Pick<Store, 'company' | 'books' | 'tax' | 'payables' | 'billing' | 'posBilling' | 'demandDrafts'>, directory: ReturnType<typeof registerStaff>,
 ) {
   if (store.company) registerOrganization(app, store.company, directory)
   if (store.billing) registerBilling(app, store.billing)
   if (store.posBilling) registerPosBilling(app, store.posBilling)
   if (store.payables) registerPayables(app, store.payables)
+  if (store.demandDrafts) registerDemandDrafts(app, store.demandDrafts)
   if (store.tax) registerTax(app, store.tax)
   if (store.books) registerBooks(app, store.books)
   else if (store.company?.books && store.company.saveBook) {

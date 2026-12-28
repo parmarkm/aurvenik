@@ -9,6 +9,15 @@ const billing = combine(sample('billing', 'review', 'billing.setup', 'Configure 
   'billing.preorder', 'billing.fulfil', 'billing.cancel', 'billing.credit', 'billing.debit'))
 
 export const administration: Routes = {
+  'GET /api/company/demand-drafts': actions('demandDrafts', 'read', 'demandDrafts.list'),
+  'PUT /api/company/demand-drafts': controlled('The Owner confirms receipt, bank clearance or return in the private register.',
+    actions('demandDrafts', 'review', 'demandDrafts.receive', 'demandDrafts.clear', 'demandDrafts.return')),
+  'GET /api/settings/payments': actions('paymentSettings', 'read', 'paymentSettings.open'),
+  'PUT /api/settings/payments': controlled('The Owner reviews the outlet payment methods before saving.',
+    actions('paymentSettings', 'review', 'paymentSettings.drafts')),
+  'POST /api/settings/payments/simulate': controlled('The Owner runs a fictional test payment and reads its result.',
+    actions('paymentSettings', 'review', 'paymentSettings.test')),
+  'GET /api/payment-modes': controlled('Counter staff see the permitted methods for checkout and split payment.'),
   'GET /api/company/billing/pos': combine(pos, actions('billing', 'read', 'billing.setup')),
   'POST /api/company/billing/pos/preview': controlled('Owner reviews the receipt and selected rules or confirms suspension.', pos),
   'PUT /api/company/billing/pos': controlled('Owner confirms the reviewed change once.', pos),

@@ -55,7 +55,7 @@ function StockRejected({ order, close }: DialogProps) {
   </Modal>
   const materials = /^(Insufficient |Set the recipe yield)/.test(order.stockIssue ?? '')
   const billing = /POS billing|^Split taxable|clearing account/.test(order.stockIssue ?? '')
-  const amount = /^Payment amounts/.test(order.stockIssue ?? '')
+  const amount = /^Payment (?:amounts|method)/.test(order.stockIssue ?? '')
   const title = billing ? 'Check POS billing' : amount ? 'Review payment' : materials ? 'Check recipe and stock' : 'Check outlet stock'
   return <Modal title={title} close={close}>
     <p>{order.stockIssue || 'Review the available quantity before trying again.'}</p>
