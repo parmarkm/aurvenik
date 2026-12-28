@@ -9,7 +9,7 @@
 | What does the Owner record before opening the books? | [P01-A company profile](10-modules/01-master-data/profile.md) |
 | How do we practise company accounting? | [Books](10-modules/30-finance/books.md) · [P02 release briefs](16-tasks/foundation/P02.md) |
 | How do we issue, correct or reprint a sale and see what is due? | [Sales and billing](10-modules/30-finance/billing.md) · [P08 evidence](18-progress/p08-evidence.md) · [Automatic POS billing](18-progress/p08a-evidence.md) |
-| How do we reconcile the drawer? | [Collections by payment method](10-modules/32-shifts/collections.md) · [P09 scope](16-tasks/foundation/P09.md) |
+| How do we reconcile the drawer? | [Counter payments](10-modules/30-finance/counter-payments.md) · [Collections by payment method](10-modules/32-shifts/collections.md) · [P09 scope](16-tasks/foundation/P09.md) |
 | What protects a customer and who handles a request to erase their profile? | [Privacy procedure and live-use gates](10-modules/26-customers/privacy.md) |
 | How does a cashier record a consenting customer and find their paid orders? | [Customers at the counter](10-modules/26-customers/customers.md) |
 | What depends on what? | [Phases P01–P14 and the first five tasks](15-roadmap/development.md) |

@@ -168,6 +168,8 @@ With model access off, try “Show archived menu items”, “Set recipe yield f
 | Night close → Counts and cash | Set outlet count for batch 1 to 2 | Complete the physical count and cash, then submit |
 | Night close → Close settings | Set trading day cutoff to 02:00 | Admin reviews the time, saves and checks the [effective date](../10-modules/32-shifts/trading-cutoff.md) |
 | Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
+| Counter → Charge | Review UPI checkout · Review card checkout | Verify the received amount on the payment device. Confirm once in the [checkout review](../10-modules/30-finance/counter-payments.md). |
+| Counter → Charge → Split | Review split checkout with ₹100 cash and ₹200 UPI | Review or edit the proposed amounts. The cashier confirms after collecting each portion. |
 | Night close → Current trading day | Reconcile today's collections | [Review the same cash, UPI and card totals](../10-modules/32-shifts/collections.md) with counter access |
 | Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |

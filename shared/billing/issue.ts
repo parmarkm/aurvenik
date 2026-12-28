@@ -29,6 +29,7 @@ export function issue(ctx: BillingContext, order: BillOrder, terms: Terms): Bill
     : nextNumber(entries, registration.gstin, kind, date)
   const due = dueDate(date, order.settlement === 'cash' ? 0 : terms.days)
   return {
+    ...(ctx.receipt?.tender && { tender: ctx.receipt.tender }),
     number, kind, date, order, terms, due, facts: { ...facts, reference: number }, result, totals, info,
     legalName: tax.company.legalName, tradingName: tax.brand?.currentName ?? '',
   }

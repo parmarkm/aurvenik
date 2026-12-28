@@ -1,21 +1,21 @@
 import { z } from 'zod'
 
 const paise = z.int().nonnegative()
-const allocations = z.strictObject({
+export const tenderSchema = z.strictObject({
   cash: paise.optional(),
   upi: paise.optional(),
   card: paise.optional(),
 })
 
-export type TenderAllocation = z.infer<typeof allocations>
+export type TenderAllocation = z.infer<typeof tenderSchema>
 export type TenderTotals = Required<TenderAllocation>
 
 type Paid = { total: number; tender?: unknown }
 
-function receiptTender({ total, tender }: Paid): TenderTotals | null {
+export function receiptTender({ total, tender }: Paid): TenderTotals | null {
   if (!paise.safeParse(total).success) return null
   if (tender === undefined) return { cash: total, upi: 0, card: 0 }
-  const parsed = allocations.safeParse(tender)
+  const parsed = tenderSchema.safeParse(tender)
   if (!parsed.success) return null
   const { cash = 0, upi = 0, card = 0 } = parsed.data
   if (cash + upi + card !== total) return null

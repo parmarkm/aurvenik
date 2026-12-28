@@ -3,6 +3,9 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { MenuError, type MenuData, type MenuProduct } from '../../shared/products'
 import type { Checkout, OrderItem, Sale, SaleLine } from '../../shared/contracts'
 import { defaultSettings, receiptInfo } from '../../shared/settings'
+import { StockError } from '../../shared/stock'
+import { receiptTender } from '../../shared/tender'
+import { sessionCurrent } from '../operator'
 import { write } from './activity/context'
 import { staleCart } from './cartChecks'
 import { billedLines, billingKey, type BilledOrder } from './checkout/billing'
@@ -20,7 +23,7 @@ type Clock = () => Date
 type Writer = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'execute' | 'insert' | 'update'>
 export const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision }: Checkout, actor: string): string {
+function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision, tender }: Checkout, actor: string): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
@@ -31,7 +34,8 @@ function fingerprint({ service, items, claimId, cartCommand, customer, menuRevis
   // Leave historical walk-in hashes unchanged. A linked payment belongs to
   // one operator and customer revision, independent of JSON property order.
   const approval = customer ? [...target, { actor, id: customer.id, revision: customer.revision, menuRevision }] : target
-  return createHash('sha256').update(JSON.stringify(approval)).digest('hex')
+  const payment = tender ? [...approval, { actor, tender: [tender.cash ?? 0, tender.upi ?? 0, tender.card ?? 0] }] : approval
+  return createHash('sha256').update(JSON.stringify(payment)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -47,7 +51,9 @@ export function makeReceipt(input: Checkout, now: Date, menu: MenuData): Receipt
   }
   const lines = input.items.map(item => priceLine(item, menu.products))
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
-  return { createdAt: now.toISOString(), service: input.service, lines, total }
+  const tender = input.tender && receiptTender({ total, tender: input.tender })
+  if (input.tender && (!tender || total <= 0)) throw new StockError('Payment amounts must match the order total.')
+  return { createdAt: now.toISOString(), service: input.service, lines, total, ...(tender && { tender }) }
 }
 
 function replay(prior: { fingerprint: string; sale: Sale }, key: string, cartCommand?: string): Sale {
@@ -91,6 +97,9 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
   await recordUsage(sale.number)
   await link?.(sale)
   issued?.verify()
+  if (input.tender && !sessionCurrent()) {
+    throw Object.assign(new Error('Sign in again and review the payment.'), { statusCode: 403 })
+  }
   return sale
 }
 

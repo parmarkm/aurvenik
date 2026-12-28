@@ -13,4 +13,4 @@ The practice split fixture uses a ₹300 sale with ₹100 cash and ₹200 UPI. E
 
 Submit the physical counts for the separately designated signer. Both staff review the saved collection breakdown. A late sale can require a recount when the drawer amount is unchanged. Earlier signed counts remain available in history. Follow the [late sales walkthrough](late-sales.md) for replacement and sign-off.
 
-The P09 PAY-01 practice release reads and shows payment methods. Use cash at checkout for an interactive practice sale. UPI, card and split collection entry, advances, refunds, gateway settlement and bank reconciliation are planned in [P09](../../16-tasks/foundation/P09.md).
+Use [Cash, UPI, Card or Split at checkout](../30-finance/counter-payments.md) to populate the collection report. Advances, refunds, gateway settlement and bank reconciliation are planned in [P09](../../16-tasks/foundation/P09.md).

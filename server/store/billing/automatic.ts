@@ -9,6 +9,7 @@ import { currentOperator, sessionCurrent } from '../../operator'
 import { lockBooks } from '../books'
 import { makeReceipt } from '../checkout'
 import { readDirectory } from '../staffDirectoryRows'
+import { readMenu } from '../products'
 import { activePolicy } from './pos'
 import { post } from './post'
 import { counterSnapshot } from './review'
@@ -40,6 +41,7 @@ function reject(error: unknown): never {
   if (error.message === 'Separate taxable lines from exempt or nil-rated supplies.') {
     throw new StockError('Split taxable and exempt or nil-rated items into separate bills before taking cash.')
   }
+  if (/^Set up the (UPI|card) clearing account/.test(error.message)) throw new StockError(error.message)
   throw new StockError('POS billing needs attention. Ask the Owner to check the approved items, GST rules and open period before taking cash.')
 }
 
@@ -55,8 +57,12 @@ function prepare(context: Awaited<ReturnType<typeof counterSnapshot>>, policy: P
 export function checkCounterBilling(db: PgliteDatabase, clock: () => Date, input: Checkout, actor: string) {
   return db.transaction(async tx => {
     const policy = await activePolicy(tx)
-    if (!policy) return
+    if (!policy && !input.tender) return
     await authorizeCounter(tx, actor)
+    if (!policy) {
+      makeReceipt(input, clock(), await readMenu(tx))
+      return verify()
+    }
     try {
       const now = clock()
       const context = await counterSnapshot(tx, now, policy)

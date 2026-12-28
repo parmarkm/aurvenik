@@ -10,9 +10,11 @@ import type { BillDocument, BillingContext, Proposal } from './types'
 function setup(ctx: BillingContext, policy: Policy, current?: Policy): Proposal {
   const { mapping, terms } = policy
   if (current) {
-    const roles = Object.keys(mapping) as (keyof Policy['mapping'])[]
+    const roles = Object.keys(current.mapping) as (keyof Policy['mapping'])[]
     check(roles.every(role => mapping[role] === current.mapping[role]), 'Keep the approved chart mapping.')
-    check(terms.advance !== current.terms.advance || terms.days !== current.terms.days, 'These terms are already saved.')
+    const addClearing = (['upi', 'card'] as const).some(role => !!mapping[role] && !current.mapping[role])
+    check(addClearing || terms.advance !== current.terms.advance || terms.days !== current.terms.days,
+      'These terms are already saved.')
   }
   return { accounts: missingAccounts(ctx.books, mapping), terms }
 }

@@ -68,7 +68,7 @@ export function note({ today: date, entries }: BillingContext, change: Note): Bi
   const order = { ...original.order, lines: [original.order.lines[index]] }
   const result = { ...original.result, lines: [corrected], totals }
   return {
-    ...original, number, date, kind, reason, sourceLine, original: original.number, originalDate: original.date,
+    ...original, ...(original.tender && { tender: undefined }), number, date, kind, reason, sourceLine, original: original.number, originalDate: original.date,
     due: kind === 'credit' ? date : original.due, order, facts, result, totals,
   }
 }

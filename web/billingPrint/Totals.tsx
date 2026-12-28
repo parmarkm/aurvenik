@@ -1,6 +1,7 @@
 import type { BillDocument } from '../../shared/billing'
 import { businessDate } from '../format'
 import { inr } from '../rupee'
+import { PaidTender } from '../tender/PaidTender'
 
 function Terms({ bill, preview }: { bill: BillDocument; preview: boolean }) {
   if (bill.kind === 'credit') {
@@ -18,7 +19,7 @@ export function Totals({ bill, preview }: { bill: BillDocument; preview: boolean
   const { totals } = bill
   return <div className="fiscal-totals">
     <div>
-      <b><Terms bill={bill} preview={preview}/></b>
+      {bill.tender ? <PaidTender tender={bill.tender}/> : <b><Terms bill={bill} preview={preview}/></b>}
       <span>Reverse charge · {bill.result.lines.some(line => line.rule.rule.reverse) ? 'Yes' : 'No'}</span>
     </div>
     <dl>

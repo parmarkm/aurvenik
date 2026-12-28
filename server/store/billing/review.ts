@@ -21,7 +21,7 @@ async function walkIn(tx: Reader, number: number, today: string) {
   }
   const sale = await readPaidSale(tx, number)
   if (!sale || tradingWindow(new Date(sale.createdAt), '00:00').day !== today) {
-    throw new CompanyError('Choose an unbilled cash receipt from today.', 400)
+    throw new CompanyError('Choose an unbilled paid receipt from today.', 400)
   }
   return sale
 }

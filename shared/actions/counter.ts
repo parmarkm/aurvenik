@@ -1,6 +1,7 @@
 import { register, route } from '../../modules/operations/index'
 import { cartPrompt, mentionsCartPrompt } from '../cartPrompt'
 import { counterPrompt } from '../counterPrompt'
+import { mentionsTenderPrompt, tenderPrompt } from '../tenderPrompt'
 import { browse } from './browse'
 import { definePack } from './contract'
 
@@ -11,9 +12,10 @@ export const counter = definePack({
       route('hold', action === 'list' ? 'read' : 'review', action === 'release' ? 'admin' : 'counter')),
     register('counter', counterPrompt, ({ task, action }) =>
       route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
+    register('counter.payment', tenderPrompt, () => route('order', 'review')),
     browse('sales'),
   ],
-  localOnly: [mentionsCartPrompt, text => /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)],
+  localOnly: [mentionsCartPrompt, mentionsTenderPrompt, text => /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)],
   local: [
     ['counter.current', 'order', 'counter', 'read', 'Show current order'],
     ['counter.scan', 'order', 'counter', 'review', 'Add barcode P000001'],
@@ -24,6 +26,10 @@ export const counter = definePack({
     ['cart.release', 'hold', 'admin', 'review', 'Release cart AB12CD34'],
     ['counter.clear', 'order', 'counter', 'review', 'Clear current order'],
     ['counter.cash', 'order', 'counter', 'review', 'Review cash checkout'],
+    ['counter.payment', 'order', 'counter', 'review', 'Review UPI checkout'],
+    ['counter.payment', 'order', 'counter', 'review', 'Review card checkout'],
+    ['counter.payment', 'order', 'counter', 'review', 'Review split checkout'],
+    ['counter.payment', 'order', 'counter', 'review', 'Review split checkout with ₹100 cash and ₹200 UPI'],
     ['browse.receipts', 'sales', 'counter', 'read', 'List today’s receipts'],
     ['browse.average', 'sales', 'counter', 'read', 'Show average order value today'],
   ],

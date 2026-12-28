@@ -1,0 +1,9 @@
+.tender-controls, .tender-method, .tender-amounts { display: grid; gap: .75rem; min-width: 0; }
+.tender-method { margin: 0; padding: 0; border: 0; }
+.tender-amounts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
+.tender-amounts > p { grid-column: 1 / -1; margin: 0; }
+.tender-amounts input { width: 100%; }
+.tender-totals { display: grid; gap: .25rem; margin: 0; }
+.tender-totals > div { display: flex; justify-content: space-between; gap: .75rem; }
+.tender-totals dd { margin: 0; font-variant-numeric: tabular-nums; }
+.tender-paid { display: grid; gap: .25rem; }

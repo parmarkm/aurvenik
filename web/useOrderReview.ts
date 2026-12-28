@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
 import { BasketError, type Basket } from '../shared/basket'
 import type { Checkout } from '../shared/contracts'
+import { mentionsTenderPrompt, tenderPrompt, type TenderChoice } from '../shared/tenderPrompt'
 import { counterPrompt } from '../shared/counterPrompt'
 import { reviewOrder, ApiError } from './api'
 import { batchPreview } from './counterScan'
 import { canClear, type Panel } from './CounterReview'
 import type { Order } from './order'
 
-type Suggestion = { target?: Basket; batch?: number; panel?: Panel; error?: string }
+type Suggestion = { target?: Basket; batch?: number; panel?: Panel; choice?: TenderChoice; error?: string }
 type Review = Suggestion & { base: Checkout }
 
 function reviewStatus(pending: Review | undefined, base: Checkout) {
@@ -16,8 +17,10 @@ function reviewStatus(pending: Review | undefined, base: Checkout) {
 }
 
 function localReview(order: Order, instructions: string): Suggestion | undefined {
-  const prompt = counterPrompt(instructions)
+  const choice = tenderPrompt(instructions)
+  const prompt = choice ? { task: 'order', action: 'cash' } as const : counterPrompt(instructions)
   if (!prompt) {
+    if (mentionsTenderPrompt(instructions)) throw new BasketError('Try “Review UPI checkout” or “Review split checkout”.')
     if (/\bp\d+\b/i.test(instructions)) throw new BasketError('Use one exact batch barcode. Try “Add barcode P000001”.')
     return
   }
@@ -28,7 +31,7 @@ function localReview(order: Order, instructions: string): Suggestion | undefined
     if (order.heldStock) throw new BasketError('Return this order to Held orders or finish checkout first.')
     return batchPreview(order, prompt.batch)
   }
-  return { panel: prompt.action }
+  return { panel: prompt.action, ...(choice && { choice }) }
 }
 
 async function suggest(order: Order, instructions: string): Promise<Suggestion> {

@@ -3,10 +3,10 @@ import { date, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { dayWindow, type tradingWindow } from './tradingDay'
 import type { Sale, SalesSummary } from '../../shared/contracts'
-import { sumTender, type TenderAllocation } from '../../shared/tender'
+import { sumTender } from '../../shared/tender'
 
 export type Receipt = Omit<Sale, 'number' | 'operationId'>
-type StoredReceipt = Receipt & { billing?: 'cash' | 'credit'; tender?: TenderAllocation }
+type StoredReceipt = Receipt & { billing?: 'cash' | 'credit' }
 type Reader = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
 
@@ -86,7 +86,6 @@ export async function readPaidOrders(tx: Pick<PgliteDatabase, 'select'>, ids: st
 function readSale({ number, operationId, receipt }: typeof sales.$inferSelect): Sale {
   const result = { number, operationId, ...receipt }
   delete result.billing
-  delete result.tender
   return result
 }
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import type { TenderAllocation } from '../shared/tender'
 import { paymentSchema, type Checkout, type Sale } from '../shared/contracts'
 import { checkout, ApiError, releasePayment } from './api'
 import { staffStorageKey } from './staff-storage'
@@ -15,6 +16,7 @@ export function restoreCash(text: string) {
   delete draft.customer
   delete draft.linkConsent
   delete draft.claimId
+  delete draft.tender
   return { checkout, draft }
 }
 
@@ -66,7 +68,7 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
   const storage = pendingCashKey()
   const sending = useRef(false)
   const { recover, ...feedback } = useCheckoutFailure(order, storage)
-  async function pay() {
+  async function pay(tender?: TenderAllocation) {
     if (sending.current || !order.items.length) return
     sending.current = true
     feedback.explain('')
@@ -74,7 +76,7 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
     let submitted: Checkout | undefined
     try {
       // A lost acknowledgement must keep the original payload, even after a reload.
-      submitted = pendingPayment(storage, order)
+      submitted = pendingPayment(storage, { ...order, tender })
       const paid = await checkout(submitted)
       sessionStorage.removeItem(storage)
       saved(paid)

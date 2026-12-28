@@ -4,10 +4,14 @@ import { accounts, codeSchema, validateChange, type BookChange, type Books } fro
 export const mappingSchema = z.strictObject({
   cash: codeSchema, receivable: codeSchema, refunds: codeSchema, revenue: codeSchema,
   cgst: codeSchema, sgst: codeSchema, utgst: codeSchema, igst: codeSchema, cess: codeSchema,
-}).refine(map => new Set(Object.values(map)).size === Object.keys(map).length, 'Choose a distinct code for each billing role.')
+  upi: codeSchema.optional(), card: codeSchema.optional(),
+}).refine(map => {
+  const codes = Object.values(map).filter(code => code !== undefined)
+  return new Set(codes).size === codes.length
+}, 'Choose a distinct code for each billing role.')
 
 export type Mapping = z.infer<typeof mappingSchema>
-export type Role = keyof Mapping
+export type Role = Exclude<keyof Mapping, 'upi' | 'card'>
 type Account = Extract<BookChange, { kind: 'account' }>
 
 export const labels: Record<Role, string> = {
@@ -21,6 +25,11 @@ export const roleCategory: Record<Role, 'asset' | 'liability' | 'income'> = {
   sgst: 'liability', utgst: 'liability', igst: 'liability', cess: 'liability',
 }
 
+export const clearingAccounts = {
+  upi: { label: 'UPI clearing', placeholder: 'AR.UPI' },
+  card: { label: 'Card clearing', placeholder: 'AR.CARD' },
+} as const
+
 export const suggestedCodes: Mapping = {
   cash: 'AR.CASH', receivable: 'AR.DUE', refunds: 'AR.REFUND', revenue: 'AR.SALES',
   cgst: 'OUT.CGST', sgst: 'OUT.SGST', utgst: 'OUT.UTGST', igst: 'OUT.IGST', cess: 'OUT.CESS',
@@ -32,6 +41,13 @@ export function readMapping(mapping: Mapping) {
   return parsed.data
 }
 
+function clearingCodes(codes: Mapping) {
+  return (['upi', 'card'] as const).flatMap(method => {
+    const code = codes[method]
+    return code ? [{ code, name: clearingAccounts[method].label, category: 'asset' as const }] : []
+  })
+}
+
 // Never infer agreement to create or repurpose an account from a suggested name.
 export function missingAccounts(books: Books, mapping: Mapping): Account[] {
   if (!books.company || books.entries.some(entry => entry.companyId !== books.company?.id)) {
@@ -39,11 +55,11 @@ export function missingAccounts(books: Books, mapping: Mapping): Account[] {
   }
   const codes = readMapping(mapping)
   const chart = accounts(books.entries)
+  const standard = (Object.keys(labels) as Role[]).map(role =>
+    ({ code: codes[role], name: labels[role], category: roleCategory[role] }))
+  const clearing = clearingCodes(codes)
   const proposals: Account[] = []
-  for (const role of Object.keys(labels) as Role[]) {
-    const code = codes[role]
-    const name = labels[role]
-    const category = roleCategory[role]
+  for (const { code, name, category } of [...standard, ...clearing]) {
     const account = chart.find(row => row.code === code)
     if (account) {
       if (account.category !== category) throw new RangeError(name + ' requires the ' + category + ' category.')

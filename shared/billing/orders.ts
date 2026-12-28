@@ -13,7 +13,7 @@ function identity(order: BillOrder, booking: boolean) {
 function saleSource(ctx: BillingContext, order: BillOrder, booking: boolean) {
   if (!order.receipt) return
   const receipt = ctx.receipt
-  check(!booking && order.settlement === 'cash', 'Only issue a cash document for a counter receipt.')
+  check(!booking && order.settlement === 'cash', 'Only issue a paid document for a counter receipt.')
   check(receipt && receipt.number === order.receipt, 'Load the correct counter receipt.')
   check(!ctx.entries.some(entry => entry.receipt === order.receipt), 'This counter sale is already billed.')
   const channel = receipt.service === 'Dine in' ? 'dine-in' : 'takeaway'

@@ -1,9 +1,10 @@
 import { validateChange, type Books } from '../books'
 import { posting } from '../books/posting'
 import type { Totals } from '../tax'
+import { receiptTender, type TenderAllocation } from '../tender'
 import { missingAccounts, readMapping, type Mapping, type Role } from './accounts'
 
-export { labels, mappingSchema, missingAccounts, roleCategory, suggestedCodes, type Mapping, type Role } from './accounts'
+export { clearingAccounts, labels, mappingSchema, missingAccounts, roleCategory, suggestedCodes, type Mapping, type Role } from './accounts'
 
 type Document = {
   date: string
@@ -11,6 +12,7 @@ type Document = {
   kind: 'invoice' | 'supply' | 'credit' | 'debit'
   settlement: 'cash' | 'credit'
   totals: Totals
+  tender?: TenderAllocation
 }
 
 const narrations = { invoice: 'Tax invoice', supply: 'Bill of supply', credit: 'Credit note', debit: 'Debit note' }
@@ -37,12 +39,27 @@ function counterAccount({ kind, settlement }: Document): Role {
   return kind === 'credit' ? 'refunds' : 'cash'
 }
 
+function settlementLines(codes: Mapping, doc: Document) {
+  const { payable } = doc.totals
+  if (!doc.tender || doc.settlement === 'credit' || doc.kind === 'credit') {
+    return [{ code: codes[counterAccount(doc)], side: doc.kind === 'credit' ? 'credit' : 'debit', paise: payable }]
+  }
+  const paid = receiptTender({ total: payable, tender: doc.tender })
+  if (!paid || doc.kind === 'debit') throw new RangeError('Review the recorded payment amounts.')
+  return (['cash', 'upi', 'card'] as const).flatMap(method => {
+    if (!paid[method]) return []
+    const code = codes[method]
+    if (!code) throw new RangeError('Set up the ' + (method === 'upi' ? 'UPI' : 'card') + ' clearing account in Billing terms.')
+    return [{ code, side: 'debit', paise: paid[method] }]
+  })
+}
+
 function linesFor(codes: Mapping, doc: Document) {
-  const { payable, base, tax } = doc.totals
+  const { base, tax } = doc.totals
   const amounts = [['revenue', base] as const, ...components.map(part => [part, tax[part]] as const)]
   const credit = doc.kind === 'credit'
   return [
-    { code: codes[counterAccount(doc)], side: credit ? 'credit' : 'debit', paise: payable },
+    ...settlementLines(codes, doc),
     ...amounts.filter(([, paise]) => paise).map(([role, paise]) => ({
       code: codes[role], side: credit ? 'debit' : 'credit', paise,
     })),

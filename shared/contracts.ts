@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { customerRefSchema, privacyNotice } from './customers'
 import type { BatchAllocation } from './stock'
 import type { ReceiptInfo } from './settings'
+import { tenderSchema, type TenderAllocation } from './tender'
 
 // All prices and totals are integer paise.
 export type Product = { id: string; name: string; category: string; price: number }
@@ -27,7 +28,10 @@ export const cashCheckoutSchema = checkoutSchema.extend({ customer: customerRefS
 
 // Keep the previous schema for pending sale recovery. An approved link is
 // carried only on final cash submission and never on the editable order.
+export const checkoutReviewSchema = checkoutSchema.extend({ tender: tenderSchema.optional() })
+
 export const paymentSchema = cashCheckoutSchema.extend({
+  tender: tenderSchema.optional(),
   linkConsent: z.literal(privacyNotice.notice).optional(),
 }).refine(input => !input.linkConsent || !!input.customer)
 
@@ -61,6 +65,7 @@ export type FiscalReceipt = {
 }
 
 export type Sale = {
+  tender?: TenderAllocation
   fiscal?: FiscalReceipt
   batches?: BatchAllocation[]
   receiptInfo?: ReceiptInfo

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import type { TenderAllocation } from '../shared/tender'
+import type { TenderChoice } from '../shared/tenderPrompt'
 import type { Checkout, Sale } from '../shared/contracts'
 import type { Held } from '../shared/holds'
 import { ApiError, checkBilling, getCarts, getHolds, getMenu } from './api'
@@ -15,9 +17,10 @@ async function isCurrent(order: Checkout, resumed?: Held) {
 
 function confirmPrice(
   order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>,
-  explain: (message: string) => void, resumed?: Held,
+  explain: (message: string) => void, choose: (choice?: TenderChoice) => void, resumed?: Held,
 ) {
-  return async () => {
+  return async (choice?: TenderChoice) => {
+    choose(choice)
     change('checking')
     try {
       if (!await isCurrent(order, resumed)) {
@@ -38,19 +41,19 @@ function confirmPrice(
   }
 }
 
-function authorizedSubmission(payment: Payment, ready: () => boolean, submit: () => Promise<void>) {
-  return () => {
-    if (payment === 'retry' || (payment === 'confirm' && ready())) return submit()
+function authorizedSubmission(payment: Payment, ready: () => boolean, submit: (tender?: TenderAllocation) => Promise<void>) {
+  return (tender?: TenderAllocation) => {
+    if (payment === 'retry' || (payment === 'confirm' && ready())) return submit(tender)
   }
 }
 
 export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
+  const [paymentChoice, choose] = useState<TenderChoice>()
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const claim = useClaim(order, payment === 'confirm', () => setPayment('unavailable'))
   const customer = useCashCustomer(order)
-  const payload = cashPayload(claim.payload, customer.selected)
-  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(payload, setPayment, paid => {
+  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(cashPayload(claim.payload, customer.selected), setPayment, paid => {
     claim.clear()
     setReceipt(paid)
     reset()
@@ -66,7 +69,8 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   }
 
   return {
-    payment, receipt, pay: authorizedSubmission(payment, claim.ready, submit), stockIssue, ...(customerIssue && { customerIssue }),
-    confirm: confirmPrice(order, setPayment, claim.acquire, explain, resumed), cancel,
+    payment, receipt, ...(paymentChoice && { paymentChoice }), pay: authorizedSubmission(payment, claim.ready, submit), stockIssue, ...(customerIssue && { customerIssue }),
+    confirm: confirmPrice(order, setPayment, claim.acquire, explain, choose, resumed),
+    cancel,
   }
 }

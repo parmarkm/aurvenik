@@ -4,6 +4,7 @@ import { businessDate, money, time, receiptNumber } from '../format'
 import { inr } from '../rupee'
 import { merchantName, ReceiptHeader, ReceiptFooter } from '../ReceiptBrand'
 import { CounterIssuer, CounterLine, CounterTax, CounterTitle } from './CounterTax'
+import { PaidTender } from '../tender/PaidTender'
 import { appearance } from './appearance'
 
 type BreakdownProps = { lines: SaleLine[]; total: number; fiscal?: Sale['fiscal'] }
@@ -48,7 +49,7 @@ export function ThermalReceipt({ sale, sample }: Props) {
     data-print-ticket={sample ? undefined : true} aria-label={sample ? 'Receipt preview' : undefined}>
     <TicketHeader sale={sale} sample={sample}/>
     <Breakdown lines={sale.lines} total={sale.total} fiscal={sale.fiscal}/>
-    <div className="payment-status"><CircleCheck size={17}/> Paid in cash</div>
+    <div className="payment-status"><CircleCheck size={17}/><PaidTender tender={sale.tender}/></div>
     <ReceiptFooter info={sale.receiptInfo}/>
   </div>
 }

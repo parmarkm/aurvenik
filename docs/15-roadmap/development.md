@@ -34,7 +34,9 @@ The receipt name can be a trading name. Tax, supplier balances and payroll belon
 
 **P08-A · v0.1.98.** [Approve retail cash billing once](../16-tasks/foundation/P08-A.md) after P08 and before P09. [POS-01 through POS-06](../18-progress/p08a-evidence.md) cover issue, exception handling, reprints and recovery. Keep the Owner review for changes to the authorised formats and product rules.
 
-**P09 PAY-01 · v0.1.99.** [Drawer totals by payment method](../10-modules/32-shifts/collections.md) cover the split fixture, historic cash and the existing two-person close. See [P09 evidence](../18-progress/p09-evidence.md). The next slice records and confirms payment methods at checkout.
+**P09 PAY-01 · v0.1.99.** [Drawer totals by payment method](../10-modules/32-shifts/collections.md) cover the split fixture, historic cash and the existing two-person close. See [P09 evidence](../18-progress/p09-evidence.md).
+
+**P09 PAY-02 · v0.1.100.** [Record confirmed cash, UPI and card](../10-modules/30-finance/counter-payments.md) on one checkout. Trace each portion to the original receipt, clearing account and close. See [PAY-02 evidence](../18-progress/pay02-evidence.md).
 
 ## Phase dependencies and exit demonstrations
 

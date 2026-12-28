@@ -1,7 +1,13 @@
 import { activityAllocations } from '../stockRows'
 
 const sale = `
-  PERFORM record_activity(CASE WHEN NEW.receipt->>'billing' = 'credit' THEN 'Credit sale' ELSE 'Cash sale' END,
+  PERFORM record_activity(CASE WHEN NEW.receipt->>'billing' = 'credit' THEN 'Credit sale'
+    WHEN (NEW.receipt#>>'{tender,cash}')::numeric > 0 AND (
+      (NEW.receipt#>>'{tender,upi}')::numeric > 0 OR (NEW.receipt#>>'{tender,card}')::numeric > 0
+    ) OR (NEW.receipt#>>'{tender,upi}')::numeric > 0 AND (NEW.receipt#>>'{tender,card}')::numeric > 0 THEN 'Split sale'
+    WHEN (NEW.receipt#>>'{tender,upi}')::numeric > 0 THEN 'UPI sale'
+    WHEN (NEW.receipt#>>'{tender,card}')::numeric > 0 THEN 'Card sale'
+    ELSE 'Cash sale' END,
     format('Receipt #%s · ₹%s · %s', NEW.number, ((NEW.receipt->>'total')::numeric / 100)::numeric(20,2),
       (SELECT string_agg(format('%s × %s', line->>'quantity', line->>'name'), ', ')
          FROM jsonb_array_elements(NEW.receipt->'lines') line)),

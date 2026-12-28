@@ -8,6 +8,7 @@ import type { TaxBook, TaxDocument, TaxResult, Totals } from '../tax'
 import type { BillChange, BillDraft, BillOrder, Policy, Terms } from './schema'
 
 export type BillDocument = {
+  tender?: Sale['tender']
   counter?: { supplierAddress: string; fssai: string; policyRevision: number }
   number: string
   date: string

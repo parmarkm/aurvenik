@@ -2,6 +2,7 @@ import { defaultBranding } from '../../shared/branding'
 import type { Sale } from '../../shared/contracts'
 import { businessDate, money, receiptNumber, time } from '../format'
 import { inr } from '../rupee'
+import { PaidTender } from '../tender/PaidTender'
 import { merchantName, ReceiptFooter } from '../ReceiptBrand'
 import { appearance } from './appearance'
 import { CounterIssuer, CounterLine, CounterTax, CounterTitle } from './CounterTax'
@@ -66,7 +67,7 @@ export function Invoice({ sale, sample }: Props) {
     <InvoiceItems sale={sale}/>
     <div className="invoice-end">
       {sale.fiscal && <CounterTax fiscal={sale.fiscal}/>}
-      <div><span>Paid in cash</span><strong>Total {total}</strong></div>
+      <div><PaidTender tender={sale.tender}/><strong>Total {total}</strong></div>
       <ReceiptFooter info={sale.receiptInfo}/>
     </div>
   </article>

@@ -34,9 +34,15 @@ The [counter read](../server/store/billing/review.ts) projects the latest billin
 
 ### Collections at close
 
-[P09 PAY-01](16-tasks/foundation/P09.md) keeps the calculation of confirmed payment amounts in [Tender](../shared/tender.ts). The [Sales adapter](../server/store/saleRows.ts) validates and projects paid cash, UPI and card within the close's trading window. Legacy paid receipts supply cash. Credit-sale identifiers travel separately for stock. The optional allocation stays in the private receipt record. The existing sales and reprint responses keep their published fields.
+[P09 PAY-01](16-tasks/foundation/P09.md) keeps the calculation of confirmed payment amounts in [Tender](../shared/tender.ts). The [Sales adapter](../server/store/saleRows.ts) validates and projects paid cash, UPI and card within the close's trading window. Legacy paid receipts supply cash. Credit-sale identifiers travel separately for stock. Sales owns the receipt allocation. The paid receipt and print flow can carry amounts by method while keeping the existing receipt fields.
 
 [Closing](../server/store/closingReview.ts) consumes the projection through its injected sales reader. New snapshots carry the totals by method and preserve the existing `cash` field for drawer comparison. Older snapshots retain their signed values. The closed trading interval and distinct signer continue to govern recount and sign-off. The local collections prompt opens the same current-trading-day read with counter permissions.
+
+### Confirmed payments at checkout
+
+[P09 PAY-02](16-tasks/foundation/P09.md#pay-02--record-the-payment-at-pos-checkout) validates the cashier's allocation against the priced basket in paise. [Tender](../shared/tender.ts) owns that calculation, and [Checkout](../server/store/checkout.ts) saves the allocation with the receipt. The operation fingerprint binds new allocations to the submitting actor. A cash payload from an older version follows its original retry identity. The response includes only the amounts by method. Checkout does not accept payment credentials, bank references or provider tokens.
+
+The existing issuer gives [Billing's journal adapter](../shared/billingJournal/index.ts) the verified amounts. Billing debits the approved cash and digital clearing accounts for an issued paid document. Manual conversion links the immutable receipt and uses the same debit calculation. The [local prompts](../shared/tenderPrompt.ts) prepare an editable review while the confirmation and retry use the existing authorized checkout route.
 
 ### Customer operations
 

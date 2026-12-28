@@ -38,7 +38,7 @@ function Summary({ view, open }: ViewProps) {
 }
 
 function Draft({ view, pause }: { view: PosView; pause: boolean }) {
-  if (pause) return <p>Review pausing automatic issue for all future cash orders at this counter.</p>
+  if (pause) return <p>Review pausing automatic issue for future paid orders at this counter.</p>
   return <>
     <p>Issue a tax invoice or bill of supply for dine-in and takeaway orders when staff confirm cash. Menu prices include tax.</p>
     <p>Review the current contact, logo and footer before approving. Later changes in Settings require a new approval here.</p>

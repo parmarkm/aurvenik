@@ -49,7 +49,7 @@ function Preview({ order, target, reset, batch }: { order: Order; target: Basket
 }
 
 export function OrderAssistant({ order, enabled, settings }: Props) {
-  const { text, edit, error, target, batch, panel, busy, submit } = useOrderReview(order)
+  const { text, edit, error, target, batch, panel, choice, busy, submit } = useOrderReview(order)
   const customerRequest = useCustomerRequest()
   function review(instructions: string) {
     const open = customerRequest(instructions)
@@ -66,7 +66,7 @@ export function OrderAssistant({ order, enabled, settings }: Props) {
       'Two cappuccinos and a loaf, takeaway'} value={text} busy={busy} change={edit}
       action="Review order" submit={review}/>
     {error && <p role="alert">{error}</p>}
-    {panel && <CounterReview order={order} panel={panel} close={() => edit('')}/>}
+    {panel && <CounterReview order={order} panel={panel} choice={choice} close={() => edit('')}/>}
     {target && <Preview order={order} batch={batch} target={target} reset={() => edit('')}/>}
   </div>
 }

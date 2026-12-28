@@ -39,7 +39,7 @@ async function firstClose({ path, open }: Awaited<ReturnType<typeof fixture>>) {
     const [original, retry] = await Promise.all([store.closing.submit(input, 'cashier'), store.closing.submit(input, 'cashier')])
     expect(retry).toEqual(original)
     expect((await store.today()).sales).toMatchObject([{ total: 30000 }])
-    expect((await store.today()).sales[0]).not.toHaveProperty('tender')
+    expect((await store.today()).sales[0].tender).toEqual({ cash: 10000, upi: 20000 })
     return original
   } finally { await store.close() }
 }

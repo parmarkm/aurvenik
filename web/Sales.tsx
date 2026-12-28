@@ -42,7 +42,7 @@ function Report({ data, average }: { data: SalesSummary; average: boolean }) {
   </div>
   return <>
     <div className="sales-stats">
-      <div>Cash sales<strong data-testid="daily-total">{money(data.total)}</strong></div>
+      <div>Paid sales<strong data-testid="daily-total">{money(data.total)}</strong></div>
       <div>Orders<strong>{data.count}</strong></div>
       <div role={average ? 'status' : undefined}>Avg. order<strong>{money(data.count ? data.total / data.count : 0)}</strong></div>
     </div>

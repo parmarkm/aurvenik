@@ -18,7 +18,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { StockError, stockChangeSchema } from '../shared/stock'
 import { registerCustomers } from './customers'
 import type { InitialGateway } from './otpSettings'
-import { checkoutSchema, paymentSchema } from '../shared/contracts'
+import { checkoutReviewSchema, paymentSchema } from '../shared/contracts'
 import { menuEditSchema } from '../shared/products'
 import { registerWaste } from './waste'
 import { registerReplenishment } from './replenishment'
@@ -67,7 +67,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
 
 function registerPayments(app: FastifyInstance, store: Store) {
   app.post('/api/checkout/validate', async (request, reply) => {
-    const input = checkoutSchema.safeParse(request.body)
+    const input = checkoutReviewSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     await store.posBilling?.check(input.data, staffActor(request))
     return { ok: true }

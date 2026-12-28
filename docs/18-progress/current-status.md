@@ -1,6 +1,8 @@
 # Development handoff · 22 December 2026
 
-**Last runnable release** — v0.1.99 · [P09 PAY-01 drawer totals](p09-evidence.md). Pull main and run `pnpm dev:demo` on practice data. Night close shows cash, UPI, card and total collections for the selected trading day. “Reconcile today's collections” opens the same view for counter staff.
+**Last runnable release** — v0.1.100 · [P09 PAY-02 counter payments](pay02-evidence.md). Pull main and run `pnpm dev:demo` on practice data. Select Cash, UPI, Card or Split under Charge. The cashier confirms amounts received. The Owner reviews clearing links in **Books → Billing → Billing terms**.
+
+**Previous release** — v0.1.99 · [P09 PAY-01 drawer totals](p09-evidence.md). Pull main and run `pnpm dev:demo` on practice data. Night close shows cash, UPI, card and total collections for the selected trading day. “Reconcile today's collections” opens the same view for counter staff.
 
 **Previous release** — v0.1.98 · [P08-A automatic POS billing](p08a-evidence.md). Run `git pull --ff-only origin main`, `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload existing tabs. Use fictional data. The Owner enables automatic issue at **Workspaces → Books → Billing → POS billing**. It starts off and existing practice receipts stay unchanged.
 
@@ -14,7 +16,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Next action** — Implement [P09 PAY-02](../16-tasks/foundation/P09.md#pay-02--record-the-payment-at-pos-checkout) for cashier-confirmed UPI, card and split sales. Reuse the PAY-01 close projection and post to approved clearing accounts when issuing a fiscal document. The [P08-A rehearsal](p08a-evidence.md#p09-entry-rehearsal) passed on practice data. Physical printer output remains a shop check.
+**Next action** — Rehearse [counter payments](../10-modules/30-finance/counter-payments.md) and agree the next [P09](../16-tasks/foundation/P09.md) operation for advances or provider settlement. Compare the cashier-confirmed amounts with device evidence before approving a shop trial. The [P08-A rehearsal](p08a-evidence.md#p09-entry-rehearsal) passed on practice data. Physical printer output remains a shop check.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 

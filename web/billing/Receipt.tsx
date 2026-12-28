@@ -7,7 +7,7 @@ type Selection = Pick<Scope, 'open' | 'view'>
 function Unbilled({ view, open }: Selection) {
   return <section className="workspace-stack workspace-card">
     <h2>Unbilled receipts</h2>
-    <p>Today in India · {view.today}. Only eligible cash sales appear here.</p>
+    <p>Today in India · {view.today}. Only eligible paid sales appear here.</p>
     {!view.unbilled.length && <p>No unbilled receipts today.</p>}
     <ul className="books-list">{view.unbilled.map(receipt =>
       <li key={receipt.number}>

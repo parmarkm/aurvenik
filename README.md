@@ -1,10 +1,12 @@
-# Aurvenik · v0.1.99 counter demo
+# Aurvenik · v0.1.100 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 [Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
 
-**Sales and billing** — As Owner, open **Workspaces → Books → Billing** or ask “Prepare this wholesale invoice”. [Set up practice accounts and dated sale rules](docs/10-modules/30-finance/billing.md) before issuing. Open **POS billing** or ask “Configure POS billing” to [approve both receipt formats and item rules once](docs/10-modules/30-finance/billing.md#automatic-pos-billing). Once active, **Confirm cash** issues the bill and posts the sale. While off or paused, use **Bill a receipt** for an unbilled cash sale. Use **New sale** for a fresh cash or credit order. Review pre-orders, receivables, linked notes and A4 or thermal copies here. Continue with fictional data only.
+**Sales and billing** — As Owner, open **Workspaces → Books → Billing** or ask “Prepare this wholesale invoice”. [Set up practice accounts and dated sale rules](docs/10-modules/30-finance/billing.md) before issuing. Open **POS billing** or ask “Configure POS billing” to [approve both receipt formats and item rules once](docs/10-modules/30-finance/billing.md#automatic-pos-billing). Once active, confirming payment issues the bill and posts the sale. While off or paused, use **Bill a receipt** for an unbilled paid sale. Use **New sale** for a fresh cash or credit order. Review pre-orders, receivables, linked notes and A4 or thermal copies here. Continue with fictional data only.
+
+**Counter payments** — Choose **Charge** and select Cash, UPI, Card or Split. Confirm the amount received to record one sale. The Owner can [set up separate clearing accounts](docs/10-modules/30-finance/counter-payments.md) for digital payments.
 
 **Collections by payment method** — Open **Workspaces → Night close** or ask “Reconcile today's collections”. Compare the physical count with expected cash. The [collection summary](docs/10-modules/32-shifts/collections.md) shows recorded UPI and card separately. Submit to the designated second signer.
 

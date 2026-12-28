@@ -37,7 +37,7 @@ function Choices({ state, receipt }: { state: ReturnType<typeof useChoices>; rec
       onChange={e => state.setChannel(e.target.value as BillOrder['channel'])} options={receipt ? { [state.channel]: channels[state.channel] } : channels}/>
     <Select label="Payment terms" name="settlement" value={state.credit ? 'credit' : 'cash'}
       onChange={e => state.setCredit(e.target.value === 'credit')}
-      options={receipt ? { cash: 'Already paid in cash' } : { cash: 'Cash', credit: 'On credit' }}/>
+      options={receipt ? { cash: 'Already paid' } : { cash: 'Cash', credit: 'On credit' }}/>
   </div>
 }
 

@@ -51,11 +51,11 @@ function fiscalReceipt(policy: PosPolicy, doc: BillDocument): FiscalReceipt {
   }
 }
 
-// Only server-created cash receipts and owner samples enter here. P08 still
+// Only server-created paid receipts and owner samples enter here. P08 still
 // validates place, tax, period, journal and the exact amount taken.
 export function automaticIssue(ctx: BillingContext, policy: PosPolicy, sale: Sale, id: string) {
   const draft = command(ctx, policy, sale, id)
-  const context = { ...ctx, info: policy.info, receipt: sale.number ? sale : undefined }
+  const context = { ...ctx, info: policy.info, receipt: sale }
   const proposal = previewBilling(context, draft)
   if (!proposal.document) throw new CompanyError('Check automatic billing.', 400)
   const { supplierAddress, fssai } = policy.config

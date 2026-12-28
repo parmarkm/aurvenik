@@ -25,9 +25,9 @@
 .fiscal-paper li span { font-size: .92em; }
 .fiscal-paper li > :not(:first-child) { text-align: end; }
 .fiscal-totals { border-top: 2px solid var(--invoice-rule); }
-.fiscal-totals dl > div { display: flex; justify-content: space-between; gap: 8px; }
-.fiscal-totals dd { text-align: end; }
-.fiscal-totals dl > div:last-child {
+.fiscal-totals > dl > div { display: flex; justify-content: space-between; gap: 8px; }
+.fiscal-totals > dl dd { text-align: end; }
+.fiscal-totals > dl > div:last-child {
   font-size: 1.2em; font-weight: 700; border-top: 1px solid var(--invoice-rule); padding-top: 6px; margin-top: 6px;
 }
 .fiscal-paper footer { white-space: pre-line; text-align: center; padding-top: 12px; }

@@ -74,7 +74,7 @@ async function recover(page: Page, old: Page, store: Store, cart: RecoverableCar
   await expect(button(page, 'Takeaway')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('complementary')).toContainText('P000001')
   await button(page, 'Charge').click()
-  await expect(page.getByRole('dialog')).toContainText('Cash review is reserved')
+  await expect(page.getByRole('dialog')).toContainText('Payment review is reserved')
   const admin = { username: 'owner', admin: true }
   const [current] = await store.carts.list(admin)
   const takeover = { orderId: cart.orderId, previous: current.command, command: randomUUID() }

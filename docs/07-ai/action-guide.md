@@ -515,6 +515,10 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Release cart AB12CD34 | local | review | Owner | `cart.release` |
 | Clear current order | local | review | Owner, Café, Barista | `counter.clear` |
 | Review cash checkout | local | review | Owner, Café, Barista | `counter.cash` |
+| Review UPI checkout | local | review | Owner, Café, Barista | `counter.payment` |
+| Review card checkout | local | review | Owner, Café, Barista | `counter.payment` |
+| Review split checkout | local | review | Owner, Café, Barista | `counter.payment` |
+| Review split checkout with ₹100 cash and ₹200 UPI | local | review | Owner, Café, Barista | `counter.payment` |
 | List today’s receipts | local | read | Owner, Café, Barista | `browse.receipts` |
 | Show average order value today | local | read | Owner, Café, Barista | `browse.average` |
 | Two teas, takeaway | model | review | Owner, Café, Barista | `order` |
@@ -629,8 +633,8 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
-| `POST /api/checkout/validate` | counter.cash | Check the current cash order before accepting money. |
-| `POST /api/checkout` | counter.cash, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms cash before posting. |
+| `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
+| `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |
 | `POST /api/holds/claim` | hold | — |
 | `POST /api/holds/release` | counter.return | — |
 | `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |

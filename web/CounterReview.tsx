@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import type { TenderChoice } from '../shared/tenderPrompt'
 import type { CounterPrompt } from '../shared/counterPrompt'
 import { Breakdown } from './branding/ThermalReceipt'
 import { HeldManager } from './holds/HeldOrders'
@@ -36,30 +37,31 @@ export function ReturnReview({ order, close }: Props) {
   </Modal>
 }
 
-export function Charge({ order, close }: Omit<Props, 'close'> & { close?: () => void }) {
+export function Charge({ order, close, choice }: Omit<Props, 'close'> & { close?: () => void; choice?: TenderChoice }) {
   const disabled = !order.count || order.unavailable || order.checkoutBlocked || order.payment !== 'editing'
   return <button className="primary charge" disabled={disabled} onClick={() => {
     close?.()
-    void order.confirm()
+    void order.confirm(choice)
   }}>Charge<ArrowRight size={20}/></button>
 }
 
-function Summary({ order, close, cash }: Props & { cash: boolean }) {
-  return <Modal title={cash ? 'Review cash checkout' : 'Current order'} close={close}>
+function Summary({ order, close, cash, choice }: Props & { cash: boolean; choice?: TenderChoice }) {
+  const title = choice ? 'Review payment' : cash ? 'Review cash checkout' : 'Current order'
+  return <Modal title={title} close={close}>
     <p>{order.resumed && <b>{order.resumed.label} · </b>}{order.service}</p>
     {order.count ? <Breakdown lines={order.lines} total={order.amount}/> : <p>Your order is empty.</p>}
     {order.unavailable && <p role="alert">Remove unavailable items before charging.</p>}
-    {cash && !!order.count && <p>Charge checks current prices. Confirm cash only after receiving payment.</p>}
+    {cash && !!order.count && <p>Charge checks current prices. Confirm only after receiving payment.</p>}
     <div className="actions">
       <button className="secondary" onClick={close}>{cash ? 'Cancel' : 'Done'}</button>
-      {cash && <Charge order={order} close={close}/>}
+      {cash && <Charge order={order} close={close} choice={choice}/>}
     </div>
   </Modal>
 }
 
-export function CounterReview({ panel, ...props }: Props & { panel: Panel }) {
+export function CounterReview({ panel, choice, ...props }: Props & { panel: Panel; choice?: TenderChoice }) {
   if (panel === 'clear') return <ClearReview {...props}/>
   if (panel === 'return') return <ReturnReview {...props}/>
   if (panel === 'list') return <HeldManager {...props} enabled/>
-  return <Summary {...props} cash={panel === 'cash'}/>
+  return <Summary {...props} cash={panel === 'cash'} choice={choice}/>
 }
