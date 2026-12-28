@@ -13,7 +13,9 @@ async function issue(tx: Writer, entry: BillEntry, document: BillDocument, conte
     orderId: change.kind === 'fulfil' ? change.original : id,
     service: order.channel === 'dine-in' ? 'Dine in' : 'Takeaway',
     items: quantities(order), totals: result.lines.map(line => line.supplier),
-    credit: order.settlement === 'credit', preorder: change.kind === 'fulfil',
+    advance: document.advance,
+    credit: order.settlement === 'credit' && document.advance !== document.totals.payable,
+    preorder: change.kind === 'fulfil',
   }, actor, new Date(at))
   if (sale.total !== document.totals.payable) throw new CompanyError('Check the receipt and document totals.', 409)
   return { receipt: sale.number, batches: sale.batches }

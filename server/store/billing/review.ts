@@ -11,6 +11,7 @@ import { readSaleTax, readTax } from '../tax'
 import { tradingWindow } from '../tradingDay'
 import { readMapping } from '../workforce'
 import type { Access } from './access'
+import { bookingAdvance } from './advanceRows'
 import { allocation } from './allocation'
 import type { PosPolicy } from '../../../shared/posBilling'
 import { counterState, history, type Reader } from './rows'
@@ -75,6 +76,9 @@ export async function register(tx: Reader, now: Date, number?: number): Promise<
 export async function review(tx: Reader, now: Date, input: BillDraft, access: Access) {
   const number = input.change.kind === 'issue' ? input.change.order.receipt : undefined
   const context = await snapshot(tx, now, number)
+  if (input.change.kind === 'fulfil' || input.change.kind === 'cancel') {
+    context.preorderAdvance = await bookingAdvance(tx, input.companyId, input.change.original)
+  }
   const assessed = previewBilling(context, input)
   const output = { ...assessed, batches: await allocation(tx, input, context, assessed) }
   const { books, menu, tax, today, outletId } = context

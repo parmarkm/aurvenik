@@ -58,6 +58,10 @@ export function note({ today: date, entries }: BillingContext, change: Note): Bi
   const index = sourceLine - 1
   const corrected = adjustment(entries, change, original.result.lines[index])
   const totals = documentTotals([corrected], false)
+  if (kind === 'credit' && original.advance && original.order.settlement === 'credit') {
+    const due = billingRows(entries).find(row => row.id === change.original)?.outstanding ?? 0
+    check(totals.payable <= due, 'This credit exceeds the remaining receivable. Review the refund separately.')
+  }
   if (kind === 'debit') {
     const due = billingRows(entries).find(row => row.id === change.original)?.outstanding
     check(due !== undefined && Number.isSafeInteger(due + totals.payable), 'The receivable exceeds the supported range.')
@@ -68,7 +72,7 @@ export function note({ today: date, entries }: BillingContext, change: Note): Bi
   const order = { ...original.order, lines: [original.order.lines[index]] }
   const result = { ...original.result, lines: [corrected], totals }
   return {
-    ...original, ...(original.tender && { tender: undefined }), number, date, kind, reason, sourceLine, original: original.number, originalDate: original.date,
+    ...original, ...(original.tender && { tender: undefined }), ...(original.advance && { advance: undefined }), number, date, kind, reason, sourceLine, original: original.number, originalDate: original.date,
     due: kind === 'credit' ? date : original.due, order, facts, result, totals,
   }
 }

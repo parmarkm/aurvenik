@@ -4,14 +4,14 @@ import { accounts, codeSchema, validateChange, type BookChange, type Books } fro
 export const mappingSchema = z.strictObject({
   cash: codeSchema, receivable: codeSchema, refunds: codeSchema, revenue: codeSchema,
   cgst: codeSchema, sgst: codeSchema, utgst: codeSchema, igst: codeSchema, cess: codeSchema,
-  upi: codeSchema.optional(), card: codeSchema.optional(),
+  upi: codeSchema.optional(), card: codeSchema.optional(), advance: codeSchema.optional(),
 }).refine(map => {
   const codes = Object.values(map).filter(code => code !== undefined)
   return new Set(codes).size === codes.length
 }, 'Choose a distinct code for each billing role.')
 
 export type Mapping = z.infer<typeof mappingSchema>
-export type Role = Exclude<keyof Mapping, 'upi' | 'card'>
+export type Role = Exclude<keyof Mapping, 'upi' | 'card' | 'advance'>
 type Account = Extract<BookChange, { kind: 'account' }>
 
 export const labels: Record<Role, string> = {
@@ -29,6 +29,8 @@ export const clearingAccounts = {
   upi: { label: 'UPI clearing', placeholder: 'AR.UPI' },
   card: { label: 'Card clearing', placeholder: 'AR.CARD' },
 } as const
+
+export const advanceAccount = { label: 'Customer advances', placeholder: 'AR.ADVANCE' } as const
 
 export const suggestedCodes: Mapping = {
   cash: 'AR.CASH', receivable: 'AR.DUE', refunds: 'AR.REFUND', revenue: 'AR.SALES',
@@ -58,8 +60,9 @@ export function missingAccounts(books: Books, mapping: Mapping): Account[] {
   const standard = (Object.keys(labels) as Role[]).map(role =>
     ({ code: codes[role], name: labels[role], category: roleCategory[role] }))
   const clearing = clearingCodes(codes)
+  const advance = codes.advance ? [{ code: codes.advance, name: advanceAccount.label, category: 'liability' as const }] : []
   const proposals: Account[] = []
-  for (const { code, name, category } of [...standard, ...clearing]) {
+  for (const { code, name, category } of [...standard, ...clearing, ...advance]) {
     const account = chart.find(row => row.code === code)
     if (account) {
       if (account.category !== category) throw new RangeError(name + ' requires the ' + category + ' category.')

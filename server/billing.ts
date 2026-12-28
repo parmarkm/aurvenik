@@ -1,9 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { advanceApproval, advanceDraft } from '../shared/advances'
 import { CompanyError } from '../shared/company'
 import { billApprovalSchema, billDraftSchema } from '../shared/billing'
 import { posApprovalSchema, posDraftSchema } from '../shared/posBilling'
-import type { BillingService, PosBillingService } from './ports/billing'
+import type { AdvanceService, BillingService, PosBillingService } from './ports/billing'
 import { identity } from './staffIdentity'
 
 const route = '/api/company/billing'
@@ -32,4 +33,11 @@ export function registerPosBilling(app: FastifyInstance, service: PosBillingServ
     service.preview(checked(posDraftSchema, request.body), identity(request)))
   app.put(path, { bodyLimit: 96 * 1024 }, request =>
     service.save(checked(posApprovalSchema, request.body), identity(request)))
+}
+
+export function registerAdvances(app: FastifyInstance, service: AdvanceService) {
+  const path = '/api/preorder-advances'
+  app.get(path, request => service.read(identity(request)))
+  app.post(path + '/preview', request => service.preview(checked(advanceDraft, request.body), identity(request)))
+  app.put(path, request => service.save(checked(advanceApproval, request.body), identity(request)))
 }

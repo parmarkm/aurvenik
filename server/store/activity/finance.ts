@@ -1,4 +1,9 @@
 export const financeActivity = {
+  preorder_advances: `
+    PERFORM record_activity('Pre-order advance',
+      format('B%s · ₹%s · %s', NEW.receipt->>'revision',
+         ((NEW.receipt->>'amount')::numeric / 100)::numeric(20,2), NEW.receipt->>'method'),
+      ARRAY[NEW.operation_id, NEW.booking_id], NEW.receipt->>'actor');`,
   company_pos_approvals: `
     PERFORM record_activity('POS billing', format('%s · revision %s',
       CASE WHEN NEW.entry->>'policy' IS NULL THEN 'Paused' ELSE 'Approved' END, NEW.revision),

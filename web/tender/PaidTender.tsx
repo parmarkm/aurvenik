@@ -14,7 +14,10 @@ export function CapturedAmounts({ tender }: { tender: TenderAllocation }) {
   </dl>
 }
 
-export function PaidTender({ tender }: { tender?: TenderAllocation }) {
+export function PaidTender({ tender, advance, total }: { tender?: TenderAllocation; advance?: number; total?: number }) {
+  if (advance && total !== undefined) return <div className="tender-paid">
+    <span>Advance applied {inr(advance)}</span><span>Cash at pickup {inr(total - advance)}</span>
+  </div>
   if (!tender?.upi && !tender?.card) return <span>Paid in cash</span>
   const modes = methods.filter(key => !!tender[key])
   const summary = modes.length > 1 ? 'Split payment' : tender.upi ? 'Paid by UPI' : 'Paid by card'

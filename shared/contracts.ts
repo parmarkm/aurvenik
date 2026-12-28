@@ -65,6 +65,7 @@ export type FiscalReceipt = {
 }
 
 export type Sale = {
+  advance?: number
   tender?: TenderAllocation
   fiscal?: FiscalReceipt
   batches?: BatchAllocation[]

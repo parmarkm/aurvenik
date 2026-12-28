@@ -12,7 +12,7 @@ function setup(ctx: BillingContext, policy: Policy, current?: Policy): Proposal 
   if (current) {
     const roles = Object.keys(current.mapping) as (keyof Policy['mapping'])[]
     check(roles.every(role => mapping[role] === current.mapping[role]), 'Keep the approved chart mapping.')
-    const addClearing = (['upi', 'card'] as const).some(role => !!mapping[role] && !current.mapping[role])
+    const addClearing = (['upi', 'card', 'advance'] as const).some(role => !!mapping[role] && !current.mapping[role])
     check(addClearing || terms.advance !== current.terms.advance || terms.days !== current.terms.days,
       'These terms are already saved.')
   }
@@ -37,14 +37,29 @@ function reservation(ctx: BillingContext, original: string) {
   return { order: row.change.order, terms: row.terms }
 }
 
+export function advanceEstimate(ctx: BillingContext, original: string) {
+  const { order, terms } = reservation(ctx, original)
+  check(terms.advance !== 'none', 'This pre-order has no advance in its booked terms.')
+  return issue(ctx, order, terms).totals.payable
+}
+
+function fulfil(ctx: BillingContext, policy: Policy, original: string): Proposal {
+  const request = reservation(ctx, original)
+  const advance = ctx.preorderAdvance ?? 0
+  const document = issue(ctx, request.order, request.terms)
+  check(advance <= document.totals.payable, 'The received advance exceeds the current invoice. Review the price before fulfilment.')
+  return { ...request, ...posted(ctx, policy, { ...document, ...(advance && { advance }) }) }
+}
+
 function propose(ctx: BillingContext, change: BillChange): Proposal {
   const policy = billingPolicy(ctx.entries)
   if (change.kind === 'setup') return setup(ctx, change.policy, policy)
   check(policy, 'Set up billing accounts and terms first.')
   if (change.kind === 'preorder') return preorder(ctx, change, policy.terms)
-  if (change.kind === 'cancel') return reservation(ctx, change.original)
+  if (change.kind === 'cancel') return { ...reservation(ctx, change.original), ...(ctx.preorderAdvance && { advance: ctx.preorderAdvance }) }
+  if (change.kind === 'fulfil') return fulfil(ctx, policy, change.original)
   if (change.kind === 'credit' || change.kind === 'debit') return posted(ctx, policy, note(ctx, change))
-  const request = change.kind === 'issue' ? { order: change.order, terms: policy.terms } : reservation(ctx, change.original)
+  const request = { order: change.order, terms: policy.terms }
   return { ...request, ...posted(ctx, policy, issue(ctx, request.order, request.terms)) }
 }
 

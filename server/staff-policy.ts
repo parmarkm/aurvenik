@@ -1,5 +1,9 @@
 import type { StaffPermission } from '../shared/staff'
 
+const counterWorkspaces = new Set([
+  '/api/closing', '/api/closing/submit', '/api/closing/sign', '/api/preorder-advances', '/api/preorder-advances/preview',
+])
+
 export function mutationPermission(method: string, url: string): StaffPermission | 'read' {
   if (url === '/api/intelligence' || url === '/api/production-advice' || url === '/api/production-advice/review') return 'production'
   if (url === '/api/settings' || url.startsWith('/api/settings/')) return 'admin'
@@ -18,7 +22,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (url === '/api/materials/settlements' && method === 'PUT') return 'reviewStock'
   if (url === '/api/studio' || url.startsWith('/api/studio/')) return 'production'
   if (url === '/api/recipes' || url === '/api/inventory' || url === '/api/materials' || url.startsWith('/api/materials/')) return 'production'
-  if (url === '/api/closing' || url === '/api/closing/submit' || url === '/api/closing/sign') return 'counter'
+  if (counterWorkspaces.has(url)) return 'counter'
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && (url === '/api/assistant' || url === '/api/assistant/insight')) return 'read'
   if (method === 'PUT') return putPermission(url)

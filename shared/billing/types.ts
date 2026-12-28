@@ -8,6 +8,7 @@ import type { TaxBook, TaxDocument, TaxResult, Totals } from '../tax'
 import type { BillChange, BillDraft, BillOrder, Policy, Terms } from './schema'
 
 export type BillDocument = {
+  advance?: number
   tender?: Sale['tender']
   counter?: { supplierAddress: string; fssai: string; policyRevision: number }
   number: string
@@ -76,6 +77,7 @@ type PreviousSerial = { number: string; date: string }
 export type CounterSeries = { revision: number; gstin: string; invoice?: PreviousSerial; supply?: PreviousSerial }
 
 export type BillingContext = {
+  preorderAdvance?: number
   counterSeries?: CounterSeries
   books: Books
   tax: TaxBook
@@ -89,6 +91,7 @@ export type BillingContext = {
 }
 
 export type BillingPreview = {
+  advance?: number
   batches?: BatchAllocation[]
   proof: string
   document?: BillDocument

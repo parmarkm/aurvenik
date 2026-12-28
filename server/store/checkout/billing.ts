@@ -7,6 +7,7 @@ export type BilledOrder = {
   service: Checkout['service']
   items: OrderItem[]
   totals: number[]
+  advance?: number
   credit: boolean
   preorder: boolean
 }

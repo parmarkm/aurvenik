@@ -1,10 +1,11 @@
 import { validateChange, type Books } from '../books'
-import { posting } from '../books/posting'
+import { posting, type Line } from '../books/posting'
+import type { AdvanceDraft } from '../advances'
 import type { Totals } from '../tax'
 import { receiptTender, type TenderAllocation } from '../tender'
 import { missingAccounts, readMapping, type Mapping, type Role } from './accounts'
 
-export { clearingAccounts, labels, mappingSchema, missingAccounts, roleCategory, suggestedCodes, type Mapping, type Role } from './accounts'
+export { advanceAccount, clearingAccounts, labels, mappingSchema, missingAccounts, roleCategory, suggestedCodes, type Mapping, type Role } from './accounts'
 
 type Document = {
   date: string
@@ -13,6 +14,7 @@ type Document = {
   settlement: 'cash' | 'credit'
   totals: Totals
   tender?: TenderAllocation
+  advance?: number
 }
 
 const narrations = { invoice: 'Tax invoice', supply: 'Bill of supply', credit: 'Credit note', debit: 'Debit note' }
@@ -39,8 +41,8 @@ function counterAccount({ kind, settlement }: Document): Role {
   return kind === 'credit' ? 'refunds' : 'cash'
 }
 
-function settlementLines(codes: Mapping, doc: Document) {
-  const { payable } = doc.totals
+function settlementLines(codes: Mapping, doc: Document, payable: number): Line[] {
+  if (payable === 0) return []
   if (!doc.tender || doc.settlement === 'credit' || doc.kind === 'credit') {
     return [{ code: codes[counterAccount(doc)], side: doc.kind === 'credit' ? 'credit' : 'debit', paise: payable }]
   }
@@ -54,13 +56,32 @@ function settlementLines(codes: Mapping, doc: Document) {
   })
 }
 
-function linesFor(codes: Mapping, doc: Document) {
+function advanceLine(codes: Mapping, amount: number, side: Line['side']): Line {
+  if (!codes.advance) throw new RangeError('Set up the customer advances liability in Billing terms.')
+  return { code: codes.advance, side, paise: amount }
+}
+
+function appliedAdvance(codes: Mapping, doc: Document) {
+  const amount = doc.advance ?? 0
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > doc.totals.payable ||
+      (amount && doc.kind !== 'invoice' && doc.kind !== 'supply')) {
+    throw new RangeError('Review the advance against the invoice total.')
+  }
+  return {
+    remaining: doc.totals.payable - amount,
+    lines: amount ? [advanceLine(codes, amount, 'debit')] : [],
+  }
+}
+
+function linesFor(codes: Mapping, doc: Document): Line[] {
   const { base, tax } = doc.totals
   const amounts = [['revenue', base] as const, ...components.map(part => [part, tax[part]] as const)]
   const credit = doc.kind === 'credit'
+  const prior = appliedAdvance(codes, doc)
   return [
-    ...settlementLines(codes, doc),
-    ...amounts.filter(([, paise]) => paise).map(([role, paise]) => ({
+    ...prior.lines,
+    ...settlementLines(codes, doc, prior.remaining),
+    ...amounts.filter(([, paise]) => paise).map(([role, paise]): Line => ({
       code: codes[role], side: credit ? 'debit' : 'credit', paise,
     })),
   ]
@@ -71,11 +92,23 @@ export function journal(books: Books, mapping: Mapping, doc: Document) {
   if (missingAccounts(books, codes).length) throw new RangeError('Confirm billing accounts before posting.')
   checkAmounts(doc)
   const narration = narrations[doc.kind] + ' ' + doc.number
-  const proposed = posting.safeParse({
-    kind: 'journal', date: doc.date, narration, lines: linesFor(codes, doc),
-  })
+  return checkedJournal(books, doc.date, narration, linesFor(codes, doc))
+}
+
+function checkedJournal(books: Books, date: string, narration: string, lines: Line[]) {
+  const proposed = posting.safeParse({ kind: 'journal', date, narration, lines })
   if (!proposed.success) throw new RangeError(proposed.error.issues[0].message)
   const error = validateChange(books.entries, proposed.data)
   if (error) throw new RangeError(error)
   return { ...proposed.data, kind: 'journal' as const }
+}
+
+export function advanceJournal(books: Books, mapping: Mapping, date: string, revision: number, { amount, method }: AdvanceDraft) {
+  const codes = readMapping(mapping)
+  if (missingAccounts(books, codes).length) throw new RangeError('Confirm billing accounts before posting.')
+  const code = codes[method]
+  if (!code) throw new RangeError('Set up the ' + (method === 'upi' ? 'UPI' : method) + ' clearing account in Billing terms.')
+  return checkedJournal(books, date, 'Customer advance · Pre-order B' + revision, [
+    { code, side: 'debit', paise: amount }, advanceLine(codes, amount, 'credit'),
+  ])
 }

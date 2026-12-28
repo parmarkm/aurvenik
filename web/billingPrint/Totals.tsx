@@ -7,6 +7,8 @@ function Terms({ bill, preview }: { bill: BillDocument; preview: boolean }) {
   if (bill.kind === 'credit') {
     return bill.order.settlement === 'cash' ? 'Refund due · No cash returned' : 'Credit against original invoice'
   }
+  if (bill.advance === bill.totals.payable) return 'Paid by advance'
+  if (bill.advance && bill.order.settlement === 'cash') return preview ? 'Balance on issue' : 'Paid'
   if (bill.order.settlement === 'cash') return preview && !bill.order.receipt ? 'Cash on issue' : 'Paid in cash'
   return 'On account · Due ' + businessDate(bill.due)
 }
@@ -28,6 +30,9 @@ export function Totals({ bill, preview }: { bill: BillDocument; preview: boolean
         <Amount key={name} label={name.toUpperCase()} paise={value}/>)}
       {totals.rounding !== 0 && <Amount label="Rounding" paise={totals.rounding}/>}
       <Amount label="Total" paise={totals.payable}/>
+      {!!bill.advance && <Amount label="Advance applied" paise={bill.advance}/>}
+      {!!bill.advance && <Amount label={bill.order.settlement === 'credit' || preview ? 'Balance due' : 'Cash at pickup'}
+        paise={totals.payable - bill.advance}/>}
     </dl>
   </div>
 }

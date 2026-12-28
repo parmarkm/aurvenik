@@ -44,6 +44,12 @@ The [counter read](../server/store/billing/review.ts) projects the latest billin
 
 The existing issuer gives [Billing's journal adapter](../shared/billingJournal/index.ts) the verified amounts. Billing debits the approved cash and digital clearing accounts for an issued paid document. Manual conversion links the immutable receipt and uses the same debit calculation. The [local prompts](../shared/tenderPrompt.ts) prepare an editable review while the confirmation and retry use the existing authorized checkout route.
 
+### Pre-order advance receipts
+
+[P09 PAY-03](16-tasks/foundation/P09.md#pay-03--receive-and-apply-pre-order-advances) keeps immutable receipts in the [advance register](../server/store/billing/advanceRows.ts). The cashier’s [service](../server/store/billing/advances.ts) reads a masked booking and checks its saved terms, current estimate and confirmed amounts. The method debits cash or clearing and credits the customer advances liability. The server binds the reviewed amount, estimate, account and operator. The approval and journal commit in one transaction, and the existing operation ID recovers a lost result.
+
+The existing Owner [fulfilment](../server/store/billing/post.ts) reads the advance once against the booking. It keeps the full invoice and tax, clears the liability, then posts the remaining cash or receivable. Stock and recipe deductions still use the original fulfilment reservation. The read-only [close projection](../server/store/closingReview.ts) adds receipt-day advances and excludes the applied portion of a later pickup. A funded cancellation retains its amount as due for refund with the liability intact.
+
 ### Customer operations
 
 [P07](16-tasks/foundation/P07.md) keeps an optional customer service behind the counter's authenticated boundary. The customer owner handles private records, versioned permissions, proof and links to paid sales. Checkout coordinates stock, receipt and optional association in one transaction. Prompts open the same local reviews. The only external capability is explicit code delivery to an operator-configured HTTPS adapter. Neither an assistant nor a client may assert verification. Exclude personal fields from receipts, carts, audit summaries and model inputs.

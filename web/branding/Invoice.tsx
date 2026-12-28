@@ -67,7 +67,7 @@ export function Invoice({ sale, sample }: Props) {
     <InvoiceItems sale={sale}/>
     <div className="invoice-end">
       {sale.fiscal && <CounterTax fiscal={sale.fiscal}/>}
-      <div><PaidTender tender={sale.tender}/><strong>Total {total}</strong></div>
+      <div><PaidTender tender={sale.tender} advance={sale.advance} total={sale.total}/><strong>Total {total}</strong></div>
       <ReceiptFooter info={sale.receiptInfo}/>
     </div>
   </article>

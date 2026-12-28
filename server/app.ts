@@ -33,7 +33,7 @@ import { registerSettings } from './settings'
 import { registerStaff, staffActor, type StaffOptions } from './staff'
 
 import type { Installed as Store } from './ports'
-import { registerBilling, registerPosBilling } from './billing'
+import { registerAdvances, registerBilling, registerPosBilling } from './billing'
 import { registerPayables } from './payables'
 import { registerTax } from './tax'
 import { registerBooks } from './books'
@@ -63,6 +63,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   })
   app.get('/api/sales/today', async () => store.today())
   registerPayments(app, store)
+  if (store.advances) registerAdvances(app, store.advances)
 }
 
 function registerPayments(app: FastifyInstance, store: Store) {

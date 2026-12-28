@@ -21,9 +21,9 @@ export async function installActivity(db: PgliteDatabase, clock: () => Date) {
     for (const statement of install) await tx.execute(sql.raw(statement))
     // All identifiers and projections are static application DDL.
     for (const [table, body] of Object.entries(projections)) {
-      if (table === 'counter_cart_actions') {
-        const existing = await tx.execute(sql`SELECT to_regclass('counter_cart_actions') AS actions`)
-        if (!existing.rows[0]?.actions) continue
+      if (table === 'counter_cart_actions' || table === 'preorder_advances') {
+        const existing = await tx.execute(sql`SELECT to_regclass(${table}) AS present`)
+        if (!existing.rows[0]?.present) continue
       }
       await tx.execute(sql.raw(`CREATE OR REPLACE FUNCTION trace_${table}() RETURNS TRIGGER AS $$
         BEGIN

@@ -70,6 +70,7 @@ export function Review({ view, approval }: { view: BillingView; approval: Approv
   return <>
     {sourceRow && <p>Original · {source(sourceRow)} {sourceRow.readyAt && stamp(sourceRow.readyAt)}</p>}
     <Effect {...approval}/>
+    {!!preview.advance && <p>Advance held for refund {inr(preview.advance)}. The liability stays on this booking.</p>}
     {preview.document ? <BillingPreview document={preview.document}/> : <>
       {order && <Reservation {...{ order, view }}/>}
       {preview.terms && <TermSummary terms={preview.terms}/>}
@@ -77,7 +78,7 @@ export function Review({ view, approval }: { view: BillingView; approval: Approv
     <Allocations {...{ view, preview }}/>
     <Journal journal={preview.journal}/>
     {preview.document && (change.kind === 'issue' || change.kind === 'fulfil') && !preview.document.order.receipt &&
-      <p>{preview.document.order.settlement === 'cash' ? 'Confirm only after receiving cash.' : 'This creates a receivable.'}
+      <p>{preview.document.order.settlement === 'cash' ? preview.document.advance ? 'Confirm after receiving any remaining balance in cash.' : 'Confirm only after receiving cash.' : 'This creates a receivable.'}
         {' '}Stock and recipe usage will be posted now.</p>}
   </>
 }

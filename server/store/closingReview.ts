@@ -7,7 +7,7 @@ import { dayWindow, type tradingWindow } from './tradingDay'
 
 type Read = Pick<PgliteDatabase, 'select'>
 type Window = ReturnType<typeof tradingWindow>
-type CloseSales = SalesSummary & { creditIds?: string[]; tenders?: ClosingPreview['tenders'] | null }
+type CloseSales = SalesSummary & Pick<ClosingPreview, 'advanceCollected' | 'advanceCount'> & { creditIds?: string[]; tenders?: ClosingPreview['tenders'] | null }
 export type ReadSales = (tx: Read, window: Window) => Promise<CloseSales>
 
 function amounts(report: CloseSales) {
@@ -23,7 +23,8 @@ export async function previewClose(tx: Read, window: Window, settings: ClosingSe
   const { day, cutoff, endCutoff } = window
   const data = {
     day, cutoff, ...(endCutoff && { endCutoff }), secondSigner: settings.secondSigner,
-    stock, ...collection, orders: report.count, ...(credits.length && { creditOrders: credits.length }),
+    stock, ...collection, orders: report.count,
+    ...(report.advanceCount && { advanceCollected: report.advanceCollected, advanceCount: report.advanceCount }), ...(credits.length && { creditOrders: credits.length }),
   }
   return { ...data, version: createHash('sha256').update(JSON.stringify(data)).digest('hex') }
 }
@@ -42,7 +43,8 @@ function tenderChanged(preview: ClosingPreview, current: ReturnType<typeof amoun
 export async function changedSales(tx: Read, preview: ClosingPreview, sales: ReadSales) {
   const window = savedWindow(preview)
   const report = await sales(tx, window)
-  if (report.count !== preview.orders || tenderChanged(preview, amounts(report))) return { window, report }
+  if (report.count !== preview.orders || (report.advanceCount ?? 0) !== (preview.advanceCount ?? 0) ||
+      tenderChanged(preview, amounts(report))) return { window, report }
   // An on-account sale changes physical stock even when the drawer is unchanged.
   if ((report.creditIds?.length ?? 0) !== (preview.creditOrders ?? 0)) return { window, report }
 }

@@ -1,3 +1,5 @@
+import { advancePrompt } from '../shared/advances'
+import { AdvancePanel, type AdvanceIntent } from './advances/AdvancePanel'
 import { useEffect, useState } from 'react'
 import { ChartBar, ChevronRight, RefreshCw, ReceiptText } from 'lucide-react'
 import { browsePrompt, type BrowsePrompt } from '../shared/browsePrompt'
@@ -9,21 +11,31 @@ import { Receipt } from './Payment'
 import { productSales } from '../shared/productSales'
 import { ProductSales } from './ProductSales'
 
+function useSalesNavigation(refresh: () => void) {
+  const [query, select] = useState<Extract<BrowsePrompt, { task: 'sales' }>>()
+  const [advance, openAdvance] = useState<AdvanceIntent>()
+  usePromptRoute({ task: 'sales', submit: text => {
+    const advance = advancePrompt(text)
+    if (advance) return openAdvance(advance)
+    const browse = browsePrompt(text)
+    if (browse?.task !== 'sales') return
+    select(browse)
+    refresh()
+  } })
+  return { query, advance, openAdvance }
+}
+
 function useSales() {
   const [data, setData] = useState<SalesSummary>()
   const [failed, setFailed] = useState(false)
   const [request, refresh] = useState(0)
-  const [query, select] = useState<Extract<BrowsePrompt, { task: 'sales' }>>()
-  usePromptRoute({ task: 'sales', submit: text => {
-    const browse = browsePrompt(text)
-    if (browse?.task !== 'sales') return
-    select(browse)
+  const nav = useSalesNavigation(() => {
     if (data || failed) {
       setData(undefined)
       setFailed(false)
       refresh(i => i + 1)
     }
-  } })
+  })
   useEffect(() => {
     let active = true
     today().then(summary => {
@@ -31,7 +43,7 @@ function useSales() {
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
   }, [request])
-  return {data, failed, query, reload: () => refresh(i => i + 1)}
+  return {data, failed, ...nav, reload: () => refresh(i => i + 1)}
 }
 
 function Report({ data, average }: { data: SalesSummary; average: boolean }) {
@@ -73,13 +85,15 @@ function Transactions({ data }: { data: SalesSummary }) {
 }
 
 export function Sales() {
-  const {data, failed, query, reload} = useSales()
+  const {data, failed, query, advance, openAdvance, reload} = useSales()
   return <main className="sales-scroll">
     <section className="sales-page">
       <div className="flex items-center justify-between">
         <h1>Today’s sales</h1>
         <button className="secondary" onClick={reload}><RefreshCw size={16}/>Refresh</button>
       </div>
+      <button className="secondary" onClick={() => openAdvance({ action: 'list' })}>Pre-order advances</button>
+      {advance && <AdvancePanel intent={advance} close={() => openAdvance(undefined)}/>}
       {failed ? <p role="alert">Couldn't load sales. Check your connection, then refresh.</p> :
         data ? <><p>{data.day} · India Standard Time</p><Report data={data} average={query?.action === 'average'}/></> :
           <p role="status">Loading sales…</p>}

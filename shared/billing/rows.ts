@@ -27,7 +27,7 @@ function summary(entry: BillEntry): BillRow {
     row.amount = document.totals.payable
     row.due = document.due
     if (document.kind === 'credit' && order?.settlement === 'cash') row.refund = row.amount
-    if (['invoice', 'supply'].includes(document.kind) && order?.settlement === 'credit') row.outstanding = row.amount
+    if (['invoice', 'supply'].includes(document.kind) && order?.settlement === 'credit') row.outstanding = row.amount - (document.advance ?? 0)
   }
   return row
 }

@@ -54,6 +54,13 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Configure OTP gateway | local | manual | Owner | `otp.configure` |
 | Disable customer OTP | local | review | Owner | `otp.disable` |
 
+## Counter · advances
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show pre-order advances | local | read | Owner, Café, Barista | `advances.list` |
+| Record a ₹200 advance for pre-order 12 | local | review | Owner, Café, Barista | `advances.receive` |
+
 ## Books · billing
 
 | Example | Source | Result | Access | Operation |
@@ -633,6 +640,9 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
+| `GET /api/preorder-advances` | advances.list | — |
+| `POST /api/preorder-advances/preview` | advances.receive | — |
+| `PUT /api/preorder-advances` | advances.receive | The cashier checks funds received and confirms the reviewed advance. |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
 | `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |
 | `POST /api/holds/claim` | hold | — |

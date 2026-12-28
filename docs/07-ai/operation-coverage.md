@@ -170,6 +170,7 @@ With model access off, try “Show archived menu items”, “Set recipe yield f
 | Night close → Close settings | Set second signer to owner | An administrator selects a valid account and saves |
 | Counter → Charge | Review UPI checkout · Review card checkout | Verify the received amount on the payment device. Confirm once in the [checkout review](../10-modules/30-finance/counter-payments.md). |
 | Counter → Charge → Split | Review split checkout with ₹100 cash and ₹200 UPI | Review or edit the proposed amounts. The cashier confirms after collecting each portion. |
+| Sales → Pre-order advances | Record a ₹200 advance for pre-order 12 | Enter the booking number and review the received amount and method. The cashier confirms once. [Walkthrough](../10-modules/30-finance/preorder-advances.md) |
 | Night close → Current trading day | Reconcile today's collections | [Review the same cash, UPI and card totals](../10-modules/32-shifts/collections.md) with counter access |
 | Night close → Refresh | Recount night close | [Review late receipts](../10-modules/32-shifts/late-sales.md), count again and submit for a separate signature |
 | Night close → Sign off | Sign night close | Only the designated second account can sign |

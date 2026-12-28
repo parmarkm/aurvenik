@@ -3,4 +3,4 @@ export type { Terms, Policy, BillLine, BillOrder, BillChange, BillDraft, BillApp
 export type { BillDocument, BillEntry, BillRow, BillingView, BillingContext, BillingPreview } from './types'
 export { billingRows, billingPolicy } from './rows'
 export { prefix as fiscalPrefix } from './series'
-export { previewBilling } from './preview'
+export { advanceEstimate, previewBilling } from './preview'

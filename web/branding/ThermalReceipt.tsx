@@ -49,7 +49,7 @@ export function ThermalReceipt({ sale, sample }: Props) {
     data-print-ticket={sample ? undefined : true} aria-label={sample ? 'Receipt preview' : undefined}>
     <TicketHeader sale={sale} sample={sample}/>
     <Breakdown lines={sale.lines} total={sale.total} fiscal={sale.fiscal}/>
-    <div className="payment-status"><CircleCheck size={17}/><PaidTender tender={sale.tender}/></div>
+    <div className="payment-status"><CircleCheck size={17}/><PaidTender tender={sale.tender} advance={sale.advance} total={sale.total}/></div>
     <ReceiptFooter info={sale.receiptInfo}/>
   </div>
 }

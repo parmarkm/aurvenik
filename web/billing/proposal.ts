@@ -44,6 +44,8 @@ function fields(form: FormData, kind: Draft['action'], view: BillingView) {
     case 'setup': {
       const mapping = Object.fromEntries([...roles, 'upi', 'card'].map(role => [role, text(form, role)])
         .filter(([role, value]) => (role !== 'upi' && role !== 'card') || !!value))
+      const advance = text(form, 'advanceAccount')
+      if (advance) mapping.advance = advance
       const terms = { advance: text(form, 'advance'), days: Number(text(form, 'days')) }
       return { kind, policy: { mapping, terms } }
     }

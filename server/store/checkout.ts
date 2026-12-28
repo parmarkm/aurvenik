@@ -144,12 +144,14 @@ export function cancelPreorder(tx: Writer, orderId: string) {
 // Billing owns approval, replay and fiscal totals. A fresh approval joins
 // regular checkout at stock settlement in the caller's transaction.
 export async function issueBilledSale(tx: Writer, order: BilledOrder, actor: string, now: Date): Promise<Sale> {
-  const { orderId, service, items, totals, credit, preorder } = order
+  const { orderId, service, items, totals, credit, preorder, advance } = order
   const operationId = billingKey(orderId)
   const menu = await readMenu(tx)
   const input = { operationId, service, items, menuRevision: menu.revision }
   const base = makeReceipt(input, now, menu)
-  const receipt: Settlement['receipt'] = { ...base, ...billedLines(base.lines, totals), billing: credit ? 'credit' : 'cash' }
+  const receipt: Settlement['receipt'] = {
+    ...base, ...billedLines(base.lines, totals), billing: credit ? 'credit' : 'cash', ...(advance && { advance }),
+  }
   await reserveBillingStock(tx, operationId, items, calendar.format(now), preorder)
   return settle(tx, { input, menu, receipt, key: operationId, actor, now })
 }
