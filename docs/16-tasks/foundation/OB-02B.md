@@ -52,3 +52,7 @@ Limit edits to held orders, tickets, their typed ports and routes, minimal count
 All six results are pending. After explicit Owner approval, verify the documented baseline on GitHub first. Follow [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md). Extend [store](../../../server/store/holds.test.ts), [ticket](../../../server/store/holdTickets.test.ts), [stock](../../../server/store/holdAmendmentStock.test.ts), route, prompt and [browser](../../../tests/hold-amendment.spec.ts) coverage. Run focused Vitest and Chromium cases, checkout and practice shift regressions, `pnpm lint`, `pnpm build` and `AURVENIK_BASE_SHA=REVIEWED_SHA pnpm check:drift` after substituting the actual base SHA. Inspect the diff and links.
 
 Before upgrade, close and back up a practice copy. Rehearse restoration separately. If evidence differs, pause affected writes and reconcile rather than overwrite later activity. Record all six IDs against source, operator, tests, observed results and open field checks. Update version, evidence and handoff, commit and verify GitHub. Stop before any other OB-02 work. This brief cannot authorize live operation.
+
+## Isolated verification branch
+
+The development host disconnected during the last compatibility check. Recover the edits from the approved baseline and use a dedicated test branch to repeat lint, build, drift, API, permission, stock and browser checks. Use the full production workflow on main. Keep the branch-specific test jobs out of the delivered project.
