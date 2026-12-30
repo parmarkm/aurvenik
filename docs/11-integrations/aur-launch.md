@@ -2,7 +2,7 @@
 
 30 December 2026 · Target 1 January 2027 IST · Documentation ready for review. Await Owner go-ahead before code.
 
-Read the [membership operating requirements](aur-continuity.md) and [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) with this plan. Both repositories carry identical copies of all three documents. Scheduling AUR-07 before OB-04 is proposed for Owner review. The latest documentation review starts from Aurvenik `ab19526` and Nu’Ark `0cdba24`. It authorizes no code or deployment.
+Read the [membership operating requirements](aur-continuity.md) and [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) with this plan. Both repositories carry identical copies of these three documents and the separate [SMS-01 contract](sms-01-contract.md). Scheduling AUR-07 before OB-04 is proposed for Owner review. The continuity review started from Aurvenik `ab19526` and Nu’Ark `0cdba24`. The SMS-01 review starts from `f2bc31a` and `30ed052` respectively. It authorizes no code or deployment.
 
 ## Starting position
 
@@ -26,6 +26,18 @@ Read the [membership operating requirements](aur-continuity.md) and [shared test
 Dates are checkpoints. The joint trial requires the actual prerequisites even if they extend past 1 January. Do not skip a gap or start another task in the same repository to meet a date.
 
 **Scope of each approval.** Finish the active brief and verify its GitHub revision before starting another in that repository. Keep AUR-01 limited to authentication and status. Introduce Owner **Sync now** with queued practice requests in AUR-02. Separate each additional behaviour into its own reviewed brief. Future website ordering requires a separate channel decision after AUR-07. Physical cards and online ordering are outside this launch.
+
+## Where SMS-01 fits
+
+The Owner requested documentation for review only. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. Approval to change software does not authorize a real text, paid trial or public registration.
+
+| Planned checkpoint | Scope and evidence | Stop |
+| --- | --- | --- |
+| Nu’Ark after website AUR-01 and separate approval | SMS-01-W01 through W07 use isolated fixtures. Prove provider independence, recipient controls, one-time verification, redaction, prompt parity and rollback. | Record any blocked check. Keep real delivery disabled. |
+| Nu’Ark real-message test | Only after separate approval of the account, route, isolated build, allowlisted recipient and spend. W08 compares acceptance, actual delivery and human verification. | Disable sending after the test. AUR-02 may use fictional verified fixtures earlier. A simulated pass cannot establish real registration. |
+| Aurvenik after local AUR-01 and separate approval | SMS-01-A01 through A04 use local fixtures. A05 requires both approved read interfaces and delegated Owner authority. Correlate a synthetic attempt without sending another message. | Verify the existing P07 workflow and ordinary checkout. Report any missing hosted evidence. No local provider credentials. |
+
+Review each side separately, then record both revisions and observed status. Keep the AUR-06 and AUR-07 review points unchanged. Do not move into another approved brief in the same repository until the current one is closed or a new Owner decision records how a blocked test will be handled.
 
 ## Demonstration the Owner should see
 

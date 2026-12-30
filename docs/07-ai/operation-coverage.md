@@ -2,7 +2,13 @@
 
 **Outcome** — A staff member can use **Ask AI → Browse prompts by workspace** to prepare an operation available to their role. Selecting a sample only fills the request. Edit the sample to identify a real record, then ask. A review can be corrected or cancelled. The owning screen remains available during an outage.
 
-The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
+The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
+
+## SMS-01 · Proposed Owner reads
+
+**Pending Owner review. These commands are unavailable.** The [SMS-01 brief](../16-tasks/foundation/SMS-01.md) pairs **Administration → Integration → Nu’Ark → SMS** with two local requests. “Show Nu’Ark SMS health” opens **Service status** through `readSmsHealth`. “Check Nu’Ark SMS delivery” opens **Delivery status** through `readSmsDelivery` after the Owner selects a reference privately. Require the same Owner and outlet checks on both paths. Show dated evidence or unknown status. Manual use must work without a model.
+
+Keep the [existing P07 controls](#p07--customers) independent. Neither proposed read can send a message, fetch a code, approve verification or change a gateway. Exclude both commands from the generated action guide until implemented and tested.
 
 ## P10 OB-02A · Review kitchen amendment
 

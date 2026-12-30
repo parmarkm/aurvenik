@@ -21,6 +21,14 @@ The Owner asked for the same membership experience at the till and on nuark.in, 
 
 The Owner authorized this documentation update and its GitHub commits only. The timing targets need measurement. Testable changes to the sync, membership, discount, reward and closing interfaces each require a scoped brief before wiring. Do not widen either current coding task.
 
+## 30 December addendum · Membership SMS
+
+The Owner asked for SMS-01 documentation for both applications. SMS delivery and recipient verification have different authorities. A delivery receipt says nothing about who entered a code. Assign membership challenge generation and verification to Nu’Ark. Limit StartMessaging to delivery and provider status. Never transfer a provider key to the counter or accept a delivery status as evidence of identity.
+
+The existing [P07 gateway](../16-tasks/foundation/P07-OTP.md) accepts a different request, credential and acknowledgement. Preserve it as an independent counter workflow. The [SMS-01 brief](../16-tasks/foundation/SMS-01.md) proposes two new, read-only Owner diagnostics through the [shared agreement](../11-integrations/sms-01-contract.md). Keep both operations outside the current AUR-01 contract. The existing AUR-01 device identity cannot confer staff privileges.
+
+Record both application revisions and separate simulated, connected and real-delivery evidence. No SMS work changes the P10 priority of OB-02B or private website AUR-01. The [joint sequence](../11-integrations/aur-launch.md#where-sms-01-fits) requires separate implementation approval. No approved test or release follows from a credential being present.
+
 ## Environments
 
 | Stage | Local | Hosted | Billing authority |

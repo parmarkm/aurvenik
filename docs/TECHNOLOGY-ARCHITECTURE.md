@@ -12,6 +12,10 @@ The [continuity requirements](11-integrations/aur-continuity.md) apply to P10. E
 
 Closing consumes a versioned membership comparison through a public read. Preserve the signed financial record and attach a separate follow-up when remote evidence arrives. Compare the saved trading period and acknowledged positions. Detailed [recovery and AI operations](11-integrations/aur-counter.md#owner-recovery-controls) belong to the integration module. No additional till or shared runtime is assumed.
 
+### SMS-01 membership delivery and diagnostics
+
+The [membership SMS decision](17-decisions/017-aur-counter.md#30-december-addendum--membership-sms) keeps the local P07 gateway separate. Nu’Ark owns the membership code. Only its server-side adapter talks to StartMessaging. The proposed [diagnostics port](16-tasks/foundation/SMS-01.md) reads redacted evidence through outbound HTTPS after device and Owner authorization. Provider outages cannot interrupt counter billing or confirmed offline benefits. A fresh verification waits for delivery. Never queue an OTP for replay after reconnection. See the [shared modes and error rules](11-integrations/sms-01-contract.md).
+
 ### Ordering and marketplace integration planned for P10
 
 [P10](16-tasks/foundation/P10.md) applies the existing ownership and compatibility rules to marketplace intake. Keep provider-specific translation and recovery in separate adapters. Route normalized orders through stable operations for ordering, stock, Billing and payments. Only Books posts journals. Authorized screen and prompt paths share the same operations. Existing local checkout stays usable when a provider or model is unavailable. Confirm the connection requirements before choosing how to connect the provider to the local installation.

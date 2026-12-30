@@ -6,6 +6,7 @@
 | --- | --- |
 | What are we delivering next? | [Direct billing, AUR membership and deferred marketplace work](15-roadmap/ordering-and-billing.md) |
 | How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/aur-continuity.md) · [Owner recovery](11-integrations/aur-counter.md#owner-recovery-controls) |
+| How will membership SMS differ from counter OTP? | [SMS-01 Owner diagnostics](16-tasks/foundation/SMS-01.md) · [Shared delivery controls](11-integrations/sms-01-contract.md) · [P07 counter OTP](16-tasks/foundation/P07-OTP.md) |
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
 | Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
 | What does the Owner record before opening the books? | [P01-A company profile](10-modules/01-master-data/profile.md) |
