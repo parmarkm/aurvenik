@@ -67,7 +67,7 @@ function Entry({ item, holds, order }: Control & { item: Held }) {
   </li>
 }
 
-function Inbox({ order, holds, enabled, lookup }: Control & Props & { lookup: Close }) {
+function Inbox({ order, holds, enabled, lookup }: Control & Props & { lookup: () => void }) {
   const { entries, prompt, canHold, canResume, busy } = holds
   if (!entries) return holds.error ? null : <p role="status">Loading held orders…</p>
   return <fieldset className="hold-inbox" disabled={busy}>
