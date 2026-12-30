@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.104 · [P09 PAY-06 bill-specific sandbox UPI](pay06-evidence.md). Pull main, run `pnpm install --frozen-lockfile` and use `pnpm dev:demo`. The Owner enables Simulated gateway in **Settings → Payments**. The cashier opens **Charge → UPI → Generate sandbox UPI QR**. Use a separate Owner session to simulate payment, then check status and finish at the counter.
 
-**Active task** — [P10](../16-tasks/foundation/P10.md) begins with [OB-01 counter rehearsal and gap list](../15-roadmap/ordering-and-billing.md#first-task--ob-01-counter-rehearsal-and-gap-list). Ordering and billing are the top delivery priority. Confirm approved integration access for Zomato and Swiggy in parallel. Use the [P10 delivery plan](../15-roadmap/ordering-and-billing.md) for each next release and the [phase crosswalk](../15-roadmap/development.md#phase-numbering-after-p09) to resume the original work in P11–P15.
+**Active task** — [P10 OB-02](../16-tasks/foundation/P10.md) begins with a kitchen amendment brief for an edited held order. The [OB-01 audit](ob01-ordering-billing-audit.md) records the available foundations, practice results and gaps for both bakery and café. Confirm approved integration access for Zomato and Swiggy in parallel. Use the [P10 delivery plan](../15-roadmap/ordering-and-billing.md) for each next release and the [phase crosswalk](../15-roadmap/development.md#phase-numbering-after-p09) to resume P11–P15.
 
 **Previous release** — v0.1.103 · [P09 PAY-05 payment settings and demand drafts](pay05-evidence.md). Pull main and use `pnpm dev:demo` on practice data. The Owner configures Cash, UPI, Card and Split under **Settings → Payments**. Use **Books → Demand drafts** to receive or resolve a credit-invoice draft.
 
