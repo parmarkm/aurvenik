@@ -547,6 +547,9 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Show current order | local | read | Owner, Café, Barista | `counter.current` |
 | Add barcode P000001 | local | review | Owner, Café, Barista | `counter.scan` |
 | Show held orders | local | read | Owner, Café, Barista | `counter.list` |
+| Review kitchen cancellation for Table 4 | local | review | Owner, Café, Barista | `counter.cancellation` |
+| Discard Table 4 | local | review | Owner, Café, Barista | `counter.cancellation` |
+| Show kitchen cancellation for ticket 42 | local | read | Owner, Café, Barista | `counter.cancellation` |
 | Review kitchen amendment for Table 4 | local | review | Owner, Café, Barista | `counter.amend` |
 | Put back resumed order | local | review | Owner, Café, Barista | `counter.return` |
 | Show open carts | local | read | Owner, Café, Barista | `cart.list` |
@@ -567,7 +570,6 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Add barcode 00123456 | model | review | Owner, Café, Barista | `order` |
 | Hold this order as Table 4 | model | review | Owner, Café, Barista | `hold` |
 | Resume Table 4 | model | review | Owner, Café, Barista | `hold` |
-| Discard Table 4 | model | review | Owner, Café, Barista | `hold` |
 | Reprint KOT for Table 4 | model | manual | Owner, Café, Barista | `hold` |
 | How much did we sell today? | model | read | Owner, Café, Barista | `sales.today` |
 | Give me the product by sales for today | model | read | Owner, Café, Barista | `sales.products.today` |
@@ -700,7 +702,10 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |
 | `GET /api/holds` | counter.list | — |
 | `POST /api/holds` | hold | — |
-| `POST /api/holds/discard` | hold | — |
+| `POST /api/holds/discard` | — | Compatibility only. The counter confirms through the reviewed cancellation route. |
+| `GET /api/holds/:operationId/cancellation-review` | counter.cancellation | — |
+| `POST /api/holds/cancel` | counter.cancellation | Only the operator can confirm the reviewed revision. |
+| `GET /api/holds/cancellations/:key` | counter.cancellation | — |
 | `GET /api/closing/shortages` | closing.shortages, closing.report | — |
 | `PUT /api/closing/shortages` | closing.shortage | — |
 | `GET /api/closing` | closing.current, closing.previous, closing.saved, closing.refresh, closing.settings | — |

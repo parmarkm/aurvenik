@@ -3,13 +3,15 @@ import { createHash } from 'node:crypto'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '../../shared/holds'
 import type { MenuData } from '../../shared/products'
+import { cancellations } from './holds/cancel'
 import { claims } from './holdClaims'
 import { checkClaim, cleared } from './paymentClaim'
-import { find, finishHold, hasActiveLabel, list, saveHold, type HoldRecord, type Terminal } from './holdRows'
-import { amendOrder, holdOutlet } from './holds/amend'
+import { find, finishHold, hasActiveLabel, list, saveHold, type HoldRecord } from './holdRows'
+import { amendOrder } from './holds/amend'
+import { holdOutlet } from './holds/access'
 import { readTicket, ticketLines } from './holdTickets'
 import { staleCart } from './cartChecks'
-import { cancelStock, checkStock } from './stock'
+import { checkStock } from './stock'
 import { readMenu } from './products'
 
 type Transaction = Pick<PgliteDatabase, 'select' | 'update'>
@@ -83,29 +85,23 @@ async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: 
 
 // Completed and discarded IDs stay reserved. Release the name and remove the
 // private label and unpaid basket from storage once the hold is closed.
-async function closeHold(tx: Transaction, operationId: string, state: Terminal, now: Date, claimId?: string, items?: Held['items']) {
+export async function completeHold(tx: Transaction, operationId: string, now: Date, claimId?: string, items?: Held['items']) {
   const prior = await find(tx, operationId)
   if (!prior) {
     if (claimId !== undefined) throw new HoldError('This payment has no matching held order.', 409)
-    if (state === 'discarded') throw new HoldError('No held order matches this ID.', 400)
     return
   }
-  if (prior.state === 'discarded' && state === 'discarded') return
   if (prior.state !== 'active') throw closed(prior.state)
-  if (state === 'completed' && prior.held?.cartCommand && !claimId) throw staleCart()
-  if (state === 'completed' && prior.held?.revision) {
+  if (prior.held?.cartCommand && !claimId) throw staleCart()
+  if (prior.held?.revision) {
     const expected = new Map(prior.held.items.map(line => [line.productId, line.quantity]))
     if (items?.length !== expected.size || items.some(item => expected.get(item.productId) !== item.quantity)) {
       throw new HoldError('The kitchen ticket changed. Resume the current order before taking payment.', 409)
     }
   }
   checkClaim(prior, now, claimId)
-  await finishHold(tx, operationId, state)
+  await finishHold(tx, operationId, 'completed')
   return !!claimId
-}
-
-export function completeHold(tx: Transaction, operationId: string, now: Date, claimId?: string, items?: Held['items']) {
-  return closeHold(tx, operationId, 'completed', now, claimId, items)
 }
 
 function checkId(operationId: string) {
@@ -119,22 +115,13 @@ async function ticket(db: PgliteDatabase, operationId: string) {
   return db.transaction(async tx => readTicket(tx, operationId, await find(tx, operationId)))
 }
 
-async function discard(db: PgliteDatabase, operationId: string, clock: Clock, stock: boolean) {
-  checkId(operationId)
-  await write(db, async tx => {
-    await closeHold(tx, operationId, 'discarded', clock())
-    if (stock) await cancelStock(tx, operationId)
-  })
-  return { operationId }
-}
-
 export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   return {
     list: () => list(db),
     amend: amendOrder(db, clock, day),
     ticket: (operationId: string) => ticket(db, operationId),
     hold: (input: HoldInput, actor = 'local-demo') => hold(db, input, actor, clock, sold, day),
-    discard: (operationId: string) => discard(db, operationId, clock, !!day),
+    ...cancellations(db, clock, !!day),
     ...claims(db, clock, day),
   }
 }

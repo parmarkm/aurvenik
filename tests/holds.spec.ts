@@ -55,13 +55,18 @@ async function counter(page: Page, saved: Held[] = []) {
     saved.push(order)
     return route.fulfill({ json: order })
   })
-  await page.route('**/api/holds/discard', route => {
+  await page.route('**/api/holds/*/cancellation-review', route => route.fulfill({ json: {
+    ticket: { ...saved[0], number: 1, lines: [{ name: 'Cappuccino', quantity: 1 }] },
+    outlet: 'CAF', revision: 0, reservedUnits: 0,
+  } }))
+  await page.route('**/api/holds/cancel', route => {
     const operationId = saved[0]?.operationId
     expect(route.request().method()).toBe('POST')
-    expect(route.request().postDataJSON()).toEqual({ operationId })
+    expect(route.request().postDataJSON()).toEqual({ orderId: operationId, expectedRevision: 0, operationId: expect.any(String) })
     discarded.push(operationId)
     saved.shift()
-    return route.fulfill({ json: { operationId } })
+    return route.fulfill({ json: { operationId: route.request().postDataJSON().operationId,
+      number: 1, outlet: 'CAF', revision: 0, createdAt } })
   })
   await page.goto('/')
   return { saved, discarded }
@@ -105,9 +110,9 @@ test('mobile hold by prompt and manual discard each wait for confirmation', asyn
   const id = saved[0].operationId
   await openHolds(page)
   await button(page, 'Discard Table 4').click()
-  await expect(button(page, 'Discard order')).toBeVisible()
+  await expect(button(page, 'Confirm cancellation')).toBeVisible()
   expect(discarded).toEqual([])
-  await button(page, 'Discard order').click()
+  await button(page, 'Confirm cancellation').click()
   await expect.poll(() => discarded).toEqual([id])
   expect(saved).toEqual([])
 })

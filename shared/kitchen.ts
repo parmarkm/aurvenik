@@ -18,3 +18,18 @@ export type KitchenAmendment = {
   quantity: number
   lines: KitchenTicket['lines']
 }
+
+export type CancellationReview = {
+  ticket: KitchenTicket
+  outlet: string
+  revision: number
+  reservedUnits: number
+}
+
+export type KitchenCancellation = {
+  operationId: string
+  number: number
+  outlet: string
+  revision: number
+  createdAt: string
+}

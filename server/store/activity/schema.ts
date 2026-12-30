@@ -13,16 +13,20 @@ export const install = [
   `CREATE INDEX IF NOT EXISTS activity_links ON operator_activity USING gin (links)`,
   `CREATE INDEX IF NOT EXISTS activity_transaction ON operator_activity (transaction_id)`,
   `CREATE INDEX IF NOT EXISTS activity_actor ON operator_activity (actor, number DESC)`,
-  `CREATE OR REPLACE FUNCTION record_activity(title text, description text, refs text[], author text DEFAULT NULL)
+  `CREATE OR REPLACE FUNCTION record_site_activity(title text, description text, refs text[], author text, site text)
    RETURNS void AS $$
    DECLARE
      context jsonb := current_setting('aurvenik.activity')::jsonb;
    BEGIN
      INSERT INTO operator_activity (at, outlet, actor, action, details, links, transaction_id)
-     VALUES (context->>'at', 'local', coalesce(context->>'username', author, 'local-demo'), title, description,
+     VALUES (context->>'at', site, coalesce(context->>'username', author, 'local-demo'), title, description,
              array_remove(refs, NULL), context->>'transactionId');
    END;
    $$ LANGUAGE plpgsql`,
+  `CREATE OR REPLACE FUNCTION record_activity(title text, description text, refs text[], author text DEFAULT NULL)
+   RETURNS void AS $$
+     SELECT record_site_activity(title, description, refs, author, 'local')
+   $$ LANGUAGE sql`,
   // Replenishments and waste reports preserve their positions on append or amendment.
   `CREATE OR REPLACE FUNCTION changed_entry(prior jsonb, items jsonb) RETURNS jsonb AS $$
      SELECT entry FROM jsonb_array_elements(items) WITH ORDINALITY AS list(entry, position)

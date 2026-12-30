@@ -93,3 +93,15 @@ test('upgrade captures only provable names and discard erases the ticket lines',
   await expect(holds.ticket(operationId)).rejects.toMatchObject(conflict)
   expect(await find(db, operationId)).toMatchObject({ ticketLines: null, held: null })
 })
+
+test('OB-02B-06 an unticketed legacy order can be cleared safely without inventing a cancellation', async () => {
+  const { holds, stale, db } = await upgrade()
+  const { operationId } = stale
+  const command = { orderId: operationId, expectedRevision: 0, operationId: randomUUID() }
+  await expect(holds.reviewCancellation(operationId, 'fixture-owner')).rejects.toMatchObject(conflict)
+  await expect(holds.cancelHeldOrder(command, 'fixture-owner')).rejects.toMatchObject(conflict)
+  expect(await holds.discard(operationId)).toEqual({ operationId })
+  expect(await find(db, operationId)).toMatchObject({ state: 'discarded', held: null, ticketLines: null })
+  const notices = await db.$client.query('SELECT cancellation FROM counter_holds WHERE state = $1', ['discarded'])
+  expect(notices.rows).toEqual([{ cancellation: null }])
+})

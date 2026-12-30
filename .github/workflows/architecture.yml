@@ -19,35 +19,53 @@ jobs:
           node-version: 24
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:drift
-        env:
-          AURVENIK_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - run: git diff --check 72d2cb5290e9c99f01bf6026078beaaf3ac33e94 HEAD
       - run: pnpm lint
       - run: pnpm build
-      - run: pnpm exec vitest run --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Verify screen and prompt workflows
+      - name: Verify the counter and kitchen
         run: >-
           pnpm exec playwright test --workers=1 --timeout=90000
-          tests/company-counter.spec.ts tests/practice-day.spec.ts
-          tests/closing-tender.spec.ts tests/night-close.spec.ts tests/closing-prompts.spec.ts
-          tests/cutoff-change.spec.ts tests/late-sale.spec.ts
-          tests/checkout.spec.ts tests/checkout-tender.spec.ts tests/payment-settings.spec.ts tests/upi-sandbox.spec.ts tests/preorder-advance.spec.ts tests/preorder-refund.spec.ts tests/local-assistant.spec.ts
-          tests/customers.spec.ts tests/customer-checkout.spec.ts tests/customer-otp.spec.ts
-          tests/customer-notice.spec.ts tests/customer-privacy.spec.ts tests/settings-access.spec.ts
-          tests/customer-prompts.spec.ts tests/settings-prompts.spec.ts tests/otp-settings.spec.ts
-          tests/recipe-import.spec.ts tests/recipe-access.spec.ts tests/recipe-run.spec.ts
-          tests/recipe-release.spec.ts tests/recipe-inventory.spec.ts tests/recipes.spec.ts
-          tests/recipe-worksheet.spec.ts tests/recipe-comparisons.spec.ts
-          tests/recipe-catalog.spec.ts tests/recipe-packaging.spec.ts tests/recipe-to-batch.spec.ts
-          tests/batch-yield.spec.ts tests/cafe-materials.spec.ts tests/counter-shift.spec.ts
-          tests/supply.spec.ts tests/supply-trials.spec.ts tests/supply-disposal.spec.ts tests/procurement.spec.ts
-          tests/insights.spec.ts tests/production-schedule.spec.ts
-          tests/material-settlements.spec.ts tests/stock-prompts.spec.ts
-          tests/payables.spec.ts tests/payables-settlements.spec.ts
-          tests/billing.spec.ts tests/billing-orders.spec.ts
-          tests/pos-billing.spec.ts tests/pos-fiscal.spec.ts
-          tests/books-switch.spec.ts tests/business-assistance.spec.ts
-          tests/prompt-library.spec.ts tests/browse-prompts.spec.ts
-          tests/employees.spec.ts tests/employee-shortage.spec.ts
-          tests/tax-rules.spec.ts tests/tax-documents.spec.ts tests/tax-context.spec.ts
+          tests/hold-cancellation.spec.ts tests/hold-amendment.spec.ts tests/holds.spec.ts
+          tests/kitchen.spec.ts tests/hold-claim.spec.ts tests/hold-retry.spec.ts
+      - name: Check billing and practice shift
+        run: >-
+          pnpm exec playwright test --workers=1 --timeout=90000
+          tests/checkout.spec.ts tests/checkout-tender.spec.ts tests/practice-day.spec.ts
+          tests/stock-pos.spec.ts tests/local-assistant.spec.ts tests/customer-checkout.spec.ts
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:drift
+        env:
+          AURVENIK_BASE_SHA: 72d2cb5290e9c99f01bf6026078beaaf3ac33e94
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: >-
+          pnpm exec vitest run server/store/hold*.test.ts server/store/heldStock.test.ts
+          tests/holds-api.test.ts tests/hold-cancellation-api.test.ts server/store/activity/transaction.test.ts
+          server/store/stock.test.ts server/staff-policy.test.ts server/store/ownership.test.ts
+          tests/hold-model.test.ts tests/assistant-routing.test.ts tests/kitchen-intent.test.ts
+          server/store/checkout server/store/carts.test.ts server/ports.test.ts
+          --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000

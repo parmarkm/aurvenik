@@ -18,7 +18,6 @@ const instructions = [
   'Copy the entire label from the request, preserving spelling and numbers. Never invent a label or ID.',
   '“Hold this order as Table 4” becomes {"action":"hold","label":"Table 4"}.',
   '“Resume Table 4” becomes {"action":"resume","label":"Table 4"}.',
-  '“Discard Table 4” becomes {"action":"discard","label":"Table 4"}.',
   'Show, print or reprint a kitchen ticket (KOT) means preview only. Never give printer instructions.',
   '“Print kitchen ticket for Table 4” and “Show KOT for Table 4” become {"action":"ticket","label":"Table 4"}.',
   'Return {"action":"unsupported"} for other, unclear, mixed or payment requests.',
@@ -67,6 +66,7 @@ export async function proposeHold(
   if (config.requiresKey && !key) throw new ApiFailure('auth', 'Check the API key in AI settings.')
   const request = requestedLabel(prompt)
   if (!request) throw unclear()
+  if (request.action === 'discard') return request
   const result = await interpret(prompt, config, key)
   if (!result.success || result.data.action === 'unsupported') throw unclear()
   const { action, label } = result.data
