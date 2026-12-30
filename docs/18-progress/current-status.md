@@ -1,6 +1,8 @@
-# Development handoff · 28 December 2026
+# Development handoff · 30 December 2026
 
 **Last runnable release** — v0.1.104 · [P09 PAY-06 bill-specific sandbox UPI](pay06-evidence.md). Pull main, run `pnpm install --frozen-lockfile` and use `pnpm dev:demo`. The Owner enables Simulated gateway in **Settings → Payments**. The cashier opens **Charge → UPI → Generate sandbox UPI QR**. Use a separate Owner session to simulate payment, then check status and finish at the counter.
+
+**Active task** — [OB-01 counter rehearsal and gap list](../15-roadmap/ordering-and-billing.md#first-task--ob-01-counter-rehearsal-and-gap-list). Ordering and billing are the top delivery priority. Confirm approved integration access for Zomato and Swiggy in parallel. Use the [reordered delivery plan](../15-roadmap/ordering-and-billing.md) to choose each next release.
 
 **Previous release** — v0.1.103 · [P09 PAY-05 payment settings and demand drafts](pay05-evidence.md). Pull main and use `pnpm dev:demo` on practice data. The Owner configures Cash, UPI, Card and Split under **Settings → Payments**. Use **Books → Demand drafts** to receive or resolve a credit-invoice draft.
 
@@ -24,7 +26,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Next P09 decision** — Rehearse the [sandbox UPI walkthrough](../10-modules/30-finance/sandbox-upi.md), including a failed attempt. Select a merchant sandbox and verify its order creation and status capabilities before planning live UPI or settlement work.
+**Queued P09 decision** — The [sandbox UPI walkthrough](../10-modules/30-finance/sandbox-upi.md) remains available. Merchant UPI provider selection follows the ordering and billing work unless the counter rehearsal identifies it as a pilot dependency. Marketplace settlement follows the priority plan above.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 

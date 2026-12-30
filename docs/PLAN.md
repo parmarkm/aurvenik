@@ -4,6 +4,7 @@
 
 | To answer | Use |
 | --- | --- |
+| What are we delivering next? | [Ordering, billing, Zomato and Swiggy delivery plan](15-roadmap/ordering-and-billing.md) |
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
 | Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
 | What does the Owner record before opening the books? | [P01-A company profile](10-modules/01-master-data/profile.md) |
@@ -33,7 +34,7 @@ See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md
 
 Keep the [original checkout](10-modules/18-pos/v0.1-counter-sale.md) running throughout. POS remains the primary workspace for counter staff. Place administrative work under the existing workspaces and settings. Reuse the shared design on desktop and mobile.
 
-Extend the running application in the [roadmap order](15-roadmap/development.md). The company and site records establish whose books are being kept. Balanced books, dated tax rules and staff permissions then support purchasing, billing, payments and payroll. Reconciled transactions and production costs support financial analysis.
+Finish [ordering and billing across the counter, Zomato and Swiggy](15-roadmap/ordering-and-billing.md) using the [existing phase dependencies](15-roadmap/development.md). The company and site records, balanced books, dated tax rules and staff permissions support the sales and settlement workflows. Broader finance and costing follow this priority.
 
 ## Recipe task breakdown
 
