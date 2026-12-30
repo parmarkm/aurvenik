@@ -31,6 +31,10 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**30 December · OB-02C-P and website SMS-01-W01.** The Owner now authorizes [recipe clearance](../16-tasks/foundation/OB-02C-P.md) and independent offline website isolation work. Include manual and local AI access. The earlier documentation pause is lifted only for these tasks. Stop before payment enforcement, sending, connecting or deployment.
+
+### Earlier documentation authorization
+
 **30 December · Documentation only.** OB-02B and the private website side of AUR-01 have isolated results at `ef65817` and `888645f`. The Owner now requests the [OB-02C brief](../16-tasks/foundation/OB-02C.md) and a separate Nu’Ark SMS-01 review, with AI access documented for every action. Stop for Owner review before any implementation. The missing proof of sale clearance is described in [OB-02C-P](../16-tasks/foundation/OB-02C-P.md). The proposed Owner-only approval is an open decision. Do not start it alongside enforcement.
 
 Aurvenik is the only planned POS. The scope excludes external bill intake, alternative POS operation and a second reward writer. Existing live service is unchanged. The development laptop and the future café Qbit W55 remain distinct. The [joint launch plan](../11-integrations/aur-launch.md) requires a separate release decision.
