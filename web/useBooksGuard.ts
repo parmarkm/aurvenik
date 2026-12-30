@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLeaveWarning } from './useLeaveWarning'
 
 export function useBooksGuard() {
+  const previewSale = useRef<(() => void) | undefined>(undefined)
   const [dirty, mark] = useState(false)
   const [busy, block] = useState(false)
   const [editor, reset] = useState(0)
@@ -18,5 +19,5 @@ export function useBooksGuard() {
     return true
   }
 
-  return { mark, block, pending, busy, leave, editor }
+  return { mark, block, pending, busy, leave, editor, previewSale }
 }

@@ -1,3 +1,4 @@
+import { approveRecipe } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -20,6 +21,7 @@ async function runCounter<T>(page: Page, dir: string, exercise: (store: Store) =
   const store = await openStore(dir, () => new Date('2026-12-19T10:00:00Z'), true)
   const app = buildSignedInApp(store)
   try {
+    await approveRecipe(store, 'coffee')
     await preparePracticeStock(store)
     await app.register(fastifyStatic, { root: resolve('dist') })
     const url = await app.listen({ host: '127.0.0.1', port: 0 })

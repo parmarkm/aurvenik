@@ -22,7 +22,9 @@ export async function reserve(order: Checkout): Promise<Reservation | undefined>
   const { operationId, cartCommand, menuRevision = 0 } = order
   const context = staffContext()
   const claimId = newId()
-  const input = cartCommand ? { ...order, claimId, cartCommand, menuRevision } : { operationId, claimId }
+  const input = cartCommand ? { ...order, claimId, cartCommand, menuRevision } : {
+    operationId, claimId, reviewRef: order.reviewRef, reviewed: { service: order.service, items: order.items, menuRevision },
+  }
   const start = Date.now()
   const monotonic = performance.now()
   try {
@@ -65,8 +67,8 @@ export function useClaim(order: Checkout, confirming: boolean, unavailable: () =
     unavailable()
   }
   useExpiry(confirming ? reservation : undefined, expire)
-  async function acquire() {
-    const result = await reserve(order)
+  async function acquire(reviewRef?: string) {
+    const result = await reserve({ ...order, reviewRef })
     save(result)
     return !!result
   }

@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle } from 'drizzle-orm/pglite'
@@ -31,7 +32,7 @@ function rename(name: string, revision: number) {
 test('the original price-free ticket survives replay and a menu rename until payment succeeds', async () => {
   const store = await openStore(undefined, clock)
   onTestFinished(store.close)
-  const { holds, checkout, menu, today } = store
+  const { holds, menu, today } = store
   const operationId = randomUUID()
   const basket = { operationId, service, items, menuRevision: 0 } as const
   const order = { ...basket, label }
@@ -45,9 +46,10 @@ test('the original price-free ticket survives replay and a menu rename until pay
   expect(await holds.ticket(operationId)).toStrictEqual(ticket)
   expect(await holds.list()).toStrictEqual([saved])
   expect((await today()).count).toBe(0)
-  await expect(checkout(basket)).rejects.toMatchObject({ statusCode: 412 })
+  await expect(store.checkout(basket)).rejects.toMatchObject({ statusCode: 412 })
   expect(await holds.ticket(operationId)).toStrictEqual(ticket)
-  await checkout({ ...basket, menuRevision: 1 })
+  await stockCoffee(store, 2)
+  await payReviewed(store, { ...basket, menuRevision: 1 })
   await expect(holds.ticket(operationId)).rejects.toMatchObject(conflict)
   expect((await today()).count).toBe(1)
 })

@@ -1,3 +1,4 @@
+import { approveRecipe } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { walkIn } from '../../../tests/billingFixture'
@@ -49,6 +50,11 @@ test('POS-03 · preflight writes nothing, cashier and direct sales use the same 
   expect(journal?.actor).toBe(cashier.username)
   await expect(read(sale.number)).rejects.toMatchObject(stale)
   expect((await save({ kind: 'issue', order: walkIn(cafe.id) })).document?.number).toBe('TI/2026/000002')
+  await store.recipes.save({
+    productId: 'latte', revision: 0, menuRevision: 0, operationId: randomUUID(),
+    change: { action: 'create', ingredients: [{ name: 'Milk', grams: 160 }], yieldUnits: 1 },
+  })
+  await approveRecipe(store, 'latte')
   expect((await pay(order('latte'))).fiscal?.number).toBe('BS/2026/000001')
   expect((await pay(order('bread'))).fiscal?.number).toBe('TI/2026/000003')
   expect((await store.stock.read()).bread.outlet).toBe(11)

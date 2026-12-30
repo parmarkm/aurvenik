@@ -1,3 +1,4 @@
+import { payReviewed, reviewed } from '../../../tests/cleared-sale'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -30,7 +31,7 @@ test('PAY-02A/B/D · reject incomplete amounts or missing clearing links before 
   const sample = await practice()
   const { store, approve, read, pos } = sample
   await approve()
-  const payment = { ...order('coffee'), tender: { upi: 12000 } }
+  const payment = await reviewed(store, { ...order('coffee'), tender: { upi: 12000 } }, cashier.username)
   await expect(pos.check(payment, cashier.username)).rejects.toThrow('Set up the UPI clearing account')
   await expect(store.checkout(payment, cashier.username)).rejects.toThrow('Set up the UPI clearing account')
   await expect(store.checkout({ ...payment, tender: { upi: 11999 } }, cashier.username)).rejects.toThrow('must match')
@@ -50,6 +51,7 @@ async function paidSplit(path: string) {
     await sample.approve()
     const input = split()
     await sample.store.stock.reserve({ orderId: input.operationId, command: input.operationId, items: input.items }, cashier.username)
+    Object.assign(input, await reviewed(sample.store, input, cashier.username))
     const { checkout } = sample.store
     const [sale, retry] = await Promise.all([checkout(input, cashier.username), checkout(input, cashier.username)])
     expect(sale).toEqual(retry)
@@ -88,7 +90,7 @@ test('PAY-02B/C/D · paid split replays after restart, with one fiscal document 
 test('PAY-02C/D · a card receipt can be billed later with its original method and no second payment', async () => {
   const sample = await practice()
   const { store, cafe, save, read } = sample
-  const sale = await store.checkout({ ...order('coffee'), tender: { card: 12000 } }, cashier.username)
+  const sale = await payReviewed(store, { ...order('coffee'), tender: { card: 12000 } }, cashier.username)
   expect(sale.fiscal).toBeUndefined()
   expect((await read()).unbilled[0]?.number).toBe(sale.number)
   const issue = { kind: 'issue', order: { ...walkIn(cafe.id), channel: 'takeaway', receipt: sale.number } } as const
@@ -106,7 +108,7 @@ test('PAY-02C/D · a card receipt can be billed later with its original method a
 
 test('PAY-02B · a revoked session cannot commit a manual-mode digital receipt', async () => {
   const { store } = await practice()
-  const input = { ...order('coffee'), tender: { card: 12000 } }
+  const input = await reviewed(store, { ...order('coffee'), tender: { card: 12000 } }, cashier.username)
   const payment = new Promise((resolve, reject) => {
     withSessionCheck(() => false, () => { store.checkout(input, cashier.username).then(resolve, reject) })
   })

@@ -1,3 +1,4 @@
+import { payReviewed, reviewed } from '../../../tests/cleared-sale'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -15,13 +16,13 @@ async function prepare(path: string) {
     await approve()
     const profile = customerInput({ name: 'Private Customer' })
     const { id, revision } = await store.customers.save(profile, owner, privacyNotice.notice)
-    const cash = { ...order('coffee'), customer: { id, revision }, linkConsent: privacyNotice.notice }
+    const cash = await reviewed(store, { ...order('coffee'), customer: { id, revision }, linkConsent: privacyNotice.notice }, cashier.username)
     const sale = await store.checkout(cash, cashier.username)
     expect(JSON.stringify(sale)).not.toMatch(/Private Customer|9876543210|reviewer|authority|journal/)
     expect(JSON.stringify(sale)).not.toContain(id)
     await store.settings.write('receipt', { showContact: false, footer: 'Replacement footer' })
     const proposal = await propose()
-    await store.checkout(order('coffee'), cashier.username)
+    await payReviewed(store, order('coffee'), cashier.username)
     expect((await pos.save(proposal, owner)).revision).toBe(2)
     return { cash, sale }
   } finally { await store.close() }
@@ -40,7 +41,7 @@ async function verify(path: string, { cash, sale }: Awaited<ReturnType<typeof pr
     expect(original.counter).toMatchObject({ policyRevision: 1 })
     expect(original.order.buyer).toBeUndefined()
     if (!issue) return
-    const next = await store.checkout(order('coffee'), cashier.username)
+    const next = await payReviewed(store, order('coffee'), cashier.username)
     expect(next.receiptInfo?.footer).toBe('Replacement footer')
     expect(next.fiscal).toMatchObject({ number: 'TI/2026/000003', policyRevision: 2 })
   } finally { await store.close() }

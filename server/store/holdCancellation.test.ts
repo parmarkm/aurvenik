@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { CancelHold } from '../../shared/holds'
@@ -69,14 +70,17 @@ async function checkActor(
 }
 
 test('OB-02B-03 no role escalation, session reuse, stale review, payment conflict or cancellation ID substitution', async () => {
-  const { directory, holds } = await practice()
+  const store = await practice()
+  const { directory, holds } = store
   await setupRoles(directory)
   const { orderId, hold, cancel, amendment } = kitchenOrder()
   const command = cancel()
   const claim = { operationId: orderId, claimId: randomUUID() }
   await holds.hold(hold)
   await checkActor(holds, command)
-  await holds.claim(claim)
+  await stockCoffee(store, 2)
+  const { reviewRef } = await reviewed(store, hold, operator)
+  await holds.claim({ ...claim, reviewRef }, operator)
   await expect(holds.reviewCancellation(orderId, operator)).rejects.toMatchObject(conflict)
   await expect(holds.cancelHeldOrder(command, operator)).rejects.toMatchObject(conflict)
   await holds.release(claim)
@@ -95,12 +99,15 @@ test('OB-02B-03 no role escalation, session reuse, stale review, payment conflic
 })
 
 test('OB-02B-03 a paid order cannot be cancelled, and cancellation first prevents payment', async () => {
-  const { holds, checkout, today } = await practice()
+  const store = await practice()
+  const { holds, checkout, today } = store
+  await stockCoffee(store, 4)
   for (const paymentFirst of [true, false]) {
     const { hold, basket, cancel } = kitchenOrder()
     await holds.hold(hold)
     const command = cancel()
-    const pay = () => checkout(basket)
+    const input = await reviewed(store, basket, operator)
+    const pay = () => checkout(input, operator)
     const stop = () => holds.cancelHeldOrder(command, operator)
     const outcomes = await Promise.allSettled(paymentFirst ? [pay(), stop()] : [stop(), pay()])
     expect(outcomes).toMatchObject([{ status: 'fulfilled' }, { status: 'rejected', reason: conflict }])

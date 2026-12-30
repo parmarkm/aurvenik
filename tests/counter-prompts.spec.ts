@@ -1,3 +1,4 @@
+import { stockCoffee } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -64,6 +65,7 @@ test('a cash review requires separate price checks and manual confirmation', asy
   test.setTimeout(60000)
   await page.setViewportSize({ width: 360, height: 720 })
   await counter(page, async store => {
+    await stockCoffee(store, 1)
     await button(page, 'Add Cappuccino').click()
     await ask(page, 'Show current order')
     await expect(page.getByRole('dialog', { name: 'Current order' })).toContainText('₹120')

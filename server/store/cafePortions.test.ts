@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed, reviewed } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { openStore } from './index'
@@ -31,12 +32,13 @@ test('a four-serving café recipe can sell one then three cups but cannot enter 
     ...latte, operationId: randomUUID(), recipeRevision: 1, quantity: 4, manufactured: day, days: 1,
   })).rejects.toThrow(/Bakery batch/)
 
-  await store.checkout(order(1), 'barista')
+  await approveRecipe(store, 'latte')
+  await payReviewed(store, order(1), 'barista')
   expect((await store.inventory.read()).balances).toMatchObject([
     { name: 'Coffee beans', used: 18, available: 54 }, { name: 'Milk', used: 120, available: 360 },
   ])
 
-  const remaining = order(3)
+  const remaining = await reviewed(store, order(3), 'barista')
   const pay = () => store.checkout(remaining, 'barista')
   const [receipt, retry] = await Promise.all([pay(), pay()])
   expect(retry).toEqual(receipt)

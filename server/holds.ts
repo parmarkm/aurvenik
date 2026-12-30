@@ -11,7 +11,7 @@ function registerClaims(app: FastifyInstance, holds: Holds) {
     app.post('/api/holds/' + action, async request => {
       const input = holdClaimSchema.safeParse(request.body)
       if (!input.success) throw new HoldError('Check the order and reservation IDs.', 400)
-      return holds[action](input.data)
+      return action === 'claim' ? holds.claim(input.data, staffActor(request)) : holds.release(input.data)
     })
   }
 }

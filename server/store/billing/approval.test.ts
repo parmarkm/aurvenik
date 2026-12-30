@@ -1,3 +1,4 @@
+import { payReviewed, stockLatte } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { receiveBreadIngredients } from '../../../tests/bakery-store'
@@ -56,9 +57,9 @@ test('SAL-01/07/08 · reserve, revise terms, cancel or fulfil exactly once again
 
 test('SAL-07/08 · no booking beyond expiry, no issue after expiry, no stale receipt after IST date change', async () => {
   const { store, cafe, advance, read, save } = await practice()
-  const sale = await store.checkout({
+  const sale = await payReviewed(store, {
     operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
-  })
+  }, billingOwner.username)
   const booking = { kind: 'preorder', order: wholesale(cafe.id) } as const
   await expect(save({ ...booking, readyAt: '2027-01-02T09:00:00Z' })).rejects.toThrow()
   const reserved = await save({ ...booking, readyAt: '2026-12-22T09:00:00Z' })
@@ -83,6 +84,7 @@ async function disallow(store: Exercise['store'], owner: typeof billingOwner, in
 
 test('SAL-10 · reject stale, altered and unauthorized approvals. Session loss rolls back all effects', async () => {
   const { store, owner, cafe, proposal, read, save } = await practice()
+  await stockLatte(store)
   const input = await proposal({ kind: 'issue', order: walkIn(cafe.id) })
   await disallow(store, owner, input)
   await expect(store.billing.save({ ...input, proof: '0'.repeat(64) }, owner)).rejects.toMatchObject(stale)

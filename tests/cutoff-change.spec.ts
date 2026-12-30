@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -16,7 +17,8 @@ const schedule = 'Scheduled cutoff · 15 Dec 2026 at 00:00 IST'
 
 async function closeDay(store: Store) {
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
-  const sale = await store.checkout({
+  await stockCoffee(store)
+  const sale = await payReviewed(store, {
     operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 2 }],
   })
   const { day, version } = (await store.closing.view(false)).preview

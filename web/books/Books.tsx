@@ -1,3 +1,4 @@
+import { billReviewPrompt } from '../../shared/readinessPrompt'
 import { demandDraftPrompt } from '../../shared/demandDrafts'
 import { DemandDrafts, type DraftIntent } from '../demandDrafts/DemandDrafts'
 import { Suspense, useContext, useLayoutEffect, useRef, useState } from 'react'
@@ -78,7 +79,7 @@ function useDestination() {
   const [drafts, showDrafts] = useState<DraftIntent>()
   const supplier = useRef('')
   const pending = route?.pending?.task === 'books' ? route.pending : undefined
-  const sale = pending && billingPrompt(pending.text)
+  const sale = pending && (billReviewPrompt(pending.text) ? { action: 'issue' } as const : billingPrompt(pending.text))
   const gst = pending && taxPrompt(pending.text)
   const request = pending && payablePrompt(pending.text)
   const draftRequest = pending && demandDraftPrompt(pending.text)
@@ -93,7 +94,9 @@ function useDestination() {
   return { bill, openBill, tax, setTax, ap, show, supplier, drafts, showDrafts, opening: sale || gst || request || draftRequest }
 }
 
-export default function Books({ cart = [], ...guards }: Guards & { cart?: CartLine[] }) {
+export default function Books({ cart = [], ...guards }: Guards & {
+  cart?: CartLine[]; previewSale?: { current: (() => void) | undefined }
+}) {
   const { bill, openBill, tax, setTax, ap, show, supplier, drafts, showDrafts, opening } = useDestination()
   if (opening) return <p role="status">Opening Books…</p>
   if (drafts) return <DemandDrafts {...guards} intent={drafts} back={() => showDrafts(undefined)}/>

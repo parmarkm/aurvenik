@@ -1,3 +1,4 @@
+import { reviewed } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -23,7 +24,8 @@ test('recovery preserves the last piece, rejects a stale tab and keeps the origi
   await expect(store.checkout(payment(cart), cashier.username)).rejects.toMatchObject(conflict)
   await expect(store.checkout({ ...payment(active), cartCommand: undefined }, cashier.username)).rejects.toMatchObject(conflict)
   await expect(store.checkout({ ...payment(active), items: [bread] }, cashier.username)).rejects.toMatchObject(conflict)
-  const cash = () => store.checkout(payment(active), cashier.username)
+  const sale = await reviewed(store, payment(active), cashier.username)
+  const cash = () => store.checkout(sale, cashier.username)
   const [receipt, replay] = await Promise.all([cash(), cash()])
   expect(replay).toEqual(receipt)
   expect(receipt).toMatchObject({ batches: allocation, total: 30000 })
@@ -43,8 +45,9 @@ test('held carts leave recovery and require the normal hold claim for payment', 
   await expect(store.carts.release({ ...recover(active), reason: 'closed' }, admin)).rejects.toMatchObject(conflict)
   await expect(store.carts.recover(recover(active), admin)).rejects.toMatchObject(conflict)
   await expect(store.checkout(payment(active), cashier.username)).rejects.toMatchObject(conflict)
-  const claim = { operationId: active.orderId, claimId: randomUUID() }
-  await store.holds.claim(claim)
+  const { reviewRef } = await reviewed(store, { operationId: active.orderId, service, items: active.items }, admin.username)
+  const claim = { operationId: active.orderId, claimId: randomUUID(), reviewRef }
+  await store.holds.claim(claim, admin.username)
   const resumed = { ...claim, service, items: active.items, menuRevision: 0 }
   await expect(store.checkout(resumed, admin.username)).resolves.toMatchObject({ total: 30000 })
 }, 30_000)
@@ -54,7 +57,8 @@ test('admin cancellation and a racing payment are mutually exclusive and replaya
   const { cart } = await loaf(store)
   const input = { ...recover(cart), reason: 'Customer left without ordering' }
   const release = () => store.carts.release(input, admin)
-  const pay = () => store.checkout(payment(cart), cashier.username)
+  const sale = await reviewed(store, payment(cart), cashier.username)
+  const pay = () => store.checkout(sale, cashier.username)
   const [cancelled, sold] = await Promise.allSettled([release(), pay()])
   expect(cancelled.status).not.toBe(sold.status)
   expect((await store.stock.read()).bread.outlet).toBe(cancelled.status === 'fulfilled' ? 1 : 0)
@@ -91,7 +95,8 @@ test('restart retains the recorded action and no timeout releases a reservation 
   expect((await store.closing.view(false)).preview.stock[0]).toMatchObject({ outlet: 1, reserved: 0 })
 }, 30_000)
 
-type Claim = ReturnType<typeof payment> & { claimId: string }
+const busy = { statusCode: 409 }
+type Claim = ReturnType<typeof payment> & { claimId: string; reviewRef?: string }
 
 async function verifiesClaim(store: Store, claim: Claim, actor: string) {
   await expect(store.carts.claim(claim, admin.username)).rejects.toMatchObject(conflict)
@@ -101,14 +106,13 @@ async function verifiesClaim(store: Store, claim: Claim, actor: string) {
 
 async function blocksCompetingChanges(store: Store, cart: Cart, claim: Claim, actor: string) {
   const order = payment(cart)
-  const busy = { statusCode: 409 }
   await expect(store.carts.unclaim(claim, admin.username)).rejects.toMatchObject(conflict)
   await expect(store.carts.unclaim({ ...claim, claimId: randomUUID() }, actor)).rejects.toMatchObject(conflict)
   await expect(store.stock.reserve({ ...recover(cart), items: [], service }, actor)).rejects.toMatchObject(busy)
   await expect(store.carts.recover(recover(cart), admin)).rejects.toMatchObject(busy)
   await expect(store.carts.release({ ...recover(cart), reason: 'Customer left' }, admin)).rejects.toMatchObject(busy)
   await expect(store.holds.hold({ ...order, label: 'Pickup' }, actor)).rejects.toMatchObject(busy)
-  await expect(store.checkout(order, actor)).rejects.toMatchObject(busy)
+  await expect(store.checkout({ ...order, reviewRef: claim.reviewRef }, actor)).rejects.toMatchObject(busy)
   await expect(store.checkout(claim, admin.username)).rejects.toMatchObject(conflict)
   await expect(store.checkout({ ...claim, cartCommand: undefined }, actor)).rejects.toMatchObject(busy)
   expect(await store.carts.unclaim(claim, actor)).toEqual({ released: true })
@@ -121,10 +125,8 @@ test('cash review checks the current cart and excludes edits, holds, takeover an
   let time = clock().getTime()
   const store = await setup(() => new Date(time))
   const { cart } = await loaf(store)
-  const order = payment(cart)
-  const claim = { ...order, claimId: randomUUID() }
   const actor = cashier.username
-  const busy = { statusCode: 409 }
+  const claim = await reviewed(store, { ...payment(cart), claimId: randomUUID() }, actor)
   await verifiesClaim(store, claim, actor)
   expect(await store.carts.claim(claim, actor)).toEqual({ seconds: 120 })
   time += 5000
@@ -137,14 +139,14 @@ test('cash review checks the current cart and excludes edits, holds, takeover an
   expect(await store.checkout(next, actor)).toEqual(receipt)
   expect((await store.today()).count).toBe(1)
   const events = (await store.activity.read({ search: cart.orderId })).events.map(event => event.action)
-  expect(events).toEqual(['Cash sale', 'Payment claimed', 'Payment claim released', 'Payment claimed', 'Cart opened'])
+  expect(events).toEqual(['Materials used', 'Cash sale', 'Payment claimed', 'Payment claim released', 'Payment claimed', 'Cart opened'])
 }, 30_000)
 
 test('an abandoned payment claim expires without releasing any stock or allowing late cash', async () => {
   let time = clock().getTime()
   const store = await setup(() => new Date(time))
   const { cart, allocation } = await loaf(store)
-  const claim = { ...payment(cart), claimId: randomUUID() }
+  const claim = await reviewed(store, { ...payment(cart), claimId: randomUUID() }, cashier.username)
   await store.carts.claim(claim, cashier.username)
   time += 120_000
   await expect(store.checkout(claim, cashier.username)).rejects.toMatchObject({ statusCode: 409 })

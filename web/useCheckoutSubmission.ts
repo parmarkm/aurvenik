@@ -16,6 +16,7 @@ export function restoreCash(text: string) {
   delete draft.customer
   delete draft.linkConsent
   delete draft.claimId
+  delete draft.reviewRef
   delete draft.tender
   return { checkout, draft }
 }
@@ -68,7 +69,7 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
   const storage = pendingCashKey()
   const sending = useRef(false)
   const { recover, ...feedback } = useCheckoutFailure(order, storage)
-  async function pay(tender?: TenderAllocation) {
+  async function pay(tender?: TenderAllocation, reviewRef?: string) {
     if (sending.current || !order.items.length) return
     sending.current = true
     feedback.explain('')
@@ -76,7 +77,7 @@ export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payme
     let submitted: Checkout | undefined
     try {
       // A lost acknowledgement must keep the original payload, even after a reload.
-      submitted = pendingPayment(storage, { ...order, tender })
+      submitted = pendingPayment(storage, { ...order, tender, reviewRef })
       const paid = await checkout(submitted)
       sessionStorage.removeItem(storage)
       saved(paid)

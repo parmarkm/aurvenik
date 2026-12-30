@@ -1,3 +1,4 @@
+import { reviewed, stockChai } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { openBakeryFixture } from '../../../tests/bakery-store'
@@ -19,13 +20,17 @@ async function fixture(bakery = false) {
 async function sellChai(store: Store, quantity: number) {
   const items = [{ productId: 'chai', quantity }]
   const order = { operationId: randomUUID(), service: 'Dine in' as const, items }
+  await stockChai(store)
+  Object.assign(order, await reviewed(store, order))
   await store.checkout(order)
   await store.checkout(order)
 }
 
 test('paid lines aggregate across IST midnight independently of close and include two years of context', async () => {
   const { store, set } = await fixture()
-  expect((await store.productionAdvice()).firstTradingDay).toBeUndefined()
+  const before = await store.productionAdvice()
+  expect(before.firstTradingDay).toBeUndefined()
+  expect(before.products.find(p => p.productId === 'chai')?.recipe).toBeUndefined()
   set('2024-12-18T10:00:00Z')
   await sellChai(store, 8)
   set('2024-12-19T10:00:00Z')
@@ -38,7 +43,8 @@ test('paid lines aggregate across IST midnight independently of close and includ
   const result = await store.productionAdvice()
   expect(result).toMatchObject({ firstTradingDay: '2024-12-18', today: tomorrow, asOf: today + 'T18:30:00.000Z' })
   const chai = result.products.find(p => p.productId === 'chai')
-  expect(chai?.recipe).toBeUndefined()
+  expect(chai?.recipe).toMatchObject({ yieldUnits: 1, ingredients: [{ name: 'Water', grams: 100 }] })
+  expect(result.products.find(p => p.productId === 'latte')?.recipe).toBeUndefined()
   expect(chai?.sales).toEqual([
     { day: '2024-12-19', quantity: 4 }, { day: today, quantity: 5 }, { day: tomorrow, quantity: 1 },
   ])

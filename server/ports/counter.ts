@@ -1,3 +1,4 @@
+import type { SaleReadiness, ReadinessQuery } from '../../shared/readiness'
 import type { RecoverableCart } from '../../shared/carts'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../../shared/closing'
 import type { Checkout, Sale, SalesSummary } from '../../shared/contracts'
@@ -15,10 +16,11 @@ export interface CounterServices {
     read(): Promise<MenuData>
     save(edit: MenuEdit): Promise<MenuData>
   }
+  reviewSaleReadiness?(input: ReadinessQuery, actor?: string): Promise<SaleReadiness>
   checkout(input: Checkout, actor?: string): Promise<Sale>
   today(): Promise<SalesSummary>
   holds: {
-    claim(input: HoldClaim): Promise<{ seconds: number }>
+    claim(input: HoldClaim, actor?: string): Promise<{ seconds: number }>
     release(input: HoldClaim): Promise<{ readonly released: true }>
     list(): Promise<Held[]>
     ticket(operationId: string): Promise<KitchenTicket>

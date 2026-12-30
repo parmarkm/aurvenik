@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../tests/cleared-sale'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,11 +20,11 @@ const upload = { method: 'POST', url: path, payload: { data } } as const
 const settings = { method: 'PUT', url: '/api/settings/branding' } as const
 const branding = { ...nuArkBranding, primaryLogo: id }
 
-async function withCounter(dir: string, work: (app: ReturnType<typeof buildApp>) => Promise<void>) {
+async function withCounter(dir: string, work: (app: ReturnType<typeof buildApp>, store: Awaited<ReturnType<typeof openStore>>) => Promise<void>) {
   const store = await openStore(dir, () => new Date('2026-12-13T11:00:00Z'))
   const app = buildApp(store)
   try {
-    await work(app)
+    await work(app, store)
   } finally {
     await app.close()
     await store.close()
@@ -33,11 +34,14 @@ async function withCounter(dir: string, work: (app: ReturnType<typeof buildApp>)
 test('duplicate uploads share immutable bytes and old receipts keep the logo after a restart', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'aurvenik-logos-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
-  await withCounter(dir, async app => {
+  await withCounter(dir, async (app, store) => {
     const responses = await Promise.all([app.inject(upload), app.inject(upload)])
     for (const response of responses) expect(response.json()).toEqual({ id })
     expect((await app.inject({ ...settings, payload: branding })).json().branding).toEqual(branding)
-    const payload = { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] }
+    await stockCoffee(store, 1)
+    const payload = await reviewed(store, {
+      operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
+    }, 'fixture-owner')
     const paid = await app.inject({ method: 'POST', url: '/api/checkout', payload })
     expect(paid.json().receiptInfo.branding).toEqual(branding)
     expect((await app.inject({ ...settings, payload: defaultBranding })).statusCode).toBe(200)

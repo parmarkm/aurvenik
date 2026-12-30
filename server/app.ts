@@ -1,3 +1,4 @@
+import { registerReadiness, validateReview } from './readiness'
 import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
 import { registerPaymentSettings } from './paymentSettings'
@@ -74,11 +75,13 @@ function registerCounter(app: FastifyInstance, store: Store) {
 }
 
 function registerPayments(app: FastifyInstance, store: Store) {
+  registerReadiness(app, store)
   app.post('/api/checkout/validate', async (request, reply) => {
     const input = checkoutReviewSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     if (input.data.tender) await store.paymentSettings?.check(input.data)
     await store.posBilling?.check(input.data, staffActor(request))
+    await validateReview(store, input.data, staffActor(request))
     return { ok: true }
   })
   app.post('/api/checkout', async (request, reply) => {

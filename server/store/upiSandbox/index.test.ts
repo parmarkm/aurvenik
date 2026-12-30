@@ -1,3 +1,4 @@
+import { reviewed } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { billingOwner as owner } from '../../../tests/billingFixture'
@@ -22,6 +23,7 @@ async function manage({ store }: Team): Promise<SandboxUpiStart> {
   const cartCommand = randomUUID()
   const claim = { ...input, cartCommand, claimId: randomUUID(), menuRevision }
   await store.stock.reserve({ orderId: input.operationId, command: cartCommand, items: input.items, service: input.service }, cashier.username)
+  Object.assign(claim, await reviewed(store, claim, cashier.username))
   await store.carts.claim(claim, cashier.username)
   return { id: randomUUID(), order: claim }
 }
@@ -100,7 +102,26 @@ test('PAY-06C · a changed original bill blocks a verified payment and prevents 
   await store.stock.reserve({ orderId: operationId, command, previous: cartCommand, items, service }, cashier.username)
   await expect(sandbox.finish(input.id, cashier)).rejects.toMatchObject({ statusCode: 409 })
   const next = { operationId, items, service, menuRevision, cartCommand: command, claimId: randomUUID() }
+  Object.assign(next, await reviewed(store, next, cashier.username))
   await store.carts.claim(next, cashier.username)
   await expect(store.checkout(next, cashier.username)).rejects.toThrow('already has')
   expect(await store.today()).toMatchObject({ count: 0 })
 }, 60_000)
+
+test('OB-02C-07 a changed recipe blocks a new QR and preserves a confirmed attempt for reconciliation', async () => {
+  const team = await enabled()
+  const { store, sandbox } = team
+  const confirmed = await manage(team)
+  const unstarted = await manage(team)
+  await sandbox.begin(confirmed, cashier)
+  await sandbox.simulate({ id: confirmed.id, outcome: 'confirmed' }, owner)
+  const { revision: menuRevision } = await store.menu.read()
+  const recipe = (await store.recipes.list()).find(r => r.productId === 'coffee')!
+  await store.recipes.save({ operationId: randomUUID(), productId: 'coffee', menuRevision, revision: recipe.revision,
+    change: { action: 'yield', units: 2 } })
+  await expect(sandbox.begin(unstarted, cashier)).rejects.toThrow(/Owner review/)
+  await expect(sandbox.finish(confirmed.id, cashier)).rejects.toThrow(/Owner review/)
+  expect(await sandbox.status(confirmed.id, cashier)).toMatchObject({ status: 'confirmed' })
+  expect(await store.today()).toMatchObject({ count: 0 })
+  expect((await store.inventory.read()).movements.filter(row => row.sale)).toHaveLength(0)
+}, 90000)

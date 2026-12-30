@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -19,8 +20,9 @@ async function setup(page: Page, assistant = false) {
   for (const [name, quantity] of [['Coffee beans', 72], ['Milk', 480]] as const) {
     await store.materials.receive({ kind: 'ingredient', name, quantity, operationId: randomUUID() }, 'chef')
   }
+  await approveRecipe(store, 'coffee')
   const items = [{ productId: 'coffee', quantity: 4 }]
-  await store.checkout({ operationId: randomUUID(), service: 'Dine in', items })
+  await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items })
   now = new Date('2026-12-18T06:00:00Z')
   const { code } = (await store.materialCatalog.read()).find(item => item.name === 'Wheat flour')!
   await store.materialCatalog.update({ operationId: randomUUID(), version: 0, code, reorderLevel: 500 }, 'chef')

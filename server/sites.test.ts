@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -90,7 +91,8 @@ test('two sites sharing premises persist with separate IDs and activities withou
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   const store = await openStore(dir, clock)
   const input = await setup(store)
-  await store.checkout({ operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
+  await stockCoffee(store, 1)
+  await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
   const sales = await store.today()
   const stock = await store.stock.read()
   const production = await store.company.addSite(input, 'owner')

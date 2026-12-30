@@ -72,7 +72,9 @@ async function buying(page: Page) {
 
 test('an alert and a prompt use the same stock, calendar, credit and reviewed indent', async ({ page }) => {
   test.setTimeout(60_000)
-  const store = await openStore(undefined, () => new Date(day + 'T09:00:00Z'))
+  const clock = () => new Date(day + 'T09:00:00Z')
+  await page.clock.setFixedTime(clock())
+  const store = await openStore(undefined, clock)
   const app = buildSignedInApp(store, { baseUrl: 'http://127.0.0.1:1', model: 'default' })
   try {
     await prepare(store)

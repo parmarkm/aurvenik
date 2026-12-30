@@ -40,6 +40,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite'
 import { closingStore, createClosing, createClosingRecords } from './closing'
 import { createClosingHistory } from './closingHistory'
+import { readinessService } from './readiness'
 import { initializeCutoffs, tradingSchedule } from './closingSettings'
 import { batchStore, createBatches } from './batches'
 import { stockStore } from './stock'
@@ -136,6 +137,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
     purchases: purchaseStore(db, clock),
     carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
+    reviewSaleReadiness: readinessService(db, clock),
     checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling, check),
     ...(sandbox && { sandboxUpi: sandboxUpiStore(db, clock) }),
     shortages: shortageStore(db, clock),

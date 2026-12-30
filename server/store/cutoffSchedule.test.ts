@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { buildSignedInApp as buildApp } from '../../tests/fixture-app'
@@ -12,6 +13,7 @@ const view = (previous = false) => store.closing.view(previous)
 beforeEach(async () => {
   at('2026-12-14T01:30:00')
   store = await openStore(undefined, () => now)
+  await stockCoffee(store)
 }, 30_000)
 afterEach(async () => {
   vi.unstubAllGlobals()
@@ -19,7 +21,7 @@ afterEach(async () => {
 })
 
 function coffee(quantity = 1) {
-  return store.checkout({ operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity }] })
+  return payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity }] })
 }
 
 async function submit(previous = false) {

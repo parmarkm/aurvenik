@@ -1,3 +1,4 @@
+import { stockCoffee } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished } from 'vitest'
 import type { RecoverCart } from '../shared/carts'
@@ -34,6 +35,7 @@ export async function setup(time = clock) {
 
 export async function loaf(store: Store) {
   await receiveBreadIngredients(store)
+  await stockCoffee(store, coffee.quantity)
   const movement = () => ({ operationId: randomUUID(), quantity: 1 })
   const batch = await store.batches.save({
     ...movement(), productId: 'bread', menuRevision: 0, recipeRevision: 1, manufactured: '2026-12-18', days: 1,

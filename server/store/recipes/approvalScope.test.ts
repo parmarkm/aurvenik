@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/pglite'
 import { expect, onTestFinished, test } from 'vitest'
 import type { Recipe } from '../../../shared/recipes'
 import { initializeClearance } from './approvalRows'
-import { approvalService } from './approval'
+import { approvalService, eligibility } from './approval'
 
 test('OB-02C-P01/P02 resolve exact product, material and installation, independent of names', async () => {
   const { read, api, actor, input, change } = await fixture()
@@ -47,9 +47,30 @@ async function fixture() {
     validMaterials: async () => mapped,
   })
   const read = () => api.readSaleRecipeApproval(input, actor)
-  return { read, api, actor, input, change: {
+  return { db, product, read, api, actor, input, change: {
     setYield(value: number) { yieldUnits = value },
     map() { mapped = true },
     setLines(value: Recipe['ingredients']) { ingredients = value },
   } }
 }
+
+test('OB-02C-02 a sale cannot borrow another product’s clearance or bypass recipe checks', async () => {
+  const { db, api, read, input, change, product, actor } = await fixture()
+  change.map()
+  change.setYield(1)
+  const { recipe, installationId } = await read()
+  const item = { ...product, id: input.productId }
+  const valid = async () => true
+  const proposal = { ...input, installationId, decisionRevision: 0, operationId: randomUUID(),
+    confirmed: true, target: 'approved', packaging: 'none' } as const
+  await api.setSaleRecipeApproval(proposal, actor)
+  expect(await eligibility(db, item, recipe, valid)).toMatchObject({ operationId: proposal.operationId })
+  expect(await eligibility(db, { ...item, id: 'large' }, { ...recipe, productId: 'large' }, valid)).toBe('REVIEW_REQUIRED')
+  expect(await eligibility(db, item, { ...recipe, yieldUnits: 0 }, valid)).toBe('INVALID_YIELD')
+  expect(await eligibility(db, item, recipe, async () => false)).toBe('MATERIAL_UNMAPPED')
+  for (const other of [{ ...item, active: false }, { ...item, stockMode: 'purchased' as const }]) {
+    expect(typeof await eligibility(db, other, recipe, valid)).toBe('string')
+  }
+  const packaging = [{ name: 'Cup', units: 1 }]
+  expect(await eligibility(db, item, { ...recipe, packaging }, valid)).toBe('PACKAGING_UNRESOLVED')
+})

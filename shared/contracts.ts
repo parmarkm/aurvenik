@@ -28,9 +28,11 @@ export const cashCheckoutSchema = checkoutSchema.extend({ customer: customerRefS
 
 // Keep the previous schema for pending sale recovery. An approved link is
 // carried only on final cash submission and never on the editable order.
-export const checkoutReviewSchema = checkoutSchema.extend({ tender: tenderSchema.optional() })
+export const reviewReference = z.string().regex(/^[a-f0-9]{64}$/).optional()
+export const checkoutReviewSchema = checkoutSchema.extend({ reviewRef: reviewReference, tender: tenderSchema.optional() })
 
 export const paymentSchema = cashCheckoutSchema.extend({
+  reviewRef: reviewReference,
   tender: tenderSchema.optional(),
   linkConsent: z.literal(privacyNotice.notice).optional(),
 }).refine(input => !input.linkConsent || !!input.customer)

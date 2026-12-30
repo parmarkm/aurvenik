@@ -12,6 +12,8 @@ test('a pre-menu pending checkout retries its exact payload, then requires price
   const pending = { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] }
   await page.addInitScript(value => sessionStorage.setItem('staff.fixture-owner:aurvenik.pending.cash.v1', JSON.stringify(value)), pending)
   const submissions: unknown[] = []
+  await page.route('**/api/checkout/readiness', route => route.fulfill({ json: { version: 1, status: 'ready', issues: [] } }))
+  await page.route('**/api/checkout/validate', route => route.fulfill({ json: { ok: true } }))
   await page.route('**/api/checkout', route => {
     submissions.push(route.request().postDataJSON())
     return route.fulfill({ status: 412, json: { message: 'Refresh' } })

@@ -1,3 +1,4 @@
+import { stockLatte } from './cleared-sale'
 import { expect, test, type Page } from '@playwright/test'
 import { button } from './batch-fixture'
 import { buyer, choice, compare, confirm, main, practice, review } from './billing-ui'
@@ -96,7 +97,8 @@ test('SAL-01,07,08 · book, cancel and fulfil pre-orders with explicit terms and
 })
 
 test('SAL-05 · manually issue and review an exempt bill of supply', async ({ page }) => {
-  await practice(page, async () => {
+  await practice(page, async ({ store }) => {
+    await stockLatte(store)
     await openWorkspace(page, 'Books')
     await button(page, 'Billing').click()
     await button(page, 'New sale').click()

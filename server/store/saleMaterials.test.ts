@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed, reviewed } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { openStore } from './index'
@@ -15,6 +16,7 @@ const receive = (store: Store, name: string, quantity: number, kind: 'ingredient
 async function fixture() {
   const store = await openStore(undefined, clock, true)
   onTestFinished(() => store.close())
+  await approveRecipe(store, 'coffee')
   return store
 }
 
@@ -27,11 +29,12 @@ async function claim(store: Store, items: ReturnType<typeof drink>[]) {
 test('Cappuccino requires real deliveries before cash. Payment and retry issue one recipe per cup.', async () => {
   const store = await fixture()
   const input = await claim(store, [drink(2)])
-  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Coffee beans/)
+  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Cappuccino .*Insufficient stock/)
   await receive(store, 'Coffee beans', 50)
-  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Milk/)
+  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Cappuccino .*Insufficient stock/)
   await receive(store, 'Milk', 500)
   const before = await store.inventory.read()
+  Object.assign(input, await reviewed(store, input, actor))
   await store.carts.claim(input, actor)
   await store.carts.claim(input, actor)
   expect(await store.inventory.read()).toEqual(before)
@@ -52,15 +55,16 @@ test('material trace is historical and shows only actual usage by product and re
   const store = await fixture()
   await receive(store, 'Coffee beans', 100)
   await receive(store, 'Milk', 600)
-  const first = order(drink(2))
+  const first = await reviewed(store, order(drink(2)), actor)
   const receipt = await store.checkout(first, actor)
-  await store.checkout(order(drink()), actor)
+  await payReviewed(store, order(drink()), actor)
   await store.recipes.save({
     operationId: randomUUID(), productId: 'coffee', menuRevision: 0, revision: 1,
     change: { action: 'set', ingredientId: 'sample-coffee-beans', grams: 20, expectedGrams: 18 },
   })
   expect(await store.checkout(first, actor)).toEqual(receipt)
-  await store.checkout(order(drink(2)), actor)
+  await approveRecipe(store, 'coffee')
+  await payReviewed(store, order(drink(2)), actor)
   const trace = await store.materialTrace.read('ING-1001')
   const product = { name: 'Cappuccino', productId: 'coffee' }
   expect(trace.sales).toEqual([
@@ -78,20 +82,28 @@ test('missing yields block payment. Scaled ingredient needs round up and packagi
   const ingredients = [{ name: 'Milk', grams: 301 }]
   const packaging = [{ name: 'Paper cup', units: 2 }]
   await store.recipes.save({ ...edit, operationId: randomUUID(), revision: 0, change: { action: 'create', ingredients } })
+  await store.recipes.save({
+    menuRevision: 0, productId: 'chai', operationId: randomUUID(), revision: 0,
+    change: { action: 'create', ingredients: [{ name: 'Water', grams: 100 }], yieldUnits: 1 },
+  })
+  await receive(store, 'Water', 100)
+  await approveRecipe(store, 'chai')
   const input = order(drink(3, 'latte'), drink(1, 'chai'))
-  await expect(store.checkout(input, actor)).rejects.toThrow(/yield for Iced Latte/)
+  await expect(store.checkout(input, actor)).rejects.toThrow(/Iced Latte .*yield/)
   await store.recipes.save({ ...edit, operationId: randomUUID(), revision: 1, change: { action: 'yield', units: 2 } })
   await store.recipes.save({ ...edit, operationId: randomUUID(), revision: 2, change: { action: 'packaging', packaging } })
   await receive(store, 'Milk', 500)
+  await approveRecipe(store, 'latte')
   const before = await store.inventory.read()
-  await expect(store.checkout(input, actor)).rejects.toThrow(/Paper cup/)
+  await expect(store.checkout(input, actor)).rejects.toThrow(/Iced Latte .*Insufficient stock/)
   expect(await store.inventory.read()).toEqual(before)
   expect((await store.today()).count).toBe(0)
   await receive(store, 'Paper cup', 6, 'packaging')
-  expect((await store.checkout(input, actor)).number).toBe(1)
-  expect((await store.inventory.read()).balances).toMatchObject([
-    { name: 'Milk', used: 452, onHand: 48 }, { name: 'Paper cup', used: 6, onHand: 0 },
-  ])
+  expect((await payReviewed(store, input, actor)).number).toBe(1)
+  const { balances } = await store.inventory.read()
+  expect(balances.find(row => row.name === 'Milk')).toMatchObject({ used: 452, onHand: 48 })
+  expect(balances.find(row => row.name === 'Paper cup')).toMatchObject({ used: 6, onHand: 0 })
+  expect(balances.find(row => row.name === 'Water')).toMatchObject({ used: 100, onHand: 0 })
   expect((await store.materialTrace.read('PKG-0301')).sales).toMatchObject([{ sold: 3, used: 6 }])
 }, 30_000)
 
@@ -103,13 +115,15 @@ test('shared ingredients are counted across all drinks before payment and at che
   await store.recipes.save({ ...edit, operationId: randomUUID(), revision: 1, change: { action: 'yield', units: 1 } })
   await receive(store, 'Milk', 200)
   await receive(store, 'Coffee beans', 36)
+  await approveRecipe(store, 'chai')
   const input = await claim(store, [drink(), drink(1, 'chai')])
-  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Short by 20 g/)
+  await expect(store.carts.claim(input, actor)).rejects.toThrow(/Cappuccino .*Insufficient stock/)
   await receive(store, 'Milk', 20)
+  Object.assign(input, await reviewed(store, input, actor))
   await store.carts.claim(input, actor)
-  await store.checkout(order(drink()), actor)
+  await payReviewed(store, order(drink()), actor)
   const before = await store.inventory.read()
-  await expect(store.checkout(input, actor)).rejects.toThrow(/Insufficient Milk/)
+  await expect(store.checkout(input, actor)).rejects.toThrow(/Masala Chai .*Insufficient stock/)
   expect(await store.inventory.read()).toEqual(before)
   expect((await store.today()).count).toBe(1)
   expect(await store.carts.list({ username: actor, admin: false })).toMatchObject([{ orderId: input.operationId }])

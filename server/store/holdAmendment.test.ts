@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -82,14 +83,16 @@ test('OB-02A-02/03 empty edits, bad lines, busy claims and stale payments preser
   await expect(holds.amend(edit(0), actor)).rejects.toMatchObject({ statusCode: 400 })
   await expect(holds.amend({ ...edit(), productId: 'bread' }, actor)).rejects.toMatchObject({ statusCode: 400 })
   const claim = { operationId, claimId: randomUUID() }
-  await holds.claim(claim)
+  await stockCoffee(store, 2)
+  const { reviewRef } = await reviewed(store, basket)
+  await holds.claim({ ...claim, reviewRef })
   await expect(holds.amend(edit(), actor)).rejects.toMatchObject(conflict)
   await holds.release(claim)
   const updated = await holds.amend(edit(), actor)
   await expect(store.checkout(basket)).rejects.toMatchObject(conflict)
   expect(await holds.list()).toEqual([updated])
   const actual = { ...basket, items: updated.items }
-  expect((await store.checkout(actual)).total).toBe(12000)
+  expect((await payReviewed(store, actual)).total).toBe(12000)
   await expect(holds.amend(edit(3, 1), actor)).rejects.toMatchObject(conflict)
   expect((await store.today()).count).toBe(1)
 })

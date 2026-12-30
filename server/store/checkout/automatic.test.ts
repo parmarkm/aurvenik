@@ -6,6 +6,7 @@ import { coffee, fixture, now, service } from '../../../tests/billingCheckoutFix
 import { activityStore } from '../activity'
 import { calendar, checkout, saleExists } from '../checkout'
 import { readInventory } from '../inventory'
+import { readinessService } from '../readiness'
 import { previousSale } from '../saleRows'
 import { stockStore } from '../stock'
 import { findStockOrder } from '../stockRows'
@@ -31,6 +32,9 @@ async function order() {
   const input = { operationId, service, items }
   const stock = stockStore(db, () => calendar.format(now), saleExists, clock)
   await stock.reserve({ orderId: operationId, command: randomUUID(), items }, actor)
+  const review = await readinessService(db, clock)(input, actor)
+  expect(review.status).toBe('ready')
+  Object.assign(input, { reviewRef: review.reviewRef })
   return { db, input, pay: (issue?: Issue) => checkout(db, input, clock, actor, issue) }
 }
 

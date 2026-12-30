@@ -1,3 +1,4 @@
+import { payReviewed } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { privacyNotice } from '../../../shared/customers'
@@ -20,7 +21,7 @@ async function practice() {
   })
   const { id, revision } = await store.customers.save(profile, billingOwner, privacyNotice.notice)
   const customer = { id, revision }
-  const { number, createdAt, total } = await store.checkout({
+  const { number, createdAt, total } = await payReviewed(store, {
     ...cash, operationId: randomUUID(), customer, linkConsent: privacyNotice.notice,
   }, actor)
   const midnight = () => { now = new Date('2026-12-21T18:30:00Z') }
@@ -57,7 +58,7 @@ test('SAL-04 · IST midnight excludes yesterday and invalidates outstanding appr
   const order = { ...walkIn(cafe.id), receipt: expected.number }
   const input = await proposal({ kind: 'issue', order })
   midnight()
-  const { number, total, createdAt } = await store.checkout({ ...cash, operationId: randomUUID() }, actor)
+  const { number, total, createdAt } = await payReviewed(store, { ...cash, operationId: randomUUID() }, actor)
   await expect(store.billing.save(input, owner)).rejects.toThrow(/today/)
   expect((await read()).unbilled).toEqual([{ number, total, createdAt }])
 })

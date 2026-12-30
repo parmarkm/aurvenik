@@ -21,7 +21,9 @@ type Register = ReturnType<typeof register>
 
 function reservation(route: Route, state: Register, offline: boolean) {
   expect(route.request().method()).toBe('POST')
-  const { claimId } = claim.parse(route.request().postDataJSON())
+  const { reviewed, ...input } = route.request().postDataJSON()
+  expect(reviewed).toEqual({ menuRevision: 0, service: held.service, items: held.items })
+  const { claimId } = claim.parse(input)
   state.claims.push(claimId)
   if (offline) return route.fulfill({ status: 503, json: { message: 'Service unavailable.' } })
   if (state.owner && state.owner !== claimId) {

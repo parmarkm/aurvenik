@@ -6,13 +6,14 @@ import { defaultSettings, receiptInfo } from '../../shared/settings'
 import { StockError } from '../../shared/stock'
 import { receiptTender } from '../../shared/tender'
 import { sessionCurrent } from '../operator'
+import { requireReadiness } from './readiness'
 import { write } from './activity/context'
 import { staleCart } from './cartChecks'
 import { billedLines, billingKey, type BilledOrder } from './checkout/billing'
 import { prepareCustomerSale } from './customers'
 import { completeHold } from './holds'
 import { readMenu } from './products'
-import { checkSaleMaterials, prepareSaleMaterials } from './saleMaterials'
+import { reviewMaterials, requireMaterials, prepareSaleMaterials } from './saleMaterials'
 import { insertSale, previousSale, reserveReceiptNumber, type Receipt } from './saleRows'
 import { readSettings } from './settings'
 import { cancelBillingStock, planBillingStock, reserveBillingStock, settleStock } from './stock'
@@ -23,7 +24,7 @@ type Clock = () => Date
 type Writer = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'execute' | 'insert' | 'update'>
 export const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision, tender }: Checkout, actor: string): string {
+function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision, tender, reviewRef: inputRef }: Checkout, actor: string): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
@@ -35,7 +36,7 @@ function fingerprint({ service, items, claimId, cartCommand, customer, menuRevis
   // one operator and customer revision, independent of JSON property order.
   const approval = customer ? [...target, { actor, id: customer.id, revision: customer.revision, menuRevision }] : target
   const payment = tender ? [...approval, { actor, tender: [tender.cash ?? 0, tender.upi ?? 0, tender.card ?? 0] }] : approval
-  return createHash('sha256').update(JSON.stringify(payment)).digest('hex')
+  return createHash('sha256').update(JSON.stringify(inputRef ? [payment, actor, menuRevision, inputRef] : payment)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -97,7 +98,7 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
   await recordUsage(sale.number)
   await link?.(sale)
   issued?.verify()
-  if (input.tender && !sessionCurrent()) {
+  if (!sessionCurrent()) {
     throw Object.assign(new Error('Sign in again and review the payment.'), { statusCode: 403 })
   }
   return sale
@@ -115,6 +116,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     if (prior) return replay(prior, key, input.cartCommand)
 
     const now = clock()
+    await requireReadiness(tx, input, actor, now, true)
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId, input.items)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
@@ -126,12 +128,16 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
 type StockReview = Pick<BilledOrder, 'orderId' | 'items' | 'preorder'> & { readyDay?: string }
 
 export async function previewBilledStock(
-  tx: Pick<Writer, 'select' | 'selectDistinctOn'>, { orderId, items, preorder, readyDay }: StockReview, now: Date,
+  tx: Pick<Writer, 'select' | 'selectDistinctOn'> & Partial<Pick<Writer, 'execute'>>,
+  { orderId, items, preorder, readyDay }: StockReview, now: Date, bind?: (value: unknown) => void,
 ) {
   const day = readyDay ?? calendar.format(now)
   if (day < calendar.format(now)) throw new MenuError('Check the collection date.', 400)
   const { allocation } = await planBillingStock(tx, billingKey(orderId), items, day, preorder)
-  if (!readyDay) await checkSaleMaterials(tx, items, await readMenu(tx), now, allocation)
+  if (!readyDay) {
+    const decisions = requireMaterials(await reviewMaterials(tx, items, await readMenu(tx), now, allocation))
+    if (decisions.length) bind?.(decisions)
+  }
   return allocation
 }
 

@@ -1,3 +1,4 @@
+import { billReviewPrompt } from '../readinessPrompt'
 import { register, route } from '../../modules/operations/index'
 import { billingPrompt, mentionsBilling } from '../billingPrompt'
 import { definePack } from './contract'
@@ -8,9 +9,10 @@ export const billing = definePack({
     const read = pos === 'status' || ['overview', 'preorders', 'reprint', 'receivables'].includes(action)
     return route('books', read ? 'read' : 'review')
   }) }],
-  routes: [],
+  routes: [register('billing.readiness', billReviewPrompt, () => route('books', 'review'))],
   localOnly: [mentionsBilling, value => !!billingPrompt(value)],
   local: [
+    ['billing.readiness', 'books', 'admin', 'review', 'Check whether I can issue this order.'],
     ['billing.overview', 'books', 'admin', 'read', 'Open billing'],
     ['billing.preorders', 'books', 'admin', 'read', 'Show open pre-orders'],
     ['billing.receivables', 'books', 'admin', 'read', 'Show customer receivables'],

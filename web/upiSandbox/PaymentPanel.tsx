@@ -46,7 +46,9 @@ export function SandboxPaymentPanel({ payment, close }: { payment: SandboxPaymen
   return <Modal title="Sandbox UPI payment" close={payment.busy ? undefined : leave}>
     <p>Practice payment. Use the test link in a separate Owner session to simulate its outcome.</p>
     {payment.view && <Status value={payment.view}/>}
-    {payment.error && <p role="alert">{payment.error}</p>}
+    {payment.error && <p role="alert">{payment.error}
+      {state === 'confirmed' && <> Keep reference {payment.view?.id}. Reconcile this payment with the Owner before proceeding. Do not collect again.</>}
+    </p>}
     {payment.busy && <p role="status">Checking sandbox payment…</p>}
     <div className="actions">
       {!state && <button className="secondary" onClick={payment.retryStart} disabled={payment.busy}>Retry QR request</button>}

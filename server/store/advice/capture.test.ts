@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed, stockChai } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -13,8 +14,10 @@ const date = (day: number) => shiftDay(start, day)
 const clock = (day: number) => new Date(date(day) + 'T08:00:00+05:30')
 type Store = Awaited<ReturnType<typeof openStore>>
 
-function sale(store: Store, quantity: number, productId = 'chai') {
-  return store.checkout({ operationId: randomUUID(), service: 'Takeaway', items: [{ productId, quantity }] })
+async function sale(store: Store, quantity: number, productId = 'chai') {
+  if (productId === 'chai') await stockChai(store)
+  else await approveRecipe(store, productId)
+  return payReviewed(store, { operationId: randomUUID(), service: 'Takeaway', items: [{ productId, quantity }] })
 }
 
 async function row(store: Store, productId = 'chai', target?: number) {

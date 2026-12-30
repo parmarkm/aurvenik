@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openBakeryFixture } from '../../tests/bakery-store'
@@ -34,7 +35,8 @@ async function sell(quantity: number) {
   const operationId = randomUUID()
   const items = [{ productId: 'bread', quantity }, { productId: 'coffee', quantity: 2 }]
   await store.stock.reserve({ orderId: operationId, command: randomUUID(), items })
-  return store.checkout({ operationId, items, service: 'Dine in' })
+  await stockCoffee(store, 2)
+  return payReviewed(store, { operationId, items, service: 'Dine in' })
 }
 
 test('the production queue has no physical units until the chef records actual output', async () => {

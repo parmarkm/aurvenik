@@ -1,3 +1,4 @@
+import { approveRecipe, stockCoffee } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import type { openStore } from '../server/store'
 import { preparePracticeStock } from '../server/store/practiceStock'
@@ -84,6 +85,8 @@ export async function setupBilling(store: Store, withSetup = true) {
   await linkOutlet(store, sites)
   await rules(store, sites, start, end)
   await preparePracticeStock(store)
+  if ((await store.recipes.list()).some(row => row.productId === 'coffee')) await approveRecipe(store, 'coffee')
+  else await stockCoffee(store, 10)
   const actions = billingActions(store)
   if (withSetup) await actions.save({ kind: 'setup', policy: { mapping: suggestedCodes, terms } })
   return { ...sites, ...actions, today, start, end }

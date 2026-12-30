@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../tests/cleared-sale'
 import { counterFixture } from '../tests/menu-fixture'
 import { practiceOrder, reservePracticeOrder } from '../tests/reservation-fixture'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
@@ -22,13 +23,15 @@ test('with no model, cash checkout succeeds, retries return one receipt and chan
   expect((await app.inject(ask)).statusCode).toBe(503)
   expect((await app.inject(checkout)).statusCode).toBe(422)
   const { allocation } = await reservePracticeOrder(store, sale)
-  const first = await app.inject(checkout)
+  await stockCoffee(store, 1)
+  const prepared = { ...checkout, payload: await reviewed(store, sale, 'fixture-owner') }
+  const first = await app.inject(prepared)
   expect(first.statusCode).toBe(200)
   expect(first.json().batches).toEqual(allocation)
-  const retry = await app.inject(checkout)
+  const retry = await app.inject(prepared)
   expect(retry.statusCode).toBe(200)
   expect(retry.json()).toEqual(first.json())
-  const conflict = await app.inject({ ...checkout, payload: { ...sale, service: 'Takeaway' } })
+  const conflict = await app.inject({ ...prepared, payload: { ...prepared.payload, service: 'Takeaway' } })
   expect(conflict.statusCode).toBe(409)
   const summary = await app.inject('/api/sales/today')
   expect(summary.json()).toEqual({ ...figures, sales: [first.json()] })

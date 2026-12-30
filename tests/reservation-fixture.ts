@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import type { Checkout } from '../shared/contracts'
 import type { openStore } from '../server/store'
@@ -20,5 +21,7 @@ export async function reservePracticeOrder(store: Store, order: Pick<Checkout, '
 
 export async function payPracticeOrder(store: Store, order: Checkout) {
   await reservePracticeOrder(store, order)
+  await stockCoffee(store, 1)
+  Object.assign(order, await reviewed(store, order))
   return store.checkout(order)
 }

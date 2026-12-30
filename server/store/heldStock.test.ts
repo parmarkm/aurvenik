@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -121,7 +122,9 @@ test('releasing payment keeps the stock reserved and an expired pick cannot swit
 }, 30_000)
 
 test('an archived made-to-order line can still be removed before paying for the remaining items', async () => {
-  const { menu, holds, checkout, close } = await openStore(undefined, clock)
+  const store = await openStore(undefined, clock)
+  await stockCoffee(store, 1)
+  const { menu, holds, checkout, close } = store
   onTestFinished(close)
   const operationId = randomUUID()
   const latte = { productId: 'latte', quantity: 1 }
@@ -130,7 +133,10 @@ test('an archived made-to-order line can still be removed before paying for the 
   const product = (await menu.read()).products.find(item => item.id === latte.productId)!
   await menu.save({ revision: 0, operationId: randomUUID(), product: { ...product, active: false } })
   const claim = { operationId, claimId: randomUUID() }
-  await holds.claim(claim)
+  const correction = { service: basket.service, items: [coffee], menuRevision: 1 }
+  const { reviewRef } = await reviewed(store, { operationId, ...correction })
+  Object.assign(claim, { reviewRef })
+  await holds.claim({ ...claim, reviewed: correction })
   await expect(checkout({ ...basket, ...claim, menuRevision: 1 })).rejects.toMatchObject({ statusCode: 412 })
   const paid = await checkout({ ...basket, ...claim, menuRevision: 1, items: [coffee] })
   expect(paid.lines).toMatchObject([coffee])

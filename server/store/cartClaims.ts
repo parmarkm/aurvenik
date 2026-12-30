@@ -7,7 +7,7 @@ import { checkCartVersion, staleCart } from './cartChecks'
 import { checkClaim } from './paymentClaim'
 import { find } from './holdRows'
 import { readMenu } from './products'
-import { checkSaleMaterials } from './saleMaterials'
+import { requireReadiness } from './readiness'
 import { checkStock } from './stock'
 import { editCart, findStockOrder } from './stockRows'
 
@@ -44,10 +44,10 @@ export function cartClaims(db: PgliteDatabase, clock: () => Date, day: (date: Da
       if (menu.revision !== order.menuRevision) throw new MenuError('Review the new prices before charging.', 412)
       const cart = await checkStock(tx, order, day(now), menu, actor)
       if (!cart) throw staleCart()
-      await checkSaleMaterials(tx, order.items, menu, now, cart.allocation)
       const current = cart.change.payment
+      if (current && (current.claimUntil > now.getTime() || current.claimId === claimId)) checkClaim(current, now, claimId)
+      await requireReadiness(tx, order, actor, now)
       if (current && (current.claimUntil > now.getTime() || current.claimId === claimId)) {
-        checkClaim(current, now, claimId)
         return { seconds: Math.floor((current.claimUntil - now.getTime()) / 1000) }
       }
       const payment = { claimId, claimUntil: now.getTime() + claimSeconds * 1000 }

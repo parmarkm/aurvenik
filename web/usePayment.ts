@@ -4,43 +4,10 @@ import type { TenderAllocation } from '../shared/tender'
 import type { TenderChoice } from '../shared/tenderPrompt'
 import type { Checkout, Sale } from '../shared/contracts'
 import type { Held } from '../shared/holds'
-import { ApiError, checkBilling, getCarts, getHolds, getMenu } from './api'
+import { useSaleReadiness } from './useSaleReadiness'
 import { useClaim } from './holds/useClaim'
 import { pendingCashKey, useCheckoutSubmission, type Payment } from './useCheckoutSubmission'
 import { cashPayload, useCashCustomer } from './customerOrder'
-
-async function isCurrent(order: Checkout, resumed?: Held) {
-  if (resumed) return (await getHolds()).some(item => item.operationId === resumed.operationId && item.revision === resumed.revision)
-  if (!order.cartCommand) return true
-  const carts = await getCarts()
-  return carts.some(cart => cart.orderId === order.operationId && cart.command === order.cartCommand)
-}
-
-function confirmPrice(
-  order: Checkout, change: (state: Payment) => void, acquire: () => Promise<boolean>,
-  explain: (message: string) => void, choose: (choice?: TenderChoice) => void, resumed?: Held,
-) {
-  return async (choice?: TenderChoice) => {
-    choose(choice)
-    change('checking')
-    try {
-      if (!await isCurrent(order, resumed)) {
-        explain(resumed ? 'This held order changed or closed. Review Held orders.' : 'This cart changed or closed on another device. Check Open carts and Sales before taking cash.')
-        return change('rejected')
-      }
-      const [menu] = await Promise.all([getMenu(), checkBilling(order)])
-      if (menu.revision !== order.menuRevision) return change('stale')
-      if ((resumed || order.cartCommand) && !await acquire()) return change('unavailable')
-      change('confirm')
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
-        explain(error.message)
-        return change('stock-rejected')
-      }
-      change('stale')
-    }
-  }
-}
 
 function authorizedSubmission(payment: Payment, ready: () => boolean, submit: (tender?: TenderAllocation) => Promise<void>) {
   return (tender?: TenderAllocation) => {
@@ -56,8 +23,20 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const claim = useClaim(order, payment === 'confirm' && !sandbox.shown, () => setPayment('unavailable'))
   const customer = useCashCustomer(order)
   const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(cashPayload(claim.payload, customer.selected), setPayment, complete)
+  const review = useSaleReadiness({ order, resumed, acquire: claim.acquire, change: setPayment, explain })
+  const reviewed = { ...claim.payload, reviewRef: review.reviewRef }
+  const controls: { inspect?: () => void; review?: typeof review.view; reviewed?: Checkout } = {
+    inspect: () => check(true), review: review.view, reviewed,
+  }
+
+  async function check(preview: boolean, choice?: TenderChoice) {
+    if (sandbox.command) return sandbox.show(true)
+    choose(choice)
+    return review.check(preview)
+  }
 
   function complete(paid: Sale) {
+    review.clear()
     claim.clear()
     setReceipt(paid)
     reset()
@@ -72,7 +51,10 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   }
 
   function cancel() {
-    claim.cancel()
+    review.clear()
+    const status = sandbox.view?.status
+    // Leaving an unresolved attempt is not permission to release its payment claim.
+    if (!sandbox.command || (status && status !== 'pending' && status !== 'confirmed')) claim.cancel()
     if (payment === 'rejected') reset()
     if (payment === 'stock-rejected' && customerIssue) customer.forget()
     setPayment('editing')
@@ -80,16 +62,16 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   }
 
   function startSandbox() {
-    if (payment === 'confirm' && claim.ready()) return sandbox.start(claim.payload)
+    if (payment === 'confirm' && claim.ready()) return sandbox.start(reviewed)
   }
   const canSandbox = !!order.cartCommand && !resumed && !customer.selected
   const sandboxControls: { sandbox?: SandboxPayment; startSandbox?: () => void } = {
     sandbox, startSandbox: canSandbox ? startSandbox : undefined,
   }
   return {
-    ...sandboxControls,
-    payment, receipt, ...(paymentChoice && { paymentChoice }), pay: authorizedSubmission(payment, claim.ready, submit), stockIssue, ...(customerIssue && { customerIssue }),
-    confirm: confirmPrice(order, setPayment, claim.acquire, explain, choose, resumed),
+    ...sandboxControls, ...controls,
+    payment, receipt, ...(paymentChoice && { paymentChoice }), pay: authorizedSubmission(payment, claim.ready, tender => submit(tender, review.reviewRef)), stockIssue, ...(customerIssue && { customerIssue }),
+    confirm: (choice?: TenderChoice) => check(false, choice),
     cancel,
   }
 }

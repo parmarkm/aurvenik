@@ -104,7 +104,7 @@ async function saveReservation(
 
 // Older holds may predate tracking for one or more products. Only the saved
 // lines can claim missing units, and no existing pick can move or lose priority.
-async function heldAllocation(tx: Transaction, held: Held, day: string, now: Date) {
+export async function heldAllocation(tx: Transaction, held: Held, day: string, now: Date, preview = false) {
   const { operationId: orderId, items } = held
   const prior = await findStockOrder(tx, orderId)
   if (prior && prior.state !== 'open') throw new StockError('This reservation is already closed.')
@@ -118,7 +118,7 @@ async function heldAllocation(tx: Transaction, held: Held, day: string, now: Dat
   const tracked = stockItems(items.filter(item => !archived.has(item.productId)), batches, products)
   const previous = prior?.allocation ?? []
   const allocation = allocate(tracked, batches, previous)
-  await checkSaleMaterials(tx, items, menu, now, allocation)
+  if (!preview) await checkSaleMaterials(tx, items, menu, now, allocation)
   return { previous, allocation, next, prior }
 }
 

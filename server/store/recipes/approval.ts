@@ -12,6 +12,7 @@ import { write } from '../activity/context'
 import { history, installationId, previous, record } from './approvalRows'
 
 type Tx = Parameters<Parameters<PgliteDatabase['transaction']>[0]>[0]
+type Reader = Pick<PgliteDatabase, 'select' | 'execute'>
 type Sources = {
   clock: () => Date
   menu: (tx: Tx) => Promise<MenuData>
@@ -26,7 +27,7 @@ function authorize(actor: SaleReviewer, decide = false) {
   }
 }
 
-async function issue(tx: Tx, product: MenuProduct, recipe: Recipe, sources: Sources) {
+async function issue<T>(tx: T, product: MenuProduct, recipe: Recipe, sources: { validMaterials: (tx: T, recipe: Recipe) => Promise<boolean> }) {
   if (!product.active || product.stockMode !== 'made-to-order') return 'Choose an active made-to-order item for approval.'
   const lines = recipe.ingredients.map(({ name, grams }) => ({ name, grams }))
   if (!ingredientListSchema.safeParse(lines).success || recipe.ingredients.some(i => !i.id) ||
@@ -36,6 +37,21 @@ async function issue(tx: Tx, product: MenuProduct, recipe: Recipe, sources: Sour
     return 'Check the packaging quantities.'
   }
   if (!await sources.validMaterials(tx, recipe)) return 'Check the ingredient and packaging identities in Inventory.'
+}
+
+// A sale reads only the current evidence through Recipes, inside its existing transaction.
+export async function eligibility(tx: Reader, product: MenuProduct, recipe: Recipe, validMaterials: (tx: Reader, recipe: Recipe) => Promise<boolean>) {
+  if (!recipeChangeSchema.safeParse({ action: 'yield', units: recipe.yieldUnits }).success) return 'INVALID_YIELD' as const
+  if (!recipeChangeSchema.safeParse({ action: 'packaging', packaging: recipe.packaging ?? [] }).success) {
+    return 'PACKAGING_UNRESOLVED' as const
+  }
+  if (await issue(tx, product, recipe, { validMaterials })) return 'MATERIAL_UNMAPPED' as const
+  const [last] = await history(tx, product.id)
+  if (!last || last.target !== 'approved' || last.recipeRevision !== recipe.revision ||
+    last.productId !== product.id || last.installationId !== await installationId(tx)) return 'REVIEW_REQUIRED' as const
+  if (last.packaging !== (recipe.packaging?.length ? 'tracked' : 'none')) return 'PACKAGING_UNRESOLVED' as const
+  const { installationId: scope, decisionRevision, operationId } = last
+  return { installationId: scope, decisionRevision, operationId }
 }
 
 async function review(tx: Tx, query: SaleReview, sources: Sources): Promise<SaleApproval> {

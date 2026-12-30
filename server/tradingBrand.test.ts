@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -69,7 +70,8 @@ test('a rebrand and restart preserve the linked name, retry result, company and 
   const store = await openStore(dir, clock)
   const company = await setup(store)
   await rename(store, name)
-  await store.checkout({ operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
+  await stockCoffee(store, 1)
+  await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
   const sales = await store.today()
   const input = { id: randomUUID(), companyId: company.id, name }
   const approved = await store.company.linkBrand(input, 'owner')

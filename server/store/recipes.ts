@@ -1,4 +1,4 @@
-import { approvalService } from './recipes/approval'
+import { approvalService, eligibility } from './recipes/approval'
 import { initializeClearance } from './recipes/approvalRows'
 import { readMaterialCatalog } from './materialCatalog'
 import { findMaterial, looksLikeMaterialCode } from '../../shared/materialCatalog'
@@ -130,6 +130,15 @@ async function validMaterials(tx: Parameters<typeof readMaterialCatalog>[0], rec
   }
   return recipe.ingredients.every(line => matches('ingredient', line.name)) &&
     (recipe.packaging ?? []).every(line => matches('packaging', line.name))
+}
+
+export async function readSaleRequirements(
+  tx: Parameters<typeof readMaterialCatalog>[0], product: MenuData['products'][number],
+) {
+  const recipe = await readRecipe(tx, product.id)
+  if (!recipe) return 'NO_RECIPE' as const
+  const decision = await eligibility(tx, product, recipe, validMaterials)
+  return typeof decision === 'string' ? decision : { recipe, decision }
 }
 
 export function recipeStore(db: PgliteDatabase, clock: () => Date = () => new Date()) {

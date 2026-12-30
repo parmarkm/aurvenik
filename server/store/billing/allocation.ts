@@ -13,6 +13,7 @@ export function readyDay(readyAt: string) {
 
 export async function allocation(
   tx: Reader, { id, change }: BillDraft, context: BillingContext, output: Omit<BillingPreview, 'proof'>,
+  bind?: (value: unknown) => void,
 ) {
   if (change.kind !== 'preorder' && change.kind !== 'fulfil' && change.kind !== 'issue') return
   if (context.receipt) return context.receipt.batches
@@ -22,5 +23,5 @@ export async function allocation(
     items: quantities(order), preorder: change.kind === 'fulfil',
     readyDay: change.kind === 'preorder' ? readyDay(change.readyAt) : undefined,
   }
-  return previewBilledStock(tx, request, new Date(context.now))
+  return previewBilledStock(tx, request, new Date(context.now), bind)
 }

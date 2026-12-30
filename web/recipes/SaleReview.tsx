@@ -31,7 +31,7 @@ function Summary({ view }: { view: SaleApproval }) {
     </ul>
     {!recipe.packaging?.length && <p>No packaging listed.</p>}
     <p className="recipe-picker-help">Applies across this installation. Any recipe edit requires a new approval.
-      Checkout and open orders remain unchanged in this release.</p>
+      New sales and open orders require current approval before payment.</p>
     {view.issue && <p className="recipe-notice">{view.issue}</p>}
     {state === 'stale' && !view.issue && <p className="recipe-notice">The previous decision covered an earlier version. Review this version separately.</p>}
     {!!history.length && <details><summary>Decision history ({history.length})</summary>

@@ -33,7 +33,7 @@ test('a blocked cashier keeps the same cart and sees who can resolve a shortage'
     await expect(page.getByRole('dialog')).toContainText('Ask the owner to review it in Night close')
     await expect(button(page, 'Confirm cash')).toHaveCount(0)
     expect((await store.today()).count).toBe(1)
-    await button(page, 'Review order').click()
+    await button(page, 'Back to basket').click()
     await openWorkspace(owner, 'Night close')
     await expect(button(owner, 'Confirm missing')).toBeDisabled()
     await button(owner, 'Mark found').click()

@@ -106,9 +106,10 @@ export async function review(tx: Reader, now: Date, input: BillDraft, access: Ac
   }
   const assessed = previewBilling(context, input)
   const draftBalance = await checkDraftCredit(tx, input, context, assessed.document?.totals.payable, readDrafts)
-  const output = { ...assessed, batches: await allocation(tx, input, context, assessed) }
+  const decisions: unknown[] = []
+  const output = { ...assessed, batches: await allocation(tx, input, context, assessed, value => decisions.push(value)) }
   const { books, menu, tax, today, outletId } = context
-  const source = [access, input, today, outletId, books.revision, tax.revision, menu.revision, output, ...(draftBalance ? [draftBalance] : [])]
+  const source = [access, input, today, outletId, books.revision, tax.revision, menu.revision, output, ...decisions, ...(draftBalance ? [draftBalance] : [])]
   const proof = createHash('sha256').update(JSON.stringify(source)).digest('hex')
   return { context, preview: { ...output, proof } }
 }

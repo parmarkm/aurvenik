@@ -1,3 +1,4 @@
+import { approveRecipe } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { prepareSites } from '../../tests/sites-fixture'
@@ -25,7 +26,13 @@ async function setup() {
   const items = [{ productId: 'coffee', quantity: 1 }]
   const sale = { operationId: randomUUID(), items, service: 'Takeaway' as const }
   await store.stock.reserve({ orderId: sale.operationId, command: randomUUID(), items })
-  return { store, lots, send, bakery: bakery.id, cafe: cafe.id, pay: () => store.checkout(sale) }
+  await approveRecipe(store, 'coffee')
+  let reviewRef: string | undefined
+  async function pay() {
+    reviewRef ??= (await store.reviewSaleReadiness(sale, actor.username)).reviewRef
+    return store.checkout({ ...sale, reviewRef }, actor.username)
+  }
+  return { store, lots, send, bakery: bakery.id, cafe: cafe.id, pay }
 }
 
 test('PUR-05 a paid café recipe cannot borrow bakery stock, even with one milligram missing', async () => {
@@ -33,7 +40,7 @@ test('PUR-05 a paid café recipe cannot borrow bakery stock, even with one milli
   await send(bakery, 0, beans, 20_000)
   await send(cafe, 0, milk, 120_000)
   await send(cafe, 1, beans, 17_999)
-  await expect(pay()).rejects.toThrow(/Coffee beans/)
+  await expect(pay()).rejects.toThrow(/Cappuccino .*Insufficient stock/)
   await send(cafe, 2, beans, 1)
   expect(await pay()).toEqual(await pay())
   expect(await lots()).toMatchObject([

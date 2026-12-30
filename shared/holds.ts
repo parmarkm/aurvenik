@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { checkoutSchema } from './contracts'
+import { reviewReference, checkoutSchema } from './contracts'
 
 export class HoldError extends Error {
   constructor(message: string, readonly statusCode: 400 | 409) {
@@ -17,7 +17,10 @@ export function holdKey(label: string) {
 }
 
 export const claimSeconds = 120
-export const holdClaimSchema = z.strictObject({ operationId: z.uuid(), claimId: z.uuid() })
+export const holdClaimSchema = z.strictObject({
+  operationId: z.uuid(), claimId: z.uuid(), reviewRef: reviewReference,
+  reviewed: checkoutSchema.pick({ items: true, service: true, menuRevision: true }).optional(),
+})
 export type HoldClaim = z.infer<typeof holdClaimSchema>
 
 export const holdInputSchema = checkoutSchema.omit({ claimId: true }).extend({

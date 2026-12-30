@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import type { ClosingInput, ClosingPreview } from '../../shared/closing'
@@ -11,13 +12,14 @@ const conflict = { statusCode: 409 }
 beforeEach(async () => {
   now = new Date('2026-12-14T01:30:00+05:30')
   store = await openStore(undefined, () => now)
+  await stockCoffee(store)
   await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })
 }, 30_000)
 afterEach(async () => { await store.close() })
 
 function coffee() {
   const items = [{ productId: 'coffee', quantity: 1 }]
-  return store.checkout({ operationId: randomUUID(), service: 'Takeaway', items })
+  return payReviewed(store, { operationId: randomUUID(), service: 'Takeaway', items })
 }
 
 function entry({ day, cash, version }: ClosingPreview, replaces?: string): ClosingInput {

@@ -4,13 +4,13 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
-## OB-02C-P · Recipe decisions and the future checkout rule
+## OB-02C · Recipe decisions and payment review
 
 **Implemented for practice.** [Sale clearance](../10-modules/06-recipes/sale-clearance.md#local-ai-access) supports `saleRecipe.review` for production users, `saleRecipe.approve` and `saleRecipe.withdraw` for the Owner. Both the local parser and the manual screen use `readSaleRecipeApproval`. The Owner must confirm before `setSaleRecipeApproval`. No external model is needed. See [the cases](../18-progress/ob02cp-evidence.md).
 
-**Still unavailable.** [Review before Charge](../16-tasks/foundation/OB-02C.md#screen-and-ai-access) and “Can I charge this order?” are proposed for OB-02C. The clearance feature cannot change a basket or collect payment.
+**Counter.** “Can I charge this order?”, “Check this basket again.” and “Recheck the order for Table 4.” start a local review of the selected order. `counter.readiness` uses [the same read](../../server/readiness.ts) as Charge. A label cannot select another ticket. The cashier sees corrections and retains the unpaid order. An AI request cannot claim an order, collect payment or reprint.
 
-**OB-02C review only.** The [screen and local prompt matrix](../10-modules/18-pos/sale-readiness.md#screen-and-local-ai-use-the-same-operation) pairs a counter check, held order, recheck, bill preview and interrupted payment with their authorized operations. Test both directions of switching, ambiguous selections, denied access and offline manual recovery in OB-02C-08. Keep these entries out of the supported catalogue until verified. Website W02 introduces no local POS action.
+**Billing.** “Check whether I can issue this order.” previews the current draft under Billing permissions. Switching to **Edit draft** and **Review changes** preserves the human confirmation. The [screen and local prompt matrix](../10-modules/18-pos/sale-readiness.md#screen-and-local-ai-use-the-same-operation) and [browser checks](../../tests/sale-readiness.spec.ts) cover both directions, the unavailable model and recovery. Website W02 adds no POS action.
 
 ## SMS-01 · Proposed Owner reads
 

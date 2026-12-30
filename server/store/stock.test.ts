@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import { openBakeryFixture } from '../../tests/bakery-store'
@@ -103,7 +104,8 @@ test('editing another product cannot move a scanned loaf to a fresh batch after 
     expect(removed.allocation).toEqual([])
     const rescan = { ...request(cart.orderId, edit.items, removed.command), scan: fresh }
     await store.stock.reserve(rescan)
-    const receipt = await store.checkout({ ...sale, items: edit.items })
+    await stockCoffee(store, 1)
+    const receipt = await payReviewed(store, { ...sale, items: edit.items })
     expect(receipt.batches).toEqual([{ batch: fresh, productId: 'bread', quantity: 1 }])
     expect((await store.stock.read()).bread.outlet).toBe(1)
   } finally { await store.close() }

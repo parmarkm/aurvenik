@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -47,6 +48,8 @@ test('concurrent submissions with one ID return one sale and reject a changed pa
   await withStore(async (store) => {
     const input = practiceOrder()
     await reservePracticeOrder(store, input)
+    await stockCoffee(store, 1)
+    Object.assign(input, await reviewed(store, input))
     const [first, retry] = await Promise.all([store.checkout(input), store.checkout(input)])
     expect(retry).toEqual(first)
     expect(await store.checkout({ ...input, items: input.items.toReversed() })).toEqual(first)
@@ -64,7 +67,8 @@ test('an unknown item fails the whole sale and leaves the ID available for a cor
     const items = [...input.items, { productId: 'missing', quantity: 1 }]
     await expect(store.checkout({ ...input, items })).rejects.toMatchObject({ statusCode: 400 })
     expect(await store.today()).toMatchObject({ count: 0, total: 0, sales: [] })
-    expect(await store.checkout({ ...input, items: [{ productId: 'coffee', quantity: 2 }] }))
+    await stockCoffee(store, 2)
+    expect(await payReviewed(store, { ...input, items: [{ productId: 'coffee', quantity: 2 }] }))
       .toMatchObject({ total: 24000 })
   })
 }, 15000)

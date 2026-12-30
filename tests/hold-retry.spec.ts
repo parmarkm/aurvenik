@@ -109,6 +109,8 @@ test('unavailable held stock blocks cash confirmation and explains the rejection
     menuRevision: 0, items: [{ productId: 'coffee', quantity: 1 }],
   })
   const message = 'There are fewer unreserved units at the outlet.'
+  await page.route('**/api/checkout/readiness', route => route.fulfill({ json: { version: 1, status: 'ready', issues: [] } }))
+  await page.route('**/api/checkout/validate', route => route.fulfill({ json: { ok: true } }))
   await page.route('**/api/holds/claim', route => route.fulfill({ status: 422, json: { message } }))
   await page.route('**/api/holds/release', () => { throw new Error('No payment was reserved.') })
   await page.goto('/')

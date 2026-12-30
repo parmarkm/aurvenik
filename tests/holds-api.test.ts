@@ -78,7 +78,8 @@ it('reserving or releasing a held payment requires two valid IDs and no basket f
     }
     expect((await app.inject({ ...request, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
     expect((await app.inject(request)).json()).toEqual(result)
-    expect(holds[action]).toHaveBeenCalledExactlyOnceWith(ids)
+    if (action === 'claim') expect(holds.claim).toHaveBeenCalledExactlyOnceWith(ids, 'fixture-owner')
+    else expect(holds.release).toHaveBeenCalledExactlyOnceWith(ids)
   }
   expect((await app.inject({ ...save, payload: { ...payload, ...ids } })).statusCode).toBe(400)
   expect(holds.hold).not.toHaveBeenCalled()

@@ -1,3 +1,4 @@
+import { stockCoffee } from './cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -16,6 +17,7 @@ const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toS
 
 async function setup(store: Store, ai: boolean) {
   const move = { quantity: 1, operationId: randomUUID() }
+  await stockCoffee(store)
   const { number } = await store.batches.save({
     ...move, productId: 'bread', menuRevision: 0, recipeRevision: 1, days: 1, manufactured: '2026-12-18',
   })

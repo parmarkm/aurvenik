@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -32,7 +33,9 @@ async function prompted(page: Page) {
   await expect(page.getByLabel('Search activity')).toHaveValue('receipt #1')
   await expect(page.getByText('Cash sale')).toBeVisible()
   await expect(page.getByText(/Receipt #1 · ₹120.00/)).toBeVisible()
-  await page.getByText('Related records').click()
+  const records = page.getByRole('listitem')
+  await expect(records.filter({ hasText: 'Materials used' })).toHaveCount(1)
+  await records.filter({ hasText: 'Cash sale' }).getByText('Related records').click()
   await expect(button(page, 'Receipt #1')).toBeVisible()
   await expect(button(page, 'Same transaction')).toBeVisible()
   expect(await page.locator('.activity').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -47,7 +50,8 @@ test('an owner can follow receipts manually and by local prompt, even while infe
     secure: false, accounts: [{ username: 'owner', role: 'admin', verifier }, { username: 'cashier', role: 'cashier', verifier }],
   })
   try {
-    await store.checkout({ operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
+    await stockCoffee(store)
+    await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
     await app.register(fastifyStatic, { root: resolve('dist') })
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
     await login(page, { username: 'cashier', password })

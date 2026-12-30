@@ -9,9 +9,10 @@ import { ask, createOwner } from './practice-day/setup'
 async function ensureNoStock(page: Page) {
   await button(page, 'Add Cappuccino').click()
   await page.getByRole('button', { name: /^Charge/ }).click()
-  await expect(page.getByRole('dialog')).toContainText('Insufficient Coffee beans')
+  await expect(page.getByRole('dialog', { name: 'Payment paused' })).toContainText('Cappuccino · Insufficient stock')
+  await expect(page.getByRole('dialog')).not.toContainText('Coffee beans')
   await expect(button(page, 'Confirm cash')).toHaveCount(0)
-  await button(page, 'Review order').click()
+  await button(page, 'Back to basket').click()
 }
 
 async function receive(page: Page) {
@@ -71,6 +72,11 @@ test('owner receives materials, charges two drinks and traces recipe and other u
     await app.register(fastifyStatic, { root: resolve('dist') })
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))
     await createOwner(page)
+    await ask(page, 'Prepare Cappuccino for sale approval.')
+    await page.getByRole('checkbox', { name: 'None required' }).check()
+    await button(page, 'Confirm approval').click()
+    await button(page, 'Done').click()
+    await button(page, 'Point of sale').click()
     await ensureNoStock(page)
     await receive(page)
     await charge(page)

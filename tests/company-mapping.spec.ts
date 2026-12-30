@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import type { openStore } from '../server/store'
@@ -11,12 +12,13 @@ const gstin = '27ABCDE1234F1Z5'
 const preview = (page: Page) => page.getByRole('region', { name: 'Record mapping' })
 
 function sellCoffee(store: Store) {
-  return store.checkout({
+  return payReviewed(store, {
     operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
   })
 }
 
 async function prepareHistory(store: Store) {
+  await stockCoffee(store)
   const first = await sellCoffee(store)
   const year = new Intl.DateTimeFormat('en-IN', { year: 'numeric', timeZone: 'Asia/Kolkata' })
     .format(new Date(first.createdAt))

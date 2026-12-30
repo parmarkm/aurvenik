@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../tests/cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -35,7 +36,8 @@ function sale(menuRevision = 0) {
 }
 
 async function history(store: Store) {
-  await store.checkout(sale())
+  await stockCoffee(store)
+  await payReviewed(store, sale())
   await store.materialBills.receive({
     operationId: randomUUID(), supplier: 'Mills', invoiceNumber: 'INV-1', invoiceDate: '2026-12-17',
     lines: [{ code: 'ING-0001', quantity: 5000, amount: 20000, tax: 1000 }],
@@ -80,6 +82,8 @@ function checkPreview(preview: MappingPreview) {
 
 async function newSaleWithRetry(store: Store) {
   const input = sale(1)
+  await stockCoffee(store)
+  Object.assign(input, await reviewed(store, input))
   const paid = await store.checkout(input)
   expect(paid.number).toBe(2)
   expect(await store.checkout(input)).toEqual(paid)
@@ -118,9 +122,10 @@ test('an incomplete counter lists unresolved sales across dates and pages with u
   for (const query of ['page=0', 'page=-1', 'page=2.3', 'page=1&page=2', 'unknown=1']) {
     expect((await app.inject(url + '?' + query)).statusCode).toBe(400)
   }
-  await store.checkout(sale())
+  await stockCoffee(store)
+  await payReviewed(store, sale())
   now = new Date('2026-12-21T00:00Z')
-  for (let i = 0; i < 20; i++) await store.checkout(sale())
+  for (let i = 0; i < 20; i++) await payReviewed(store, sale())
   const first = (await app.inject(url)).json<MappingPreview>()
   const second = (await app.inject(url + '?page=2')).json<MappingPreview>()
   expect(first.rows).toHaveLength(20)

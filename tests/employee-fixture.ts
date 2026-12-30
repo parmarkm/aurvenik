@@ -1,3 +1,4 @@
+import { stockCoffee } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -62,6 +63,7 @@ export async function employeePractice(page: Page, exercise: (team: Team) => Pro
   const store = await openStore()
   const app = buildApp(store)
   try {
+    await stockCoffee(store)
     const team = await prepare(store)
     await app.register(fastifyStatic, { root: resolve('dist') })
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))

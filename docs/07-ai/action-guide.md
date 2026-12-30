@@ -96,6 +96,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 
 | Example | Source | Result | Access | Operation |
 | --- | --- | --- | --- | --- |
+| Check whether I can issue this order. | local | review | Owner | `billing.readiness` |
 | Open billing | local | read | Owner | `billing.overview` |
 | Show open pre-orders | local | read | Owner | `billing.preorders` |
 | Show customer receivables | local | read | Owner | `billing.receivables` |
@@ -547,6 +548,9 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 
 | Example | Source | Result | Access | Operation |
 | --- | --- | --- | --- | --- |
+| Can I charge this order? | local | read | Owner, Café, Barista | `counter.readiness` |
+| Check this basket again. | local | read | Owner, Café, Barista | `counter.readiness` |
+| Recheck the order for Table 4. | local | read | Owner, Café, Barista | `counter.readiness` |
 | Show current order | local | read | Owner, Café, Barista | `counter.current` |
 | Add barcode P000001 | local | review | Owner, Café, Barista | `counter.scan` |
 | Show held orders | local | read | Owner, Café, Barista | `counter.list` |
@@ -622,7 +626,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `POST /api/company/billing/pos/preview` | billing.setup | Owner reviews the receipt and selected rules or confirms suspension. |
 | `PUT /api/company/billing/pos` | billing.setup | Owner confirms the reviewed change once. |
 | `GET /api/company/billing` | billing.overview, billing.preorders, billing.receivables, billing.receipt | — |
-| `POST /api/company/billing/preview` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | The Owner provides private facts and checks the calculated proposal. |
+| `POST /api/company/billing/preview` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit, billing.readiness | The Owner provides private facts and checks the calculated proposal. |
 | `PUT /api/company/billing` | billing.setup, billing.issue, billing.receipt, billing.preorder, billing.fulfil, billing.cancel, billing.credit, billing.debit | Only the Owner confirms the reviewed terms, quantities and posting. |
 | `POST /api/company/billing/document` | billing.reprint | Select the private document and print manually. |
 | `GET /staff/session` | — | Session verification is tied to the current browser cookie. |
@@ -697,6 +701,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/upi-sandbox/:id` | counter.payment | The cashier checks the server-verified status of their bill. |
 | `POST /api/upi-sandbox/:id/cancel` | counter.payment | The cashier explicitly cancels a pending sandbox attempt. |
 | `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
+| `POST /api/checkout/readiness` | counter.readiness | — |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
 | `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |
 | `POST /api/holds/amend` | counter.amend | A cashier confirms an existing line change after review. |

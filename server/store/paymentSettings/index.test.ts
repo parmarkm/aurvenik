@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { PaymentPolicy } from '../../../shared/paymentSettings'
@@ -42,7 +43,8 @@ test('PAY-05A/C · versioned policy has one audit entry, protected test results 
 
 test('PAY-05B · gate channel and split, retain the old receipt after the method is disabled', async () => {
   const { store, initial, save } = await counter()
-  const paid = { ...order('coffee'), tender: { card: 12000 } }
+  await stockCoffee(store, 3)
+  const paid = await reviewed(store, { ...order('coffee'), tender: { card: 12000 } }, cashier.username)
   const original = await store.checkout(paid, cashier.username)
   await save({
     ...initial.policy,
@@ -50,10 +52,10 @@ test('PAY-05B · gate channel and split, retain the old receipt after the method
   })
   expect(await store.checkout(paid, cashier.username)).toEqual(original)
   expect(await store.paymentSettings.counter()).toMatchObject({ takeaway: { default: 'upi' } })
-  await expect(store.checkout({ ...order('coffee'), tender: { card: 12000 } }, cashier.username)).rejects.toThrow('unavailable')
-  await expect(store.checkout({ ...order('coffee'), tender: { cash: 10000, upi: 2000 } }, cashier.username)).rejects.toThrow('split')
-  const eligible = await store.checkout({ ...order('coffee'), tender: { upi: 12000 } }, cashier.username)
+  await expect(payReviewed(store, { ...order('coffee'), tender: { card: 12000 } }, cashier.username)).rejects.toThrow('unavailable')
+  await expect(payReviewed(store, { ...order('coffee'), tender: { cash: 10000, upi: 2000 } }, cashier.username)).rejects.toThrow('split')
+  const eligible = await payReviewed(store, { ...order('coffee'), tender: { upi: 12000 } }, cashier.username)
   expect(eligible.tender).toMatchObject({ upi: 12000 })
-  await store.checkout({ ...order('coffee'), service: 'Dine in' }, cashier.username)
+  await payReviewed(store, { ...order('coffee'), service: 'Dine in' }, cashier.username)
   expect((await store.closing.view(false)).preview).toMatchObject({ cash: 12000, tenders: { upi: 12000, card: 12000 } })
 }, 60_000)

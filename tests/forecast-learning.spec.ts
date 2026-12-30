@@ -1,3 +1,4 @@
+import { stockChai, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -21,8 +22,9 @@ async function run(page: Page, history: boolean) {
     for (let i = 0; i < 8; i++) {
       now = date(i)
       if (i) await store.captureForecast()
+      await stockChai(store)
       const items = [{ productId: 'chai', quantity: 10 + i * 2 }]
-      await store.checkout({ operationId: randomUUID(), service: 'Takeaway', items })
+      await payReviewed(store, { operationId: randomUUID(), service: 'Takeaway', items })
     }
     now = date(8)
   }

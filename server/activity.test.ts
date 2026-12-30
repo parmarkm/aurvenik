@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../tests/cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -32,26 +33,27 @@ async function fixture() {
       ask: (prompt: string) => app.inject({ method: 'POST', url: '/api/assistant', headers, payload: { prompt } }),
     }
   }
-  return { app, owner: await login('owner'), sam: await login('sam') }
+  return { app, store, owner: await login('owner'), sam: await login('sam') }
 }
 
 test('two sessions and simultaneous retries keep the authenticated actor and record each cash sale exactly once', async () => {
-  const { owner, sam, app } = await fixture()
-  const a = sale()
-  const b = sale()
+  const { app, sam, owner, store } = await fixture()
+  await stockCoffee(store, 2)
+  const a = await reviewed(store, sale(), 'sam')
+  const b = await reviewed(store, sale(), 'owner')
   const results = await Promise.all([sam.pay(a), owner.pay(b), sam.pay(a)])
   for (const response of results) expect(response.statusCode).toBe(200)
   expect((await sam.pay({ ...a, items: [{ productId: 'coffee', quantity: 2 }] })).statusCode).toBe(409)
   expect((await app.inject('/api/activity')).statusCode).toBe(401)
   expect((await sam.get()).statusCode).toBe(403)
   const first = (await owner.get()).json()
-  expect(first.events).toHaveLength(2)
+  expect(first.events.filter((row: { action: string }) => row.action === 'Cash sale')).toHaveLength(2)
   expect(first.events).toEqual(expect.arrayContaining([
     expect.objectContaining({ actor: 'sam', at: now, action: 'Cash sale', links: expect.arrayContaining([a.operationId]) }),
     expect.objectContaining({ actor: 'owner', at: now, action: 'Cash sale', links: expect.arrayContaining([b.operationId]) }),
   ]))
   expect((await owner.get()).json()).toEqual(first)
-  expect((await owner.get('/api/activity?search=by%20sam')).json().events).toHaveLength(1)
+  expect((await owner.get('/api/activity?search=by%20sam')).json().events).toHaveLength(2)
   expect((await owner.get('/api/activity?before=-1')).statusCode).toBe(400)
   expect((await owner.get('/api/activity?search=%25')).json().events).toEqual([])
 }, 30_000)

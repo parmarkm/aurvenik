@@ -2,7 +2,7 @@
 
 30 December 2026 · P10 [OB-02C-P](../../16-tasks/foundation/OB-02C-P.md) · [Practice results](../../18-progress/ob02cp-evidence.md)
 
-The Owner can record which made-to-order recipe is cleared for use. This release records the decision across the outlets on one installation. **It does not block checkout.** Continue the existing operator checks. The [payment rule](../../16-tasks/foundation/OB-02C.md) needs separate approval and testing.
+The Owner clears a measured made-to-order recipe across the outlets on one installation. v0.1.107 recorded decisions only. From [v0.1.108](../../18-progress/ob02c-evidence.md), a [new payment](../18-pos/sale-readiness.md) requires current approval and sufficient usable stock. Withdrawal pauses new payments for affected orders. Existing paid receipts remain available.
 
 ## Try it on a practice copy
 

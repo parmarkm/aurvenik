@@ -1,3 +1,4 @@
+import { readinessPrompt, mentionsReadiness } from '../readinessPrompt'
 import { register, route } from '../../modules/operations/index'
 import { cartPrompt, mentionsCartPrompt } from '../cartPrompt'
 import { cancellationPrompt, counterPrompt, kitchenReview, mentionsCancellation } from '../counterPrompt'
@@ -8,6 +9,7 @@ import { definePack } from './contract'
 export const counter = definePack({
   owner: 'counter', workspace: 'Counter',
   routes: [
+    register('counter.readiness', readinessPrompt, () => route('order', 'read')),
     register('cart', cartPrompt, ({ action }) =>
       route('hold', action === 'list' ? 'read' : 'review', action === 'release' ? 'admin' : 'counter')),
     register('counter', counterPrompt, ({ task, action }) =>
@@ -17,8 +19,11 @@ export const counter = definePack({
     register('counter.payment', tenderPrompt, () => route('order', 'review')),
     browse('sales'),
   ],
-  localOnly: [mentionsCancellation, mentionsCartPrompt, mentionsTenderPrompt, text => /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)],
+  localOnly: [mentionsReadiness, mentionsCancellation, mentionsCartPrompt, mentionsTenderPrompt, text => /\b(?:scan|add|barcode)\b.*\bp\d+\b/i.test(text)],
   local: [
+    ['counter.readiness', 'order', 'counter', 'read', 'Can I charge this order?'],
+    ['counter.readiness', 'order', 'counter', 'read', 'Check this basket again.'],
+    ['counter.readiness', 'order', 'counter', 'read', 'Recheck the order for Table 4.'],
     ['counter.current', 'order', 'counter', 'read', 'Show current order'],
     ['counter.scan', 'order', 'counter', 'review', 'Add barcode P000001'],
     ['counter.list', 'hold', 'counter', 'read', 'Show held orders'],

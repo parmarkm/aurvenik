@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../tests/cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -118,7 +119,8 @@ test('same-state sites may share a GSTIN across restart without changing stock o
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   const store = await openStore(dir, clock)
   const { bakery, cafe, identity } = await setup(store)
-  await store.checkout({ operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
+  await stockCoffee(store, 1)
+  await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }] })
   const sales = await store.today()
   const stock = await store.stock.read()
   const input = proposal(cafe.id)

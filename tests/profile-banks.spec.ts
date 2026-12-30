@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
 import { button } from './batch-fixture'
@@ -54,7 +55,8 @@ test('PRO-005 bank defaults stay private across a retry and two masked account v
     await maskedList(page)
     expect((await store.company.profile()).revision).toBe(2)
     expect(await store.settings.read()).toEqual(initial)
-    const receipt = await store.checkout({
+    await stockCoffee(store)
+    const receipt = await payReviewed(store, {
       operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
     })
     const output = JSON.stringify([receipt, await store.activity.read({ search: '' })])

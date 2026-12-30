@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -24,12 +25,13 @@ export async function fixture(linked = false) {
   const store = await openStore(dir, customerClock, true)
   try {
     await preparePracticeStock(store)
+    await approveRecipe(store, 'coffee')
     if (linked) {
       await setupCustomers(store)
       const { id, revision } = await store.customers.save(visitor, customerOwner)
       const cart = { service, items: [coffee] }
-      await store.checkout({ ...cart, operationId: randomUUID() })
-      await store.checkout({ ...cart, operationId: randomUUID(), customer: { id, revision }, linkConsent: 'DPDP-1' }, actor)
+      await payReviewed(store, { ...cart, operationId: randomUUID() }, actor)
+      await payReviewed(store, { ...cart, operationId: randomUUID(), customer: { id, revision }, linkConsent: 'DPDP-1' }, actor)
     }
   } finally { await store.close() }
   const client = new PGlite(dir)

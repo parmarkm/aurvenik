@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { CustomerErasure, CustomerRef } from '../../../shared/customers'
@@ -89,18 +90,21 @@ test('DP-03 · erasure rechecks the Owner, current revision, identity and retent
 }, 30000)
 
 test('DP-03 · a paid receipt and exact retry survive erasure, further links and ID reuse fail', async () => {
-  const { customers, checkout, today } = await setup()
+  const store = await setup()
+  await stockCoffee(store, 2)
+  const { customers, checkout, today } = store
   const first = await customers.save(customerInput(), owner, 'DPDP-1')
   const order = {
     service: 'Takeaway' as const, operationId: randomUUID(), customer: ref(first), linkConsent: 'DPDP-1' as const,
     items: [{ productId: 'coffee', quantity: 1 }],
   }
+  Object.assign(order, await reviewed(store, order, owner.username))
   const paid = await checkout(order, owner.username)
   expect(await customers.history!(ref(first), owner)).toMatchObject([{ number: paid.number }])
   await customers.erase!(approval(first), owner)
   await expect(customers.auditAccess!('history', owner, ref(first))).rejects.toMatchObject(conflict)
   expect(await checkout(order, owner.username)).toEqual(paid)
-  await expect(checkout({ ...order, operationId: randomUUID() }, owner.username)).rejects.toMatchObject({ statusCode: 422 })
+  await expect(payReviewed(store, { ...order, operationId: randomUUID() }, owner.username)).rejects.toMatchObject({ statusCode: 422 })
   expect((await today()).count).toBe(1)
   await expect(customers.target(ref(first), owner)).rejects.toMatchObject(conflict)
   await expect(customers.history!(ref(first), owner)).rejects.toMatchObject(conflict)

@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -21,10 +22,16 @@ function orders() {
   return { first, second, basket, hold: { ...basket, label: 'Table 4' } }
 }
 
+async function reviewClaims(store: Awaited<ReturnType<typeof openStore>>, input: ReturnType<typeof orders>) {
+  const { reviewRef } = await reviewed(store, input.basket)
+  for (const target of [input.first, input.second, input.basket]) Object.assign(target, { reviewRef })
+}
+
 async function counter() {
   let current = start
   const store = await openStore(undefined, () => new Date(current))
   onTestFinished(store.close)
+  await stockCoffee(store, 1)
   return { ...store, advance: (milliseconds: number) => { current += milliseconds } }
 }
 
@@ -39,9 +46,11 @@ test('claim IDs only travel with payment requests', () => {
 })
 
 test('racing cashiers cannot reserve, cancel or complete another window’s cash payment', async () => {
-  const { holds, checkout, today, advance } = await counter()
+  const store = await counter()
+  const { holds, checkout, today, advance } = store
   const { first, second, basket, hold } = orders()
   const saved = await holds.hold(hold)
+  await reviewClaims(store, { basket, first, second, hold })
   const outcomes = await Promise.allSettled([holds.claim(first), holds.claim(second)])
   expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1)
   expect(outcomes.find(result => result.status === 'rejected')?.reason).toMatchObject(conflict)
@@ -62,9 +71,11 @@ test('racing cashiers cannot reserve, cancel or complete another window’s cash
 })
 
 test('a retry returns whole seconds remaining without extending the reservation', async () => {
-  const { holds, checkout, advance } = await counter()
+  const store = await counter()
+  const { holds, checkout, advance } = store
   const { first, second, basket, hold } = orders()
   await holds.hold(hold)
+  await reviewClaims(store, { basket, first, second, hold })
   expect(await holds.claim(first)).toEqual({ seconds: 120 })
   advance(90001)
   expect(await holds.claim(first)).toEqual({ seconds: 29 })
@@ -82,11 +93,13 @@ test('a retry returns whole seconds remaining without extending the reservation'
 })
 
 test('release is repeatable and a cancelled reservation cannot pay or exclude another cashier', async () => {
-  const { holds, checkout, advance } = await counter()
+  const store = await counter()
+  const { holds, checkout, advance } = store
   const { first, second, basket, hold } = orders()
   await expect(holds.claim(first)).rejects.toMatchObject(conflict)
-  await expect(checkout({ ...basket, ...first })).rejects.toMatchObject(conflict)
+  await expect(payReviewed(store, { ...basket, ...first })).rejects.toMatchObject(conflict)
   await holds.hold(hold)
+  await reviewClaims(store, { basket, first, second, hold })
   await holds.claim(first)
   expect(await holds.release(first)).toEqual({ released: true })
   expect(await holds.release(first)).toEqual({ released: true })
@@ -104,7 +117,9 @@ test('reservations survive a server restart and legacy checkout remains possible
   const { first, second, basket, hold } = orders()
   const original = await openStore(dir, fixed)
   try {
+    await stockCoffee(original, 1)
     await original.holds.hold(hold)
+    await reviewClaims(original, { basket, first, second, hold })
     await original.holds.claim(first)
   } finally {
     await original.close()
@@ -138,6 +153,8 @@ test('a legacy held order is preserved when adding the reservation fields', asyn
   const upgraded = await openStore(dir, fixed)
   onTestFinished(upgraded.close)
   expect(await upgraded.holds.list()).toEqual([held])
-  await upgraded.holds.claim(first)
-  expect((await upgraded.checkout({ ...basket, ...first })).total).toBe(12000)
+  await stockCoffee(upgraded, 1)
+  const payment = await reviewed(upgraded, basket)
+  await upgraded.holds.claim({ ...first, reviewRef: payment.reviewRef })
+  expect((await upgraded.checkout({ ...payment, ...first })).total).toBe(12000)
 }, 30000)

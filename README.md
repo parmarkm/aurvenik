@@ -113,8 +113,10 @@ Owner, Café and Barista accounts open on **Point of sale**. On a phone the shor
 
 Use `pnpm dev:demo` or receive bread at the outlet and ingredients in Inventory management first. The sample delivery has seven days of shelf life. Restarting the demo preserves its remaining quantity and expiry.
 
+**Before the first coffee sale**, sign in as Owner and open **Recipes → Cappuccino → Sale review → Review for sale**. Check the yield, measured ingredients and packaging. Select **None required** only if no packaging is needed. Select **Confirm approval**. [Recipe clearance](docs/10-modules/06-recipes/sale-clearance.md) is specific to this version. A fresh demo also needs this decision.
+
 1. Add two **Cappuccinos** and one **Sourdough Loaf**. Tap minus once beside Cappuccino. On a phone, tap **View order** first.
-2. Check **₹180**, then choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
+2. Check **₹180**. Ask “Can I charge this order?” for a [local review](docs/10-modules/18-pos/sale-readiness.md) or choose **Charge** for the same checks. If paused, correct the issue and select **Check again**. Once ready, choose **Charge** and **Confirm cash**. Check the receipt and start a **New order**.
 3. Open **Workspaces → Sales**. Select the receipt to reopen it. Restart the app and check the sale is still there.
 4. Repeat the same purchase intentionally. On a fresh counter, the day's sales should now be ₹360.
 

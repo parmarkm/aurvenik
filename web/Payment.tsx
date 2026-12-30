@@ -1,3 +1,4 @@
+import { SaleReadinessDialog } from './SaleReadinessDialog'
 import { SandboxPaymentPanel } from './upiSandbox/PaymentPanel'
 import { useState } from 'react'
 import { Invoice } from './branding/Invoice'
@@ -32,7 +33,7 @@ function Confirm({ order, close }: DialogProps) {
     {(order.resumed || order.cartCommand) && <p>Payment review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
     <CustomerCaption operationId={order.operationId}/>
     <Breakdown lines={order.lines} total={order.amount}/>
-    <TenderControls order={order.draft} amount={order.amount} choice={order.paymentChoice}
+    <TenderControls order={order.reviewed ?? order.draft} amount={order.amount} choice={order.paymentChoice}
       saving={saving} pay={order.pay} close={close} startSandbox={order.startSandbox}/>
   </Modal>
 }
@@ -69,7 +70,7 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
   if (order.sandbox?.shown) return <SandboxPaymentPanel payment={order.sandbox} close={close}/>
   if (order.receipt) return <Receipt sale={order.receipt} paid close={close}/>
   switch (order.payment) {
-    case 'checking': return <Modal title="Checking prices"><p role="status">Checking the latest menu…</p></Modal>
+    case 'checking': return <SaleReadinessDialog order={order} close={close}/>
     case 'unavailable': return <Modal title="Payment unavailable" close={close}>
       <p>Another window may be collecting payment or the reservation ended. Check the order and any payment received before trying again.</p>
     </Modal>

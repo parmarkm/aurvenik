@@ -1,15 +1,15 @@
 # Aurvenik and Nu’Ark · First joint release plan
 
-30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. OB-02C-P and SMS-01-W01 passed independently. The Owner requested two design updates only. Both implementations await review.
+30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. The Owner approved OB-02C and SMS-01-W02 as separate practice tasks. No connected release is authorized.
 
-Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The Owner authorized recipe clearance and offline package isolation only. No approval for checkout enforcement, provider wiring, real SMS, connection or deployment.
+Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The counter checks made-to-order sales locally. Only the website test process can simulate provider responses. No real SMS, connection or deployment.
 
 ## Starting position
 
 | System | Verified baseline | Remaining work |
 | --- | --- | --- |
-| Aurvenik on development laptop | OB-01 recorded gaps at `53f1a03`. OB-02A and OB-02B added kitchen amendments and cancellation. v0.1.107 records Owner clearance of a made-to-order recipe revision. | OB-02C still needs a decision on checkout enforcement. Keep booking permissions separate, then finish OB-03 direct billing before local AUR. |
-| Nu’Ark on Hostinger | WEB-01 and website AUR-01 have isolated evidence. W01 proved five locked builds and local sign-in guidance at `314d772`. The hosted preview revision is unverified. | Review W02 with a simulated sender only. Verify hosted configuration, TLS, database isolation and device identity separately before any connection. |
+| Aurvenik on development laptop | OB-01 recorded gaps at `53f1a03`. OB-02A and OB-02B added kitchen amendments and cancellation. v0.1.107 records recipe clearance. v0.1.108 checks that clearance and stock before a new payment and at issue. | Review booking permissions separately, then finish OB-03 direct billing before local AUR. |
+| Nu’Ark on Hostinger | WEB-01 and website AUR-01 have isolated evidence. W01 locked five packages. W02 at `0b31638` exercises simulated acceptance and rejection. Hosted revision unverified. | Review W03 separately. Verify hosted configuration, TLS, database isolation and device identity before any connection. |
 | Café | Aurvenik is the only planned POS on the single Qbit W55. The laptop remains for development. | Rehearse capacity, scanning, printing, outage, reconciliation and restore on the W55. Only an explicit release may enable real bills. |
 
 ## Delivery order and review
@@ -18,8 +18,8 @@ Read the [membership operating requirements](aur-continuity.md), [shared test ca
 | --- | --- | --- | --- |
 | 30 Dec · completed independently | OB-02A passed four practice checks. | WEB-01 passed four isolated checks. | No joint acceptance ID has passed. |
 | 30 Dec · Isolated checks | OB-02B cancels a whole unpaid order and releases its reservation once. | The unused SMS adapter was removed. AUR-01 verifies a simulated device, an [empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and a read-only Owner status view. | See each release report. No hosted change or connected POS. SMS work at that checkpoint was limited to retiring the unused adapter. |
-| 30 Dec · Practice baselines | OB-02C-P stores the decision across one installation. A new recipe revision needs fresh review. Existing payments are unchanged. | W01 rejects or locks conflicting settings. Local sign-in help cannot issue an OTP. | No joint acceptance case has passed. Keep the next implementation in each repository paused. |
-| Current Owner review | [OB-02C](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02C.md) against baseline `36dda58` proposes checking the exact current clearance and stock before payment and on issue. | [SMS-01-W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02.md) against baseline `137f799` proposes only a simulated response test behind the existing sender. | Review independently. Eight checkout cases and six adapter cases remain pending. No new cross-system API, shared secret, provider call or deployment. |
+| 30 Dec · Practice baselines | OB-02C-P stores the decision across one installation. A new recipe revision needs fresh review. Existing payments are unchanged. | W01 rejects or locks conflicting settings. Local sign-in help cannot issue an OTP. | No joint acceptance case passed at this checkpoint. |
+| 30 Dec · Independent implementations | [OB-02C evidence](https://github.com/parmarkm/aurvenik/blob/main/docs/18-progress/ob02c-evidence.md) covers cashier and local AI review, payment recovery, Billing and stock. | [SMS-01-W02 evidence](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) covers six isolated cases with the original sender contract, manual and local AI guidance. | No new shared API, key, hosted change or joint acceptance. Stop for Owner review. |
 | Integration when ready | After OB-03, approve the local adapter and AUR-01 through AUR-06 in order. Stop for Owner review of the reconciled bill and reversal. | Replace fixtures with the approved API operations one stage at a time. | Prove connected timings, local benefits during outage, once-only credit and linked Night Close. An isolated test cannot close a connected ID. |
 | Recovery review | After the AUR-06 review and separate approval, complete AUR-07. | Support the same recovery cases without opening a second reward writer. | Prove selective recovery, comparison, permissions, retries and audit. Stop for Owner review before live use or OB-04. |
 | 1 Jan · release decision | Reconcile the paid sale and reversal. Check devices, staff permissions, independent backup restore and manual fallback. | Verify approved OTP delivery, notices, access, data isolation, recovery and the intended public routes. Remove all test transports from live builds. | Record pass, fail or unknown for every gate, with both revisions and Owner decision. No automatic cutover. |
@@ -30,11 +30,11 @@ Dates are checkpoints. The joint trial requires the actual prerequisites even if
 
 ## Where SMS-01 fits
 
-The Owner approved isolated W01 implementation only. W02 is documented for review. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. A real text, paid trial and public registration each need approval.
+W01 and W02 passed with external delivery disabled. W03 needs a separate brief and approval. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. A real text, paid trial and public registration each need approval.
 
 | Planned checkpoint | Scope and evidence | Stop |
 | --- | --- | --- |
-| Nu’Ark after W01 and separate approval | SMS-01-W02 through W07 use isolated fixtures. Prove provider independence, recipient controls, one-time verification, redaction, prompt parity and rollback. | Keep real delivery disabled. Record every blocked check. |
+| Nu’Ark after W02 and separate approval | SMS-01-W03 through W07 use isolated fixtures. Prove provider independence, recipient controls, one-time verification, redaction, prompt parity and rollback. | Keep real delivery disabled. Record every blocked check. |
 | Nu’Ark real-message test | Only after separate approval of the account, route, isolated build, allowlisted recipient and spend. W08 compares acceptance, actual delivery and human verification. | Disable sending after the test. AUR-02 may use fictional verified fixtures earlier. A simulated pass cannot establish real registration. |
 | Aurvenik after local AUR-01 and separate approval | SMS-01-A01 through A04 use local fixtures. A05 requires both approved read interfaces and delegated Owner authority. Correlate a synthetic attempt without sending another message. | Verify the existing P07 workflow and ordinary checkout. Report any missing hosted evidence. No local provider credentials. |
 

@@ -1,3 +1,4 @@
+import { payReviewed, reviewed, stockCoffee, stockLatte } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -84,34 +85,37 @@ test('a stale, unknown or archived item cannot be held, and correcting the reque
 })
 
 test('resumed checkout may change service and quantity, uses current prices and closes the hold once', async () => {
-  const { holds, checkout, today, menu } = await scratchStore()
+  const store = await scratchStore()
+  await stockCoffee(store, 1)
   const request = order()
-  const held = await holds.hold(request)
+  const held = await store.holds.hold(request)
   const product = { ...catalog[0], active: true, price: 13025 }
-  await menu.save({ revision: 0, operationId: randomUUID(), product })
-  await expect(checkout(basket(request))).rejects.toMatchObject({ statusCode: 412 })
-  expect(await holds.list()).toEqual([held])
-  expect(await holds.hold(request)).toEqual(held)
-  const edited: Checkout = {
+  await store.menu.save({ revision: 0, operationId: randomUUID(), product })
+  await expect(store.checkout(basket(request))).rejects.toMatchObject({ statusCode: 412 })
+  expect(await store.holds.list()).toEqual([held])
+  expect(await store.holds.hold(request)).toEqual(held)
+  const edited = await reviewed(store, {
     operationId: request.operationId, menuRevision: 1, service: 'Takeaway',
     items: [{ productId: 'coffee', quantity: 1 }],
-  }
-  const [paid, retry] = await Promise.all([checkout(edited), checkout(edited)])
+  })
+  const [paid, retry] = await Promise.all([store.checkout(edited), store.checkout(edited)])
   expect(retry).toEqual(paid)
   expect(paid).toMatchObject({ service: 'Takeaway', total: 13025 })
-  expect(await holds.list()).toEqual([])
-  await expect(holds.hold(request)).rejects.toMatchObject(conflict)
-  await expect(holds.discard(edited.operationId)).rejects.toMatchObject(conflict)
-  await expect(checkout(basket(request))).rejects.toMatchObject(conflict)
-  expect(await today()).toMatchObject({ count: 1, sales: [paid] })
+  expect(await store.holds.list()).toEqual([])
+  await expect(store.holds.hold(request)).rejects.toMatchObject(conflict)
+  await expect(store.holds.discard(edited.operationId)).rejects.toMatchObject(conflict)
+  await expect(store.checkout(basket(request))).rejects.toMatchObject(conflict)
+  expect(await store.today()).toMatchObject({ count: 1, sales: [paid] })
 })
 
 test('an order already paid without a hold cannot be held later', async () => {
-  const { holds, checkout } = await scratchStore()
+  const store = await scratchStore()
+  await stockCoffee(store, 2)
+  await stockLatte(store)
   const request = order()
-  await checkout(basket(request))
-  await expect(holds.hold(request)).rejects.toMatchObject(conflict)
-  expect(await holds.list()).toEqual([])
+  await payReviewed(store, basket(request))
+  await expect(store.holds.hold(request)).rejects.toMatchObject(conflict)
+  expect(await store.holds.list()).toEqual([])
 })
 
 test('restart preserves open holds and a discarded ID can never reopen or collect cash', async () => {
@@ -141,15 +145,18 @@ test('restart preserves open holds and a discarded ID can never reopen or collec
 }, 30000)
 
 test('a racing discard and payment cannot both succeed', async () => {
-  const { holds, checkout, today } = await scratchStore()
+  const store = await scratchStore()
+  await stockCoffee(store, 2)
+  await stockLatte(store)
   const input = order()
-  await holds.hold(input)
+  await store.holds.hold(input)
+  const payment = await reviewed(store, basket(input))
   const [pay, discard] = await Promise.allSettled([
-    checkout(basket(input)), holds.discard(input.operationId),
+    store.checkout(payment), store.holds.discard(input.operationId),
   ])
   expect(pay.status).not.toBe(discard.status)
   const rejected = [pay, discard].find(result => result.status === 'rejected')
   expect(rejected?.reason).toMatchObject(conflict)
-  expect(await holds.list()).toEqual([])
-  expect((await today()).count).toBe(pay.status === 'fulfilled' ? 1 : 0)
+  expect(await store.holds.list()).toEqual([])
+  expect((await store.today()).count).toBe(pay.status === 'fulfilled' ? 1 : 0)
 })

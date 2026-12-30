@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+import { stockLatte, approveRecipe } from './cleared-sale'
 import { expect, test, type Page } from '@playwright/test'
 import { button } from './batch-fixture'
 import { choice, fits, main, practice } from './billing-ui'
@@ -151,6 +153,13 @@ test('POS-04 · stop mixed and unapproved orders before taking cash and preserve
     await expect(main(page)).toContainText('Active · v1')
     await button(page, 'Point of sale').click()
     await button(page, 'Add Cappuccino').click()
+    await stockLatte(store)
+    await store.recipes.save({
+      operationId: randomUUID(), productId: 'sandwich', menuRevision: (await store.menu.read()).revision, revision: 0,
+      change: { action: 'create', ingredients: [{ name: 'Butter', grams: 10 }], yieldUnits: 1 },
+    })
+    await store.materials.receive({ operationId: randomUUID(), kind: 'ingredient', name: 'Butter', quantity: 10 }, 'chef')
+    await approveRecipe(store, 'sandwich')
     await blocked(page, 'Iced Latte', 'Split taxable')
     await blocked(page, 'Club Sandwich', 'approve Club Sandwich')
     expect((await store.today()).count).toBe(0)

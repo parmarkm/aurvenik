@@ -1,3 +1,5 @@
+import { readinessPrompt, mentionsReadiness } from '../shared/readinessPrompt'
+import { holdKey } from '../shared/holds'
 import { useRef, useState } from 'react'
 import { BasketError, type Basket } from '../shared/basket'
 import type { Checkout } from '../shared/contracts'
@@ -34,7 +36,24 @@ function localReview(order: Order, instructions: string): Suggestion | undefined
   return { panel: prompt.action, ...(choice && { choice }) }
 }
 
-async function suggest(order: Order, instructions: string): Promise<Suggestion> {
+function checkOrder(order: Order, text: string) {
+  const prompt = readinessPrompt(text)
+  if (!prompt) throw new BasketError('Try “Can I charge this order?”')
+  if (prompt.label && (!order.resumed || holdKey(order.resumed.label) !== holdKey(prompt.label))) {
+    throw new BasketError('Select and resume the matching held order first.')
+  }
+  if (!order.count || order.unavailable) throw new BasketError('Choose an order with available items first.')
+  if (order.checkoutBlocked || order.payment !== 'editing' || !order.inspect) {
+    throw new BasketError('Finish the pending order update first.')
+  }
+  order.inspect()
+}
+
+async function suggest(order: Order, instructions: string): Promise<Suggestion | undefined> {
+  if (mentionsReadiness(instructions) || readinessPrompt(instructions)) {
+    checkOrder(order, instructions)
+    return
+  }
   const action = localReview(order, instructions)
   if (action) return action
   const { items, service } = order.draft
@@ -56,7 +75,9 @@ export function useOrderReview(order: Order) {
     set({ base })
     try {
       const result = await suggest(order, instructions)
-      if (id === request.current) set({ base, ...result })
+      if (id !== request.current) return
+      if (!result) return edit('')
+      set({ base, ...result })
     } catch (e) {
       const error = e instanceof ApiError || e instanceof BasketError ? e.message : 'AI didn’t respond. Use the menu or try again.'
       if (id === request.current) set({ base, error })

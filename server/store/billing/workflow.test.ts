@@ -1,3 +1,4 @@
+import { payReviewed, stockLatte } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import { suggestedCodes } from '../../../shared/billingJournal'
@@ -37,6 +38,7 @@ test('SAL-03/04/05 · one local cash journal, one recipe, exact reprint and a di
   expect(await store.today()).toMatchObject({ count: 1, total: 12000 })
   const { balances: stock } = await store.inventory.read()
   expect(stock.find(item => item.name === 'Coffee beans')).toMatchObject({ used: 18, onHand: 162 })
+  await stockLatte(store)
   const second = await save({ kind: 'issue', order: walkIn(cafe.id, 'latte') })
   expect(second.document).toMatchObject({ number: 'BS/2026/000001', totals: { payable: 15000, base: 15000 } })
 })
@@ -66,7 +68,7 @@ test('SAL-02/06/09 · interstate debt changes by the original tax and notes with
 test('SAL-04/09 · link a cash receipt once without consuming twice. A credit creates a liability only', async () => {
   const exercise = await practice()
   const { store, cafe, save, read } = exercise
-  const sale = await store.checkout({
+  const sale = await payReviewed(store, {
     operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
   })
   expect((await read(sale.number)).receipt).toEqual(sale)

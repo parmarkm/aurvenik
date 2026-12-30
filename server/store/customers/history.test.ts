@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { Sale } from '../../../shared/contracts'
@@ -16,7 +17,8 @@ test('CUS-08 · return only linked order details newest first, across profile ve
   await setupCustomers(store)
   const { save, lookup } = store.customers
   const history = async (customer: Customer) => (await lookup(customerLookup(customer), customerOwner)).orders
-  const buy = (quantity: number, customer?: Customer) => store.checkout({
+  await stockCoffee(store, 10)
+  const buy = (quantity: number, customer?: Customer) => payReviewed(store, {
     operationId: randomUUID(), items: [{ productId: 'coffee', quantity }], service: 'Takeaway',
     ...(customer && { linkConsent: 'DPDP-1' as const, customer: { id: customer.id, revision: customer.revision } }),
   }, customerOwner.username)

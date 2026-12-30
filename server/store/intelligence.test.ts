@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -37,7 +38,8 @@ async function exercise(store: Store, set: (now: Date) => void) {
   await stock(store)
   await store.intelligence.check()
   const items = [{ productId: 'coffee', quantity: 4 }]
-  await store.checkout({ operationId: randomUUID(), service: 'Takeaway', items })
+  await approveRecipe(store, 'coffee')
+  await payReviewed(store, { operationId: randomUUID(), service: 'Takeaway', items })
   set(new Date('2026-12-17T18:30:55Z'))
   const before = await store.inventory.read()
   const result = await store.intelligence.check()

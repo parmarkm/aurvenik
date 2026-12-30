@@ -1,3 +1,4 @@
+import { payReviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from 'vitest'
 import type { RecoverableCart } from '../../shared/carts'
@@ -81,7 +82,9 @@ test('the first cart keeps its covered pick after an edit and the later cart wai
     await countOne(store, batch)
     await expect(pay(b)).rejects.toThrow('stock shortage')
     await expect(store.stock.reserve(cart(1))).rejects.toThrow()
-    await expect(pay(edit)).resolves.toMatchObject({ batches: pick(1) })
+    await stockCoffee(store, 1)
+    const ready = { operationId: edit.orderId, items: edit.items, service: 'Takeaway' as const }
+    await expect(payReviewed(store, ready)).resolves.toMatchObject({ batches: pick(1) })
     expect(await store.stock.reserve(b)).toEqual(second)
     await expect(pay(b)).rejects.toThrow('stock shortage')
     const [{ number }] = await store.shortages.list()

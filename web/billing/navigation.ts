@@ -2,7 +2,7 @@ import type { BillingView, BillRow } from '../../shared/billing'
 import type { BillingIntent } from '../../shared/billingPrompt'
 
 export const endpoint = '/api/company/billing'
-export type Guards = { mark: (dirty: boolean) => void; block: (busy: boolean) => void }
+export type Guards = { previewSale?: { current: (() => void) | undefined }; mark: (dirty: boolean) => void; block: (busy: boolean) => void }
 export type Intent = BillingIntent
 export type Scope = { view: BillingView; intent: Intent; open: (intent: Intent) => void }
 export const tasks = {

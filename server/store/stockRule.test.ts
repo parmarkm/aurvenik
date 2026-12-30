@@ -1,3 +1,4 @@
+import { reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { Checkout } from '../../shared/contracts'
@@ -49,6 +50,8 @@ test('a stocked product is unavailable before its first plan, through transit, a
   expect(await store.holds.list()).toEqual([])
   expect((await store.today()).count).toBe(0)
   await store.stock.reserve({ orderId: sale.operationId, items: sale.items, command: randomUUID(), scan: number })
+  await stockCoffee(store, 1)
+  Object.assign(sale, await reviewed(store, sale))
   const paid = await store.checkout(sale)
   expect(paid).toMatchObject({ total: 18000, batches: [{ ...bread, batch: number }] })
   await blocked(store, order([bread]))
@@ -72,6 +75,8 @@ test('a cart for a made-to-order item cannot also bill a purchased item before r
   await store.stock.reserve({ orderId: valid.operationId, command, items: valid.items })
   const invalid = { ...valid, items: [coffee, bottle] }
   await expect(store.checkout(invalid)).rejects.toBeInstanceOf(StockError)
+  await stockCoffee(store, 1)
+  Object.assign(valid, await reviewed(store, valid))
   await expect(store.checkout(valid)).resolves.toMatchObject({ total: 12000 })
 }, 30_000)
 

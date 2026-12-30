@@ -1,3 +1,4 @@
+import { approveRecipe, payReviewed, reviewed, stockCoffee } from '../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -17,6 +18,15 @@ function edit(product: MenuEdit['product'], revision = 0): MenuEdit {
 
 function order(productId: string, menuRevision?: number): Checkout {
   return { operationId: randomUUID(), menuRevision, service: 'Dine in', items: [{ productId, quantity: 2 }] }
+}
+
+async function prepareBun(store: Awaited<ReturnType<typeof openStore>>, productId: string, menuRevision: number) {
+  await store.recipes.save({
+    productId, menuRevision, revision: 0, operationId: randomUUID(),
+    change: { action: 'create', ingredients: [{ name: 'Wheat flour', grams: 50 }], yieldUnits: 1 },
+  })
+  await store.materials.receive({ name: 'Wheat flour', quantity: 100, kind: 'ingredient', operationId: randomUUID() }, 'owner')
+  await approveRecipe(store, productId)
 }
 
 async function scratchStore() {
@@ -44,7 +54,8 @@ test('new items without barcodes keep one ID across concurrent retries and can b
   const item = first.products.at(-1)!
   expect(item).toEqual({ ...bun, barcode: undefined, id: expect.any(String) })
   expect(item).not.toHaveProperty('barcode')
-  expect(await store.checkout(order(item.id, 1))).toMatchObject({
+  await prepareBun(store, item.id, 1)
+  expect(await payReviewed(store, order(item.id, 1))).toMatchObject({
     total: 9150, lines: [{ productId: item.id, name: bun.name, price: 4575, quantity: 2 }],
   })
   const altered = { ...request, product: { ...request.product, price: 5000 } }
@@ -89,24 +100,27 @@ test('a failed edit leaves the menu and operation ID available for correction', 
 })
 
 test('checkout checks prices and availability after resolving prior receipts', async () => {
-  const { menu, checkout, today } = await scratchStore()
-  const original = order(coffee.id)
+  const store = await scratchStore()
+  await stockCoffee(store, 6)
+  const { menu, checkout, today } = store
+  const original = await reviewed(store, order(coffee.id))
   const paid = await checkout(original)
   const renamed = { ...coffee, name: 'Large Cappuccino', price: 17050 }
   await menu.save(edit(renamed))
   const stale = order(coffee.id, 0)
   await expect(checkout(stale)).rejects.toMatchObject({ statusCode: 412 })
   await expect(checkout(order(coffee.id))).rejects.toMatchObject({ statusCode: 412 })
-  const current = { ...stale, menuRevision: 1 }
+  const current = await reviewed(store, { ...stale, menuRevision: 1 })
   const newSale = await checkout(current)
   expect(newSale).toMatchObject({ total: 34100, lines: [{ name: renamed.name, price: renamed.price }] })
   await menu.save(edit({ ...renamed, active: false }, 1))
   await expect(checkout(order(coffee.id, 2))).rejects.toMatchObject({ statusCode: 412 })
   expect(await checkout(original)).toEqual(paid)
-  expect(await checkout({ ...current, menuRevision: 2 })).toEqual(newSale)
+  expect(await checkout(current)).toEqual(newSale)
+  await expect(checkout({ ...current, menuRevision: 2 })).rejects.toMatchObject({ statusCode: 409 })
   expect(await today()).toMatchObject({ count: 2, total: 58100, sales: [newSale, paid] })
   await menu.save(edit(renamed, 2))
-  expect((await checkout(order(coffee.id, 3))).total).toBe(34100)
+  expect((await payReviewed(store, order(coffee.id, 3))).total).toBe(34100)
 })
 
 test('restart restores both the current menu and earlier command results', async () => {
@@ -124,7 +138,8 @@ test('restart restores both the current menu and earlier command results', async
   try {
     expect(await reopened.menu.save(request)).toEqual(saved)
     expect(await reopened.menu.read()).toEqual(latest)
-    expect((await reopened.checkout(order(product.id, 3))).total).toBe(10000)
+    await prepareBun(reopened, product.id, 3)
+    expect((await payReviewed(reopened, order(product.id, 3))).total).toBe(10000)
     expect(updated.products.at(-1)?.id).toBe(product.id)
   } finally {
     await reopened.close()

@@ -8,6 +8,7 @@ import { find } from '../holdRows'
 import { checkClaim, cleared } from '../paymentClaim'
 import { checkPaymentMode } from '../paymentSettings/counter'
 import { readMenu } from '../products'
+import { requireReadiness } from '../readiness'
 import { checkStock } from '../stock'
 import { type Attempt, billAttempts, type Reader, type Writer } from './attempts'
 import type { ReadOutcome } from './provider'
@@ -34,6 +35,7 @@ export async function priceBill(tx: Writer, input: SandboxUpiStart, actor: strin
   const menu = await readMenu(tx)
   const cart = await checkStock(tx, order, calendar.format(now), menu, actor)
   checkClaim(cart?.change.payment ?? cleared, now, order.claimId)
+  await requireReadiness(tx, order, actor, now)
   const amount = makeReceipt(order, now, menu).total
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new CompanyError('Choose a bill with a positive total.', 400)
   const expiresAt = new Date(cart!.change.payment!.claimUntil).toISOString()

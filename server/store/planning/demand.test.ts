@@ -1,3 +1,4 @@
+import { approveRecipe, reviewed } from '../../../tests/cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -39,6 +40,8 @@ async function sell(store: Store, quantity: number) {
   const items = [{ productId: 'bread', quantity }, { productId: 'coffee', quantity }]
   const sale = { operationId: randomUUID(), items, service: 'Takeaway' as const }
   await store.stock.reserve({ orderId: sale.operationId, command: randomUUID(), items })
+  await approveRecipe(store, 'coffee')
+  Object.assign(sale, await reviewed(store, sale))
   await store.checkout(sale)
   await store.checkout(sale)
 }

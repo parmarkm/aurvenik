@@ -36,12 +36,12 @@ export async function initializeClearance(db: PgliteDatabase) {
   })
 }
 
-export async function installationId(tx: Tx) {
+export async function installationId(tx: Pick<Tx, 'select'>) {
   const [row] = await tx.select().from(installation)
   return row.identity
 }
 
-export async function history(tx: Tx, product: string) {
+export async function history(tx: Pick<Tx, 'select'>, product: string) {
   const rows = await tx.select().from(decisions).where(eq(decisions.product, product)).orderBy(desc(decisions.revision))
   return rows.map(row => row.entry)
 }

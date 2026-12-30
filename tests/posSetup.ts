@@ -1,3 +1,4 @@
+import { reviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { onTestFinished } from 'vitest'
 import { openStore } from '../server/store'
@@ -39,11 +40,15 @@ export async function practice(dir?: string, sandbox = false) {
     return { ...draft, proof }
   }
   const approve = async (value: PosConfig | null = config) => pos.save(await propose(value), owner)
+  const orders = new Map<string, ReturnType<typeof reviewed>>()
   const pay = async (input = order('coffee')) => {
     if (input.items.some(row => row.productId === 'bread')) {
       await store.stock.reserve({ orderId: input.operationId, command: randomUUID(), items: input.items }, cashier.username)
     }
-    return store.checkout(input, cashier.username)
+    // Preserve the original review, even if the account or menu changes later.
+    const review = orders.get(input.operationId) ?? reviewed(store, input, cashier.username)
+    orders.set(input.operationId, review)
+    return store.checkout({ ...input, reviewRef: (await review).reviewRef }, cashier.username)
   }
   return { ...context, pos, config, pay, propose, approve }
 }

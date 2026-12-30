@@ -1,3 +1,4 @@
+import { approveRecipe, reviewed } from '../../tests/cleared-sale'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -26,6 +27,7 @@ async function setup(path?: string) {
   if (!path) onTestFinished(() => store.close())
   await setupCustomers(store)
   await preparePracticeStock(store)
+  await approveRecipe(store, 'coffee')
   const customer = await store.customers.save(customerInput(), customerOwner)
   const cart = request([bread, coffee])
   await store.stock.reserve(cart, actor)
@@ -44,7 +46,7 @@ async function verifyRedaction(store: Store, customer: Customer, operationId: st
 
 async function linkedClaim() {
   const { store, customer, order } = await setup()
-  const claim = { ...order, claimId: randomUUID() }
+  const claim = await reviewed(store, { ...order, claimId: randomUUID() }, actor)
   await store.carts.claim(claim, actor)
   const linked = { ...claim, linkConsent: 'DPDP-1' as const, customer: ref(customer) }
   await expect(store.checkout({ ...claim, customer: ref(customer) }, actor)).rejects.toThrow(/permission/)
@@ -80,7 +82,9 @@ test('a stale link rolls back the entire held payment and explicit walk-in canno
   const { store, customer, order } = await setup()
   await store.holds.hold({ ...order, label: 'Pickup' }, actor)
   const claim = { operationId: order.operationId, claimId: randomUUID() }
-  await store.holds.claim(claim)
+  const { reviewRef } = await reviewed(store, { ...order, cartCommand: undefined }, actor)
+  Object.assign(claim, { reviewRef })
+  await store.holds.claim(claim, actor)
   const payment = { ...claim, items: order.items, menuRevision: order.menuRevision, service: order.service }
   const updated = await store.customers.save(editCustomer(customer, { contact: true }), customerOwner)
   const inventory = await store.inventory.read()
@@ -103,7 +107,7 @@ test('reopening after a phone correction keeps history with its customer and rep
   const path = await mkdtemp(join(tmpdir(), 'customer-sale-'))
   onTestFinished(() => rm(path, { recursive: true, force: true }))
   const { store, customer, order } = await setup(path)
-  const linked = { ...order, linkConsent: 'DPDP-1' as const, customer: ref(customer) }
+  const linked = await reviewed(store, { ...order, linkConsent: 'DPDP-1' as const, customer: ref(customer) }, actor)
   const sale = await store.checkout(linked, actor)
   const edit = editCustomer(customer, { phone: '+919876543211' })
   const changed = await store.customers.save(edit, customerOwner)

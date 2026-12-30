@@ -1,3 +1,4 @@
+import { billReviewPrompt } from '../shared/readinessPrompt'
 import { sandboxReference } from './upiSandbox/location'
 import './workspace.css'
 import { lazy, Suspense } from 'react'
@@ -41,7 +42,12 @@ function useNavigation(prefs: Preferences, books: ReturnType<typeof useBooksGuar
     : page === 'Night close' && role === 'executive-chef' ? 'Stock shortages' : page
   useEffect(() => { document.title = 'Aurvenik · ' + title }, [title])
   function go(next: Page, request?: Request) {
-    if (!staffPage(role, next, session) || !books.leave()) return
+    if (!staffPage(role, next, session)) return
+    if (page === 'Books' && next === page && request && billReviewPrompt(request.text) && books.previewSale.current) {
+      if (!books.busy) books.previewSale.current()
+      return true
+    }
+    if (!books.leave()) return
     const sameEditor = page === next && isSettings(page)
     if (prefs.busy || (sameEditor && !request)) return
     if (!sameEditor && (prefs.dirty || prefs.privateDirty) && !window.confirm('Discard unsaved changes?')) return
@@ -94,7 +100,7 @@ function Workspace({ navigation, menu, prefs, books, order, filters, settings }:
   if (page === 'Dashboard') return <Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard go={go}/></Suspense>
   if (page === 'Staff') return <Suspense fallback={<p role="status">Loading staff…</p>}><Staff hasOrder={order.count > 0}/></Suspense>
   if (page === 'Books') return <Suspense fallback={<p role="status">Loading books…</p>}>
-    <Books key={books.editor} mark={books.mark} block={books.block} cart={order.lines}/>
+    <Books key={books.editor} mark={books.mark} block={books.block} previewSale={books.previewSale} cart={order.lines}/>
   </Suspense>
   if (page === 'Activity log') return <Suspense fallback={<p role="status">Loading activity…</p>}><Activity/></Suspense>
   if (page === 'Inventory management') return <Suspense fallback={<p role="status">Loading inventory…</p>}>

@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID, scryptSync } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -15,7 +16,7 @@ const salt = Buffer.alloc(16, 5)
 const verifier = salt.toString('hex') + ':' + scryptSync(password, salt, 64).toString('hex')
 
 function sellCoffee(store: Store) {
-  return store.checkout({
+  return payReviewed(store, {
     operationId: randomUUID(), service: 'Dine in', items: [{ productId: 'coffee', quantity: 1 }],
   })
 }
@@ -138,6 +139,7 @@ test('late sales require a fresh cashier count and explicit sign-off across two 
   let now = new Date(day + 'T20:00:00Z') // 01:30 IST before cutoff
   const store = await openStore(undefined, () => now)
   const owner = await browser.newPage()
+  await stockCoffee(store)
   const app = practiceApp(store)
   try {
     await store.closing.saveSettings({ cutoff: '02:00', secondSigner: 'owner' })

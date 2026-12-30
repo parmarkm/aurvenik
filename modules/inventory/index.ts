@@ -27,7 +27,8 @@ export type InventoryMovement = MaterialNeed & Recorded & {
   batch?: number
   issueId?: string
   trialAction?: 'issue' | 'return'
-  sale?: { receipt: number; productId: string; name: string; quantity: number; recipeRevision: number }
+  sale?: { receipt: number; productId: string; name: string; quantity: number; recipeRevision: number
+    clearance?: { installationId: string; decisionRevision: number; operationId: string; outletId: string | null } }
   receiptId?: string
   billId?: string
   picks?: MaterialPick[]

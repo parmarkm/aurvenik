@@ -96,16 +96,31 @@ function Actions({ state, cancel, reload }: Props & { state: EditorState }) {
   </div>
 }
 
+function usePromptPreview({ previewSale }: Guards, action: Draft['action'], { approval, phase, anchor }: EditorState) {
+  const form = useRef<HTMLFormElement>(null)
+  useLayoutEffect(() => {
+    if (!previewSale || !['issue', 'fulfil'].includes(action)) return
+    // Global Ask AI can only submit the editable form, never an approval or retry.
+    previewSale.current = () => {
+      if (!approval && phase === 'ready') form.current?.requestSubmit()
+      else anchor.current?.focus()
+    }
+    return () => { previewSale.current = undefined }
+  }, [previewSale, action, phase, approval, anchor])
+  return form
+}
+
 export function Editor(props: Props) {
   const state = useEditor(props)
   const { approval, submit, anchor, phase, error } = state
+  const form = usePromptPreview(props.guards, props.intent.action, state)
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!approval && phase === 'ready') void submit(new FormData(event.currentTarget))
   }
   return <div ref={anchor} tabIndex={-1} className="workspace-card workspace-stack">
     <h2>{approval && 'Review · '}{tasks[props.intent.action]}</h2>
-    <form id="billing-draft" onSubmit={send} hidden={!!approval} autoComplete="off">
+    <form ref={form} id="billing-draft" onSubmit={send} hidden={!!approval} autoComplete="off">
       <fieldset className="workspace-stack" disabled={phase === 'loading' || !!approval}>
         <Fields {...props}/>
       </fieldset>

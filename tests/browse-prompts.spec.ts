@@ -1,3 +1,4 @@
+import { stockCoffee, payReviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -54,8 +55,9 @@ test('read prompts open the same menu, recipe and sales views with inference off
   try {
     const chai = (await store.menu.read()).products.find(item => item.id === 'chai')!
     await store.menu.save({ operationId: randomUUID(), revision: 0, product: { ...chai, active: false } })
+    await stockCoffee(store)
     for (const quantity of [1, 2]) {
-      await store.checkout({ operationId: randomUUID(), service: 'Dine in', menuRevision: 1, items: [{ productId: 'coffee', quantity }] })
+      await payReviewed(store, { operationId: randomUUID(), service: 'Dine in', menuRevision: 1, items: [{ productId: 'coffee', quantity }] })
     }
     await app.register(fastifyStatic, { root: resolve('dist') })
     await page.goto(await app.listen({ host: '127.0.0.1', port: 0 }))

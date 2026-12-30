@@ -1,3 +1,4 @@
+import { stockCoffee } from './cleared-sale'
 import { expect, test, type Page } from '@playwright/test'
 import { button } from './batch-fixture'
 import { askOwner, createCompany, legalName, ownerPractice } from './company-fixture'
@@ -35,6 +36,7 @@ async function sitesAndPeriods(page: Page) {
 
 test('P01 Owner reviews existing sales through one complete setup with inference offline', async ({ page }) => {
   await ownerPractice(page, async store => {
+    await stockCoffee(store, 1)
     await button(page, 'Add Cappuccino').click()
     await button(page, 'Charge').click()
     await button(page, 'Confirm cash').click()

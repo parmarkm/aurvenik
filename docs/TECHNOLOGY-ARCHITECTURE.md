@@ -4,6 +4,12 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### Local sale readiness · v0.1.108
+
+[Counter](../server/store/readiness.ts) validates the authorized order and returns a versioned, read-only result. The local prompt and manual review share the same operation. [Recipes](../server/store/recipes.ts) resolves the current installation, identity and approval using the caller's transaction. [Inventory](../server/store/saleMaterials.ts) plans one pool of eligible stock across the basket. Its ordinary movement JSON now carries optional clearance evidence for new applicable sales. The plan is recalculated under the settlement transaction.
+
+A review reference compares the actor, outlet, day, order version, menu and exact decisions. It grants no authority. [Billing](../server/store/billing/review.ts) binds the same decisions to its existing preview proof. Sandbox attempts keep the original order reference. An exact paid retry reads the original receipt before fresh eligibility checks. No new table, network dependency, provider or privilege. See [payment recovery](10-modules/18-pos/sale-readiness.md) and [release checks](18-progress/ob02c-evidence.md).
+
 ### AUR integration planned for P10 after direct billing
 
 [Decision 017](17-decisions/017-aur-counter.md) places the [AUR rehearsal](11-integrations/aur-counter.md) before marketplace work. One local Aurvenik process on the development laptop initiates authenticated HTTPS to private Hostinger staging. Keep the local listener on loopback. [Versioned commands and confirmed views](11-integrations/aur-sync-v1.md) cross the boundary. No remote database access. The sync adapter owns delivery and recovery. Local owners remain responsible for identity, entitlement, billing, tender and rewards. Confirm local writes before network delivery. Website and model outages must preserve manual walk-in checkout and local service for confirmed members.
