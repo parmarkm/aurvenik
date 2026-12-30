@@ -20,6 +20,10 @@ Use v0.1.104 or the current verified baseline with `pnpm dev:demo`, existing pra
 
 Stop with a short evidence table showing what passed, what was reproduced as a gap, and which gaps need the first small release. Record printer and live GST checks separately where the practice environment cannot prove them. Prepare a separate brief and acceptance test for each blocking gap before changing code.
 
+## Work queued after the audit
+
+Implementation is paused until the Owner gives the go-ahead. Start with [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
+
 ## Partner access and launch prerequisites
 
 - Confirm Nu’Ark’s outlet IDs and authorized merchant access for each service. Record the approved integration route, eligible capabilities, test access, order and catalog identifiers, event and retry contracts, and sample invoices and settlement statements. Keep credentials and real customer information out of Git and model input. Track the two providers separately. A marketplace label, fixture or manual entry does not satisfy the partner integration test.
