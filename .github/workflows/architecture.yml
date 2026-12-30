@@ -69,3 +69,78 @@ jobs:
           tests/hold-model.test.ts tests/assistant-routing.test.ts tests/kitchen-intent.test.ts
           server/store/checkout server/store/carts.test.ts server/ports.test.ts
           --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Rehearse closed database upgrade and separate recovery
+        run: |
+          set -euo pipefail
+          git diff --exit-code ef658175ad912981df54cc27e3cc4ded87c22ac3 HEAD -- package.json pnpm-lock.yaml shared web modules server tests scripts
+          export OLD="$RUNNER_TEMP/old"
+          mkdir -p "$OLD"
+          git archive 72d2cb5290e9c99f01bf6026078beaaf3ac33e94 | tar -x -C "$OLD"
+          ln -s "$PWD/node_modules" "$OLD/node_modules"
+          node --import tsx --input-type=module <<'JS'
+          import { randomUUID } from 'node:crypto'
+          import { mkdtemp, cp } from 'node:fs/promises'
+          import { join } from 'node:path'
+          import assert from 'node:assert/strict'
+          const dir = await mkdtemp(join(process.env.RUNNER_TEMP, 'rehearsal-'))
+          const old = process.env.OLD
+          const { openStore: previous } = await import(old + '/server/store/index.ts')
+          const { openStore } = await import(process.cwd() + '/server/store/index.ts')
+          const { practiceOrder, payPracticeOrder } = await import(old + '/tests/reservation-fixture.ts')
+          const { mapCounter, operator, kitchenOrder } = await import(process.cwd() + '/tests/hold-cancellation-fixture.ts')
+          const now = () => new Date('2026-12-30T08:00:00Z')
+          const before = await previous(dir, now)
+          await mapCounter(before)
+          const basket = practiceOrder()
+          const receipt = await payPracticeOrder(before, basket)
+          assert.equal(receipt.total, 18000)
+          const { hold, amendment, cancel, orderId } = kitchenOrder()
+          await before.holds.hold(hold, operator)
+          await before.holds.amend(amendment, operator)
+          const stock = await before.stock.read()
+          const original = await before.holds.ticket(orderId)
+          await before.close()
+          await cp(dir, dir + '-backup', { recursive: true })
+          let after = await openStore(dir, now)
+          assert.deepEqual(await after.stock.read(), stock)
+          assert.deepEqual(await after.holds.ticket(orderId), original)
+          assert.deepEqual(await after.checkout(basket), receipt)
+          const command = cancel(1)
+          const notice = await after.holds.cancelHeldOrder(command, operator)
+          assert.equal(notice.revision, 1)
+          assert.equal(notice.outlet, 'CAF')
+          await after.close()
+          after = await openStore(dir, now)
+          assert.deepEqual(await after.holds.cancelHeldOrder(command, operator), notice)
+          assert.deepEqual(await after.holds.readCancellation(String(notice.number), operator), notice)
+          await assert.rejects(after.holds.ticket(orderId))
+          assert.deepEqual(await after.checkout(basket), receipt)
+          assert.equal((await after.today()).count, 1)
+          const second = practiceOrder()
+          await after.stock.reserve({orderId: second.operationId, command: randomUUID(), items: second.items})
+          await after.checkout(second)
+          const today = await after.today()
+          assert.equal(today.count, 2)
+          assert.equal(today.sales.reduce((sum, sale) => sum + sale.total, 0), 36000)
+          await after.close()
+          const restored = await previous(dir + '-backup', now)
+          assert.deepEqual(await restored.holds.ticket(orderId), original)
+          assert.deepEqual(await restored.stock.read(), stock)
+          assert.deepEqual(await restored.checkout(basket), receipt)
+          assert.equal((await restored.today()).count, 1)
+          await restored.close()
+          console.log('Passed v0.1.105 upgrade, cancellation replay and independent restore. ₹180 → ₹180 → ₹360. Backup ₹180.')
+          JS
