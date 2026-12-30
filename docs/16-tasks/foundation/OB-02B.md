@@ -1,6 +1,6 @@
 # OB-02B · Cancel an unpaid kitchen ticket
 
-30 December 2026 · P10 · **Owner review pending. Documentation only.** No implementation approval. [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [OB-02A evidence](../../18-progress/ob02a-evidence.md)
+30 December 2026 · P10 · **Implementation authorized on 30 December.** Isolated practice only. Start from `e590264`. Preserve all six cases, the old discard contract and the separate website work. [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [OB-02A evidence](../../18-progress/ob02a-evidence.md)
 
 ## Decision for the Owner
 

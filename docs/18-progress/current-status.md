@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.105 · [P10 OB-02A kitchen amendments](ob02a-evidence.md). Pull main, run `pnpm install --frozen-lockfile` and `pnpm dev:demo` on a separate practice copy. Reload all tabs. Hold two Cappuccinos as Table 4, resume, reduce to one and follow the [kitchen review](../10-modules/18-pos/kitchen-amendments.md). Ask “Review kitchen amendment for Table 4” or select the same review on screen.
 
-**Next action · Owner review only** — [OB-02B · Cancel an unpaid kitchen ticket](../16-tasks/foundation/OB-02B.md) is the sole proposed Aurvenik task. The parallel website brief covers only the Nu’Ark side of AUR-01. All new acceptance cases are pending. The Owner requested documentation and GitHub publication only. Wait for explicit approval before changing code. Keep the remaining OB-02 gaps, OB-03, local sync, partners and live use paused.
+**Active · OB-02B only** — Implement and verify [kitchen cancellation](../16-tasks/foundation/OB-02B.md). The Owner approved this work in parallel with the website-only AUR-01 and retirement of the unused website SMS sender on 30 December. No other Aurvenik work or deployment is approved. Stop after the six practice checks, release review and verified commit.
 
 **SMS-01 · Queued for Owner review only.** Read the [local brief](../16-tasks/foundation/SMS-01.md), [shared agreement](../11-integrations/sms-01-contract.md) and [release sequence](../11-integrations/aur-launch.md#where-sms-01-fits). The existing [P07 sender](../../server/customerOtp/delivery.ts) needs its own bearer gateway. Its credential and proof stay separate from Nu’Ark. The proposed diagnostics require an authorized Owner and do not send codes. Review does not start a second implementation task.
 

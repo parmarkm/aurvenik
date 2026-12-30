@@ -4,7 +4,7 @@
 
 ## Entry gate
 
-Implementation is paused. See the [parallel work and release checkpoints](aur-launch.md). WEB-01 passed in isolation. The Nu’Ark AUR-01 brief proposes a [private empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) using a simulated device. It awaits Owner review alongside [OB-02B](../16-tasks/foundation/OB-02B.md). A website fixture cannot close the joint row. The following gate applies to the local integration and connected acceptance.
+Local AUR implementation is paused. See the [parallel work and release checkpoints](aur-launch.md). WEB-01 passed in isolation. The Nu’Ark AUR-01 brief proposes a [private empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) using a simulated device. The Owner authorized that website work alongside [OB-02B](../16-tasks/foundation/OB-02B.md). A website fixture cannot close the joint row. The following gate applies to the local integration and connected acceptance.
 
 Finish [OB-02 and OB-03](../16-tasks/foundation/P10.md) first. The [checkout implementation](../../server/store/checkout.ts) prices menu lines and checks tender against the total. The [baseline audit](../18-progress/ob01-ordering-billing-audit.md) found no ordinary POS discount input. A discount on a separate fiscal document does not demonstrate discounted counter checkout.
 

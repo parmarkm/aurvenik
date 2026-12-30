@@ -4,7 +4,7 @@
 
 **The cashier can serve a confirmed member when nuark.in or the café internet is down.** After a paid bill the primary member earns once. The website catches up automatically. When the counter is unavailable, the website accepts verified requests and shows what is still pending.
 
-These are planned behaviours. Today the two applications operate independently. OB-02B and website AUR-01 await Owner approval. AUR-01 proves only device identity, an empty pull and a status read. No change to live service, card issuance or billing is authorized.
+These are planned behaviours. Today the two applications operate independently. The Owner has authorized OB-02B and private website AUR-01 in parallel. AUR-01 proves only device identity, an empty pull and a status read. No change to live service, card issuance or billing is authorized.
 
 ## What each stage must prove
 

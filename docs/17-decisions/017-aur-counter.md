@@ -1,6 +1,6 @@
 # 017 · Close POS gaps and prepare AUR in parallel
 
-30 December 2026 · Owner direction · Target 1 January 2027, India time · Implementation paused
+30 December 2026 · Owner direction · Target 1 January 2027, India time · See current authorization below
 
 The Owner requested parallel development of the two applications to bring forward direct POS billing with AUR membership. Keep the existing gap fixes. Finish one brief per repository before taking the next. This decision allows independent work in the two repositories once authorized. It preserves [Decision 013](013-module-boundaries.md) and the [existing kitchen brief](../16-tasks/foundation/OB-02A.md) in full.
 
@@ -28,6 +28,10 @@ The Owner asked for SMS-01 documentation for both applications. SMS delivery and
 The existing [P07 gateway](../16-tasks/foundation/P07-OTP.md) accepts a different request, credential and acknowledgement. Preserve it as an independent counter workflow. The [SMS-01 brief](../16-tasks/foundation/SMS-01.md) proposes two new, read-only Owner diagnostics through the [shared agreement](../11-integrations/sms-01-contract.md). Keep both operations outside the current AUR-01 contract. The existing AUR-01 device identity cannot confer staff privileges.
 
 Record both application revisions and separate simulated, connected and real-delivery evidence. No SMS work changes the P10 priority of OB-02B or private website AUR-01. The [joint sequence](../11-integrations/aur-launch.md#where-sms-01-fits) requires separate implementation approval. No approved test or release follows from a credential being present.
+
+## Current authorization
+
+On 30 December the Owner lifted the implementation pause for OB-02B in Aurvenik and private website AUR-01 in Nu’Ark. Retire the unused website SMS provider before AUR-01. Keep the existing independent P07 gateway. The implementation baselines are `e590264` and `ae96864`. The earlier pauses below and above remain as history. Verify the documentation commits before wiring. Local membership sync, SMS-01, actual delivery and rollout remain paused.
 
 ## Environments
 

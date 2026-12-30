@@ -4,7 +4,7 @@
 
 **30 December 2026.** The Owner moved ordering and billing, including Zomato and Swiggy, to the top of the delivery queue after v0.1.104. P10 draws on the existing P08, P08-A and P09 foundations. Remaining P09 work keeps its existing task and release history. The current release has a practice counter, saved carts and kitchen tickets, sales documents, tenders, advances and pre-order refunds. Billing can label an order as Zomato or Swiggy. Automated intake and marketplace settlement are pending. The UPI QR uses Aurvenik’s built-in practice simulator.
 
-**Later update · 30 December.** [Decision 017](../17-decisions/017-aur-counter.md) records the implementation pause in `f8f3521`. The [first pair](../11-integrations/aur-launch.md) passed independently. The Owner requested documentation of [membership continuity](../11-integrations/aur-continuity.md) and future website orders. OB-02B and the website AUR-01 brief still await review. No implementation or deployment is authorized.
+**Later update · 30 December.** [Decision 017](../17-decisions/017-aur-counter.md) records the implementation pause in `f8f3521`. The [first pair](../11-integrations/aur-launch.md) passed independently. The Owner requested documentation of [membership continuity](../11-integrations/aur-continuity.md) and future website orders. The Owner approved OB-02B and private website AUR-01. No deployment is authorized.
 
 ## Delivery order
 
@@ -26,7 +26,7 @@ Stop with a short evidence table showing what passed, what was reproduced as a g
 
 ## Work queued after the audit
 
-The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) awaits approval before coding. Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
+The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) now has implementation approval. Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
 
 ## Partner access and launch prerequisites
 
