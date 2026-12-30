@@ -1,6 +1,6 @@
 # OB-02A · Amend the kitchen ticket for an edited held order
 
-**Status** · Documented and queued. Start implementation only after the Owner gives the go-ahead.
+**Status** · Owner authorized this brief on 30 December 2026, alongside website WEB-01. Base `9e65d89`. The pause remains in force for other work.
 
 [P10 phase brief](P10.md) · [Delivery order](../../15-roadmap/ordering-and-billing.md) · [OB-01 evidence](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [Module boundaries](../../17-decisions/013-module-boundaries.md)
 
@@ -15,6 +15,14 @@ A cashier changing the quantity of an existing item on an open held order can re
 - **Retry.** One operation ID binds the confirmed edit to its saved result. A lost reply, reload or concurrent retry returns that result with the same amendment reference. A second intentional edit starts from the current revision. Reserve or release only the quantity affected by the accepted edit through the stock owner.
 - **Screen and AI.** From the resumed held order, change the quantity and open the amendment review. “Review kitchen amendment for Table 4” opens that same review for the current edit. Show the original quantity, proposed quantity and order label. Keep confirmation explicit and the screen usable with the model off. Printing is a separate staff action that reads a saved ticket.
 - **Boundary.** This slice covers a positive quantity change on an existing line. Adding or removing lines, cancelling tickets, preparation status and kitchen routing follow separately. The amendment has no sale, payment, invoice, material-use or Books effect. Keep the ordinary checkout and existing receipt and kitchen ticket reprint paths available.
+
+## Implementation boundaries before wiring
+
+Keep the original ticket readable for the active hold. Extend the held-order read with an optional revision starting at zero and the ticket read with optional amendment history. A new counter-only `POST /api/holds/amend` takes the held order ID, expected revision, existing product ID, positive target quantity and a distinct operation ID. Return the saved held order. Resolve actor, label, menu and operational scope on the server. Preserve the existing policy of clearing private held details at closure.
+
+The cart and local prompt share one pending review. Use the saved order for comparison, confirm explicitly and recover an uncertain result with the same ID. Reject a stale or busy hold. Keep edits, stock changes and ticket history atomic. Show current instructions separately from the original ticket and let staff select and reprint a saved amendment.
+
+Limit changes to the additive contracts, held order, stock and ticket operations, their ports and route, counter view, prompt routing, compatibility declarations, tests and release evidence. Preserve other consumers and test the existing hold-and-checkout workflow. The OB-01 browser fixture lacks checkout validation. Correct that fixture to exercise the actual protocol and retain the earlier failure record. No new runtime package, cancellation workflow, integration transport or payment feature.
 
 ## Acceptance and stop
 

@@ -4,7 +4,7 @@
 
 **30 December 2026.** The Owner moved ordering and billing, including Zomato and Swiggy, to the top of the delivery queue after v0.1.104. P10 draws on the existing P08, P08-A and P09 foundations. Remaining P09 work keeps its existing task and release history. The current release has a practice counter, saved carts and kitchen tickets, sales documents, tenders, advances and pre-order refunds. Billing can label an order as Zomato or Swiggy. Automated intake and marketplace settlement are pending. The UPI QR uses Aurvenik’s built-in practice simulator.
 
-**Later update · 30 December.** [Decision 017](../17-decisions/017-aur-counter.md) preserves the implementation pause in `f8f3521`. Once approved, run the [first pair of tasks](../11-integrations/aur-launch.md) independently, one per repository. OB-01 is complete. Verify direct billing and AUR together before marketplace work.
+**Later update · 30 December.** [Decision 017](../17-decisions/017-aur-counter.md) records the implementation pause in `f8f3521`. The subsequent go-ahead covers the [first pair of tasks](../11-integrations/aur-launch.md) independently, one per repository. OB-01 is complete. Verify direct billing and AUR together before marketplace work.
 
 ## Delivery order
 
@@ -25,7 +25,7 @@ Stop with a short evidence table showing what passed, what was reproduced as a g
 
 ## Work queued after the audit
 
-Implementation is paused until the Owner gives the go-ahead. Start with [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
+The Owner authorized the first pair of tasks on 30 December. Start with [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
 
 ## Partner access and launch prerequisites
 
