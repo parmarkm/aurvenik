@@ -27,7 +27,7 @@ Use generic failures without device discovery or member data. Return 401 for inv
 
 ## Operations
 
-The following table describes the full future exchange. AUR-01 proposes only the empty pull above. Later briefs must authorize any business commands, results or events.
+The following table describes the three core operations planned for the exchange. AUR-01 proposes only the empty pull above. Later briefs must authorize any business commands, results or events.
 
 | Proposed POST route | Input | Response and durable effect |
 | --- | --- | --- |
@@ -39,6 +39,22 @@ Use UTC instants, integer paise, whole Crumbs and a rate in basis points. Scope 
 
 Hostinger commits the pending request before acknowledging the browser. Aurvenik stores each decision with the local effect and queues its response in the same transaction. Publish confirmed views after commit. A dropped response, restart or concurrent retry reuses the same business ID and payload with fresh transport authentication. Reject changed content under a used ID. Deny invalid credentials or scope, reject unsupported versions, hold stale revisions for review and retry temporary failures with bounded backoff. Never skip unresolved work or replay a sale to repair transport.
 
+## Delivery and comparison after AUR-01
+
+These additions specify future acceptance. The first private profile remains restricted to the existing empty request. Keep existing v1 shapes intact. Document, version and test any additive operation on both sides before implementation. Reject unsupported schema versions and stop on an unexplained gap.
+
+| Stage | Information crossing the boundary | Required behaviour |
+| --- | --- | --- |
+| AUR-02–03 · Requests | Stable request and installation scope, outlet, sequence, submitted and verified instants, expected revision, consent reference and the minimum approved identity or family fields. | Persist before acknowledgment. Poll promptly while connected. Return pending, confirmed or conflict with decision time, confirmed reference and revision. The verified instant determines the opening window. |
+| AUR-04 · Entitlement | Individual card reference, active state, family and policy revisions, eligibility period, approved basis points and displayable opening code when applicable. | Aurvenik quotes from local facts at sale time. Nu’Ark can display or hide a code, never approve a checkout rate. An older publication cannot replace newer eligibility. |
+| AUR-05–06 · Paid sale or correction | Opaque bill and event references, business interval, presenting member and original beneficiary references, prior bill for a correction, policy, rate, discount and eligible net in paise, Crumbs delta, carry in paise and resulting revision. | Associate the confirmed web view with its originating event. Deduplicate by event and underlying business effect. Keep restricted comparison evidence separate from customer-facing history. A snapshot alone cannot prove that each bill was applied once. |
+| AUR-06 · Night Close comparison | Aurvenik sends a scoped comparison request for the close reference, revision, outlet, saved time interval and agreed positions. Return a stable snapshot reference, completeness, totals by category and pages of authorized discrepancies or evidence references. | Compare at the same boundary. Retain the as-of evidence needed for a disconnected close. If either history is insufficient, report incomplete evidence. Never compare a historical till to today's website total. |
+| AUR-07 · Repair | Send the existing command, result or event with fresh authentication, or request an authorized confirmed snapshot by stable reference and revision. | Resume a reviewed range or a single record. Track each result under the recovery run. Prevent stale replacement, second issuance, repeated payment and duplicate rewards. |
+
+Use independent, monotonic positions per environment, outlet and direction. A position may advance only across durably handled contiguous records. Persist the outcome and pending delivery with the owning change. Distinguish a rejected business request with a saved decision from a temporary transport failure. Store unresolved conflicts for review. On interrupted transfer resume the original business ID with fresh transport proof. Keep per-record order even if other records can proceed. Never drop unresolved entries at Night Close.
+
+The comparison and repair exchanges require dedicated briefs specifying authorization, retention, pagination, maximum work per attempt, error contracts and compatibility tests before opening any route. Manual resync is an Aurvenik command. It cannot grant a website session the right to drive the POS. See [continuity, timings and Owner controls](aur-continuity.md).
+
 ## Shared examples for acceptance
 
 | Case | Expected result |
@@ -48,5 +64,10 @@ Hostinger commits the pending request before acknowledging the browser. Aurvenik
 | V1-03 · Paid sale | Use a fictional 13% quote on ₹1,000 eligible before tax and no prior carry. ₹130 off leaves ₹870. At one Crumb per ₹50, credit 17 Crumbs and ₹20 carry to the primary wallet. Retry, duplicate notification and reprint leave totals unchanged. A different paid bill may earn separately. |
 | V1-04 · Reversal | Fully reverse that bill after the presenting member leaves. With no intervening spend restore the original wallet to zero points and zero carry. Duplicate reversal has no further effect. |
 | V1-05 · Failure | Refuse wrong site, stale approval, changed payload, duplicate card, stacked discounts and forged or replayed authentication. An outage preserves pending work and the walk-in path. An older snapshot cannot undo a reversal. |
+| V1-06 · AUR-02–03 · Connected | Measure 100 eligible connected registrations. At least 95 confirmed cards are readable on nuark.in within five seconds of durable verified acceptance. Include timeouts. Verify a complete family addition and release reach both views within five seconds each. |
+| V1-07 · AUR-02 and AUR-04 · Saved card | Scan a saved QR code and barcode, then enter the exact ID and verified mobile separately with nuark.in offline. All resolve one individual. Reject a second card and an unknown applicant. Cross the V1-02 expiry while disconnected. Requote at 10% with no opening code. |
+| V1-08 · AUR-05 · Website down | Run V1-03 while disconnected. Restart after the award and before acknowledgement. A recovered event leaves one bill and the original wallet with 17 Crumbs and ₹20 carry. Repeat connected and measure web visibility within five seconds of payment. |
+| V1-09 · AUR-06 · Close | Disconnect before comparison, close with membership pending, reconnect and append the result for that same window. Compare the receipt in the [worked example](aur-continuity.md#night-close). Detect equal totals with mismatched beneficiaries and retain the signed original. |
+| V1-10 · AUR-02 and AUR-07 · Recovery | Race Sync now with normal registration delivery. Recover one ID. Later exercise selective retries, a single member and a full review across restart. Reject a stale or unauthorized run. Show an audit trail, no duplicate effect and a separate second run with zero outstanding work. |
 
-The sample rate is a fixture. Before enabling actual offers, approve family weights, cap, date precedence, month-end handling, eligible items, rounding and offline eligibility. Retain one bill, one card and one discount. Reconcile the immutable sale ID, original beneficiary, applied rate, policy version, discount, eligible net, reward and any reversal at close.
+The sample rate is a fixture. Before enabling actual offers, approve family weights, cap, date precedence, month-end handling, eligible items, rounding and safety limits for stale or disputed evidence. Confirmed eligible members must retain local service during a website outage. Retain one bill, one card and one discount. Reconcile the immutable sale ID, original beneficiary, applied rate, policy version, discount, eligible net, reward and any reversal at close.

@@ -10,6 +10,17 @@ The Owner requested parallel development of the two applications to bring forwar
 - Keep [P10](../16-tasks/foundation/P10.md). Finish OB-02A, then the other OB-02 gaps separately and OB-03 direct billing. Nu’Ark can prepare its own side against examples while those local gaps close. Demonstrate [AUR-01–06](../11-integrations/aur-counter.md) together before marketplace intake. Stop at the reconciled bill and reversal for Owner review. No partner onboarding, marketplace implementation or production activation is authorized here.
 - Retain [open P09 work](../16-tasks/foundation/P09.md#p09-work-after-pay-06), including prepaid money separately from loyalty rewards, and the numbering of P11–P15. A newly discovered prerequisite requires a reason, a separate documented brief and an updated handoff. Preserve the original requirement and evidence.
 
+## 30 December addendum · Continuity and recovery
+
+The Owner asked for the same membership experience at the till and on nuark.in, including during an interruption. This extends the original walk-in requirement to **confirmed members**. A copied balance cannot establish which receipt earned it. The [shared operating rules](../11-integrations/aur-continuity.md) therefore require one authority per fact, a durable reference for every change, automatic catch-up and a per-receipt comparison at Night Close. Keep these rules with the [wire agreement](../11-integrations/aur-sync-v1.md) and [joint plan](../11-integrations/aur-launch.md) in both repositories.
+
+- Keep OB-02B separate from membership. Website AUR-01 still tests a simulated empty pull and read-only status. Local integration follows OB-03. Both current briefs await Owner approval.
+- AUR-02 introduces individual digital cards, automatic registration delivery and Owner **Sync now**. AUR-03 confirms family changes. AUR-04 and AUR-05 retain eligible discounts and primary-wallet earning locally. Publish confirmed results after commit. The website cannot authorize a second reward. Defer redemption and physical cards.
+- AUR-06 adds the reconciliation report to the existing reversal demonstration. Preserve the Owner stop. A pending website comparison cannot certify joint acceptance. It may accompany a valid local financial close under the existing [trading-day rules](004-trading-cutoffs.md).
+- **Proposed sequence for review.** After a separate go-ahead, AUR-07 proves controlled retry, scoped resync and audit before live AUR or OB-04. Stop again for review. Treat [direct website orders](../15-roadmap/ordering-and-billing.md#future-nuark-website-orders) as a separately authorized channel. Keep existing P10 and P11–P15 identifiers.
+
+The Owner authorized this documentation update and its GitHub commits only. The timing targets need measurement. Testable changes to the sync, membership, discount, reward and closing interfaces each require a scoped brief before wiring. Do not widen either current coding task.
+
 ## Environments
 
 | Stage | Local | Hosted | Billing authority |

@@ -6,11 +6,17 @@
 
 ### AUR integration planned for P10 after direct billing
 
-[Decision 017](17-decisions/017-aur-counter.md) places the [AUR rehearsal](11-integrations/aur-counter.md) before marketplace work. One local Aurvenik process on the development laptop initiates authenticated HTTPS to private Hostinger staging. Keep the local listener on loopback. [Versioned commands and confirmed views](11-integrations/aur-sync-v1.md) cross the boundary. No remote database access. The sync adapter owns delivery and recovery. Local owners remain responsible for identity, entitlement, billing, tender and rewards. Confirm local writes before network delivery. Website and model outages must preserve manual walk-in checkout.
+[Decision 017](17-decisions/017-aur-counter.md) places the [AUR rehearsal](11-integrations/aur-counter.md) before marketplace work. One local Aurvenik process on the development laptop initiates authenticated HTTPS to private Hostinger staging. Keep the local listener on loopback. [Versioned commands and confirmed views](11-integrations/aur-sync-v1.md) cross the boundary. No remote database access. The sync adapter owns delivery and recovery. Local owners remain responsible for identity, entitlement, billing, tender and rewards. Confirm local writes before network delivery. Website and model outages must preserve manual walk-in checkout and local service for confirmed members.
+
+The [continuity requirements](11-integrations/aur-continuity.md) apply to P10. Each shared record has one writer. Publish changes through the owning module’s typed operation and a durable local delivery queue. The counter uses confirmed membership, family, clock and policy data without a website round trip. Persist the reward trigger with the paid sale. Use the original beneficiary for corrections. The sync worker handles automatic delivery and approved Owner retries using the same business identifiers. It cannot create a sale or recalculate a wallet.
+
+Closing consumes a versioned membership comparison through a public read. Preserve the signed financial record and attach a separate follow-up when remote evidence arrives. Compare the saved trading period and acknowledged positions. Detailed [recovery and AI operations](11-integrations/aur-counter.md#owner-recovery-controls) belong to the integration module. No additional till or shared runtime is assumed.
 
 ### Ordering and marketplace integration planned for P10
 
 [P10](16-tasks/foundation/P10.md) applies the existing ownership and compatibility rules to marketplace intake. Keep provider-specific translation and recovery in separate adapters. Route normalized orders through stable operations for ordering, stock, Billing and payments. Only Books posts journals. Authorized screen and prompt paths share the same operations. Existing local checkout stays usable when a provider or model is unavailable. Confirm the connection requirements before choosing how to connect the provider to the local installation.
+
+Future [orders on nuark.in](15-roadmap/ordering-and-billing.md#future-nuark-website-orders) use a separate adapter and published catalogue. Availability at browse time is advisory. Confirm a reservation through the stock owner before making a promise. Reuse the existing order, billing and reward contracts independently of partner onboarding.
 
 ### Site stock, recipe development and costing
 
