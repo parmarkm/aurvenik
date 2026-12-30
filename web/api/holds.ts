@@ -1,5 +1,5 @@
-import type { KitchenTicket } from '../../shared/kitchen'
-import type { AmendHold, Held, HoldInput } from '../../shared/holds'
+import type { CancellationReview, KitchenCancellation, KitchenTicket } from '../../shared/kitchen'
+import type { AmendHold, CancelHold, Held, HoldInput } from '../../shared/holds'
 import { request } from '../request'
 import { inferenceTimeout } from './inferenceTimeout'
 
@@ -13,3 +13,10 @@ type HoldAction = { action: 'hold' | 'resume' | 'discard' | 'ticket'; label: str
 export const reviewHold = (prompt: string) => request<HoldAction>(
   '/api/assistant/hold', { prompt }, 'POST', inferenceTimeout,
 )
+
+export const reviewCancellation = (orderId: string) =>
+  request<CancellationReview>('/api/holds/' + encodeURIComponent(orderId) + '/cancellation-review')
+export const cancelHeldOrder = (command: CancelHold) =>
+  request<KitchenCancellation>('/api/holds/cancel', command)
+export const readCancellation = (key: string) =>
+  request<KitchenCancellation>('/api/holds/cancellations/' + encodeURIComponent(key))

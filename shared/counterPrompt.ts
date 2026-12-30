@@ -26,3 +26,16 @@ export function kitchenReview(text: string) {
   const match = /^(?:please\s+)?review\s+(?:the\s+)?kitchen\s+amendment(?:\s+for\s+(.+))?$/i.exec(text.trim())
   if (match) return { label: match[1]?.trim() }
 }
+
+export function mentionsCancellation(text: string) {
+  return /\b(?:discard|(?:kitchen|kot|ticket)\b.*\bcancel(?:lation)?s?|cancel(?:lation)?s?\b.*\b(?:kitchen|kot|ticket))\b/i.test(text)
+}
+
+export function cancellationPrompt(text: string) {
+  const request = text.trim().replace(/^please +/i, '')
+  const key = /^show kitchen cancellation for (?:ticket|kot) (\d{1,10})[.?]?$/i.exec(request)?.[1]
+  if (key && Number(key) > 0) return { key }
+  const label = /^(?:review kitchen cancellation for|discard) (.+)$/i.exec(request)?.[1]?.trim()
+  if (!label || label.length > 40 || /[,;:&+!?/]|\b(?:and|or|then|also|discard|cancel|refund|pay|cash|print|confirm)\b/i.test(label)) return
+  return { label }
+}

@@ -36,3 +36,12 @@ export const amendHoldSchema = z.strictObject({
   quantity: z.int().min(1).max(99),
 })
 export type AmendHold = z.infer<typeof amendHoldSchema>
+
+export const cancelHoldSchema = amendHoldSchema.pick({ operationId: true, orderId: true, expectedRevision: true })
+  .refine(({ operationId, orderId }) => operationId.toLowerCase() !== orderId.toLowerCase())
+export type CancelHold = z.infer<typeof cancelHoldSchema>
+
+export const cancellationKeySchema = z.union([
+  z.uuid(),
+  z.string().regex(/^\d{1,10}$/).refine(key => Number(key) > 0 && Number(key) <= 2147483647),
+])

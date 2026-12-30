@@ -19,6 +19,7 @@ type Transaction = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'insert'
 type Closed = (tx: Transaction, orderId: string) => Promise<boolean>
 type Prior = StockOrder | undefined
 
+export { heldReservation } from './stock/heldReservation'
 export { availableBatch } from './stock/availability'
 
 export async function checkStock(tx: Transaction, order: Checkout, day: string, menu: MenuData, actor: string, claimedHold = false) {

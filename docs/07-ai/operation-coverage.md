@@ -125,6 +125,8 @@ With model access off, try “Show archived menu items”, “Set recipe yield f
 | Activity log | Show activity for batch 1 · Show activity for receipt 1 · Show activity by barista | Signed-in admin only. Follow related records to check the timeline. This read never edits a record. |
 | Point of sale → Add a product | Add barcode P000001 | Check the proposed batch and quantity, then apply |
 | Current order → Clear | Clear current order | Confirm discarding the cart or cancel |
+| Held orders → Discard | Review kitchen cancellation for Table 4 · Discard Table 4 | Local review of the last saved KOT at this outlet. Only Confirm cancellation submits. Back leaves the order open. |
+| Held orders → Cancellations | Show kitchen cancellation for ticket 42 | Retrieve the saved notice locally. A human checks the reference and chooses Print cancellation. |
 | Held orders → Open carts | Show open carts | Check for an existing cart before starting over |
 | Open carts → Recover | Recover cart AB12CD34 | Check the matching code, operator, reserved batches and total before confirming |
 | Open carts → Release | Release cart AB12CD34 | A signed-in admin checks for outstanding promises, enters a reason and confirms |
@@ -245,3 +247,7 @@ For more examples see the [original model-backed workflows](ask-aurvenik.md), [r
 ## Limits to keep visible
 
 Account creation on first launch, sign-in and switching accounts require the credential forms. A prompted order and a manual order use the same recipe deduction at checkout. The global prompt box supports local examples and reports during an inference outage or with the model disabled. Unsupported wording can require a clearer request or manual entry. Closing drafts persist while the workspace remains open. Finish, cancel or hold an unpaid order before closing the tab or changing its staff account. This release does not recover another user's abandoned tab. Long-term forecasting, supplier costing and marketing campaigns are separate work.
+
+## P10 OB-02B · Cancel an unpaid ticket
+
+“Review kitchen cancellation for Table 4” and “Discard Table 4” open the same review as **Held orders → Discard**. “Show kitchen cancellation for ticket 42” and **Cancellations** read the saved notice at the mapped outlet. The [local parser](../../shared/counterPrompt.ts) runs without a model. Only an authorized counter operator can confirm or print. [Operator steps](../10-modules/18-pos/kitchen-cancellation.md) · [practice results](../18-progress/ob02b-evidence.md).

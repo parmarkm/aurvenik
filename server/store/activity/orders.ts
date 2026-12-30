@@ -15,7 +15,14 @@ const sale = `
        ARRAY(SELECT 'Batch #' || (line->>'batch') FROM jsonb_array_elements(NEW.receipt->'batches') line));`
 
 const hold = `
-  IF NEW.state <> 'completed' THEN
+  IF NEW.state = 'discarded' AND NEW.cancellation IS NOT NULL THEN
+    PERFORM record_site_activity('Held order discarded',
+      format('Cancel KOT %s · Revision %s · %s', NEW.sequence, NEW.cancellation->>'revision', NEW.cancellation->>'outlet'),
+      ARRAY[NEW.operation_id, NEW.cancellation->>'operationId', NEW.outlet] ||
+        ARRAY(SELECT 'Batch #' || (line->>'batch') FROM ${activityAllocations} orders,
+          jsonb_array_elements(orders.allocation) line WHERE orders.order_id = NEW.operation_id),
+      NEW.cancelled_by, NEW.cancellation->>'outlet');
+  ELSIF NEW.state <> 'completed' THEN
     PERFORM record_activity(CASE WHEN TG_OP = 'INSERT' THEN 'Order held'
       WHEN NEW.state = 'discarded' THEN 'Held order discarded'
       WHEN NEW.held->>'revision' IS DISTINCT FROM OLD.held->>'revision' THEN 'Kitchen amendment'

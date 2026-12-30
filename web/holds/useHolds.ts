@@ -1,8 +1,8 @@
 import { cartPrompt, mentionsCartPrompt, type CartPrompt } from '../../shared/cartPrompt'
-import { counterPrompt } from '../../shared/counterPrompt'
+import { cancellationPrompt, counterPrompt, mentionsCancellation } from '../../shared/counterPrompt'
 import { useEffect, useRef, useState } from 'react'
 import { holdKey, type Held } from '../../shared/holds'
-import { ApiError, getHolds, getMenu, discardHold, reviewHold } from '../api'
+import { ApiError, getHolds, getMenu, reviewHold } from '../api'
 import { commitHold, pendingHold } from './pending'
 import type { Order } from '../order'
 
@@ -32,7 +32,19 @@ function useLocalCarts(change: (text: string) => void, warn: (message: string) =
   return { carts, openCarts, local }
 }
 
-function useSuggestion(suggest: Suggest) {
+type Lookup = (key: string) => void
+
+async function resolveSuggestion(text: string, suggest: Suggest, lookup: Lookup, current: () => boolean) {
+  const intent = cancellationPrompt(text)
+  if (intent?.key) return lookup(intent.key)
+  if (intent?.label) return suggest('discard', intent.label)
+  if (mentionsCancellation(text)) throw new ApiError('Choose one saved order or enter one KOT number.', 400)
+  const result = await reviewHold(text)
+  if (result.action === 'discard') throw new ApiError('Choose the saved order to cancel.', 400)
+  if (current()) suggest(result.action, result.label)
+}
+
+function useSuggestion(suggest: Suggest, lookup: Lookup) {
   const [value, write] = useState('')
   const [busy, wait] = useState(false)
   const [error, warn] = useState('')
@@ -49,8 +61,7 @@ function useSuggestion(suggest: Suggest) {
     if (local(instructions)) return
     wait(true)
     try {
-      const result = await reviewHold(instructions)
-      if (id === current.current) suggest(result.action, result.label)
+      await resolveSuggestion(instructions, suggest, lookup, () => id === current.current)
     } catch (e) {
       if (id === current.current) warn(e instanceof ApiError ? e.message : 'AI unavailable. Select manually.')
     } finally { if (id === current.current) wait(false) }
@@ -58,7 +69,14 @@ function useSuggestion(suggest: Suggest) {
   return { value, busy, error, change, submit, carts, openCarts }
 }
 
-function usePick(entries: Held[] | undefined, order: Order) {
+function uniqueOrder(entries: Held[] | undefined, name: string) {
+  const matches = entries?.filter(item => holdKey(item.label) === holdKey(name))
+  if (matches && matches.length > 1) throw new ApiError('Choose one saved order from the list.', 400)
+  if (!matches?.[0]) throw new ApiError('No held order matches that name.', 400)
+  return matches[0]
+}
+
+function usePick(entries: Held[] | undefined, order: Order, lookup: Lookup) {
   const [label, edit] = useState('')
   const [selected, select] = useState<Selection>()
   const canHold = order.count > 0 && !order.unavailable && !order.resumed
@@ -70,11 +88,9 @@ function usePick(entries: Held[] | undefined, order: Order) {
       return
     }
     if (action === 'resume' && !canResume) throw new ApiError('Finish or hold the current order first.', 400)
-    const held = entries?.find(item => holdKey(item.label) === holdKey(name))
-    if (!held) throw new ApiError('No held order matches that name.', 400)
-    select({ action, held })
+    select({ action, held: uniqueOrder(entries, name) })
   }
-  const prompt = useSuggestion(suggest)
+  const prompt = useSuggestion(suggest, lookup)
   function manual(selection?: Selection) {
     prompt.change('')
     select(selection)
@@ -85,12 +101,7 @@ function usePick(entries: Held[] | undefined, order: Order) {
 
 async function act(order: Order, selection: Selection) {
   const { action, held } = selection
-  if (action === 'ticket') return
-  if (action === 'discard') {
-    await discardHold(held.operationId)
-    if (order.operationId === held.operationId) order.release()
-    return
-  }
+  if (action !== 'resume') return
   const active = await getHolds()
   if (!active.some(entry => entry.operationId === held.operationId && entry.revision === held.revision)) {
     throw new ApiError('This hold changed or closed. Check sales before starting another order.', 409)
@@ -103,9 +114,9 @@ async function act(order: Order, selection: Selection) {
   order.resume(held)
 }
 
-export function useHolds(order: Order, close: () => void) {
+export function useHolds(order: Order, close: () => void, lookup: Lookup = () => {}) {
   const { entries, error, warn } = useInbox()
-  const pick = usePick(entries, order)
+  const pick = usePick(entries, order, lookup)
   const [pending, remember] = useState(pendingHold)
   const [busy, wait] = useState(false)
   async function confirm() {

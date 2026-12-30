@@ -25,13 +25,19 @@ function answer(output: unknown) {
 it.each([
   ['Hold this order as Table 4', 'hold'],
   ['Resume Table 4', 'resume'],
-  ['Discard Table 4', 'discard'],
 ] as const)('repeatedly proposes one explicit action for %s', async (prompt, action) => {
   for (let i = 0; i < 2; i++) {
     answer({ action, label: 'Table 4' })
     await expect(proposeHold(prompt, config)).resolves.toEqual({ action, label: 'Table 4' })
   }
   expect(request).toHaveBeenCalledTimes(4)
+})
+
+it('keeps repeated cancellation previews on this installation', async () => {
+  for (let i = 0; i < 2; i++) {
+    await expect(proposeHold('Discard Table 4', config)).resolves.toEqual({ action: 'discard', label: 'Table 4' })
+  }
+  expect(request).not.toHaveBeenCalled()
 })
 
 it('preserves the requested label spelling and sends only the prompt to the configured default model', async () => {

@@ -42,7 +42,6 @@ const tasks: [string, AssistantTask][] = [
   ['Add Mango Tart in Desserts for ₹95.50', 'menu'],
   ['Hold this order as Table 4', 'hold'],
   ['Resume Table 4', 'hold'],
-  ['Discard Table 4', 'hold'],
   ['Change pineapple cake recipe, change egg qty from 250g to 300g', 'recipe'],
   ['Generate ingredients for a Butter Croissant recipe', 'recipe'],
   ['Set egg from 250g to 300g in Pineapple Cake', 'recipe'],
@@ -51,6 +50,23 @@ const tasks: [string, AssistantTask][] = [
   ['Plan 10 Sourdough Loaf packets, made today, expires in 7 days', 'batch'],
   ['Generate a new batch of 10 bread packets, mfg today, exp +7 days, generate barcode and ingredients details', 'batch'],
 ]
+
+it.each(['Discard Table 4', 'Review kitchen cancellation for Table 4', 'Show kitchen cancellation for ticket 42'])(
+  'routes %s without disclosing the label to a model', async text => {
+    const { ask, request, readToday } = model('sales.today')
+    await expect(ask(text)).resolves.toEqual({ task: 'hold' })
+    expect(request).not.toHaveBeenCalled()
+    expect(readToday).not.toHaveBeenCalled()
+  },
+)
+
+it.each(['Discard', 'Discard Table 4 and Table 5', 'Show kitchen cancellation for ticket 0'])(
+  'keeps ambiguous cancellation local for %s', async text => {
+    const { ask, request } = model('hold')
+    await expect(ask(text)).rejects.toMatchObject({ statusCode: 422 })
+    expect(request).not.toHaveBeenCalled()
+  },
+)
 
 it.each(tasks)('returns only the destination for %s', async (prompt, task) => {
   const { request, ask, readToday } = model(task)

@@ -1,3 +1,5 @@
+import { Cancellation, Cancellations } from './Cancellation'
+import { pendingCancellation } from './useCancellation'
 import { OpenCarts } from './OpenCarts'
 import { useState } from 'react'
 import { pendingHold } from './pending'
@@ -16,9 +18,8 @@ type Props = { receive?: boolean; order: Order; enabled: boolean }
 type Control = { order: Order; holds: Holds }
 
 function Review({ order, holds }: Control) {
-  const { held, action } = holds.selected!
+  const { held } = holds.selected!
   const lines = held.items.map(order.priceLine)
-  const resume = action === 'resume'
   return <>
     <div className="hold-review">
       <h3>{held.label}</h3>
@@ -29,12 +30,11 @@ function Review({ order, holds }: Control) {
       </div>)}
       <div><b>Current total</b><b>{money(sum(lines))}</b></div>
     </div>
-    <p>{resume ? 'Review current prices and remove any archived items before charging.' :
-      'Discard the saved order? This removes the held basket permanently. No sale will be recorded.'}</p>
+    <p>Review current prices and remove any archived items before charging.</p>
     <div className="actions">
       <button className="secondary" disabled={holds.busy} onClick={() => holds.manual()}>Cancel</button>
-      <button className={resume ? 'primary' : 'primary discard-hold'} disabled={holds.busy} onClick={holds.confirm}>
-        {resume ? 'Resume order' : 'Discard order'}
+      <button className="primary" disabled={holds.busy} onClick={holds.confirm}>
+        Resume order
       </button>
     </div>
   </>
@@ -67,7 +67,7 @@ function Entry({ item, holds, order }: Control & { item: Held }) {
   </li>
 }
 
-function Inbox({ order, holds, enabled }: Control & Props) {
+function Inbox({ order, holds, enabled, lookup }: Control & Props & { lookup: () => void }) {
   const { entries, prompt, canHold, canResume, busy } = holds
   if (!entries) return holds.error ? null : <p role="status">Loading held orders…</p>
   return <fieldset className="hold-inbox" disabled={busy}>
@@ -85,6 +85,7 @@ function Inbox({ order, holds, enabled }: Control & Props) {
       <History size={19}/><span>Open carts<small>Recover an interrupted order</small></span>
       <ChevronRight size={17}/>
     </button>}
+    <button className="secondary" onClick={lookup}><History size={18}/> Cancellations</button>
     <h3>Saved orders ({entries.length})</h3>
     {!!entries.length && !canResume && <p>Finish or put aside the current order before resuming another.</p>}
     {!entries.length && <p>Hold an unpaid order to serve another customer and return to it later.</p>}
@@ -108,10 +109,16 @@ function RetryHold({ holds }: { holds: Holds }) {
 }
 
 export function HeldManager({ order, enabled, close }: Props & { close: () => void }) {
-  const holds = useHolds(order, close)
+  const [lookup, findNotice] = useState<string>()
+  const holds = useHolds(order, close, findNotice)
+  const [restored] = useState(pendingCancellation)
   const [cartBusy, setCartBusy] = useState(false)
   const { carts, openCarts } = holds.prompt
   if (holds.pending) return <RetryHold holds={holds}/>
+  if (lookup !== undefined) return <Cancellations initial={lookup} close={close}/>
+  if (restored || holds.selected?.action === 'discard') {
+    return <Cancellation restored={restored} held={holds.selected?.held} order={order} close={close} back={() => holds.manual()}/>
+  }
   if (holds.selected?.action === 'ticket') {
     return <KitchenPreview operationId={holds.selected.held.operationId} close={close}/>
   }
@@ -121,7 +128,7 @@ export function HeldManager({ order, enabled, close }: Props & { close: () => vo
   </Modal>
   return <Modal title="Held orders" close={holds.busy ? undefined : close}>
     {holds.selected ? <Review holds={holds} order={order}/> :
-      <Inbox order={order} holds={holds} enabled={enabled}/>}
+      <Inbox lookup={() => { holds.prompt.change(''); findNotice('') }} order={order} holds={holds} enabled={enabled}/>}
     {holds.error && <p role="alert">{holds.error}</p>}
   </Modal>
 }
@@ -129,7 +136,7 @@ export function HeldManager({ order, enabled, close }: Props & { close: () => vo
 export function HeldOrders(props: Props) {
   const [show, open] = useComposer(props.receive ? 'hold' : undefined)
   // Only the cart instance handles recovery, even on a narrow screen.
-  const [restore, recover] = useState(() => props.receive && !!pendingHold())
+  const [restore, recover] = useState(() => props.receive && !!(pendingHold() || pendingCancellation()))
   const ready = props.order.payment === 'editing' && !props.order.receipt && !props.order.stockBusy
   function close() {
     recover(false)

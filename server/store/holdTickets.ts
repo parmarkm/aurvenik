@@ -63,6 +63,21 @@ export async function readTicket(tx: Reader, orderId: string, source: TicketSour
   return { ...ticket, amendments: rows.flatMap(row => row.slip ?? []) }
 }
 
+// A cancellation supersedes the original and every saved revision. Do not
+// substitute a current menu or publish a review when its last slip is missing.
+export async function cancellationTicket(tx: Reader, row: TicketSource) {
+  if (!row.held) throw new HoldError('This order is no longer on hold.', 409)
+  const { operationId, items, revision = 0 } = row.held
+  const ticket = await readTicket(tx, operationId, row)
+  const latest = ticket.amendments?.at(-1)
+  const lines = latest?.lines ?? ticket.lines
+  if (ticket.number <= 0 || (latest?.revision ?? 0) !== revision || !lines.length ||
+      lines.length !== items.length || lines.some((line, index) => line.quantity !== items[index].quantity)) {
+    throw new HoldError('Reconcile the original kitchen ticket before cancelling.', 409)
+  }
+  return { ticket, revision }
+}
+
 export async function recoverAmendment(tx: Reader, operationId: string, fingerprint: string) {
   const [saved] = await tx.select().from(amendments).where(eq(amendments.operationId, operationId))
   if (!saved) return

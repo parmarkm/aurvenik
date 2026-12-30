@@ -1,6 +1,6 @@
 # AUR sync v1 · Proposed exchange for P10
 
-30 December 2026 · Design for isolated practice. No endpoint is active under this contract. Keep the two Markdown copies identical. Each application implements its own adapter and tests against the same examples.
+30 December 2026 · The dedicated Nu’Ark rehearsal serves only the empty pull on loopback. No active hosted or POS connection. Keep the two Markdown copies identical. Each application implements its own adapter and tests against the same examples.
 
 ## Connection
 
@@ -8,7 +8,7 @@ Aurvenik on the laptop initiates outbound HTTPS on port 443 to private Hostinger
 
 ## AUR-01 · Empty pull for Owner review
 
-Only the private website side is proposed for the next implementation. The local Aurvenik adapter waits for OB-02 and OB-03. No current application serves this contract. Use the following shared case before introducing any business payload.
+The isolated website build supports the following example with a simulated installation. The local Aurvenik adapter waits for OB-02 and OB-03. The application-level request signature is mandatory in this build. A configured certificate binding adds a second check. No business payload is enabled.
 
 | Field | Fictional practice example |
 | --- | --- |
@@ -27,7 +27,7 @@ Use generic failures without device discovery or member data. Return 401 for inv
 
 ## Operations
 
-The following table describes the three core operations planned for the exchange. AUR-01 proposes only the empty pull above. Later briefs must authorize any business commands, results or events.
+The following table describes the three core operations planned for the exchange. AUR-01 implements only the empty pull above. Later briefs must authorize any business commands, results or events.
 
 | Proposed POST route | Input | Response and durable effect |
 | --- | --- | --- |

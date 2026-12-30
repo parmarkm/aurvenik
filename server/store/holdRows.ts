@@ -1,9 +1,9 @@
 import { cleared, type Reservation } from './paymentClaim'
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
 import { bigint, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { Held } from '../../shared/holds'
-import type { KitchenTicket } from '../../shared/kitchen'
+import type { KitchenCancellation, KitchenTicket } from '../../shared/kitchen'
 import { createAmendments, forgetAmendments, ticketLines } from './holdTickets'
 import { readMenu } from './products'
 
@@ -17,6 +17,8 @@ const holds = pgTable('counter_holds', {
   activeLabel: text('active_label').unique(),
   held: jsonb('held').$type<Held>(),
   outlet: text(),
+  cancellation: jsonb().$type<KitchenCancellation>(),
+  cancelledBy: text('cancelled_by'),
   ticketLines: jsonb('ticket_lines').$type<KitchenTicket['lines']>(),
   claimId: text('claim_id'),
   claimUntil: bigint('claim_until', { mode: 'number' }),
@@ -56,15 +58,40 @@ export async function createHolds(db: PgliteDatabase) {
       ADD COLUMN IF NOT EXISTS claim_id text,
       ADD COLUMN IF NOT EXISTS claim_until bigint,
       ADD COLUMN IF NOT EXISTS outlet text,
+      ADD COLUMN IF NOT EXISTS cancellation jsonb,
+      ADD COLUMN IF NOT EXISTS cancelled_by text,
       ADD COLUMN IF NOT EXISTS ticket_lines jsonb
+  `)
+  await db.execute(sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS kitchen_cancellation_reference
+      ON counter_holds (lower(cancellation->>'operationId')) WHERE cancellation IS NOT NULL
+  `)
+  await db.execute(sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS kitchen_cancellation_ticket
+      ON counter_holds (outlet, sequence) WHERE cancellation IS NOT NULL
   `)
   await db.execute(createAmendments)
   await captureLegacyTickets(db)
 }
 
 export async function find(tx: Pick<PgliteDatabase, 'select'>, operationId: string) {
-  const [row] = await tx.select().from(holds).where(eq(holds.operationId, operationId))
+  const [row] = await tx.select({
+    operationId: holds.operationId, sequence: holds.sequence, fingerprint: holds.fingerprint,
+    state: holds.state, activeLabel: holds.activeLabel, held: holds.held, outlet: holds.outlet,
+    ticketLines: holds.ticketLines, claimId: holds.claimId, claimUntil: holds.claimUntil,
+  }).from(holds).where(eq(holds.operationId, operationId))
   return row
+}
+
+// A closed hold owns its one durable notice. Never project the operator onto the slip.
+export async function findCancellation(tx: Pick<PgliteDatabase, 'select'>, key: string, outlet?: string) {
+  const match = /^\d+$/.test(key) ? eq(holds.sequence, Number(key))
+    : sql`lower(${holds.cancellation}->>'operationId') = ${key.toLowerCase()}`
+  const site = outlet ? eq(holds.outlet, outlet) : undefined
+  const [record] = await tx.select({
+    orderId: holds.operationId, cancellation: holds.cancellation, actor: holds.cancelledBy, outlet: holds.outlet,
+  }).from(holds).where(and(eq(holds.state, 'discarded'), isNotNull(holds.cancellation), match, site))
+  return record
 }
 
 export async function list(db: PgliteDatabase) {
@@ -75,7 +102,7 @@ export async function list(db: PgliteDatabase) {
 
 
 // Keep the storage-only outlet binding outside the original replay contract.
-export type HoldRecord = Omit<typeof holds.$inferSelect, 'outlet'>
+export type HoldRecord = Omit<typeof holds.$inferSelect, 'outlet' | 'cancellation' | 'cancelledBy'>
 
 export const heldOrderIds = sql`SELECT ${holds.operationId} FROM ${holds}`
 
@@ -96,8 +123,11 @@ export async function updateClaim(tx: Pick<PgliteDatabase, 'update'>, id: string
   await tx.update(holds).set(value).where(eq(holds.operationId, id))
 }
 
-export async function finishHold(tx: Pick<PgliteDatabase, 'update'>, operationId: string, state: Terminal) {
+export async function finishHold(
+  tx: Pick<PgliteDatabase, 'update'>, operationId: string, state: Terminal,
+  closure?: { cancellation: KitchenCancellation; cancelledBy: string },
+) {
   await forgetAmendments(tx, operationId)
-  await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
+  await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared, ...closure })
     .where(eq(holds.operationId, operationId))
 }

@@ -16,6 +16,8 @@ export function checkRoute(path: string, text: string, role?: StaffRole, scope?:
   if (local && (!permits(role, local) || (scope !== undefined && !assignedPrompt(role, scope ?? undefined, local, text)))) {
     throw new DirectoryError('Your account cannot perform this operation.', 403)
   }
+  // Older hold clients may still ask for a discard preview. The hold parser resolves it locally.
+  if (path === '/hold' && local?.id === 'counter.cancellation' && /^(?:please +)?discard /i.test(text.trim())) return {}
   if (!path && local) return { destination: local.task }
   if (path === '/recipe' && (local?.id === 'yield' || packagingRequest(text))) return { recipe: true }
   if (reservedInsightPrompt(text) || localOnly(text) || local) return { invalid: true }

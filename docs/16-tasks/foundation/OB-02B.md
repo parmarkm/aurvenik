@@ -1,6 +1,6 @@
 # OB-02B · Cancel an unpaid kitchen ticket
 
-30 December 2026 · P10 · **Implementation authorized on 30 December.** Isolated practice only. Start from `e590264`. Preserve all six cases, the old discard contract and the separate website work. [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [OB-02A evidence](../../18-progress/ob02a-evidence.md)
+30 December 2026 · P10 · **Implemented for v0.1.106 after Owner approval.** Isolated practice only. Start from `e590264`. Preserve all six cases, the old discard contract and the separate website work. [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [OB-02A evidence](../../18-progress/ob02a-evidence.md)
 
 ## Decision for the Owner
 
@@ -36,7 +36,7 @@ The [staff contract](../../../modules/staff/index.ts) identifies Owner as `admin
 
 Limit edits to held orders, tickets, their typed ports and routes, minimal counter, stock and activity adapters, prompt catalogue, tests and release evidence. Preserve [Decision 013](../../17-decisions/013-module-boundaries.md) and [Decision 017](../../17-decisions/017-aur-counter.md). No direct reads or writes of another module’s tables. No partial line cancellation, kitchen acknowledgement system, new waste policy, paid void, pre-order cancellation, membership or marketplace work.
 
-## Acceptance after approval
+## Practice acceptance
 
 | ID | Rehearsal and required result |
 | --- | --- |
@@ -49,6 +49,6 @@ Limit edits to held orders, tickets, their typed ports and routes, minimal count
 
 ## Stop and handoff
 
-All six results are pending. After explicit Owner approval, verify the documented baseline on GitHub first. Follow [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md). Extend [store](../../../server/store/holds.test.ts), [ticket](../../../server/store/holdTickets.test.ts), [stock](../../../server/store/holdAmendmentStock.test.ts), route, prompt and [browser](../../../tests/hold-amendment.spec.ts) coverage. Run focused Vitest and Chromium cases, checkout and practice shift regressions, `pnpm lint`, `pnpm build` and `AURVENIK_BASE_SHA=REVIEWED_SHA pnpm check:drift` after substituting the actual base SHA. Inspect the diff and links.
+The [OB-02B evidence](../../18-progress/ob02b-evidence.md) maps the six cases to tests. The approved documentation was verified on GitHub at `72d2cb5` before implementation. Follow [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md). Extend [store](../../../server/store/holds.test.ts), [ticket](../../../server/store/holdTickets.test.ts), [stock](../../../server/store/holdAmendmentStock.test.ts), route, prompt and [browser](../../../tests/hold-amendment.spec.ts) coverage. Run focused Vitest and Chromium cases, checkout and practice shift regressions, `pnpm lint`, `pnpm build` and `AURVENIK_BASE_SHA=REVIEWED_SHA pnpm check:drift` after substituting the actual base SHA. Inspect the diff and links.
 
 Before upgrade, close and back up a practice copy. Rehearse restoration separately. If evidence differs, pause affected writes and reconcile rather than overwrite later activity. Record all six IDs against source, operator, tests, observed results and open field checks. Update version, evidence and handoff, commit and verify GitHub. Stop before any other OB-02 work. This brief cannot authorize live operation.

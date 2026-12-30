@@ -26,7 +26,7 @@ Stop with a short evidence table showing what passed, what was reproduced as a g
 
 ## Work queued after the audit
 
-The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) now has implementation approval. Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
+The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) is implemented for practice in [v0.1.106](../18-progress/ob02b-evidence.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
 
 ## Partner access and launch prerequisites
 
