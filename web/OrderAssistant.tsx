@@ -1,4 +1,5 @@
 import { AISettingsButton } from './AISettingsButton'
+import { kitchenReview } from '../shared/counterPrompt'
 import { CounterReview } from './CounterReview'
 import { useOrderReview } from './useOrderReview'
 import { planCode } from '../shared/planCode'
@@ -52,6 +53,12 @@ export function OrderAssistant({ order, enabled, settings }: Props) {
   const { text, edit, error, target, batch, panel, choice, busy, submit } = useOrderReview(order)
   const customerRequest = useCustomerRequest()
   function review(instructions: string) {
+    const amendment = kitchenReview(instructions)
+    if (amendment && order.kitchen) {
+      edit('')
+      order.kitchen.review(amendment.label)
+      return
+    }
     const open = customerRequest(instructions)
     if (!open) return submit(instructions)
     edit('')

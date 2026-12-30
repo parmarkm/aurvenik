@@ -547,6 +547,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Show current order | local | read | Owner, Café, Barista | `counter.current` |
 | Add barcode P000001 | local | review | Owner, Café, Barista | `counter.scan` |
 | Show held orders | local | read | Owner, Café, Barista | `counter.list` |
+| Review kitchen amendment for Table 4 | local | review | Owner, Café, Barista | `counter.amend` |
 | Put back resumed order | local | review | Owner, Café, Barista | `counter.return` |
 | Show open carts | local | read | Owner, Café, Barista | `cart.list` |
 | Recover cart AB12CD34 | local | review | Owner, Café, Barista | `cart.recover` |
@@ -693,6 +694,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
 | `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |
+| `POST /api/holds/amend` | counter.amend | A cashier confirms an existing line change after review. |
 | `POST /api/holds/claim` | hold | — |
 | `POST /api/holds/release` | counter.return | — |
 | `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |

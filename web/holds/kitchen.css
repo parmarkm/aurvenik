@@ -19,3 +19,6 @@
   .kitchen-slip ul { margin-block: 3mm; padding-block: 1mm; border-color: black; }
   .kitchen-slip li { font-size: 12pt; padding-block: 1mm; }
 }
+.ticket-history { display: grid; gap: 6px; font-weight: 650; }
+.ticket-history select { padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+@media print { .ticket-history { display: none; } }

@@ -115,7 +115,7 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
     if (prior) return replay(prior, key, input.cartCommand)
 
     const now = clock()
-    const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId)
+    const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId, input.items)
     const menu = await readMenu(tx)
     const receipt = makeReceipt(input, now, menu)
     await checkMethod?.(tx, input, now)

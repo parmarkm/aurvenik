@@ -10,7 +10,7 @@ import { pendingCashKey, useCheckoutSubmission, type Payment } from './useChecko
 import { cashPayload, useCashCustomer } from './customerOrder'
 
 async function isCurrent(order: Checkout, resumed?: Held) {
-  if (resumed) return (await getHolds()).some(item => item.operationId === resumed.operationId)
+  if (resumed) return (await getHolds()).some(item => item.operationId === resumed.operationId && item.revision === resumed.revision)
   if (!order.cartCommand) return true
   const carts = await getCarts()
   return carts.some(cart => cart.orderId === order.operationId && cart.command === order.cartCommand)
@@ -25,7 +25,7 @@ function confirmPrice(
     change('checking')
     try {
       if (!await isCurrent(order, resumed)) {
-        explain(resumed ? 'This held order is no longer open.' : 'This cart changed or closed on another device. Check Open carts and Sales before taking cash.')
+        explain(resumed ? 'This held order changed or closed. Review Held orders.' : 'This cart changed or closed on another device. Check Open carts and Sales before taking cash.')
         return change('rejected')
       }
       const [menu] = await Promise.all([getMenu(), checkBilling(order)])

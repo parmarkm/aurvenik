@@ -1,6 +1,6 @@
 import { register, route } from '../../modules/operations/index'
 import { cartPrompt, mentionsCartPrompt } from '../cartPrompt'
-import { counterPrompt } from '../counterPrompt'
+import { counterPrompt, kitchenReview } from '../counterPrompt'
 import { mentionsTenderPrompt, tenderPrompt } from '../tenderPrompt'
 import { browse } from './browse'
 import { definePack } from './contract'
@@ -12,6 +12,7 @@ export const counter = definePack({
       route('hold', action === 'list' ? 'read' : 'review', action === 'release' ? 'admin' : 'counter')),
     register('counter', counterPrompt, ({ task, action }) =>
       route(task, action === 'current' || action === 'list' ? 'read' : 'review')),
+    register('counter.amend', kitchenReview, () => route('order', 'review')),
     register('counter.payment', tenderPrompt, () => route('order', 'review')),
     browse('sales'),
   ],
@@ -20,6 +21,7 @@ export const counter = definePack({
     ['counter.current', 'order', 'counter', 'read', 'Show current order'],
     ['counter.scan', 'order', 'counter', 'review', 'Add barcode P000001'],
     ['counter.list', 'hold', 'counter', 'read', 'Show held orders'],
+    ['counter.amend', 'order', 'counter', 'review', 'Review kitchen amendment for Table 4'],
     ['counter.return', 'order', 'counter', 'review', 'Put back resumed order'],
     ['cart.list', 'hold', 'counter', 'read', 'Show open carts'],
     ['cart.recover', 'hold', 'counter', 'review', 'Recover cart AB12CD34'],

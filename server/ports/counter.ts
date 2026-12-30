@@ -1,7 +1,7 @@
 import type { RecoverableCart } from '../../shared/carts'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../../shared/closing'
 import type { Checkout, Sale, SalesSummary } from '../../shared/contracts'
-import type { Held, HoldClaim, HoldInput } from '../../shared/holds'
+import type { AmendHold, Held, HoldClaim, HoldInput } from '../../shared/holds'
 import type { KitchenTicket } from '../../shared/kitchen'
 import type { MenuData, MenuEdit } from '../../shared/products'
 import type { ShortageDecision, ShortageReport } from '../../shared/shortages'
@@ -23,6 +23,7 @@ export interface CounterServices {
     list(): Promise<Held[]>
     ticket(operationId: string): Promise<KitchenTicket>
     hold(input: HoldInput, actor?: string): Promise<Held>
+    amend?(input: AmendHold, actor: string): Promise<Held>
     discard(operationId: string): Promise<{ operationId: string }>
   }
   carts: {

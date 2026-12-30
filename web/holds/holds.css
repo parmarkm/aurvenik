@@ -21,7 +21,7 @@
 .hold-delete:hover { background: #fbefea; }
 .primary.discard-hold, .primary.discard-hold:hover:not(:disabled) { background: #983e2c; }
 .active-hold {
-  padding: 10px 12px; margin: 12px var(--inset) 0; border-radius: 11px;
+  flex-wrap: wrap; padding: 10px 12px; margin: 12px var(--inset) 0; border-radius: 11px;
   background: var(--mint); color: var(--green); justify-content: space-between; font-size: 13px;
 }
 .active-hold button { text-decoration: underline; flex: none; padding-block: 4px; font-weight: 650; }

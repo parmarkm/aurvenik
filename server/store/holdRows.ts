@@ -4,7 +4,7 @@ import { bigint, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { Held } from '../../shared/holds'
 import type { KitchenTicket } from '../../shared/kitchen'
-import { ticketLines } from './holdTickets'
+import { createAmendments, forgetAmendments, ticketLines } from './holdTickets'
 import { readMenu } from './products'
 
 export type Terminal = 'discarded' | 'completed'
@@ -16,6 +16,7 @@ const holds = pgTable('counter_holds', {
   state: text('state').$type<'active' | Terminal>().notNull(),
   activeLabel: text('active_label').unique(),
   held: jsonb('held').$type<Held>(),
+  outlet: text(),
   ticketLines: jsonb('ticket_lines').$type<KitchenTicket['lines']>(),
   claimId: text('claim_id'),
   claimUntil: bigint('claim_until', { mode: 'number' }),
@@ -54,8 +55,10 @@ export async function createHolds(db: PgliteDatabase) {
     ALTER TABLE counter_holds
       ADD COLUMN IF NOT EXISTS claim_id text,
       ADD COLUMN IF NOT EXISTS claim_until bigint,
+      ADD COLUMN IF NOT EXISTS outlet text,
       ADD COLUMN IF NOT EXISTS ticket_lines jsonb
   `)
+  await db.execute(createAmendments)
   await captureLegacyTickets(db)
 }
 
@@ -71,7 +74,8 @@ export async function list(db: PgliteDatabase) {
 }
 
 
-export type HoldRecord = typeof holds.$inferSelect
+// Keep the storage-only outlet binding outside the original replay contract.
+export type HoldRecord = Omit<typeof holds.$inferSelect, 'outlet'>
 
 export const heldOrderIds = sql`SELECT ${holds.operationId} FROM ${holds}`
 
@@ -84,11 +88,16 @@ export async function saveHold(tx: Pick<PgliteDatabase, 'insert'>, hold: typeof 
   await tx.insert(holds).values(hold)
 }
 
+export async function updateHeld(tx: Pick<PgliteDatabase, 'update'>, held: Held) {
+  await tx.update(holds).set({ held, ...cleared }).where(eq(holds.operationId, held.operationId))
+}
+
 export async function updateClaim(tx: Pick<PgliteDatabase, 'update'>, id: string, value: Reservation) {
   await tx.update(holds).set(value).where(eq(holds.operationId, id))
 }
 
 export async function finishHold(tx: Pick<PgliteDatabase, 'update'>, operationId: string, state: Terminal) {
+  await forgetAmendments(tx, operationId)
   await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared })
     .where(eq(holds.operationId, operationId))
 }

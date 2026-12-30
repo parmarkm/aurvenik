@@ -26,4 +26,13 @@ export const holdInputSchema = checkoutSchema.omit({ claimId: true }).extend({
 })
 
 export type HoldInput = z.infer<typeof holdInputSchema>
-export type Held = HoldInput & { createdAt: string }
+export type Held = HoldInput & { createdAt: string; revision?: number }
+
+export const amendHoldSchema = z.strictObject({
+  operationId: z.uuid(),
+  orderId: z.uuid(),
+  expectedRevision: z.int().min(0),
+  productId: z.string().min(1).max(64),
+  quantity: z.int().min(1).max(99),
+})
+export type AmendHold = z.infer<typeof amendHoldSchema>

@@ -20,3 +20,9 @@ export function counterPrompt(text: string): CounterPrompt | undefined {
   if (/^clear (?:the |my )?(?:current order|(?:current )?(?:cart|basket))$/.test(request)) return { task: 'order', action: 'clear' }
   if (/^review (?:the )?cash (?:checkout|payment)$/.test(request)) return { task: 'order', action: 'cash' }
 }
+
+// Retain the exact label for matching against the currently resumed order.
+export function kitchenReview(text: string) {
+  const match = /^(?:please\s+)?review\s+(?:the\s+)?kitchen\s+amendment(?:\s+for\s+(.+))?$/i.exec(text.trim())
+  if (match) return { label: match[1]?.trim() }
+}

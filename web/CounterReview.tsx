@@ -26,7 +26,7 @@ export function ClearReview({ order, close }: Props) {
 export function ReturnReview({ order, close }: Props) {
   return <Modal title="Return to held orders?" close={close}>
     <p><b>{order.resumed?.label}</b></p>
-    <p>The originally held order will stay saved. Any changes since resuming it will be lost.</p>
+    <p>The last confirmed order will stay saved. Unconfirmed changes will be lost.</p>
     <div className="actions">
       <button className="secondary" onClick={close}>Cancel</button>
       <button className="primary" disabled={!order.resumed || order.stockBusy} onClick={() => {

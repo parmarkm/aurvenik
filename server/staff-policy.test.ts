@@ -45,6 +45,7 @@ test.each<[string, string, StaffRole[]]>([
   ['PUT', '/api/staff', owner], ['GET', '/api/activity', owner], ['PUT', '/api/closing/shortages', owner],
   ['GET', '/api/closing', counter], ['PUT', '/api/closing/sign', counter], ['PUT', '/api/closing/submit', counter],
   ['PUT', '/api/preorder-refunds/record', counter],
+  ['POST', '/api/holds/amend', counter],
   ['POST', '/api/checkout', counter], ['POST', '/api/checkout/validate', counter], ['GET', '/api/sales/today', counter],
 ])('%s %s checks the assigned roles', (method, path, allowed) => {
   const permission = mutationPermission(method, path)

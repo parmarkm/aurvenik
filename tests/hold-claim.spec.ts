@@ -1,3 +1,4 @@
+import { mockHoldReview } from './hold-billing-fixture'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { z } from 'zod'
 import { catalog } from '../shared/catalog'
@@ -59,6 +60,7 @@ async function open(page: Page, state = register(), { offline = false, loseReply
     expect(route.request().method()).toBe('GET')
     return route.fulfill({ json: [held] })
   })
+  await mockHoldReview(page, input => expect(input.items).toEqual(held.items))
   await page.route('**/api/holds/claim', route => reservation(route, state, offline))
   await page.route('**/api/holds/release', route => release(route, state))
   await page.route('**/api/checkout', route => payment(route, state, loseReply))

@@ -93,7 +93,7 @@ export function Menu({ order, showCart, filters, ...props }: MenuProps & { filte
     <OrderTools order={order} search={search} change={setSearch} {...props}/>
     {order.stock.error && <p role="alert">{order.stock.error}</p>}
     {order.stock.pending && <button className="secondary" disabled={order.stock.busy} onClick={order.stock.retry}>Retry stock update</button>}
-    {order.heldStock && <p>This held order has reserved stock. Check out or return it to Held orders.</p>}
+    {order.heldStock && <p>Reserved stock. Review quantity changes in the cart before charging.</p>}
     <Categories items={available} selected={selected} select={selectCategory}/>
     {order.items.length >= 100 && <p>Limit reached. Remove an item to add another product.</p>}
     <div className="tiles">

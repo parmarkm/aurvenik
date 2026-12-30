@@ -1,13 +1,12 @@
+import { mockCash } from './hold-billing-fixture'
 import { expect, test, type Page } from '@playwright/test'
 import { catalog } from '../shared/catalog'
-import { checkoutSchema, type Checkout } from '../shared/contracts'
 import { holdInputSchema, type Held } from '../shared/holds'
 import { defaultSettings } from '../shared/settings'
 
 const label = 'Table 4'
 const createdAt = '2026-12-13T09:30:00Z'
 const coffee = { productId: 'coffee', quantity: 1 }
-const bread = { productId: 'bread', quantity: 1 }
 const assistant = '**/api/assistant/hold'
 const held: Held = {
   label, createdAt, operationId: 'c32258e3-09b3-4a65-bb32-490d685f67f1',
@@ -66,27 +65,6 @@ async function counter(page: Page, saved: Held[] = []) {
   })
   await page.goto('/')
   return { saved, discarded }
-}
-
-async function mockCash(page: Page, saved: Held[]) {
-  const checkouts: Checkout[] = []
-  let claimId = ''
-  await page.route('**/api/holds/claim', route => {
-    claimId = route.request().postDataJSON().claimId
-    expect(route.request().postDataJSON()).toEqual({ operationId: saved[0].operationId, claimId: expect.any(String) })
-    return route.fulfill({ json: { seconds: 120 } })
-  })
-  await page.route('**/api/checkout', route => {
-    const input = checkoutSchema.parse(route.request().postDataJSON())
-    expect(input).toEqual({
-      operationId: saved[0].operationId, claimId, menuRevision: 0, service: 'Takeaway', items: [coffee, bread],
-    })
-    checkouts.push(input)
-    saved.shift()
-    const lines = input.items.map(line => ({ ...line, ...catalog.find(p => p.id === line.productId)! }))
-    return route.fulfill({ json: { ...input, number: 32, createdAt, lines, total: 18000 } })
-  })
-  return checkouts
 }
 
 test('a manual hold can be resumed by prompt, edited and paid under the same ID', async ({ page }) => {

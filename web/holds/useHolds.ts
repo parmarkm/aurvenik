@@ -92,8 +92,8 @@ async function act(order: Order, selection: Selection) {
     return
   }
   const active = await getHolds()
-  if (!active.some(entry => entry.operationId === held.operationId)) {
-    throw new ApiError('This hold has already closed. Check sales before starting another order.', 409)
+  if (!active.some(entry => entry.operationId === held.operationId && entry.revision === held.revision)) {
+    throw new ApiError('This hold changed or closed. Check sales before starting another order.', 409)
   }
   const prices = await getMenu()
   if (prices.revision !== order.menu.data.revision) {

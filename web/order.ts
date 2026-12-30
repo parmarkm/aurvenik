@@ -8,6 +8,7 @@ import { setQuantity, type Basket } from '../shared/basket'
 import type { Held } from '../shared/holds'
 import type { MenuProduct } from '../shared/products'
 import type { MenuState } from './products/useMenu'
+import { useAmendment } from './holds/useAmendment'
 import { heldDraft } from './holds/pending'
 import { newId } from './operation'
 import { sum } from './format'
@@ -57,14 +58,19 @@ function useBasket(defaultService: Checkout['service'], menu: MenuState) {
     setOrder(initialOrder(defaultService, menu.data.revision))
   }
   const payment = usePayment(order, release, resumed)
-  function resume(item: Held) {
-    if (order.items.length || resumed || payment.payment !== 'editing') return
+  function accept(item: Held) {
     const { operationId, items, service } = item
+    if (item.revision && menu.data.stock) menu.refreshStock()
     setHeld(item)
     setOrder({ operationId, items, service, menuRevision: menu.data.revision })
   }
+  function resume(item: Held) {
+    if (order.items.length || resumed || payment.payment !== 'editing') return
+    accept(item)
+  }
+  const kitchen = useAmendment(resumed, order, accept)
   useBasketDefaults(defaultService, menu.data.revision, payment.payment, setOrder)
-  return { order, setOrder, payment, resume, resumed, release }
+  return { order, setOrder, payment, resume, resumed, release, kitchen }
 }
 
 function serviceEditor(
@@ -77,6 +83,23 @@ function serviceEditor(
   }
 }
 
+function editQuantity(
+  { order, setOrder, resumed }: ReturnType<typeof useBasket>, stock: ReturnType<typeof useStockReservation>,
+  heldStock: boolean, saveCart: boolean, tracks: (items: OrderItem[]) => boolean,
+) {
+  return (productId: string, by: number, scan?: number) => {
+    if (stock.busy || stock.pending) return
+    const line = order.items.find(item => item.productId === productId)
+    const changingHeldLine = resumed && line && line.quantity + by > 0
+    if (heldStock && !changingHeldLine) return
+    if (!changingHeldLine && (saveCart || tracks(order.items) || tracks([{ productId, quantity: 1 }]))) {
+      stock.apply(adjust(order, productId, by), scan)
+      return
+    }
+    setOrder(previous => adjust(previous, productId, by))
+  }
+}
+
 function cartEdits(
   basket: ReturnType<typeof useBasket>,
   menu: MenuState, stock: ReturnType<typeof useStockReservation>, heldStock: boolean,
@@ -85,14 +108,7 @@ function cartEdits(
   const saveCart = !!menu.data.cartRecovery && !resumed
   const stockBusy = stock.busy || !!stock.pending
   const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
-  function change(productId: string, by: number, scan?: number) {
-    if (stockBusy || heldStock) return
-    if (saveCart || tracks(order.items) || menu.data.stock?.[productId]) {
-      stock.apply(adjust(order, productId, by), scan)
-      return
-    }
-    setOrder(previous => adjust(previous, productId, by))
-  }
+  const change = editQuantity(basket, stock, heldStock, saveCart, tracks)
   const apply = (base: Checkout, target: Basket, batch?: number) => {
     if (payment.payment !== 'editing' || stockBusy || heldStock || base !== order) return
     if (saveCart || batch || tracks(order.items) || tracks(target.items)) { stock.apply({ ...order, ...target }, batch); return }
@@ -104,7 +120,8 @@ function cartEdits(
 
 export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const basket = useBasket(defaultService, menu)
-  const { order, setOrder, payment, ...holds } = basket
+  const { order, setOrder, payment, kitchen, ...holds } = basket
+  const extension: { kitchen?: typeof kitchen } = { kitchen }
   const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
   const lines = order.items.map(priceLine)
   const stock = useStockReservation(setOrder, menu.refreshStock, holds.release)
@@ -115,10 +132,10 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const recover = (cart: RecoverableCart) => stock.recover(cart, menu.data.revision)
 
   return {
-    ...order, ...payment, ...holds, recover, resetCart: holds.release, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
+    ...order, ...payment, ...holds, ...extension, recover, resetCart: holds.release, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
     amount: sum(lines), ...edits,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    draft: order, stock, stockBusy, heldStock, checkoutBlocked: stockBusy,
+    draft: order, stock, stockBusy, heldStock, checkoutBlocked: stockBusy || kitchen.changed || !!kitchen.dialog,
   }
 }
 

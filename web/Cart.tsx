@@ -1,5 +1,6 @@
 import { planCode } from '../shared/planCode'
 import type { BatchAllocation } from '../shared/stock'
+import { Amendment } from './holds/Amendment'
 import { HeldOrders } from './holds/HeldOrders'
 import { useState } from 'react'
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2, Utensils } from 'lucide-react'
@@ -20,7 +21,7 @@ function Service({order}: {order: Order}) {
   </div>
 }
 
-function Line({ line, change, locked, batches }: {batches: BatchAllocation[]; line: Order['lines'][number]; change: Order['change']; locked: boolean}) {
+function Line({ line, change, locked, reserved, batches }: {reserved: boolean; batches: BatchAllocation[]; line: Order['lines'][number]; change: Order['change']; locked: boolean}) {
   const { productId, name, quantity, price } = line
   return <li className="order-line">
     <Photo id={productId} name={name}/>
@@ -28,12 +29,12 @@ function Line({ line, change, locked, batches }: {batches: BatchAllocation[]; li
       {batches.map(batch => planCode(batch.batch) + ' × ' + batch.quantity).join(', ')}
     </small>}</span><b>{money(price * quantity)}</b>
     <div className="quantity">
-      <button aria-label={'Decrease ' + name} disabled={locked} onClick={() => change(productId, -1)}><Minus/></button>
+      <button aria-label={'Decrease ' + name} disabled={locked || (reserved && quantity === 1)} onClick={() => change(productId, -1)}><Minus/></button>
       <strong>{quantity}</strong>
       <button aria-label={'Increase ' + name} disabled={locked || !line.active || quantity === 99}
         onClick={() => change(productId, 1)}><Plus/></button>
     </div>
-    <button className="remove" disabled={locked} onClick={() => change(productId, -quantity)}
+    <button className="remove" disabled={locked || reserved} onClick={() => change(productId, -quantity)}
       aria-label={'Remove ' + name}><Trash2 size={16}/></button>
   </li>
 }
@@ -59,7 +60,8 @@ type BasketProps = { order: Order; enabled: boolean }
 function ReturnHold({ order }: { order: Order }) {
   const [show, set] = useState(false)
   return <div className="active-hold">
-    <b>{order.resumed?.label}</b>
+    <b>{order.resumed?.label}{!!order.resumed?.revision && ' · Rev ' + order.resumed.revision}</b>
+    {order.kitchen?.changed && <button onClick={() => order.kitchen?.review()}>Review kitchen amendment</button>}
     <button onClick={() => set(true)}>Put back</button>
     {show && <ReturnReview order={order} close={() => set(false)}/>}
   </div>
@@ -89,8 +91,9 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
       disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
     {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
-      {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy || order.heldStock} key={line.productId}/>)}
+      {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy} reserved={order.heldStock} key={line.productId}/>)}
     </ul> : <EmptyCart/>}
+    <Amendment order={order}/>
     <CartFooter order={order} enabled={enabled}/>
   </aside>
 }

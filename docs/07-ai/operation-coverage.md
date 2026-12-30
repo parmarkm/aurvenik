@@ -4,6 +4,10 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Verified operations appear below. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## P10 OB-02A · Review kitchen amendment
+
+With Table 4 resumed and a quantity changed, “Review kitchen amendment for Table 4” uses the [local counter command](../../shared/counterPrompt.ts) and the [same review](../../web/holds/Amendment.tsx) as the cart. The active counter operator confirms. The prompt cannot save, print, alter another hold or collect a payment. [Screen and prompt walkthrough](../10-modules/18-pos/kitchen-amendments.md) · [practice evidence](../18-progress/ob02a-evidence.md).
+
 ## P08-A · Automatic POS billing
 
 The Owner can ask “Configure POS billing”, “Show POS billing status” or “Pause automatic billing”. These [local actions](../../shared/actions/billing.ts) open the [same Owner screens](../10-modules/30-finance/billing.md#automatic-pos-billing) as Books. Approval and pause require explicit confirmation. Unauthorised staff cannot use a prompt to reach the configuration.

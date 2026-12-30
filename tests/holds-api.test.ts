@@ -103,3 +103,22 @@ it('returns the active kitchen ticket without changing or completing the saved h
   expect(holds.hold).not.toHaveBeenCalled()
   expect(holds.discard).not.toHaveBeenCalled()
 })
+
+it('routes only strict same-origin kitchen changes using the signed-in operator', async () => {
+  const base = counterFixture()
+  const amend = vi.fn().mockResolvedValue({ ...payload, revision: 1 })
+  const store = { ...base, holds: { ...base.holds, amend }, today: vi.fn(), checkout: vi.fn(),
+    settings: { read: async () => ({}), write: vi.fn() } }
+  const app = buildApp(store)
+  onTestFinished(async () => { await app.close() })
+  const input = { operationId: randomUUID(), orderId: payload.operationId, expectedRevision: 0, productId: 'bread', quantity: 1 }
+  const request = { method: 'POST', url: '/api/holds/amend', payload: input } as const
+  expect((await app.inject({ ...request, headers: { 'sec-fetch-site': 'cross-site' } })).statusCode).toBe(403)
+  for (const invalid of [{ actor: 'owner' }, { quantity: 0 }, { expectedRevision: -1 }, { label: 'other' }]) {
+    expect((await app.inject({ ...request, payload: { ...input, ...invalid } })).statusCode).toBe(400)
+  }
+  expect(amend).not.toHaveBeenCalled()
+  expect((await app.inject(request)).json()).toMatchObject({ revision: 1 })
+  expect(amend).toHaveBeenCalledExactlyOnceWith(input, 'fixture-owner')
+  expect(store.checkout).not.toHaveBeenCalled()
+})

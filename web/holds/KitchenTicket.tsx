@@ -6,8 +6,10 @@ import { receiptNumber, time } from '../format'
 import { Modal, type Close } from '../Modal'
 import './kitchen.css'
 
-function Paper({ ticket }: { ticket: KitchenTicket }) {
-  const { number, service, createdAt, lines, label } = ticket
+function Paper({ ticket, selected }: { ticket: KitchenTicket; selected?: number }) {
+  const { number, service, label, amendments } = ticket
+  const change = amendments?.find(row => row.revision === selected)
+  const { lines, createdAt } = change ?? ticket
   const date = new Date(createdAt).toLocaleDateString('en-IN', {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
   })
@@ -15,6 +17,10 @@ function Paper({ ticket }: { ticket: KitchenTicket }) {
     <div><b>KOT {receiptNumber(number)}</b><b>{service}</b></div>
     <h3>{label}</h3>
     <p>{date} · {time(createdAt)} IST</p>
+    {change ? <>
+      <b>Amendment {change.revision} · {change.name} · {change.before} → {change.quantity}</b>
+      <p>{change === amendments?.at(-1) ? 'Current instructions' : 'Superseded · For reference only'}</p>
+    </> : !!amendments?.length && <b>Original ticket · Superseded</b>}
     <ul>{lines.map((line, index) => <li key={index}>{line.quantity} × {line.name}</li>)}</ul>
     <small>Demo · Saved order · Check for duplicates</small>
   </div>
@@ -40,7 +46,7 @@ function useTicket(operationId: string) {
     wait(true)
     try {
       const current = await getTicket(operationId)
-      if (current.number !== ticket.number) throw new Error('Changed ticket')
+      if (current.number !== ticket.number || current.amendments?.length !== ticket.amendments?.length) throw new Error('Changed ticket')
       window.print()
     } catch (e) {
       set(undefined)
@@ -52,10 +58,20 @@ function useTicket(operationId: string) {
 
 export function KitchenPreview({ operationId, close }: { operationId: string; close: Close }) {
   const { ticket, error, print, busy } = useTicket(operationId)
+  const [selected, select] = useState<number>()
+  const revision = selected ?? ticket?.amendments?.at(-1)?.revision
   return <Modal title="Kitchen ticket" close={busy ? undefined : close}>
     {error ? <p role="alert">{error}</p> : !ticket ? <p role="status">Checking the saved order…</p> : <>
-      <Paper ticket={ticket}/>
-      <p>Only the original held items appear here. Check any changes with the kitchen before printing.</p>
+      {!!ticket.amendments?.length && <label className="ticket-history">Ticket history
+        <select value={revision} disabled={busy} onChange={e => select(Number(e.target.value))}>
+          <option value={0}>Original ticket</option>
+          {ticket.amendments.map(row => <option value={row.revision} key={row.operationId}>
+            Amendment {row.revision}{row === ticket.amendments?.at(-1) && ' · Current'}
+          </option>)}
+        </select>
+      </label>}
+      <Paper ticket={ticket} selected={revision}/>
+      {!ticket.amendments?.length && <p>Only the original held items appear here. Check any changes with the kitchen before printing.</p>}
       <button className="primary" disabled={busy} onClick={print}>
         <Printer size={18}/>{busy ? 'Checking order…' : 'Print ticket'}
       </button>

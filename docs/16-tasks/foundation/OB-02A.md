@@ -1,6 +1,6 @@
 # OB-02A · Amend the kitchen ticket for an edited held order
 
-**Status** · Owner authorized this brief on 30 December 2026, alongside website WEB-01. Base `9e65d89`. The pause remains in force for other work.
+**Status** · Verified in isolated practice v0.1.105. The Owner authorized this brief on 30 December alongside WEB-01. [Results and open field checks](../../18-progress/ob02a-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/kitchen-amendments.md).
 
 [P10 phase brief](P10.md) · [Delivery order](../../15-roadmap/ordering-and-billing.md) · [OB-01 evidence](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps) · [Module boundaries](../../17-decisions/013-module-boundaries.md)
 

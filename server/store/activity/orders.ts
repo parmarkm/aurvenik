@@ -18,8 +18,9 @@ const hold = `
   IF NEW.state <> 'completed' THEN
     PERFORM record_activity(CASE WHEN TG_OP = 'INSERT' THEN 'Order held'
       WHEN NEW.state = 'discarded' THEN 'Held order discarded'
+      WHEN NEW.held->>'revision' IS DISTINCT FROM OLD.held->>'revision' THEN 'Kitchen amendment'
       WHEN NEW.claim_id IS NULL THEN 'Payment claim released' ELSE 'Payment claimed' END,
-      'Held order #' || NEW.sequence, ARRAY[NEW.operation_id] ||
+      'Held order #' || NEW.sequence || coalesce(' · Revision ' || (NEW.held->>'revision'), ''), ARRAY[NEW.operation_id] ||
         ARRAY(SELECT 'Batch #' || (line->>'batch') FROM ${activityAllocations} orders,
           jsonb_array_elements(orders.allocation) line WHERE orders.order_id = NEW.operation_id));
   END IF;`

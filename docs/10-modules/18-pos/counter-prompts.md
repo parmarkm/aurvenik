@@ -9,6 +9,7 @@
 | Clear | Clear current order | The same confirmation to remove items. Cancelling keeps reservations. |
 | Held orders | Show held orders | The saved baskets. Select one to review it. |
 | Put back after resuming a saved order | Put back resumed order | The original label and a warning that unsaved changes will be lost. Choose **Return original** to put it back. |
+| [Review kitchen amendment](kitchen-amendments.md) | Review kitchen amendment for Table 4 | Check the resumed item and quantity change. Confirm explicitly to update one saved instruction. |
 | Charge | Review cash checkout | A summary with **Charge**. This checks prices and, for a held order, acquires the payment claim. A separate **Confirm cash** records the sale. |
 
 **Scope and repetition** — These exact phrases are recognized locally when AI is enabled. Counter permissions still apply. A scan from a keyboard or reader adds one directly. A prompt prepares a proposal for one unit. The scanner and prompt resolve the same active product and validate the same limits. The existing reservation command carries the exact batch number and a retry ID. An empty or expired batch cannot silently use a different batch. A changed cart invalidates an outstanding proposal. Reopening a review creates no sale.

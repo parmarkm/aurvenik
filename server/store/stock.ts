@@ -103,10 +103,11 @@ async function saveReservation(
 
 // Older holds may predate tracking for one or more products. Only the saved
 // lines can claim missing units, and no existing pick can move or lose priority.
-export async function reserveHeldStock(tx: Transaction, held: Held, command: string, day: string, now: Date) {
+async function heldAllocation(tx: Transaction, held: Held, day: string, now: Date) {
   const { operationId: orderId, items } = held
   const prior = await findStockOrder(tx, orderId)
   if (prior && prior.state !== 'open') throw new StockError('This reservation is already closed.')
+  checkClaim(prior?.change.payment ?? cleared, now)
   const { batches, next } = await availability(tx, day, orderId)
   const menu = await readMenu(tx)
   const { products } = menu
@@ -116,10 +117,23 @@ export async function reserveHeldStock(tx: Transaction, held: Held, command: str
   const tracked = stockItems(items.filter(item => !archived.has(item.productId)), batches, products)
   const previous = prior?.allocation ?? []
   const allocation = allocate(tracked, batches, previous)
+  await checkSaleMaterials(tx, items, menu, now, allocation)
+  return { previous, allocation, next, prior }
+}
+
+export async function amendHeldStock(tx: Transaction, held: Held, command: string, day: string, now: Date) {
+  const { previous, allocation, next, prior } = await heldAllocation(tx, held, day, now)
+  if (isDeepStrictEqual(previous, allocation)) return
+  const input = { orderId: held.operationId, command, items: held.items, previous: prior?.change.command }
+  await saveReservation(tx, input, prior, allocation, next)
+}
+
+export async function reserveHeldStock(tx: Transaction, held: Held, command: string, day: string, now: Date) {
+  const { operationId: orderId, items } = held
+  const { previous, allocation, next, prior } = await heldAllocation(tx, held, day, now)
   if (previous.some(pick => !allocation.some(line => isDeepStrictEqual(line, pick)))) {
     throw new StockError('Reserved stock does not match the held order.')
   }
-  await checkSaleMaterials(tx, items, menu, now, allocation)
   if (allocation.length === previous.length) return
   const input = { orderId, command, items, previous: prior?.change.command }
   await saveReservation(tx, input, prior, allocation, next)

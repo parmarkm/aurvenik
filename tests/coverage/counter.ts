@@ -52,6 +52,7 @@ export const counterRoutes: Routes = {
   'POST /api/checkout/validate': controlled('Check the current order and reviewed amount before accepting payment.', counter('counter.cash', 'counter.payment')),
   'POST /api/checkout': controlled('Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting.',
     counter('counter.cash', 'counter.payment'), actions('customers', 'review', 'customers.link', 'customers.unlink')),
+  'POST /api/holds/amend': controlled('A cashier confirms an existing line change after review.', counter('counter.amend')),
   'POST /api/holds/claim': holding('Resume Table 4'),
   'POST /api/holds/release': counter('counter.return'),
   'GET /api/holds/:operationId/ticket': controlled('The operator approves physical ticket delivery.',
