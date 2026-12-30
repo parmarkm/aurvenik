@@ -19,7 +19,7 @@ function protectApi(app: FastifyInstance, sessions: Sessions, service?: Workforc
     if (!path.startsWith('/api/') && path !== '/api') return
     const session = sessions.matched(request)
     if (!session) return reply.code(401).send({ message: 'Sign in to continue.' })
-    remember(request, session.user)
+    remember(request, session.user, () => sessions.matched(request) === session)
     const reviewer = await checkAssignment(request, session.user, service)
     if (sessions.matched(request) !== session) return reply.code(401).send({ message: 'Sign in to continue.' })
     if (reviewer) return

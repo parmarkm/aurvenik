@@ -1,3 +1,8 @@
+import { approvalService } from './recipes/approval'
+import { initializeClearance } from './recipes/approvalRows'
+import { readMaterialCatalog } from './materialCatalog'
+import { findMaterial, looksLikeMaterialCode } from '../../shared/materialCatalog'
+import { materialKey } from '../../shared/materials'
 import { write } from './activity/context'
 import { checkMaterialNames } from './materialCatalogNames'
 import { createHash, randomUUID } from 'node:crypto'
@@ -49,6 +54,7 @@ async function seed(db: PgliteDatabase, menu: MenuData, sample: Recipe, name: st
 
 export async function createRecipes(db: PgliteDatabase, withCafeRecipe = false) {
   await initializeRecipes(db)
+  await initializeClearance(db)
   const menu = await readMenu(db)
   await seed(db, menu, cake, 'Pineapple Cake')
   await seed(db, menu, bread, 'Sourdough Loaf')
@@ -115,8 +121,20 @@ async function save(db: PgliteDatabase, input: RecipeEdit) {
   })
 }
 
-export function recipeStore(db: PgliteDatabase) {
+async function validMaterials(tx: Parameters<typeof readMaterialCatalog>[0], recipe: Recipe) {
+  const items = await readMaterialCatalog(tx)
+  const matches = (kind: 'ingredient' | 'packaging', name: string) => {
+    const item = findMaterial(items, kind, name)
+    return !!item && materialKey(item.name) === materialKey(name)
+      && !(item.source === 'existing' && looksLikeMaterialCode(name))
+  }
+  return recipe.ingredients.every(line => matches('ingredient', line.name)) &&
+    (recipe.packaging ?? []).every(line => matches('packaging', line.name))
+}
+
+export function recipeStore(db: PgliteDatabase, clock: () => Date = () => new Date()) {
   return {
+    ...approvalService(db, { clock, menu: readMenu, recipe: readRecipe, validMaterials }),
     list: () => readRecipes(db),
     save: (edit: RecipeEdit) => save(db, edit),
   }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BookOpen, ChevronRight, Pencil, Plus, Search } from 'lucide-react'
-import type { Ingredient } from '../../shared/recipes'
+import type { Ingredient, Recipe } from '../../shared/recipes'
 import { Preparation, RecipeUse } from './RecipeUse'
 import { unitsLabel } from './portion'
 import { StockReference } from './RecipeStock'
@@ -10,6 +10,7 @@ import type { Card } from './draft'
 
 type Library = { cards: Card[]; current: Card; select: (productId: string) => void }
 type Details = {
+  sale?: (recipe: Recipe) => void
   card: Card; open: (line?: Ingredient) => void; editYield: () => void; editPackaging: () => void
   openBatch?: (productId: string) => void
 }
@@ -105,7 +106,7 @@ function Empty({ cafe, open }: { cafe: boolean; open: () => void }) {
   </div>
 }
 
-export function RecipeDetails({ card, open, editYield, editPackaging, openBatch }: Details) {
+export function RecipeDetails({ sale, card, open, editYield, editPackaging, openBatch }: Details) {
   const { product, recipe } = card
   const cafe = product.stockMode === 'made-to-order'
   return <section className="recipe-details" aria-label={product.name + ' ingredients'}>
@@ -115,6 +116,7 @@ export function RecipeDetails({ card, open, editYield, editPackaging, openBatch 
         <p>{product.category}{recipe && ' · Version ' + recipe.revision}</p>
       </div>
     </div>
+    {sale && recipe && <button className="secondary mt-3" onClick={() => sale(recipe)}>Sale review</button>}
     <Sample {...card}/>
     <Yield card={card} editYield={editYield} openBatch={openBatch}/>
     {recipe ? <List lines={recipe.ingredients} edit={open}/> : <Empty cafe={cafe} open={open}/>}

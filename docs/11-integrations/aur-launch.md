@@ -1,15 +1,15 @@
 # Aurvenik and Nu’Ark · First joint release plan
 
-30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. Current scope is OB-02C documentation and website SMS-01 review only.
+30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. OB-02C-P and SMS-01-W01 are isolated practice milestones. Stop for review before the next changes.
 
-Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The latest review compares Aurvenik `ef65817` with Nu’Ark `888645f`. The prior approvals covered only the completed isolated work. Neither this review nor the date authorizes wiring, sending SMS, connecting the apps or deploying.
+Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The Owner authorized recipe clearance and offline package isolation only. No approval for checkout enforcement, provider wiring, real SMS, connection or deployment.
 
 ## Starting position
 
 | System | Verified baseline | Remaining work |
 | --- | --- | --- |
-| Aurvenik on development laptop | P10 OB-01 recorded gaps in `53f1a03`. OB-02A was specified in `f8f3521` and rehearsed in v0.1.105. OB-02B cancellation has v0.1.106 practice evidence at `ef65817`. | Review OB-02C for made-to-order sale readiness. Resolve the recipe approval question first. Keep booking access separate, then finish OB-03 direct billing before local AUR. |
-| Nu’Ark on Hostinger | WEB-01 and the website AUR-01 simulated device have isolated evidence. The hosted preview revision is unverified. Website source `888645f` has no live sender. | Review SMS-01-W01 package isolation first. Verify hosted configuration, TLS, database isolation and device identity separately before any connection. |
+| Aurvenik on development laptop | OB-01 recorded gaps at `53f1a03`. OB-02A and OB-02B added kitchen amendments and cancellation. v0.1.107 records Owner clearance of a made-to-order recipe revision. | OB-02C still needs a decision on checkout enforcement. Keep booking permissions separate, then finish OB-03 direct billing before local AUR. |
+| Nu’Ark on Hostinger | WEB-01 and website AUR-01 have isolated evidence. W01 proved five locked builds and local sign-in guidance at `314d772`. The hosted preview revision is unverified. | Review W02 with a simulated sender only. Verify hosted configuration, TLS, database isolation and device identity separately before any connection. |
 | Café | Aurvenik is the only planned POS on the single Qbit W55. The laptop remains for development. | Rehearse capacity, scanning, printing, outage, reconciliation and restore on the W55. Only an explicit release may enable real bills. |
 
 ## Delivery order and review
@@ -18,7 +18,7 @@ Read the [membership operating requirements](aur-continuity.md), [shared test ca
 | --- | --- | --- | --- |
 | 30 Dec · completed independently | OB-02A passed four practice checks. | WEB-01 passed four isolated checks. | No joint acceptance ID has passed. |
 | 30 Dec · Isolated checks | OB-02B cancels a whole unpaid order and releases its reservation once. | The unused SMS adapter was removed. AUR-01 verifies a simulated device, an [empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and a read-only Owner status view. | See each release report. No hosted change, connected POS or SMS-01 implementation. |
-| Next review | Decide whether every made-to-order item requires an approved current recipe. Keep the remaining OB-02 and OB-03 gates open. | Review the disabled sender and package isolation with outbound traffic blocked. W01 needs approval before implementation. | Both briefs stop for Owner review. Production, connected acceptance and all SMS-01 results remain open. |
+| Next review | OB-02C-P stores the decision across one installation. A new recipe revision needs fresh review. Existing payments are unchanged. | W01 rejects or locks conflicting settings. Local sign-in help cannot issue an OTP. | No joint acceptance case has passed. Keep the next implementation in each repository paused. |
 | Integration when ready | After OB-03, approve the local adapter and AUR-01 through AUR-06 in order. Stop for Owner review of the reconciled bill and reversal. | Replace fixtures with the approved API operations one stage at a time. | Prove connected timings, local benefits during outage, once-only credit and linked Night Close. An isolated test cannot close a connected ID. |
 | Recovery review | After the AUR-06 review and separate approval, complete AUR-07. | Support the same recovery cases without opening a second reward writer. | Prove selective recovery, comparison, permissions, retries and audit. Stop for Owner review before live use or OB-04. |
 | 1 Jan · release decision | Reconcile the paid sale and reversal. Check devices, staff permissions, independent backup restore and manual fallback. | Verify approved OTP delivery, notices, access, data isolation, recovery and the intended public routes. Remove all test transports from live builds. | Record pass, fail or unknown for every gate, with both revisions and Owner decision. No automatic cutover. |
@@ -29,11 +29,11 @@ Dates are checkpoints. The joint trial requires the actual prerequisites even if
 
 ## Where SMS-01 fits
 
-The Owner requested documentation for review only. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. Approval to change software does not authorize a real text, paid trial or public registration.
+The Owner approved isolated W01 only. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. A real text, paid trial and public registration each need approval.
 
 | Planned checkpoint | Scope and evidence | Stop |
 | --- | --- | --- |
-| Nu’Ark after website AUR-01 and separate approval | SMS-01-W01 through W07 use isolated fixtures. Prove provider independence, recipient controls, one-time verification, redaction, prompt parity and rollback. | Record any blocked check. Keep real delivery disabled. |
+| Nu’Ark after W01 and separate approval | SMS-01-W02 through W07 use isolated fixtures. Prove provider independence, recipient controls, one-time verification, redaction, prompt parity and rollback. | Keep real delivery disabled. Record every blocked check. |
 | Nu’Ark real-message test | Only after separate approval of the account, route, isolated build, allowlisted recipient and spend. W08 compares acceptance, actual delivery and human verification. | Disable sending after the test. AUR-02 may use fictional verified fixtures earlier. A simulated pass cannot establish real registration. |
 | Aurvenik after local AUR-01 and separate approval | SMS-01-A01 through A04 use local fixtures. A05 requires both approved read interfaces and delegated Owner authority. Correlate a synthetic attempt without sending another message. | Verify the existing P07 workflow and ordinary checkout. Report any missing hosted evidence. No local provider credentials. |
 

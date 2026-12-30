@@ -499,6 +499,9 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 
 | Example | Source | Result | Access | Operation |
 | --- | --- | --- | --- | --- |
+| Show the sale review for Cappuccino | local | read | Owner, Executive Chef, Bakery | `saleRecipe.review` |
+| Prepare Cappuccino for sale approval | local | review | Owner | `saleRecipe.approve` |
+| Review withdrawing Cappuccino from sale | local | review | Owner | `saleRecipe.withdraw` |
 | Show recipe for Pineapple Cake | local | read | Owner, Executive Chef, Bakery | `browse.recipe` |
 | Set recipe yield for Sourdough Loaf to 10 units | local | review | Owner, Executive Chef, Bakery | `yield` |
 | Set packaging for Sourdough Loaf to 1 Bread bag per unit | local | review | Owner, Executive Chef, Bakery | `packaging.set` |
@@ -715,6 +718,8 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/intelligence` | intelligence | — |
 | `POST /api/production-advice` | productionAdvice | — |
 | `POST /api/production-advice/review` | productionAdvice | The operator requests model review of the selected forecast. |
+| `POST /api/recipes/sale-review` | saleRecipe.review | — |
+| `PUT /api/recipes/sale-approval` | saleRecipe.approve, saleRecipe.withdraw | The Owner confirms packaging or enters a withdrawal reason and confirms. |
 | `GET /api/recipes` | browse.recipe | — |
 | `PUT /api/recipes` | recipe, yield, packaging.set, packaging.remove, packaging.clear | — |
 | `GET /api/batches` | batch, receiving.open, shipment.history, stock.pending | — |

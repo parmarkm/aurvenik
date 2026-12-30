@@ -28,7 +28,7 @@ Stop with a short evidence table showing what passed, what was reproduced as a g
 
 The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) is implemented for practice in [v0.1.106](../18-progress/ob02b-evidence.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
 
-**Current review.** [OB-02C](../16-tasks/foundation/OB-02C.md) addresses the unlinked ₹99 test drink. Decide whether all made-to-order items need explicit clearance of the current recipe. Review the [conditional Recipes prerequisite](../16-tasks/foundation/OB-02C-P.md) before enforcing the rule. Preserve finished batches and purchased stock. Do not combine this decision with pre-order roles, OB-03 or a membership connection.
+**Current review.** [Recipe clearance](../18-progress/ob02cp-evidence.md) is available in v0.1.107 practice. The ₹99 unlinked test item can still sell. Review [OB-02C](../16-tasks/foundation/OB-02C.md) before requiring the decision at checkout. Preserve finished batches and purchased stock. Do not combine this decision with pre-order roles, OB-03 or a membership connection.
 
 ## Partner access and launch prerequisites
 

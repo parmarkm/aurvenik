@@ -29,5 +29,5 @@ export function useRecipes(data: MenuData) {
     if (retry) return reload()
     set(prev => [...(prev ?? []).filter(item => item.productId !== recipe.productId), recipe])
   }
-  return { cards: library(data, recipes ?? []), pending: !recipes && !failed, failed, reload, save }
+  return { savedRecipes: recipes ?? [], cards: library(data, recipes ?? []), pending: !recipes && !failed, failed, reload, save }
 }

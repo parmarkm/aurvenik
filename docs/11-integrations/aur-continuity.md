@@ -4,7 +4,7 @@
 
 **The cashier can serve a confirmed member when nuark.in or the café internet is down.** After a paid bill the primary member earns once. The website catches up automatically. When the counter is unavailable, the website accepts verified requests and shows what is still pending.
 
-These are planned behaviours. Aurvenik OB-02B and website AUR-01 have separate practice results. The website used a simulated device for its empty pull and status read. The current OB-02C and SMS-01 work covers documents only. No live service, card issuance or billing is authorized.
+These are planned behaviours. Aurvenik OB-02C-P records recipe clearance. Website SMS-01-W01 locks delivery. Neither establishes a connected membership result. Website AUR-01 used a simulated device for its empty pull and status read. No live service, card issuance or billing is authorized.
 
 ## What each stage must prove
 

@@ -10,7 +10,7 @@ export { getCarts, recoverCart, releaseCart, reserveStock, reviewOrder } from '.
 export { checkout, checkBilling, claimPayment, releasePayment } from './api/checkout'
 export { today } from './api/sales'
 export { reviewCancellation, cancelHeldOrder, readCancellation, amendHold, getTicket, getHolds, saveHold, discardHold, reviewHold } from './api/holds'
-export { getRecipes, saveRecipe, reviewRecipe } from './api/recipes'
+export { readSaleRecipeApproval, setSaleRecipeApproval, getRecipes, saveRecipe, reviewRecipe } from './api/recipes'
 export { requestBatchLabel, getBatches, saveBatchOutput, saveBatch, reviewBatch, saveProductionSchedule } from './api/batches'
 export { requestReplenishment, cancelReplenishment, dispatchBatch, receiveBatch } from './api/transfers'
 export { receivePurchase } from './api/purchases'

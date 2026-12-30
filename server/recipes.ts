@@ -7,10 +7,12 @@ import type { FastifyInstance } from 'fastify'
 import { RecipeError, recipeChangeSchema, recipeEditSchema, validateRecipeChange } from '../shared/recipes'
 import type { ModelConfig } from '../shared/settings'
 import { proposeRecipe } from './assistant/recipe'
+import { registerSaleApproval } from './recipes/sale'
 
 type Storage = Pick<Services, 'recipes' | 'menu'>
 
 export function registerRecipes(app: FastifyInstance, recipes: Storage['recipes']) {
+  registerSaleApproval(app, recipes)
   app.get('/api/recipes', async () => recipes.list())
   app.put('/api/recipes', async request => {
     const input = recipeEditSchema.safeParse(request.body)

@@ -20,3 +20,8 @@
 .recipe-before { padding: 13px; background: var(--mint); color: var(--green); border-radius: 12px; flex-wrap: wrap; }
 .recipe-preview li { padding: 9px 0; border-bottom: 1px solid var(--line); }
 .recipe-preview span, .recipe-before span { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
+
+.recipe-editor .sale-packaging { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.recipe-editor .sale-packaging input { width: 20px; height: 20px; flex: none; accent-color: var(--green); }
+.recipe-editor summary { cursor: pointer; min-height: 36px; font-weight: 600; }
+.recipe-editor details p { padding: 6px 0; color: var(--subtle); font-size: 14px; }

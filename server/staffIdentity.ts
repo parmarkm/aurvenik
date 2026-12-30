@@ -18,7 +18,14 @@ export function staffRole(request: FastifyRequest) {
   return identity(request).role
 }
 
-export function remember(request: FastifyRequest, user: StaffIdentity) {
+const sessions = new WeakMap<FastifyRequest, () => boolean>()
+
+export function sessionValid(request: FastifyRequest) {
+  return sessions.get(request)?.() ?? false
+}
+
+export function remember(request: FastifyRequest, user: StaffIdentity, current?: () => boolean) {
+  if (current) sessions.set(request, current)
   authenticated.set(request, user)
 }
 

@@ -127,7 +127,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
   return {
     logos: logoStore(db),
     menu: menuStore(db),
-    recipes: recipeStore(db),
+    recipes: recipeStore(db, clock),
     studio: studioStore(db, clock),
     batches: batchStore(db, () => calendar.format(clock()), clock),
     holds: heldStore(db, clock, saleExists, date => calendar.format(date)),

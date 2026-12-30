@@ -1,3 +1,4 @@
+import { expectUncleared } from '../../../tests/recipe-clearance-fixture'
 import { randomUUID } from 'node:crypto'
 import { cp, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -48,6 +49,7 @@ async function approve(dir: string) {
     })
     expect(trials.releases).toMatchObject([{ version: 'P001', review: { selectedId: trials.runs[0].id } }])
     expect((await store.activity.read({ search: input.operationId })).events).toHaveLength(1)
+    await expectUncleared(store, first.productionId!)
     expect((await store.supply.read(owner)).entries).toEqual([])
     return { input, first, trials }
   } finally { await store.close() }

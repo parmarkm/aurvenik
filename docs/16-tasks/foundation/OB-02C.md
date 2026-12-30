@@ -10,7 +10,7 @@ I recommend applying this rule to **every active made-to-order item** that actua
 
 **Example.** A ₹99 drink has no recipe. The cashier sees “Cannot charge for this drink. Recipe missing. Ask the recipe team to link it, or remove the drink.” Keep the other lines and the unpaid order. After the team links the measured recipe and the Owner approves it, staff recheck the same basket. The cashier can still take the drink off the order using the normal correction process. Approval never charges the customer.
 
-**Decision still open.** A saved recipe, a reviewed edit and an approved trial are different records. The current recipe read cannot attest to permission to sell that revision. Review [OB-02C-P · recipe clearance](OB-02C-P.md) first. If the Owner chooses another approval authority, revise both briefs and examples before implementation. No permission or exemption is implied by the existence of a recipe. The prerequisite and counter change require separate decisions and commits.
+**Prerequisite update · 30 December.** The Owner approved [OB-02C-P](OB-02C-P.md) separately. [v0.1.107](../../18-progress/ob02cp-evidence.md) records explicit sale clearance of an exact revision. The counter still needs a separate decision on when to enforce it. A save, trial or SOP alone confers no clearance. Preserve the original findings below.
 
 ## What the review found
 

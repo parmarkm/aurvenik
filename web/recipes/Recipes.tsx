@@ -9,6 +9,7 @@ import type { Recipe } from '../../shared/recipes'
 import type { MenuState } from '../products/useMenu'
 import { manual, manualPackaging, manualYield, suggested, type Editor, type Proposal } from './draft'
 import { Book, RecipeDetails } from './Book'
+import { SaleReviewDialog, type Selection, useSelection } from './SaleReview'
 import { RecipeEditor } from './RecipeEditor'
 import { RecipePrompt } from './RecipePrompt'
 import { useRecipes } from './useRecipes'
@@ -54,12 +55,23 @@ function useBook(menu: MenuState) {
     edit(undefined)
   }
   const current = cards.find(card => card.product.id === id) ?? cards[0]
-  return { cards, current, choose, ai, show, message, editor, edit, open, saved, ...load }
+  const selection = useSelection(menu.data.revision, choose)
+  return { ...selection, cards, current, choose, ai, show, message, editor, edit, open, saved, ...load }
 }
 
 type View = Props & { book: ReturnType<typeof useBook> }
 
 type Navigator = ReturnType<typeof useStudio>
+
+function promptSale(menu: MenuState, book: View['book'], go: Navigator['go']) {
+  return ({ action, product }: { action: Selection['mode']; product: string }) => {
+    const matches = menu.data.products.filter(p => menuKey(p.name) === product)
+    const recipe = book.savedRecipes.find(r => r.productId === matches[0]?.id)
+    if (!recipe || matches.length !== 1 || !go('menu')) return false
+    book.inspect(recipe, action)
+    return true
+  }
+}
 
 function Assistant({ menu, enabled, settings, book, studio }: View & { studio: Navigator }) {
   const { go } = studio
@@ -78,7 +90,19 @@ function Assistant({ menu, enabled, settings, book, studio }: View & { studio: N
     {ai && !enabled && <div className="order-ai setup-ai">
       <p>Look up recipes or change yield and packaging locally. Enable AI for suggestions.</p><AISettingsButton open={settings}/>
     </div>}
-    {ai && <RecipePrompt open={proposal} lookup={lookup} trial={studio.prompt}/>}
+    {ai && <RecipePrompt open={proposal} lookup={lookup} trial={studio.prompt} sale={promptSale(menu, book, go)}/>}
+  </>
+}
+
+function SaleControls({ menu, book }: Pick<View, 'menu' | 'book'>) {
+  const hidden = book.savedRecipes.filter(recipe => !book.cards.some(c => c.product.id === recipe.productId))
+  return <>
+    {!!hidden.length && <details className="mt-3">
+      <summary>Sale reviews for archived or resale items</summary>
+      {hidden.map(recipe => <button key={recipe.productId} className="secondary" onClick={() => book.inspect(recipe)}>
+        {menu.data.products.find(p => p.id === recipe.productId)?.name} · {recipe.productId}</button>)}
+    </details>}
+    {book.sale && <SaleReviewDialog selection={book.sale} close={() => book.review(undefined)}/>}
   </>
 }
 
@@ -94,12 +118,13 @@ function Library(props: View) {
       {(Object.keys(tabs) as (keyof typeof tabs)[]).map(key =>
         <button key={key} aria-pressed={page.view === key} onClick={() => go(key)}>{tabs[key]}</button>)}
     </nav>
+    {page.view === 'menu' && <SaleControls book={book} menu={menu}/>}
     {page.view !== 'menu' ? <Suspense fallback={<p role="status">Loading recipes…</p>}>
       <Studio {...{ page, go, onLeave, legacy }}/>
     </Suspense> : !current ? <p>Add an active bakery batch or made-to-order menu item to create a recipe.</p> :
       <div className="recipe-layout">
       <Book cards={cards} current={current} select={choose}/>
-      <RecipeDetails card={current} openBatch={openBatch} open={line => open(manual(current, menu.data.revision, line))}
+      <RecipeDetails sale={book.inspect} card={current} openBatch={openBatch} open={line => open(manual(current, menu.data.revision, line))}
         editYield={() => open(manualYield(current, menu.data.revision))}
         editPackaging={() => open(manualPackaging(current, menu.data.revision))}/>
     </div>}
@@ -113,6 +138,7 @@ export function Recipes(props: Props) {
   const { pending, failed, reload, ai, show, editor, edit, saved, message } = book
   const busy = menu.loading || pending
   function refresh() {
+    book.review(undefined)
     show(false)
     reload()
     lookup.refresh()

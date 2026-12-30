@@ -1,3 +1,4 @@
+import { expectUncleared } from '../../../tests/recipe-clearance-fixture'
 import { randomUUID } from 'node:crypto'
 import { expect, onTestFinished, test } from 'vitest'
 import type { StudioService } from '../../ports/studio'
@@ -47,6 +48,7 @@ test('RCP-06,20 actor, mappings, exact token, one audit and a private pinned sou
   await refusals(studio, siteId, preview)
   const input = referenceInput(siteId, preview, { M01: 'ING-0001' })
   const [receipt, same] = await Promise.all([studio.save(input, owner), studio.save(input, owner)])
+  await expectUncleared(store, receipt.id)
   expect(same).toEqual(receipt)
   const guide = await studio.reference(receipt.id, baker)
   expect(guide.pages.find(row => row.page === 41)?.pdfPage).toBe(34)

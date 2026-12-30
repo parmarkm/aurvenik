@@ -5,9 +5,15 @@ import type { PurchaseInput } from '../../shared/purchases'
 import type { Recipe, RecipeEdit } from '../../shared/recipes'
 import type { Replenishment, ReplenishmentInput } from '../../shared/replenishment'
 import type { WasteInput, WasteLocation, WasteRecord } from '../../shared/waste'
+import type { SaleApproval, SaleDecision, SaleRecord, SaleReview } from '../../shared/recipes/approval'
+import type { StaffIdentity } from '../../shared/staff'
+
+export type SaleReviewer = StaffIdentity & { current: () => boolean }
 
 export interface ProductionServices {
   recipes: {
+    readSaleRecipeApproval?(input: SaleReview, reviewer: SaleReviewer): Promise<SaleApproval>
+    setSaleRecipeApproval?(input: SaleDecision, reviewer: SaleReviewer): Promise<SaleRecord>
     list(): Promise<Recipe[]>
     save(edit: RecipeEdit): Promise<Recipe>
   }
