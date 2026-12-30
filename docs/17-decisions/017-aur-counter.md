@@ -1,0 +1,30 @@
+# 017 · Close POS gaps and prepare AUR in parallel
+
+30 December 2026 · Owner direction · Target 1 January 2027, India time · Implementation paused
+
+The Owner requested parallel development of the two applications to bring forward direct POS billing with AUR membership. Keep the existing gap fixes. Finish one brief per repository before taking the next. This decision allows independent work in the two repositories once authorized. It preserves [Decision 013](013-module-boundaries.md) and the [existing kitchen brief](../16-tasks/foundation/OB-02A.md) in full.
+
+## What changed in the plan
+
+- [53f1a03](https://github.com/parmarkm/aurvenik/commit/53f1a03d88763a2cf417b34f2e4522823c330a47) recorded the [OB-01 audit](../18-progress/ob01-ordering-billing-audit.md). [f8f3521](https://github.com/parmarkm/aurvenik/commit/f8f3521a34473be5f9fb496391c955c07f59c8df) added OB-02A and paused implementation and partner onboarding. Neither changed executable behaviour. The [planning review](../18-progress/aur-planning-review.md) preserves the gaps and current evidence.
+- Keep [P10](../16-tasks/foundation/P10.md). Finish OB-02A, then the other OB-02 gaps separately and OB-03 direct billing. Nu’Ark can prepare its own side against examples while those local gaps close. Demonstrate [AUR-01–06](../11-integrations/aur-counter.md) together before marketplace intake. Stop at the reconciled bill and reversal for Owner review. No partner onboarding, marketplace implementation or production activation is authorized here.
+- Retain [open P09 work](../16-tasks/foundation/P09.md#p09-work-after-pay-06), including prepaid money separately from loyalty rewards, and the numbering of P11–P15. A newly discovered prerequisite requires a reason, a separate documented brief and an updated handoff. Preserve the original requirement and evidence.
+
+## Environments
+
+| Stage | Local | Hosted | Billing authority |
+| --- | --- | --- | --- |
+| Development | Local Aurvenik on the laptop with isolated practice data and loopback access | Private Nu’Ark Node.js app and separate test MySQL on Hostinger | Aurvenik issues fictional bills only |
+| Café transition | One Qbit W55. Rehearse memory, disk, scanner, printing, restart and restore alongside Petpooja before use | Separately approved environment, data and device identity | Petpooja alone takes payment and issues actual bills |
+| Later cutover | Local Aurvenik on that Qbit after explicit release approval | Nu’Ark stays on Hostinger | One approved issuer at a time |
+
+Do not make the café depend on the development laptop. No extra café machine, public laptop port or shared database. Any separate external receipt trial must reconcile the original settled receipt once without another checkout. No automatic Petpooja connection is assumed.
+
+## Mandatory development rules
+
+1. Start from current GitHub heads and read the handoff, decisions, source, tests and evidence. Record discrepancies. Document the owner, one outcome, inputs, results, errors, permissions, retry behaviour, allowed edits, exclusions, acceptance IDs and stop. Commit the brief to GitHub first. The Owner’s go-ahead is still required before implementation.
+2. One active brief per repository. Close it fully before moving on. Independent website work may use fictional contract examples. It cannot mark local work complete. Do not start a second Aurvenik feature while a gap remains active.
+3. Each module owns its data, rules and writes. Use stable typed module operations only. No cross-module tables, private imports, duplicated rules or cross-repository runtime dependencies. Keep consumer edits minimal, review additive public names and demonstrate unchanged callers.
+4. Every feature needs screen and authorized AI access to the same operation with the same validation and result. Compare both directions of handoff, denied access, stale approval and manual operation during model failure. Keep OTP entry, evidence, consent and final confirmation human. No model access to secrets or direct database writes.
+5. Prove safe retry, concurrent submission, restart, audit, rollback and a distinct intentional second action. Separate financial writes from network delivery and printing. Apply [module checks](../13-testing/module-checks.md) and the [release checklist](../13-testing/release-checklist.md). Record every acceptance result, failures and outstanding field checks. Finish with an updated handoff, commit and verified GitHub revision for each repository changed.
+6. The deadline does not waive acceptance, security, privacy, fiscal, recovery or shop checks. A go-ahead to develop and approval to launch are separate decisions. Use the [joint release plan](../11-integrations/aur-launch.md) at each checkpoint.

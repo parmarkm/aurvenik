@@ -10,6 +10,10 @@ Use the [working agreement](docs/00-index/working-agreement.md) for documentatio
 
 Follow [Decision 013](docs/17-decisions/013-module-boundaries.md) for module contracts and AI coverage. Use the [module change procedure](docs/13-testing/module-checks.md) for each implementation. Verify unchanged consumers, compare prompt and manual access and run `pnpm check:drift` before every code release. Record the result in the release evidence. Review each new dependency or public name explicitly. Preserve prior contracts when adapting to a new implementation.
 
+## Complete one task before starting another
+
+Document the decision, acceptance examples and affected contracts first. Commit and verify the brief on GitHub before wiring behaviour. Keep one active Aurvenik task. Independent website work may proceed in parallel under its own brief. Respect any implementation pause in current status. Finish each change with the applicable review, evidence, updated handoff and a commit verified on GitHub. If a check or publication fails, record the blocker and keep that task open.
+
 ## One behavior per task
 
 - State the observable outcome in one sentence. Identify the owning feature, inputs, outputs, allowed edits and exclusions. If two outcomes can ship independently, split them.

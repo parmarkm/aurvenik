@@ -6,6 +6,8 @@
 
 The [original v0.1 checkout](../10-modules/18-pos/v0.1-counter-sale.md) remains a regression check. Going live is a separate decision.
 
+**Owner update · 30 December 2026.** Record scope and acceptance in GitHub before coding. Complete and verify the active brief before moving on in this repository. Parallel website work follows its own brief and the [joint release rules](../17-decisions/017-aur-counter.md). End each task, including a documentation review, by committing the reviewed changes and confirming the GitHub revision. Report any failed or missing evidence.
+
 ## 1. Write only what the next change needs
 
 Start with [current status](../18-progress/current-status.md) and follow the single active brief. Confirm the [plan](../PLAN.md), [roadmap dependencies](../15-roadmap/development.md) and [architecture](../TECHNOLOGY-ARCHITECTURE.md). Distinguish owner decisions, proposed controls, working behaviour and verified results. Only current status selects the next development task.

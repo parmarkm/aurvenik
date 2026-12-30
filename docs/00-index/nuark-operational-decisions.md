@@ -11,6 +11,7 @@ The [company and accounting decision](../17-decisions/010-native-accounting.md) 
 - The bakery chef produces batches. The chef or helper handles packaging, and the helper or barista can pack items for the outlet.
 - Orders include dine-in, takeaway, delivery, phone orders, pre-orders and wholesale. Zomato and Swiggy are part of the operation. Payments include cash, UPI, card, split payments and advances.
 - The initial priority was connecting production with sales to reduce waste. On 30 December 2026, the Owner moved [ordering and billing, including Zomato and Swiggy](../15-roadmap/ordering-and-billing.md), to the front of the delivery queue as [P10](../16-tasks/foundation/P10.md). The agreed stock and production rules apply to this work. The [P10 checklist](../16-tasks/foundation/P10.md#operating-scope) covers menu changes, orders and pre-orders, bills and tenders, stock movement, closing counts and delivery partners across both operations. The [baseline audit](../18-progress/ob01-ordering-billing-audit.md) distinguishes current practice coverage from remaining gaps.
+- Later on 30 December the Owner requested [parallel website preparation and local gap fixes](../17-decisions/017-aur-counter.md) after explicit approval. Keep the OB-02A brief in force. Prove direct POS billing with AUR before further rollout. One transaction, one card, one discount and one primary-wallet credit. Target 1 January 2027, subject to the [release checks](../11-integrations/aur-launch.md).
 
 ## Agreed stock and order rules
 

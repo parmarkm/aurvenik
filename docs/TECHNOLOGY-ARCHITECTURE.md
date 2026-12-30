@@ -4,6 +4,10 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### AUR integration planned for P10 after direct billing
+
+[Decision 017](17-decisions/017-aur-counter.md) places the [AUR rehearsal](11-integrations/aur-counter.md) before marketplace work. One local Aurvenik process on the development laptop initiates authenticated HTTPS to private Hostinger staging. Keep the local listener on loopback. [Versioned commands and confirmed views](11-integrations/aur-sync-v1.md) cross the boundary. No remote database access. The sync adapter owns delivery and recovery. Local owners remain responsible for identity, entitlement, billing, tender and rewards. Confirm local writes before network delivery. Website and model outages must preserve manual walk-in checkout.
+
 ### Ordering and marketplace integration planned for P10
 
 [P10](16-tasks/foundation/P10.md) applies the existing ownership and compatibility rules to marketplace intake. Keep provider-specific translation and recovery in separate adapters. Route normalized orders through stable operations for ordering, stock, Billing and payments. Only Books posts journals. Authorized screen and prompt paths share the same operations. Existing local checkout stays usable when a provider or model is unavailable. Confirm the connection requirements before choosing how to connect the provider to the local installation.

@@ -4,6 +4,8 @@
 
 **Implementation paused** — The next task is [P10 OB-02A · Kitchen amendment for an edited held order](../16-tasks/foundation/OB-02A.md). Its brief is ready for review. Start code and partner onboarding work only when the Owner gives the go-ahead. The [OB-01 audit](ob01-ordering-billing-audit.md) records the practice results and gaps. Follow the [P10 delivery plan](../15-roadmap/ordering-and-billing.md) and [phase crosswalk](../15-roadmap/development.md#phase-numbering-after-p09) when work resumes.
 
+**Joint plan · 30 December 2026** — [Decision 017](../17-decisions/017-aur-counter.md) retains the pause and the existing OB-02A acceptance IDs. Once authorized, the website team can start WEB-01 independently while the local task proceeds. Close OB-02 gaps and OB-03 before the [connected demonstration](../11-integrations/aur-counter.md). The [1 January target](../11-integrations/aur-launch.md) is conditional. [Baseline and remaining checks](aur-planning-review.md).
+
 **Previous release** — v0.1.103 · [P09 PAY-05 payment settings and demand drafts](pay05-evidence.md). Pull main and use `pnpm dev:demo` on practice data. The Owner configures Cash, UPI, Card and Split under **Settings → Payments**. Use **Books → Demand drafts** to receive or resolve a credit-invoice draft.
 
 **Previous release** — v0.1.102 · [P09 PAY-04 refunds for cancelled pre-orders](pay04-evidence.md). Pull main and run `pnpm dev:demo` with practice data. Use **Sales → Pre-order refunds** at the counter. The Executive Chef opens **Pre-order refunds** from Workspaces. An approved payout appears in Night close on the return day.
