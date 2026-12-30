@@ -15,7 +15,7 @@
 | StartMessaging adapter | HTTPS field mapping, credentials, timeouts and conversion of provider responses | Replaceable through documented operations. Never selects a recipient, changes the code or retries through another provider. |
 | Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and AUR membership remain separate. |
 
-Nu’Ark W01 has isolated evidence at `314d772`. It records zero outbound attempts across five package checks. No approval for W02 or real delivery. Aurvenik OB-02C-P records recipe decisions only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
+Nu’Ark W01 has isolated evidence at `314d772`. It records zero outbound attempts across five package checks. [W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02.md) is a documentation-only proposal for isolated adapter checks. No approval for W02 implementation or real delivery. Aurvenik OB-02C-P records recipe decisions only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
 
 **Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later AUR-02 ID lookup must resolve the destination on the server. AUR-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the AUR sync queue.
 
@@ -67,6 +67,8 @@ The adapter must pass the same fixture tests before replacement. Preserve approv
 5. A bounded background check may query `GET /messages/:id` using the stored provider message ID. Convert sent to `ACCEPTED`, delivered to `DELIVERED` and failed to `FAILED`. Unknown, malformed or timed-out responses cannot prove delivery. Stop polling on a terminal result or the approved deadline. Ignore stale responses. Conflicting terminal reports require review. No poll can create or validate a challenge.
 
 **Provider qualification.** Before using the account, confirm the send response schema, message lookup field, idempotency scope and retention, delivery status vocabulary, timeout limits and charges on the selected route. Do not substitute the envelope request ID or verification ID for the message ID. Use a test double for malformed and lost replies. No real fault injection. These field mappings are based on the published reference. No account-specific capability has been tested.
+
+**W02 boundary.** Compare the published sample with fictional responses in memory. Require a well-formed response tied to the originating call and an eligible current attempt. The provider request and verification identifiers do not establish correlation with a local challenge. Keep the existing sender null in every application package. Only the injected test caller can observe simulated acceptance. W02 introduces no provider credentials, hosted simulation, delivery polling, Owner diagnostics or Aurvenik permission. Members keep the same manual and local AI sign-in guidance. Production and multi-worker retry rules below are later requirements.
 
 ### Failure and retry rules
 

@@ -1,6 +1,6 @@
 # 006 · How recipe yield affects stock
 
-**30 December · proposal only.** The unlinked sale behaviour described below remains in v0.1.106. [OB-02C](../16-tasks/foundation/OB-02C.md) proposes blocking payment for a made-to-order item without a cleared current recipe. The existing yield calculation and finished-stock rules remain in force.
+**30 December · proposal only.** The unlinked sale behaviour described below remains in [v0.1.107](../18-progress/ob02cp-evidence.md). Recipes now records an Owner decision for each reviewed revision. Checkout has yet to enforce it. [OB-02C](../16-tasks/foundation/OB-02C.md) proposes blocking payment for a made-to-order item without a cleared current recipe. The existing yield calculation and finished-stock rules remain in force.
 
 **19 December 2026 · v0.1.56**
 

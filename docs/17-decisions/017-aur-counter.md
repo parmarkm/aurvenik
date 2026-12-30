@@ -31,7 +31,13 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
-**30 December · OB-02C-P and website SMS-01-W01.** The Owner now authorizes [recipe clearance](../16-tasks/foundation/OB-02C-P.md) and independent offline website isolation work. Include manual and local AI access. The earlier documentation pause is lifted only for these tasks. Stop before payment enforcement, sending, connecting or deployment.
+**30 December · OB-02C and website W02 documentation.** With recipe decisions in `36dda58` and the website delivery lock in `137f799`, the Owner requests the [checkout brief](../16-tasks/foundation/OB-02C.md) and [offline adapter brief](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02.md) in parallel. Only documents may change. The earlier implementation authorization ended at those practice results. Decisions on the two briefs are independent.
+
+The outstanding issue from OB-01 is a sale without material use. The proposed [counter workflow](../10-modules/18-pos/sale-readiness.md) requires exact current clearance before a new made-to-order payment and again on issue. Review its effect on older unpaid carts and the proposed decision reference for each sale. Retain existing paid history and the separate booking permission decision. Until the Owner approves implementation, [Decision 006](006-recipe-yield.md) and v0.1.107 behaviour continue. No W02 wiring, live sending, deployment or POS connection.
+
+### Previous implementation authorization
+
+**30 December · OB-02C-P and website SMS-01-W01.** The Owner authorized [recipe clearance](../16-tasks/foundation/OB-02C-P.md) and independent offline website isolation work. Include manual and local AI access. The earlier documentation pause is lifted only for these tasks. Stop before payment enforcement, sending, connecting or deployment.
 
 [Practice evidence](../18-progress/ob02cp-evidence.md) now covers the four recipe clearance cases. The joint release remains conditional.
 

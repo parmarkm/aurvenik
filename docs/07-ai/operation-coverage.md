@@ -10,6 +10,8 @@ The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples
 
 **Still unavailable.** [Review before Charge](../16-tasks/foundation/OB-02C.md#screen-and-ai-access) and “Can I charge this order?” are proposed for OB-02C. The clearance feature cannot change a basket or collect payment.
 
+**OB-02C review only.** The [screen and local prompt matrix](../10-modules/18-pos/sale-readiness.md#screen-and-local-ai-use-the-same-operation) pairs a counter check, held order, recheck, bill preview and interrupted payment with their authorized operations. Test both directions of switching, ambiguous selections, denied access and offline manual recovery in OB-02C-08. Keep these entries out of the supported catalogue until verified. Website W02 introduces no local POS action.
+
 ## SMS-01 · Proposed Owner reads
 
 **Pending Owner review. These commands are unavailable.** The [SMS-01 brief](../16-tasks/foundation/SMS-01.md) pairs **Administration → Integration → Nu’Ark → SMS** with two local requests. “Show Nu’Ark SMS health” opens **Service status** through `readSmsHealth`. “Check Nu’Ark SMS delivery” opens **Delivery status** through `readSmsDelivery` after the Owner selects a reference privately. Require the same Owner and outlet checks on both paths. Show dated evidence or unknown status. Manual use must work without a model.

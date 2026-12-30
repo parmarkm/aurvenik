@@ -1,6 +1,6 @@
 # Aurvenik and Nu’Ark · First joint release plan
 
-30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. OB-02C-P and SMS-01-W01 are isolated practice milestones. Stop for review before the next changes.
+30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. OB-02C-P and SMS-01-W01 passed independently. The Owner requested two design updates only. Both implementations await review.
 
 Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The Owner authorized recipe clearance and offline package isolation only. No approval for checkout enforcement, provider wiring, real SMS, connection or deployment.
 
@@ -17,8 +17,9 @@ Read the [membership operating requirements](aur-continuity.md), [shared test ca
 | Checkpoint | Aurvenik · one active brief | Nu’Ark · one active brief | Evidence to exchange |
 | --- | --- | --- | --- |
 | 30 Dec · completed independently | OB-02A passed four practice checks. | WEB-01 passed four isolated checks. | No joint acceptance ID has passed. |
-| 30 Dec · Isolated checks | OB-02B cancels a whole unpaid order and releases its reservation once. | The unused SMS adapter was removed. AUR-01 verifies a simulated device, an [empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and a read-only Owner status view. | See each release report. No hosted change, connected POS or SMS-01 implementation. |
-| Next review | OB-02C-P stores the decision across one installation. A new recipe revision needs fresh review. Existing payments are unchanged. | W01 rejects or locks conflicting settings. Local sign-in help cannot issue an OTP. | No joint acceptance case has passed. Keep the next implementation in each repository paused. |
+| 30 Dec · Isolated checks | OB-02B cancels a whole unpaid order and releases its reservation once. | The unused SMS adapter was removed. AUR-01 verifies a simulated device, an [empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and a read-only Owner status view. | See each release report. No hosted change or connected POS. SMS work at that checkpoint was limited to retiring the unused adapter. |
+| 30 Dec · Practice baselines | OB-02C-P stores the decision across one installation. A new recipe revision needs fresh review. Existing payments are unchanged. | W01 rejects or locks conflicting settings. Local sign-in help cannot issue an OTP. | No joint acceptance case has passed. Keep the next implementation in each repository paused. |
+| Current Owner review | [OB-02C](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02C.md) against baseline `36dda58` proposes checking the exact current clearance and stock before payment and on issue. | [SMS-01-W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02.md) against baseline `137f799` proposes only a simulated response test behind the existing sender. | Review independently. Eight checkout cases and six adapter cases remain pending. No new cross-system API, shared secret, provider call or deployment. |
 | Integration when ready | After OB-03, approve the local adapter and AUR-01 through AUR-06 in order. Stop for Owner review of the reconciled bill and reversal. | Replace fixtures with the approved API operations one stage at a time. | Prove connected timings, local benefits during outage, once-only credit and linked Night Close. An isolated test cannot close a connected ID. |
 | Recovery review | After the AUR-06 review and separate approval, complete AUR-07. | Support the same recovery cases without opening a second reward writer. | Prove selective recovery, comparison, permissions, retries and audit. Stop for Owner review before live use or OB-04. |
 | 1 Jan · release decision | Reconcile the paid sale and reversal. Check devices, staff permissions, independent backup restore and manual fallback. | Verify approved OTP delivery, notices, access, data isolation, recovery and the intended public routes. Remove all test transports from live builds. | Record pass, fail or unknown for every gate, with both revisions and Owner decision. No automatic cutover. |
@@ -29,7 +30,7 @@ Dates are checkpoints. The joint trial requires the actual prerequisites even if
 
 ## Where SMS-01 fits
 
-The Owner approved isolated W01 only. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. A real text, paid trial and public registration each need approval.
+The Owner approved isolated W01 implementation only. W02 is documented for review. Keep the [SMS-01 contract](sms-01-contract.md) separate from the empty pull. No new device route belongs in AUR-01. A real text, paid trial and public registration each need approval.
 
 | Planned checkpoint | Scope and evidence | Stop |
 | --- | --- | --- |
