@@ -29,7 +29,7 @@ See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md
 
 - **Service continues without internet.** The local server, network and printers stay available. If the server becomes unreachable, show which actions are unconfirmed. Recover their status before offering a retry.
 - **AI shares the same operations from the start.** Verify the LAN query when the model is available. Staff can continue through the same screens if the model is unavailable.
-- **Measure usability during a shift.** Time the same order, correction and product sales lookup in Petpooja and Aurvenik on comparable hardware. Record taps or keystrokes, errors and recovery steps. Aim for faster completion with no increase in errors.
+- **Measure usability during a shift.** Compare an order, correction and product sales lookup against the previous Aurvenik release on the same hardware. Record taps or keystrokes, errors and recovery steps. Aim for faster completion with no increase in errors.
 - **A retry never creates another sale, stock movement or recipe revision.** An intentional second order must still work.
 
 ## Build sequence

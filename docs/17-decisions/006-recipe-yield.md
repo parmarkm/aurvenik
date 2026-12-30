@@ -1,5 +1,7 @@
 # 006 · How recipe yield affects stock
 
+**30 December · proposal only.** The unlinked sale behaviour described below remains in v0.1.106. [OB-02C](../16-tasks/foundation/OB-02C.md) proposes blocking payment for a made-to-order item without a cleared current recipe. The existing yield calculation and finished-stock rules remain in force.
+
 **19 December 2026 · v0.1.56**
 
 A baker mixes a complete recipe even if fewer pieces come out of the oven. A barista can sell one cup from a recipe written for four. The product’s stock mode determines how Aurvenik applies the recipe. Category names, the staff member’s role and the wording of a prompt do not determine the mode.

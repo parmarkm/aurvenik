@@ -1,5 +1,7 @@
 # Recipe quantities and stock · v0.1.56
 
+**30 December · proposal only.** The unlinked sale behaviour described below remains in v0.1.106. [OB-02C](../../16-tasks/foundation/OB-02C.md) proposes blocking payment for a made-to-order item without a cleared current recipe. The existing yield calculation and finished-stock rules remain in force.
+
 **Outcome** — Save the ingredients for a known number of finished units, then deduct those materials once at the correct point for the product. The owner, Executive Chef or bakery account can work with recipes. Outlet staff can sell configured drinks without opening the materials ledger.
 
 ## Try one bakery recipe

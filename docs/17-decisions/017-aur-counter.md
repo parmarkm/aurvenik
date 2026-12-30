@@ -14,7 +14,7 @@ The Owner requested parallel development of the two applications to bring forwar
 
 The Owner asked for the same membership experience at the till and on nuark.in, including during an interruption. This extends the original walk-in requirement to **confirmed members**. A copied balance cannot establish which receipt earned it. The [shared operating rules](../11-integrations/aur-continuity.md) therefore require one authority per fact, a durable reference for every change, automatic catch-up and a per-receipt comparison at Night Close. Keep these rules with the [wire agreement](../11-integrations/aur-sync-v1.md) and [joint plan](../11-integrations/aur-launch.md) in both repositories.
 
-- Keep OB-02B separate from membership. Website AUR-01 still tests a simulated empty pull and read-only status. Local integration follows OB-03. Both current briefs await Owner approval.
+- Keep OB-02B separate from membership. Website AUR-01 still tests a simulated empty pull and read-only status. Local integration follows OB-03. At the time of this addendum both briefs awaited Owner approval.
 - AUR-02 introduces individual digital cards, automatic registration delivery and Owner **Sync now**. AUR-03 confirms family changes. AUR-04 and AUR-05 retain eligible discounts and primary-wallet earning locally. Publish confirmed results after commit. The website cannot authorize a second reward. Defer redemption and physical cards.
 - AUR-06 adds the reconciliation report to the existing reversal demonstration. Preserve the Owner stop. A pending website comparison cannot certify joint acceptance. It may accompany a valid local financial close under the existing [trading-day rules](004-trading-cutoffs.md).
 - **Proposed sequence for review.** After a separate go-ahead, AUR-07 proves controlled retry, scoped resync and audit before live AUR or OB-04. Stop again for review. Treat [direct website orders](../15-roadmap/ordering-and-billing.md#future-nuark-website-orders) as a separately authorized channel. Keep existing P10 and P11–P15 identifiers.
@@ -31,17 +31,23 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
-On 30 December the Owner lifted the implementation pause for OB-02B in Aurvenik and private website AUR-01 in Nu’Ark. Retire the unused website SMS provider before AUR-01. Keep the existing independent P07 gateway. The implementation baselines are `e590264` and `ae96864`. The earlier pauses below and above remain as history. Verify the documentation commits before wiring. Local membership sync, SMS-01, actual delivery and rollout remain paused.
+**30 December · Documentation only.** OB-02B and the private website side of AUR-01 have isolated results at `ef65817` and `888645f`. The Owner now requests the [OB-02C brief](../16-tasks/foundation/OB-02C.md) and a separate Nu’Ark SMS-01 review, with AI access documented for every action. Stop for Owner review before any implementation. The missing proof of sale clearance is described in [OB-02C-P](../16-tasks/foundation/OB-02C-P.md). The proposed Owner-only approval is an open decision. Do not start it alongside enforcement.
+
+Aurvenik is the only planned POS. The scope excludes external bill intake, alternative POS operation and a second reward writer. Existing live service is unchanged. The development laptop and the future café Qbit W55 remain distinct. The [joint launch plan](../11-integrations/aur-launch.md) requires a separate release decision.
+
+### Earlier implementation authorization
+
+On 30 December the Owner lifted the implementation pause for OB-02B in Aurvenik and private website AUR-01 in Nu’Ark. Retire the unused website SMS provider before AUR-01. Keep the existing independent P07 gateway. The implementation baselines are `e590264` and `ae96864`. This prior approval expired at the end of the isolated tasks. Verify the documentation commits before wiring. Local membership sync, SMS-01, actual delivery and rollout remain paused.
 
 ## Environments
 
 | Stage | Local | Hosted | Billing authority |
 | --- | --- | --- | --- |
 | Development | Local Aurvenik on the laptop with isolated practice data and loopback access | Private Nu’Ark Node.js app and separate test MySQL on Hostinger | Aurvenik issues fictional bills only |
-| Café transition | One Qbit W55. Rehearse memory, disk, scanner, printing, restart and restore alongside Petpooja before use | Separately approved environment, data and device identity | Petpooja alone takes payment and issues actual bills |
-| Later cutover | Local Aurvenik on that Qbit after explicit release approval | Nu’Ark stays on Hostinger | One approved issuer at a time |
+| Café rehearsal | One Qbit W55. Rehearse memory, disk, scanner, printing, restart, offline service and restore on this machine | Separately approved test environment, data and device identity | Isolated Aurvenik practice only |
+| Later cutover | Local Aurvenik on that Qbit after explicit release approval | Nu’Ark stays on Hostinger | Aurvenik alone issues café bills |
 
-Do not make the café depend on the development laptop. No extra café machine, public laptop port or shared database. Any separate external receipt trial must reconcile the original settled receipt once without another checkout. No automatic Petpooja connection is assumed.
+Keep the café independent of the development laptop. No extra computer, public laptop port, shared database, alternative POS dependency or imported bills.
 
 ## Mandatory development rules
 

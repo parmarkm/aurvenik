@@ -1,6 +1,6 @@
 # Counter workflow comparison
 
-**Reviewed 13 December 2026.** The [Petpooja website](https://www.petpooja.com/) and [official blog](https://blog.petpooja.com/) were inaccessible from this environment. Petpooja coverage remains **unverified** for every row. The references below describe Odoo POS 18. They establish comparable workflows only. No vendor software was operated.
+**Reviewed 13 December 2026.** The earlier comparison could not be verified. The remaining references describe Odoo POS 18 workflows. No vendor software was operated. Acceptance follows Nu’Ark’s own workflow and measured Aurvenik results.
 
 | Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@
 
 | Workflow | Source and verification | Aurvenik priority | Evidence to check in Aurvenik |
 | --- | --- | --- | --- |
-| Identify ingredients and packaging | [Starter catalogue](../10-modules/08-inventory/starter-list.md) includes source details for the IFCT and Codex transcriptions. Supplier assignments and Petpooja parity remain unverified. | Practice shift | [Catalogue trial](../../tests/material-catalog.spec.ts) checks a new item, receipt by GTIN, reorder level and disposal. |
+| Identify ingredients and packaging | [Starter catalogue](../10-modules/08-inventory/starter-list.md) includes source details for the IFCT and Codex transcriptions. Supplier assignments remain unverified. | Practice shift | [Catalogue trial](../../tests/material-catalog.spec.ts) checks a new item, receipt by GTIN, reorder level and disposal. |
 | Manage suppliers and compare offers | Nu’Ark purchasing request. Vendor comparison pending. | Practice shift | [Purchasing exercise](../10-modules/09-purchasing/material-purchases.md) compares eligible offers and checks supplier balances. |
 | Match partial deliveries to a PO | Nu’Ark purchasing request. Vendor comparison pending. | Practice shift | [Browser test](../../tests/procurement.spec.ts) checks two receipts and invoice prices. |
 | Read PDF and image documents | Nu’Ark purchasing request. Real supplier samples pending. | Device trial | [Upload test](../../tests/document-reader.spec.ts) checks a PDF and a PNG with external traffic blocked. |

@@ -22,7 +22,7 @@ Apply the [release checklist](../13-testing/release-checklist.md) from planning 
 | Changing a shared rule | The decision, why it changed and affected interfaces | `17-decisions/` |
 | Finishing an iteration | Runnable version, launch instructions, test results, limitations and next task | One current entry in `18-progress/` |
 
-The developer updates the relevant entries alongside the change and links to the original rule or test. Research Petpooja and comparable products one workflow at a time. Keep unverified capabilities visible and continue building while evidence is pending.
+The developer updates the relevant entries alongside the change and links to the original rule or test. Check one workflow at a time against Nu’Ark’s operating requirements. Record unverified capabilities and preserve the acceptance gates.
 
 ### Every new business action needs a screen path and an AI path
 

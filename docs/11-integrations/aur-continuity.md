@@ -4,7 +4,7 @@
 
 **The cashier can serve a confirmed member when nuark.in or the café internet is down.** After a paid bill the primary member earns once. The website catches up automatically. When the counter is unavailable, the website accepts verified requests and shows what is still pending.
 
-These are planned behaviours. Today the two applications operate independently. The Owner has authorized OB-02B and private website AUR-01 in parallel. AUR-01 proves only device identity, an empty pull and a status read. No change to live service, card issuance or billing is authorized.
+These are planned behaviours. Aurvenik OB-02B and website AUR-01 have separate practice results. The website used a simulated device for its empty pull and status read. The current OB-02C and SMS-01 work covers documents only. No live service, card issuance or billing is authorized.
 
 ## What each stage must prove
 
@@ -117,4 +117,4 @@ Plan the website as an independent first-party order channel. Use the same docum
 - Nu’Ark captures one order reference and selected versions. Show **Pending confirmation** while the POS is unavailable. Recheck price, availability, benefit and fulfilment slot, reserve stock once and obtain customer agreement to changes before confirming or capturing payment.
 - Publish the decision, fulfilment status and permitted purchase history. Repeated submissions must recover the same order and reservation. Cancellation and correction follow the owning modules. Confirm one paid order earns once. Require a dedicated brief for checkout, payment recovery and fulfilment before enabling this channel.
 
-No additional café computer is assumed. During the transition Petpooja alone issues real bills. Aurvenik practice receipts never award real points. Any interim receipt intake needs separate approval, proof of settlement and reconciliation against the original reference without another bill.
+Aurvenik is the only planned POS on the single café Qbit W55. Only a settled, authorized Aurvenik sale can originate integrated earnings. No imported receipt or practice sale qualifies. Keep the development laptop isolated. If the release gates fail, defer activation for Owner review.

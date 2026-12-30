@@ -12,9 +12,9 @@ OB-03 must prove a generic discount decision bound to one order revision. Billin
 
 ## Continuity at the café
 
-The Owner requested [consistent service during outages](aur-continuity.md) on 30 December. Keep an authorized member’s discount and earning available when the site or café internet fails. Synchronize confirmed changes automatically when service returns. One local installation owns these decisions for this rehearsal. While Petpooja is the sole live issuer, Aurvenik produces practice bills only. Any future use of settled external receipts needs its own approved reconciliation path. Never ring up a second sale to award points.
+The Owner requested [consistent service during outages](aur-continuity.md) on 30 December. Keep an authorized member’s discount and earning available when the site or café internet fails. Synchronize confirmed changes automatically when service returns. One local installation owns these decisions for this rehearsal. Aurvenik is the sole planned billing authority. Development bills are fictional and cannot earn real points. Never ring up a second sale to award points.
 
-At `ab19526`, [customer lookup](../../server/ports/customers.ts), [ordinary checkout and closing](../../server/ports/counter.ts) and [signed Night Close](../../server/store/closing.ts) exist. They provide no AUR membership ledger, device sync or website comparison. The [practice shift](../../tests/practice-day.spec.ts) remains a regression check. No AUR acceptance case has passed.
+At the original review revision `ab19526`, [customer lookup](../../server/ports/customers.ts), [ordinary checkout and closing](../../server/ports/counter.ts) and [signed Night Close](../../server/store/closing.ts) exist. They provide no AUR membership ledger, device sync or website comparison. The [practice shift](../../tests/practice-day.spec.ts) remains a regression check. No connected AUR acceptance case has passed.
 
 ## Owners and handoffs
 

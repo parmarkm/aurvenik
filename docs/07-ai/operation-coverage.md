@@ -4,6 +4,10 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## OB-02C · Proposed sale readiness
+
+**Unavailable pending review.** [Review before Charge](../16-tasks/foundation/OB-02C.md#screen-and-ai-access) and “Can I charge this order?” use `reviewSaleReadiness`. Resume and Billing use the same check within their existing permissions. No command collects money. [Recipe clearance](../16-tasks/foundation/OB-02C-P.md#manual-and-ai-access) pairs review, approval preparation and withdrawal with local prompts. Only the Owner can confirm a decision. Test both directions of handoff, revoked access, stale reviews and operation without a model before publishing examples.
+
 ## SMS-01 · Proposed Owner reads
 
 **Pending Owner review. These commands are unavailable.** The [SMS-01 brief](../16-tasks/foundation/SMS-01.md) pairs **Administration → Integration → Nu’Ark → SMS** with two local requests. “Show Nu’Ark SMS health” opens **Service status** through `readSmsHealth`. “Check Nu’Ark SMS delivery” opens **Delivery status** through `readSmsDelivery` after the Owner selects a reference privately. Require the same Owner and outlet checks on both paths. Show dated evidence or unknown status. Manual use must work without a model.

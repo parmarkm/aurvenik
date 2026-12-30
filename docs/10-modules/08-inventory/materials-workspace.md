@@ -1,5 +1,7 @@
 # Inventory management · Materials · v0.1.55
 
+**30 December · proposal only.** The unlinked sale behaviour described below remains in v0.1.106. [OB-02C](../../16-tasks/foundation/OB-02C.md) proposes blocking payment for a made-to-order item without a cleared current recipe. The existing yield calculation and finished-stock rules remain in force.
+
 For traced site deliveries, unbilled stock, original documents and trial usage, follow [Site stock](site-stock.md). The shortcuts below still serve the shared pool. Match a bill to a saved site delivery from Site stock, since the immediate bill path receives new goods.
 
 Bakery, Executive Chef or Owner opens **Workspaces → Inventory management**. The stock list shows items with movements first. Search for a name, item code or supplier GTIN. Select a row to see the balance, bills, linked recipes, production, transfers and sales. The stock list refreshes when another terminal posts a change. Use **Refresh inventory** to check again.

@@ -1,16 +1,16 @@
 # Aurvenik and Nu’Ark · First joint release plan
 
-30 December 2026 · Target 1 January 2027 IST · Owner approved OB-02B and website AUR-01 in parallel. No deployment or SMS activation.
+30 December 2026 · Target 1 January 2027 IST, subject to evidence and Owner release. Current scope is OB-02C documentation and website SMS-01 review only.
 
-Read the [membership operating requirements](aur-continuity.md) and [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) with this plan. Both repositories carry identical copies of these three documents and the separate [SMS-01 contract](sms-01-contract.md). Scheduling AUR-07 before OB-04 is proposed for Owner review. The continuity review started from Aurvenik `ab19526` and Nu’Ark `0cdba24`. The SMS-01 review starts from `f2bc31a` and `30ed052` respectively. The later implementation decision below supersedes the earlier pause for the named work only.
+Read the [membership operating requirements](aur-continuity.md), [shared test cases](aur-sync-v1.md#shared-examples-for-acceptance) and [SMS-01 contract](sms-01-contract.md). The four documents are mirrored. The latest review compares Aurvenik `ef65817` with Nu’Ark `888645f`. The prior approvals covered only the completed isolated work. Neither this review nor the date authorizes wiring, sending SMS, connecting the apps or deploying.
 
 ## Starting position
 
 | System | Verified baseline | Remaining work |
 | --- | --- | --- |
-| Aurvenik on development laptop | P10 OB-01 recorded gaps at `53f1a03`. The OB-02A brief at `f8f3521` preceded practice release v0.1.105 at `f68cd8d`. | OB-02B adds reviewed kitchen cancellation in practice. Finish the remaining order gaps and OB-03 direct billing before any local AUR work. |
-| Nu’Ark on Hostinger | Website `2a97aad` passed WEB-01 in isolation. The hosted private preview reported simulated verification and no live SMS. Its Git revision remains unknown. | Website AUR-01 uses a separate loopback package. Confirm hosted TLS support, database isolation, identity and readiness before connected tests. |
-| Café | Petpooja remains the independent issuer on the single Qbit W55 during transition. | Rehearse device operation, outage, reconciliation and recovery on that same machine before any change of issuer. |
+| Aurvenik on development laptop | P10 OB-01 recorded gaps in `53f1a03`. OB-02A was specified in `f8f3521` and rehearsed in v0.1.105. OB-02B cancellation has v0.1.106 practice evidence at `ef65817`. | Review OB-02C for made-to-order sale readiness. Resolve the recipe approval question first. Keep booking access separate, then finish OB-03 direct billing before local AUR. |
+| Nu’Ark on Hostinger | WEB-01 and the website AUR-01 simulated device have isolated evidence. The hosted preview revision is unverified. Website source `888645f` has no live sender. | Review SMS-01-W01 package isolation first. Verify hosted configuration, TLS, database isolation and device identity separately before any connection. |
+| Café | Aurvenik is the only planned POS on the single Qbit W55. The laptop remains for development. | Rehearse capacity, scanning, printing, outage, reconciliation and restore on the W55. Only an explicit release may enable real bills. |
 
 ## Delivery order and review
 
@@ -18,7 +18,7 @@ Read the [membership operating requirements](aur-continuity.md) and [shared test
 | --- | --- | --- | --- |
 | 30 Dec · completed independently | OB-02A passed four practice checks. | WEB-01 passed four isolated checks. | No joint acceptance ID has passed. |
 | 30 Dec · Isolated checks | OB-02B cancels a whole unpaid order and releases its reservation once. | The unused SMS adapter was removed. AUR-01 verifies a simulated device, an [empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and a read-only Owner status view. | See each release report. No hosted change, connected POS or SMS-01 implementation. |
-| 31 Dec · readiness review | After OB-02B passes, address each remaining OB-02 gap under its own brief, then OB-03. Show a discounted direct bill, tender, receipt, stock, Books and close. | After approval, test website AUR-01 against the v1 example. Stop for review before AUR-02. Keep simulated results labelled. | Compare the same examples and contract version. Advance only on observed evidence. If a gap remains, keep it open and report its launch impact. |
+| Next review | Decide whether every made-to-order item requires an approved current recipe. Keep the remaining OB-02 and OB-03 gates open. | Review the disabled sender and package isolation with outbound traffic blocked. W01 needs approval before implementation. | Both briefs stop for Owner review. Production, connected acceptance and all SMS-01 results remain open. |
 | Integration when ready | After OB-03, approve the local adapter and AUR-01 through AUR-06 in order. Stop for Owner review of the reconciled bill and reversal. | Replace fixtures with the approved API operations one stage at a time. | Prove connected timings, local benefits during outage, once-only credit and linked Night Close. An isolated test cannot close a connected ID. |
 | Recovery review | After the AUR-06 review and separate approval, complete AUR-07. | Support the same recovery cases without opening a second reward writer. | Prove selective recovery, comparison, permissions, retries and audit. Stop for Owner review before live use or OB-04. |
 | 1 Jan · release decision | Reconcile the paid sale and reversal. Check devices, staff permissions, independent backup restore and manual fallback. | Verify approved OTP delivery, notices, access, data isolation, recovery and the intended public routes. Remove all test transports from live builds. | Record pass, fail or unknown for every gate, with both revisions and Owner decision. No automatic cutover. |
@@ -52,4 +52,4 @@ Review each side separately, then record both revisions and observed status. Kee
 
 The target covers direct POS billing with AUR. Production readiness is unproven. Block the affected launch if any required result is missing, including verified registration, digital card lookup, approved offer rules, offline service, tested AUR-07 recovery, prevention of duplicate credits, live billing review, physical devices, secure sync, restoration or explicit Owner approval. Keep redemption disabled pending its own tested authorization and reversal flow.
 
-If the joined release is blocked, retain independent Petpooja billing and the existing public site. Keep membership testing private and use fictional data. Record the exact outstanding checks and the next brief. Never use simulated OTPs, duplicate the bill, switch reward writers or silently treat test activity as live.
+If the joined release is blocked, keep the existing public site unchanged, membership private and practice data fictional. Report the open gates for an Owner decision. No release by default, alternative POS integration, receipt import, second bill, simulated live verification or switch of reward writer.

@@ -15,13 +15,13 @@
 | StartMessaging adapter | HTTPS field mapping, credentials, timeouts and conversion of provider responses | Replaceable through documented operations. Never selects a recipient, changes the code or retries through another provider. |
 | Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and AUR membership remain separate. |
 
-Finish the current tasks first. Only OB-02B, the previous provider removal and private website AUR-01 have implementation approval. The website work proposed after AUR-01 starts with isolated tests. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Until then, fixtures can prove contracts only. Complete and verify one approved brief in each repository before opening another.
+At Aurvenik `ef65817` and website `888645f`, OB-02B and the isolated website AUR-01 have practice evidence. The current approval covers OB-02C documentation and website SMS-01 review only. Start with offline package checks after separate permission. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
 
 **Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later AUR-02 ID lookup must resolve the destination on the server. AUR-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the AUR sync queue.
 
 ## Configuration on Hostinger
 
-The six names below are proposed server settings for the new adapter. The existing package does not implement them. Nu’Ark must enforce these controls independently of the provider. A key labelled for testing can still send billable SMS. Never add a live key to a simulator. If one is present, remove it from that application's runtime settings before any deployment. If exposure is suspected, revoke and replace it. Never include the value in the review record.
+The six names below are proposed server settings for the new adapter. The standard private package already rejects a populated key or recipient list, an explicit enable value other than `false` or an explicit mode other than `SIMULATOR`. These are rejection checks only. A provider name or base URL cannot select a sender today. Nu’Ark must enforce these controls independently of the provider. A key labelled for testing can still send billable SMS. Never add a live key to a simulator. If one is present, remove it from that application's runtime settings before any deployment. If exposure is suspected, revoke and replace it. Never include the value in the review record.
 
 | Name | Rule for a future SMS-01 build |
 | --- | --- |
@@ -34,7 +34,7 @@ The six names below are proposed server settings for the new adapter. The existi
 
 | Deployment | Enabled and mode | Recipient and effect |
 | --- | --- | --- |
-| Existing locked private package or WEB-01 | Always locked | Keep the tester gate and OTP blocks. A variable cannot unlock it. |
+| Existing locked private package, WEB-01 or isolated AUR-01 | Always locked | Keep the tester gate and OTP blocks. A variable cannot unlock it. |
 | Isolated simulator | `false` and `SIMULATOR` | Fictional records only. No provider secret or recipient allowlist. Simulated codes stay inside the gated fixture. No network delivery. |
 | Dedicated private user acceptance test (UAT) | `true` and `UAT` plus explicit test authorization | Require tester access, isolated data, dedicated key, exact allowlist and approved spend limit. Check the normalized destination again immediately before every send, including a replacement phone. |
 | Approved public release | `true` and `PRODUCTION` plus explicit launch authorization | Separate production key and approved production binding. Only eligible, user-requested service codes. No UAT list, test screen, fixed code or simulation transport. |
@@ -47,6 +47,8 @@ Never infer production from a missing setting. The Owner retired the unused prev
 ## Provider interface
 
 Keep the current membership sender callable as `sendOtp(phone, otp)`. Inject the approved delivery service at server startup. Define the following internal operations in the SMS module before wiring an adapter. The POS and browser cannot call them.
+
+**Compatibility finding.** Keep `sendOtp` null when disabled. The current caller treats any fulfilled call as success, even a resolved `false`. A future adapter must resolve only for validated acceptance of the current attempt. Reject all other outcomes to the caller, including ambiguous ones. Preserve the difference between denial and uncertainty inside the SMS service. Bind one immutable operation and policy context per request without global mutable state. The caller must recheck currency and eligibility before enabling a challenge.
 
 | Proposed operation | Minimum input | Allowed result |
 | --- | --- | --- |
@@ -68,7 +70,7 @@ The adapter must pass the same fixture tests before replacement. Preserve approv
 
 ### Failure and retry rules
 
-- Keep the local five-minute lifetime, five verification attempts, 60-second resend delay and existing phone, network and global quotas. Also enforce the provider's documented send ceiling of three OTPs per five minutes per number. Confirm account limits before UAT. A provider-managed verification limit applies only to that provider workflow.
+- Keep the local five-minute lifetime, five verification attempts, 60-second resend delay and existing phone, network and global quotas. Also enforce the documented ceilings of three OTPs per five minutes per number and 20 OTP sends per second per account across workers. Honour any stricter route or account limit. Confirm account limits before UAT. A provider-managed verification limit applies only to that provider workflow.
 - Bind one internal operation to one destination, challenge, purpose and configuration revision. Enforce the approved test budget atomically across concurrent attempts. Stop at the cap, including uncertain submissions awaiting cost reconciliation. Reject changed input under the same ID. Serialize concurrent duplicates. Reuse the original result if known. Limit any transient retry to one additional attempt in the same request, with the same payload and idempotency key, only after proving provider deduplication and while the challenge is current. Recheck authorization. No new send on refresh, restart, delivery lookup or reconnection.
 - Stop on bad credentials, invalid template, refusal, exhaustion or throttling. Respect the cooldown and any longer retry interval. If acceptance is uncertain, record `UNKNOWN`, invalidate that unconfirmed challenge and surface a safe recovery instruction. Never retain the code for later replay. Recovery from a crash must not revive an orphaned challenge.
 - An intentional resend needs another human action and a fresh eligible challenge after the cooldown. Invalidate the prior challenge. A late receipt cannot erase or validate a newer challenge. Changing mode or credentials invalidates pending challenges from the old configuration. Preserve completed evidence.
@@ -103,6 +105,8 @@ Reject untrusted requests with 401, unauthorized scope with 403, malformed input
 | --- | --- | --- |
 | Member sign-in or registration | “Help me request a sign-in code.” | Open the correct form. The person supplies the number or ID where supported, requests delivery and enters the code. |
 | Change mobile number | “Help me verify my new number.” | Require a recent session and explicit verification of the new number. |
+| Request another code | “Help me request a replacement code.” | Show the same eligible request screen and remaining wait. Only a person can submit a new request. |
+| Owner → Configuration review | “How do I pause SMS?” | Open the redacted checklist. Only the hosting administrator can change settings. |
 | Owner → SMS service | “Show Nu’Ark SMS health.” | Read the same scoped service status. Configuration and credentials remain under human control. |
 | Owner → Delivery history → Selected attempt | “Check Nu’Ark SMS delivery.” | Read the selected result and safe recovery guidance. An AI suggestion cannot resend. |
 
