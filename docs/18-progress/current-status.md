@@ -2,7 +2,9 @@
 
 **Last runnable release** — v0.1.105 · [P10 OB-02A kitchen amendments](ob02a-evidence.md). Pull main, run `pnpm install --frozen-lockfile` and `pnpm dev:demo` on a separate practice copy. Reload all tabs. Hold two Cappuccinos as Table 4, resume, reduce to one and follow the [kitchen review](../10-modules/18-pos/kitchen-amendments.md). Ask “Review kitchen amendment for Table 4” or select the same review on screen.
 
-**Next action · planning only** — Review the [OB-01 gaps](ob01-ordering-billing-audit.md) and prepare the separate kitchen cancellation brief when authorized. The Owner’s 30 December go-ahead covered OB-02A and website WEB-01 only. Remaining OB-02 gaps, OB-03, AUR integration, partner onboarding and live use have not been authorized for implementation.
+**Next action · Owner review only** — [OB-02B · Cancel an unpaid kitchen ticket](../16-tasks/foundation/OB-02B.md) is the sole proposed Aurvenik task. The parallel website brief covers only the Nu’Ark side of AUR-01. All new acceptance cases are pending. The Owner requested documentation and GitHub publication only. Wait for explicit approval before changing code. Keep the remaining OB-02 gaps, OB-03, local sync, partners and live use paused.
+
+**Documentation review** — Compared the discard, closure, ticket, stock and role contracts at `f68cd8d` with the proposed acceptance cases. The previous evidence now uses the actual Owner role ID. The review covers Markdown, references and shared contract consistency only. No application version or test result changed.
 
 **Joint plan** — [Decision 017](../17-decisions/017-aur-counter.md) keeps one active brief per repository. WEB-01 reports an independently tested private candidate at `2a97aad`. No connected acceptance ID has passed. Keep the [1 January target](../11-integrations/aur-launch.md) conditional on the recorded gates. [Baseline and remaining checks](aur-planning-review.md).
 

@@ -4,9 +4,30 @@
 
 ## Connection
 
-Aurvenik on the laptop initiates outbound HTTPS on port 443 to private Hostinger staging. The laptop stays on loopback. No inbound router rule or database access across systems. Confirm server identity and certificate validity. Prefer a unique client certificate per installation if the TLS endpoint can enforce mutual TLS. Verify that capability first. Otherwise use HTTPS with a registered device key and [HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) covering method, authority, target, body digest and freshness. Reject expired or replayed requests. Rotate and revoke credentials, separate test and live identities, and bind each device to its environment and outlet. Reject unauthenticated requests before returning data. A tester login alone never grants device access.
+Aurvenik on the laptop initiates outbound HTTPS on port 443 to private Hostinger staging. The laptop stays on loopback. No inbound router rule or database access across systems. Confirm server identity and certificate validity. Prefer a unique client certificate per installation if the TLS endpoint can enforce mutual TLS. Verify that capability first. For AUR-01 use HTTPS with a registered device key and [HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421) covering method, authority, target, body digest and freshness. Reject expired or replayed requests. Rotate and revoke credentials, separate test and live identities, and bind each device to its environment and outlet. Reject unauthenticated requests before returning data. A tester login alone never grants device access.
+
+## AUR-01 · Empty pull for Owner review
+
+Only the private website side is proposed for the next implementation. The local Aurvenik adapter waits for OB-02 and OB-03. No current application serves this contract. Use the following shared case before introducing any business payload.
+
+| Field | Fictional practice example |
+| --- | --- |
+| Method and path | `POST /api/v1/sync/pull` over HTTPS with a verified server certificate, JSON only |
+| Request | `{"version":1,"installationId":"practice-01","outletId":"outlet-01","after":0,"limit":10}` |
+| Success | HTTP 200 · `{"version":1,"commands":[],"next":0,"pending":0}` · private, no-store |
+| Meaning | An authenticated practice device reached an empty queue. The cursor stays at zero. No acknowledgement, registration, sale or wallet change occurred. |
+
+Bind installation, environment and outlet to the credential in the registry. Compare them with the request and configured origin. Never trust the body to grant scope. Require v1, an exact schema, initial position zero and an integer limit of 1–50 for this empty rehearsal. Deny unsupported positions without advancing. Do not manufacture an empty success if storage or authentication is unavailable. Reject unsupported methods, other operations, query variations and oversized requests before business processing.
+
+**Proposed practice authentication.** Check whether the actual TLS endpoint can enforce and forward verified per-device client identity. Where supported, require that binding too. For a common replay test, require [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421) signed requests in the practice profile even with mutual TLS. Use a reviewed implementation and pinned verification policy. Cover `@method`, `@authority`, `@target-uri`, `content-type` and [Content-Digest](https://www.rfc-editor.org/rfc/rfc9530) verified against the received body. Bind key ID, creation, expiry and a unique nonce. Verify the configured external target through a trusted edge. Reject untrusted forwarding headers. No automatic downgrade when a required check fails.
+
+For review, allow a lifetime of at most 60 seconds and clock skew of at most 5 seconds. Reject expired, future beyond tolerance or malformed requests. Atomically consume the nonce per credential and environment across workers and restarts through expiry plus tolerance. Record successful contact only on acceptance. Retry a lost reply with a new signed envelope and the same logical position. A repeated envelope must fail even for an empty queue.
+
+Use generic failures without device discovery or member data. Return 401 for invalid authentication or replay, 403 for a valid identity outside its scope, 400 for invalid authenticated input, 409 for unsupported version or position, 429 for throttling and 503 when trust or storage cannot be verified. A rejected request cannot change last successful contact, acknowledgement or business state. Security counters and redacted denial logs are separate. No device onboarding endpoint, secrets in examples, live trust decision or hosted capability is implied.
 
 ## Operations
+
+The following table describes the full future exchange. AUR-01 proposes only the empty pull above. Later briefs must authorize any business commands, results or events.
 
 | Proposed POST route | Input | Response and durable effect |
 | --- | --- | --- |

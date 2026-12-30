@@ -2,7 +2,7 @@
 
 [Current task and release](../18-progress/current-status.md) · [Evidence at v0.1.59](../18-progress/v0.1.59-baseline.md) · [Business decisions F01–F07](../17-decisions/010-native-accounting.md) · [Release checklist](../13-testing/release-checklist.md)
 
-**Current delivery priority.** P10 OB-01 is audited. [OB-02A](../16-tasks/foundation/OB-02A.md) passed [v0.1.105 practice checks](../18-progress/ob02a-evidence.md). Further implementation is paused. After approval, complete the [P10](../16-tasks/foundation/P10.md) ordering gaps and direct billing while Nu’Ark prepares its side independently. Then prove [AUR-01–06](../11-integrations/aur-counter.md) together and stop for review before OB-04. See [Decision 017](../17-decisions/017-aur-counter.md) and the [delivery order](ordering-and-billing.md).
+**Current delivery priority.** P10 OB-01 is audited. [OB-02A](../16-tasks/foundation/OB-02A.md) passed [v0.1.105 practice checks](../18-progress/ob02a-evidence.md). [OB-02B](../16-tasks/foundation/OB-02B.md) is ready for Owner review. Further implementation is paused. After approval, complete the [P10](../16-tasks/foundation/P10.md) ordering gaps and direct billing while Nu’Ark prepares its side independently. Then prove [AUR-01–06](../11-integrations/aur-counter.md) together and stop for review before OB-04. See [Decision 017](../17-decisions/017-aur-counter.md) and the [delivery order](ordering-and-billing.md).
 
 ## Phase numbering after P09
 

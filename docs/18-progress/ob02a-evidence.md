@@ -6,7 +6,7 @@ The Owner authorized the [amendment brief](../16-tasks/foundation/OB-02A.md) alo
 
 ## Acceptance record
 
-All four checks use the existing counter permission (`owner`, `cafe`, `cashier`) at the active outlet. The [route policy test](../../server/staff-policy.test.ts) covers the role matrix. The local prompt opens the same manual review. Only confirmation sends the [amendment command](../../server/holds.ts).
+All four checks use the existing counter permission (Owner `admin`, Café `cafe`, Barista `cashier`) at the active outlet. The [route policy test](../../server/staff-policy.test.ts) covers the role matrix. The local prompt opens the same manual review. Only confirmation sends the [amendment command](../../server/holds.ts).
 
 | Requirement and ID | Operation and authority | Implementation | Observed practice result | Status |
 | --- | --- | --- | --- | --- |
