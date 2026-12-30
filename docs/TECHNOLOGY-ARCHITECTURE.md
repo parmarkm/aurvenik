@@ -4,9 +4,13 @@
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
 
+### Ordering and marketplace integration planned for P10
+
+[P10](16-tasks/foundation/P10.md) applies the existing ownership and compatibility rules to marketplace intake. Keep provider-specific translation and recovery in separate adapters. Route normalized orders through stable operations for ordering, stock, Billing and payments. Only Books posts journals. Authorized screen and prompt paths share the same operations. Existing local checkout stays usable when a provider or model is unavailable. Confirm the connection requirements before choosing how to connect the provider to the local installation.
+
 ### Site stock, recipe development and costing
 
-[Decision 016](17-decisions/016-purchasing-and-stock.md) adds site lots, exact material quantities, private evidence, split invoice matches and trial movements within the same application. Preserve historical quantities and expose compatible read models. [P05-A](16-tasks/foundation/P05-A.md) owns recipe development and release. [P12](16-tasks/foundation/P12.md) consumes versioned evidence for valuation. Neither writes physical quantities directly.
+[Decision 016](17-decisions/016-purchasing-and-stock.md) adds site lots, exact material quantities, private evidence, split invoice matches and trial movements within the same application. Preserve historical quantities and expose compatible read models. [P05-A](16-tasks/foundation/P05-A.md) owns recipe development and release. [P13](16-tasks/foundation/P13.md) consumes versioned evidence for valuation. Neither writes physical quantities directly.
 
 The [supply port](../server/ports/supply.ts) exposes read, save and authenticated original retrieval. [Shared rules](../shared/supply/index.ts) validate commands, units, pack calculations and matching. [Inventory management](../web/supply/index.ts) and [local assistant routing](../shared/actions/supply.ts) share the review. [Receiving](../server/store/supply/index.ts) scopes access and checks the current site revision in a transaction under the existing procurement lock. [Site events](../server/store/supplyRows.ts) own the physical and trial facts. Their business projection omits attachment bytes. Matched financial lines enter the existing bill register within that same transaction. One redacted activity links to the source.
 

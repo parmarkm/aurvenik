@@ -14,7 +14,7 @@
 | How do we reconcile the drawer? | [Counter payments](10-modules/30-finance/counter-payments.md) · [Collections by payment method](10-modules/32-shifts/collections.md) · [P09 scope](16-tasks/foundation/P09.md) |
 | What protects a customer and who handles a request to erase their profile? | [Privacy procedure and live-use gates](10-modules/26-customers/privacy.md) |
 | How does a cashier record a consenting customer and find their paid orders? | [Customers at the counter](10-modules/26-customers/customers.md) |
-| What depends on what? | [Phases P01–P14 and the first five tasks](15-roadmap/development.md) |
+| What depends on what? | [Phases P01–P15 and the first five tasks](15-roadmap/development.md) |
 | How do we implement one change and prove it? | [Architecture](TECHNOLOGY-ARCHITECTURE.md), [coding rules](../AGENTS.md) and [release checklist](13-testing/release-checklist.md) |
 
 Aurvenik will run one food business with two or three people. A cashier should be able to correct an order during a rush, a baker should be able to label a batch, and the owner should be able to reconcile sales. All three should see the same records over the local network.

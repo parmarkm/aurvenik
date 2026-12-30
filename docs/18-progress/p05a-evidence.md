@@ -1,5 +1,7 @@
 # P05-A · Recipe trials and SOP evidence
 
+Phase IDs in this release record reflect the plan at the time. See the [current numbering](../15-roadmap/development.md#phase-numbering-after-p09).
+
 The Owner authorized [P05-A](../16-tasks/foundation/P05-A.md) after v0.1.87. Keep the [module procedure](../13-testing/module-checks.md), [release checklist](../13-testing/release-checklist.md) and [twenty acceptance cases](../16-tasks/foundation/P05-A.md) as the release gates. Planning does not change the app version.
 
 ## Sequence and decisions before coding
@@ -28,7 +30,7 @@ Isolated staged tree over `fc8e7ea` on Linux, Node 24, pnpm 11 and Chromium. `pn
 
 ## v0.1.89 · Private recipe development and kitchen release
 
-[Roadmap F04, F06 and F07](../15-roadmap/development.md) → [P05-A](../16-tasks/foundation/P05-A.md). Scope recorded in `fc8e7ea`. The RCP-05 reader shipped in `0467139`. All rows below refer to the v0.1.89 commit containing this entry. [Operating guide](../10-modules/06-recipes/trials.md) · [Local action examples](../07-ai/action-guide.md) · [P12 costing handoff](../16-tasks/foundation/P12.md).
+[Roadmap F04, F06 and F07](../15-roadmap/development.md) → [P05-A](../16-tasks/foundation/P05-A.md). Scope recorded in `fc8e7ea`. The RCP-05 reader shipped in `0467139`. All rows below refer to the v0.1.89 commit containing this entry. [Operating guide](../10-modules/06-recipes/trials.md) · [Local action examples](../07-ai/action-guide.md) · [P12 costing handoff](../16-tasks/foundation/P13.md).
 
 **Coverage** — 20 of 20 IDs have implementations and practice checks. The real F01 sample was available for private inspection, import and draft rehearsal. Automated trial measurements, panel members, signatures, photos and release decisions are synthetic. The complete R04 reconciliation and unaided physical kitchen exercise remain open. No shop, live release or regulatory approval is claimed.
 

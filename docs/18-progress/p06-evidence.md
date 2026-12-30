@@ -1,5 +1,7 @@
 # P06 · Payables and ITC verification
 
+Phase IDs in this release record reflect the plan at the time. See the [current numbering](../15-roadmap/development.md#phase-numbering-after-p09).
+
 The Owner authorized [P06](../16-tasks/foundation/P06.md) after v0.1.89 (`45a6a74`). This supersedes the active development sequence in the earlier handoff. P05-A's full R04 and physical kitchen checks remain outstanding and independent of the finance work.
 
 ## Documentation review before coding
@@ -66,4 +68,4 @@ The [brief](../16-tasks/foundation/P06.md) defines eleven practice cases. Each a
 
 ### Handoff
 
-**11 of 11 P06 acceptance cases verified in practice.** Follow the [Owner walkthrough](../10-modules/30-finance/payables.md) before considering any cutover. Preserve backups and the [P12 handoff](../16-tasks/foundation/P12.md). No shop data, bank payment, statement download, tax filing or third-party model was used. This version cannot determine statutory eligibility, post a recipient reverse-charge liability, allocate one adjustment between multiple cost destinations or settle a supplier refund automatically. The Owner and qualified reviewer still need to validate the chart, historical cutover, actual supplier evidence and tax policy. P07 remains planned.
+**11 of 11 P06 acceptance cases verified in practice.** Follow the [Owner walkthrough](../10-modules/30-finance/payables.md) before considering any cutover. Preserve backups and the [P12 handoff](../16-tasks/foundation/P13.md). No shop data, bank payment, statement download, tax filing or third-party model was used. This version cannot determine statutory eligibility, post a recipient reverse-charge liability, allocate one adjustment between multiple cost destinations or settle a supplier refund automatically. The Owner and qualified reviewer still need to validate the chart, historical cutover, actual supplier evidence and tax policy. P07 remains planned.

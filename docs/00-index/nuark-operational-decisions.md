@@ -10,7 +10,7 @@ The [company and accounting decision](../17-decisions/010-native-accounting.md) 
 - Bakery production happens in the basement. The café and sales outlet are on the ground floor. Staff work staggered shifts.
 - The bakery chef produces batches. The chef or helper handles packaging, and the helper or barista can pack items for the outlet.
 - Orders include dine-in, takeaway, delivery, phone orders, pre-orders and wholesale. Zomato and Swiggy are part of the operation. Payments include cash, UPI, card, split payments and advances.
-- The initial priority was connecting production with sales to reduce waste. On 30 December 2026, the Owner moved [ordering and billing, including Zomato and Swiggy](../15-roadmap/ordering-and-billing.md), to the front of the delivery queue. The agreed stock and production rules apply to this work.
+- The initial priority was connecting production with sales to reduce waste. On 30 December 2026, the Owner moved [ordering and billing, including Zomato and Swiggy](../15-roadmap/ordering-and-billing.md), to the front of the delivery queue as [P10](../16-tasks/foundation/P10.md). The agreed stock and production rules apply to this work.
 
 ## Agreed stock and order rules
 

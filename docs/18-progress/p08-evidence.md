@@ -1,5 +1,7 @@
 # P08 · Sales and billing evidence
 
+Phase IDs in this release record reflect the plan at the time. See the [current numbering](../15-roadmap/development.md#phase-numbering-after-p09).
+
 [Requirements](../16-tasks/foundation/P08.md) · [Owner walkthrough](../10-modules/30-finance/billing.md) · [Accounting decision](../17-decisions/012-practice-books.md) · [Manual and prompt coverage](../07-ai/operation-coverage.md)
 
 The Owner authorised P08 after v0.1.95. Documentation commit `4de16d7` precedes the implementation. This exercise uses fictional, isolated data. Store checks exercise durable records, approval replay and rollback. Browser checks use the same local operations and human confirmations. No live rollout is approved.

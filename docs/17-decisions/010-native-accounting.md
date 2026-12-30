@@ -1,21 +1,21 @@
 # 010 · Keep café and bakery accounts inside Aurvenik
 
 **19 December 2026 · Planning decision**
-This records the owner’s direction and the proposed controls for [P01–P14](../15-roadmap/development.md). The [v0.1.59 review](../18-progress/v0.1.59-baseline.md) describes the running product. No tax rate, filing obligation, ledger opening or live rollout is approved by this record.
+This records the owner’s direction and the proposed controls for [P01–P15](../15-roadmap/development.md). The [v0.1.59 review](../18-progress/v0.1.59-baseline.md) describes the running product. No tax rate, filing obligation, ledger opening or live rollout is approved by this record.
 
-[Decision 011](011-company-profile.md) extends F01, F03 and F07 with P01-A before P02.
+[Decision 011](011-company-profile.md) extends F01, F03 and F07 with P01-A before P02. The [phase crosswalk](../15-roadmap/development.md#phase-numbering-after-p09) records the insertion of P10 and the later phase numbers used below.
 
 ## Owner direction
 
 | ID | Business requirement | Delivery |
 | --- | --- | --- |
 | F01 | Nu’Ark operates within a private limited company in India. Keep the company, trading brand, bakery, café and applicable registrations distinct. Support changes over time in one shared installation. | P01 |
-| F02 | Maintain the business’s books in Aurvenik. A Tally export or an accountant’s review can be useful. Routine operation must work independently of external accounting software. | P02, P06, P08–P13 |
-| F03 | Review compliance by activity, premises, applicable law, date and registration. Cover independent retail and wholesale sales, purchases and movements both within and across states. | P01, P03, P05, P08, P13 |
-| F04 | Account for the actual tax on each supplier invoice line. Follow it through inventory, eligible input tax credit (ITC), cost, returns and settlement. | P03, P05, P06, P12 |
-| F05 | Give customers the correct invoice or receipt and account for customer identity, collection, advances, refunds, outstanding balances and payment gateways. Preserve quick walk-in service. | P07–P09 |
-| F06 | Extend named staff permissions for the bakery and café. Connect attendance and salary to cost and productivity per person. Exclude the Owner from staff productivity. | P04, P10–P12 |
-| F07 | Keep operational AI and manual access equivalent. Explain financial results using reconciled records, approved cost assumptions and permissions. Build on existing forecasts. | Every phase, financial analysis in P14 |
+| F02 | Maintain the business’s books in Aurvenik. A Tally export or an accountant’s review can be useful. Routine operation must work independently of external accounting software. | P02, P06, P08–P14 |
+| F03 | Review compliance by activity, premises, applicable law, date and registration. Cover independent retail and wholesale sales, purchases and movements both within and across states. | P01, P03, P05, P08, P10, P14 |
+| F04 | Account for the actual tax on each supplier invoice line. Follow it through inventory, eligible input tax credit (ITC), cost, returns and settlement. | P03, P05, P06, P13 |
+| F05 | Give customers the correct invoice or receipt and account for customer identity, collection, advances, refunds, outstanding balances and payment gateways. Preserve quick walk-in service. | P07–P10 |
+| F06 | Extend named staff permissions for the bakery and café. Connect attendance and salary to cost and productivity per person. Exclude the Owner from staff productivity. | P04, P11–P13 |
+| F07 | Keep operational AI and manual access equivalent. Explain financial results using reconciled records, approved cost assumptions and permissions. Build on existing forecasts. | Every phase, financial analysis in P15 |
 
 ## Proposed controls to test before activation
 

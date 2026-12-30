@@ -1,5 +1,7 @@
 # P05 · Practice verification
 
+Phase IDs in this release record reflect the plan at the time. See the [current numbering](../15-roadmap/development.md#phase-numbering-after-p09).
+
 [Brief](../16-tasks/foundation/P05.md) · [Decision](../17-decisions/016-purchasing-and-stock.md)
 
 ### Documentation review · 20 December 2026
@@ -50,4 +52,4 @@ Before a shop trial, stop writes and make a protected backup of the whole local 
 
 `pnpm exec playwright test --workers=1 --timeout=90000` passed 50 cases across 30 selected suites, including the ₹180 → retry → restart → ₹360 counter flow, the separate 10 produced → 7 transferred → 5 sold shift, employee switching, production, GST, Books and local assistant regression cases. The final build passed all nine cases in supply, supply-trials, supply-disposal, material-catalog, material-bills, material-ledger, cafe-materials and procurement. These runs overlap. The new fractional approval was exercised on the final build.
 
-Local verification is the evidence for this release. The GitHub Actions verification job on `b4eba71` could not start because GitHub reported an account billing lock. The workflow includes the site tests for when hosted checks resume. [P05-A](../16-tasks/foundation/P05-A.md) is next, starting at RCP-05. Its 20 checks and [P12's 24 costing checks](../16-tasks/foundation/P12.md) are future acceptance criteria.
+Local verification is the evidence for this release. The GitHub Actions verification job on `b4eba71` could not start because GitHub reported an account billing lock. The workflow includes the site tests for when hosted checks resume. [P05-A](../16-tasks/foundation/P05-A.md) is next, starting at RCP-05. Its 20 checks and [P12's 24 costing checks](../16-tasks/foundation/P13.md) are future acceptance criteria.

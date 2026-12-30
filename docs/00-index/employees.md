@@ -26,7 +26,7 @@ Unlinked logins keep their previous role permissions. An unlinked Executive Chef
 | Review bakery shortages | Executive Chef | Bakery reports only |
 | Review outlet shortages | Executive Chef | Outlet reports only |
 
-Shortage review does not authorize cash counts, signatures or close settings. Stock returns retain their existing approval rules. Only the Owner can pay a supplier, record a separate price credit or open Books and GST. Payroll belongs to P10.
+Shortage review does not authorize cash counts, signatures or close settings. Stock returns retain their existing approval rules. Only the Owner can pay a supplier, record a separate price credit or open Books and GST. Payroll belongs to P11.
 
 ## Update or retire an employee
 

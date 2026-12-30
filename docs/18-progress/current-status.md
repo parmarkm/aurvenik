@@ -2,7 +2,7 @@
 
 **Last runnable release** — v0.1.104 · [P09 PAY-06 bill-specific sandbox UPI](pay06-evidence.md). Pull main, run `pnpm install --frozen-lockfile` and use `pnpm dev:demo`. The Owner enables Simulated gateway in **Settings → Payments**. The cashier opens **Charge → UPI → Generate sandbox UPI QR**. Use a separate Owner session to simulate payment, then check status and finish at the counter.
 
-**Active task** — [OB-01 counter rehearsal and gap list](../15-roadmap/ordering-and-billing.md#first-task--ob-01-counter-rehearsal-and-gap-list). Ordering and billing are the top delivery priority. Confirm approved integration access for Zomato and Swiggy in parallel. Use the [reordered delivery plan](../15-roadmap/ordering-and-billing.md) to choose each next release.
+**Active task** — [P10](../16-tasks/foundation/P10.md) begins with [OB-01 counter rehearsal and gap list](../15-roadmap/ordering-and-billing.md#first-task--ob-01-counter-rehearsal-and-gap-list). Ordering and billing are the top delivery priority. Confirm approved integration access for Zomato and Swiggy in parallel. Use the [P10 delivery plan](../15-roadmap/ordering-and-billing.md) for each next release and the [phase crosswalk](../15-roadmap/development.md#phase-numbering-after-p09) to resume the original work in P11–P15.
 
 **Previous release** — v0.1.103 · [P09 PAY-05 payment settings and demand drafts](pay05-evidence.md). Pull main and use `pnpm dev:demo` on practice data. The Owner configures Cash, UPI, Card and Split under **Settings → Payments**. Use **Books → Demand drafts** to receive or resolve a credit-invoice draft.
 
@@ -26,7 +26,7 @@
 
 **Previous release** — v0.1.93 · [Customers at the counter](../10-modules/26-customers/customers.md). Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. The counter still starts in Walk-in. An Owner records a fictional company under **Workspaces → Settings → General**. Open **Customer** in the order pane or ask “Find this consenting customer”. [P07 verification](p07-evidence.md) covers CUS-01 through CUS-09.
 
-**Queued P09 decision** — The [sandbox UPI walkthrough](../10-modules/30-finance/sandbox-upi.md) remains available. Merchant UPI provider selection follows the ordering and billing work unless the counter rehearsal identifies it as a pilot dependency. Marketplace settlement follows the priority plan above.
+**Open work in [P09](../16-tasks/foundation/P09.md#p09-work-after-pay-06)** — The [sandbox UPI walkthrough](../10-modules/30-finance/sandbox-upi.md) remains available. Merchant UPI provider selection follows the ordering and billing work unless the counter rehearsal identifies it as a pilot dependency. Marketplace settlement follows the priority plan above.
 
 **P07 field checks** — Rehearse [P07](../16-tasks/foundation/P07.md) with a fictional customer and the intended counter roles. Link one paid visit and leave another anonymous. Confirm the private history, refusal, permission withdrawal, Owner review and erasure. Check that receipts remain intact and a fresh profile has no previous history. Leave the optional HTTPS code gateway disabled. Delivery has been simulated only. The Owner must review privacy, retention, staff access and the provider before a real trial.
 
@@ -40,9 +40,9 @@
 
 **Previous release** — v0.1.89 · [Recipe trials and kitchen SOPs](../10-modules/06-recipes/trials.md). Use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. As Owner, confirm the bakery site in **Staff → Employees**. Open **Workspaces → Recipes → Import** or ask “Check my R04 upload”. Bring the private JSON locally. Review each mapping and missing target before use. [Practice results and limitations](p05a-evidence.md). Previous “next” notes are historical.
 
-**Independent verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P12 costing handoff](../16-tasks/foundation/P12.md).
+**Independent verification task** — [P05-A](../16-tasks/foundation/P05-A.md) RCP-18. In an isolated copy containing the F01 receipt, compare the original full R04 export with the same master and check the counts, conflicts, pinned evidence and retry. The full export was unavailable here. Keep shop verification for RCP-15 separate. P06 follows the recipe phase. Retain [Decision 016](../17-decisions/016-purchasing-and-stock.md) and the [P13 costing handoff](../16-tasks/foundation/P13.md).
 
-**Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P14 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
+**Requirements** — [F01–F07](../17-decisions/010-native-accounting.md) → [P01–P15 and dependencies](../15-roadmap/development.md) → [release checklist](../13-testing/release-checklist.md). [Baseline at v0.1.59](v0.1.59-baseline.md) covers earlier behaviour and outstanding field checks. Keep the [working agreement](../00-index/working-agreement.md) in force.
 
 **Open in parallel** — Shop LAN model, physical devices, multi-user shift trials and forecast accuracy. P04 verifies Executive Chef shortage authority in practice. P09 tracks payment collection and reconciliation. Books remains a practice ledger. The Owner can post selected purchases. Sales posting, live GST and accounting activation remain separate.
 
