@@ -1,10 +1,14 @@
 # OB-02C · Can the counter sell this item?
 
-30 December 2026 · P10 · **Owner review only. No wiring.** Baseline [v0.1.107](../../18-progress/ob02cp-evidence.md) at `36dda58`. [Proposed counter workflow](../../10-modules/18-pos/sale-readiness.md) · [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps)
+30 December 2026 · P10 · **Owner approved implementation at `ec52f9e`.** Baseline [v0.1.107](../../18-progress/ob02cp-evidence.md) at `36dda58`. [Proposed counter workflow](../../10-modules/18-pos/sale-readiness.md) · [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps)
 
 **Outcome.** Stop a new made-to-order sale before money is requested if Aurvenik cannot account for its ingredients and applicable packaging, and enforce the same rule when the sale is committed.
 
-## Decision for the Owner
+## Implementation boundary
+
+The Owner approved OB-02C on 30 December, including the compatibility decision below. Keep the eight acceptance IDs. Extend the existing usage JSON with optional decision evidence. No new table or backfill. Carry a server-computed comparison reference separately from editable order data, including in payment recovery. Include the current decision in the existing Billing preview proof. Read eligibility through the Recipes operation using the current transaction. Keep inventory allocation and existing hold management independent of the interactive review. Use explicit approved test fixtures with stock only in tests requiring successful sales. Leave all real and demo recipes subject to human Owner approval. Stop before the next task.
+
+## Approved decision
 
 I recommend applying this rule to **every active made-to-order item** that actually consumes ingredients at sale. Preserve the existing finished-stock path for a legacy item with an authoritative batch allocation. Use the current recipe for that product, a positive yield, an explicit packaging decision and enough eligible materials. Require an Owner decision for that exact recipe revision. A changed revision needs fresh clearance. No cashier override. A bought-in bottle or a finished croissant continues through its existing stock path.
 
@@ -103,4 +107,4 @@ pnpm exec playwright test tests/{sale-review,cafe-materials,practice-day,checkou
 
 Add dedicated tests for the new read, authorized server calls, transaction rollback, UI and prompt parity. Follow the [release checklist](../../13-testing/release-checklist.md), including the ₹180 sale, lost response, restart and ₹360 deliberate repeat. Reconcile 10 produced, 7 transferred and 5 sold. Compare residue, receipt numbers, exact decision links, posting totals and Night Close. Existing regression commands alone cannot satisfy these cases.
 
-**Stop now for Owner review.** All eight cases are pending. After separately authorized implementation, record actual checks, blocked cases, revisions and rollback evidence. Update the handoff, commit and verify GitHub before the next task. Keep pre-order permissions, OB-03 and local AUR-01 closed.
+**Stop after OB-02C.** All eight cases are pending. Before closing the task, record actual checks, blocked cases, revisions and rollback evidence. Update the handoff, commit and verify GitHub before the next task. Keep pre-order permissions, OB-03 and local AUR-01 closed.
