@@ -45,6 +45,14 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Settings · preorderSettings
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show pre-order settings for my outlet | local | read | Owner | `preorderSettings.open` |
+| Make postal PIN optional for pickup bookings | local | review | Owner | `preorderSettings.field` |
+| Prepare a change to allow Barista final billing at this outlet | local | review | Owner | `preorderSettings.grant` |
+
 ## Settings · otp
 
 | Example | Source | Result | Access | Operation |
@@ -614,6 +622,9 @@ The workflow check compares these entries with the methods and paths registered 
 
 | Method and path | Operations | Operator or system boundary |
 | --- | --- | --- |
+| `GET /api/settings/preorders` | preorderSettings.open | — |
+| `POST /api/settings/preorders/review` | preorderSettings.grant, preorderSettings.field | — |
+| `PUT /api/settings/preorders` | preorderSettings.grant, preorderSettings.field | The Owner alone confirms reviewed permissions and buyer field choices. |
 | `GET /api/company/demand-drafts` | demandDrafts.list | — |
 | `PUT /api/company/demand-drafts` | demandDrafts.receive, demandDrafts.clear, demandDrafts.return | The Owner confirms receipt, bank clearance or return in the private register. |
 | `GET /api/settings/upi-sandbox` | upiSandbox.open | — |

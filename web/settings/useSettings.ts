@@ -1,3 +1,4 @@
+import { usePolicySection } from './preorders/usePolicy'
 import { usePaymentSection } from './payments/useSection'
 import { useLeaveWarning } from '../useLeaveWarning'
 import { usePermission } from '../StaffGate'
@@ -55,14 +56,16 @@ function usePrivateProfile(dirty: boolean) {
   const [privateDirty, markProfile] = useState(false)
   const otp = useOtpSection()
   const payments = usePaymentSection()
+  const preorders = usePolicySection()
   useLeaveWarning(dirty || privateDirty)
   function close() {
     otp.open()
     payments.open()
+    preorders.open()
     openProfile(undefined)
     markProfile(false)
   }
-  return { profile, openProfile, privateDirty, markProfile, close, otp, payments }
+  return { profile, openProfile, privateDirty, markProfile, close, otp, payments, preorders }
 }
 
 function useDraft(current: Settings) {
@@ -110,7 +113,7 @@ function logoHandler(draft: ReturnType<typeof useDraft>, setBusy: (busy: boolean
   }
 }
 
-export type Preferences = Omit<ReturnType<typeof useSettings>, 'otp' | 'payments'> & { otp?: ReturnType<typeof useOtpSection>; payments?: ReturnType<typeof usePaymentSection> }
+export type Preferences = Omit<ReturnType<typeof useSettings>, 'otp' | 'payments' | 'preorders'> & { preorders?: ReturnType<typeof usePolicySection>; otp?: ReturnType<typeof useOtpSection>; payments?: ReturnType<typeof usePaymentSection> }
 
 export function useSettings() {
   const { current, setCurrent, ...loading } = useStoredSettings()
@@ -136,5 +139,5 @@ export function useSettings() {
       setBusy(false)
     }
   }
-  return { ...loading, ...draft, current, save, busy: busy || readingLogo || draft.otp.busy || draft.payments.busy, chooseLogo, readingLogo }
+  return { ...loading, ...draft, current, save, busy: busy || readingLogo || draft.otp.busy || draft.payments.busy || draft.preorders.busy, chooseLogo, readingLogo }
 }

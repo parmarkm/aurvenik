@@ -18,6 +18,10 @@ The Owner authorized [this revision](https://github.com/parmarkm/aurvenik/commit
 
 **Verification for this prerequisite.** Test a replaced service, owner access, forged role, assignment and mapping changes, invalid settings, stale concurrent approvals, no-op, exact retry, audit, restart and rollback. Cover all four field combinations and each action independently. Exercise Settings and local prompts, manual fallback and denial. The settings remain in preparation until each pre-order caller uses the same decision. No partial deployment. Record the GitHub revision before proceeding to the booking identity and estimate step.
 
+### Booking identity and estimate prerequisite
+
+Before connecting counter actions, extend only Billing’s internal order context and immutable event metadata. Store a validated booking name, state, permission notice, supplied address or PIN, and the effective field rules at confirmation. Complete buyers retain their ordinary representation. For missing fields use the existing unaddressed retail estimate, subject to the same product classification and tax checks. Never present an estimate as an issued invoice. Completion supplies only missing fields, confirms permission again and uses the full existing buyer validator before issue. Do not change the general Owner draft format, historical records, Customer profile schema or printed invoice contract. Add no table for this identity. Test each field pair, conflicting replacements, consent, classification and original buyer immutability.
+
 ## What works today
 
 Compared [6af79a3](https://github.com/parmarkm/aurvenik/commit/6af79a345c92084954c58ca4a44b9583f0796e6b) with the [OB-01 audit](../../18-progress/ob01-ordering-billing-audit.md) and [module rules](../../17-decisions/013-module-boundaries.md). These are source and prior evidence findings. No booking was made in this review.

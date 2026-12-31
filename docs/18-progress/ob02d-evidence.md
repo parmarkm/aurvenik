@@ -1,0 +1,13 @@
+# OB-02D · Practice implementation log
+
+31 December 2026 · [Approved brief](../16-tasks/foundation/OB-02D.md) at `ff9f3d9` · [Implementation boundary](https://github.com/parmarkm/aurvenik/commit/9e473e8d135b5027f2f1ded9d26c0a19f89057fd) · [Operator workflow](../10-modules/18-pos/preorder-permissions.md)
+
+## Owner policy prerequisite
+
+The Owner can prepare a role matrix and field selections for the mapped outlet. The directory and Workforce supply accounts, active status and site. Staff owns the private policy history. The new optional settings port, route, local prompt parser and Settings panel share the same typed policy. The server verifies the current Owner, canonical target, actor, revision and directory before publication. The version chain retains the old target for review. A new revision restores earlier choices. First installation derives the editable starting point from existing permissions. Delegation stays inactive in this checkpoint.
+
+- [Policy tests](../../server/store/preorders/policy.test.ts) cover seven independent actions across all roles, four combinations of buyer fields, unassigned access, forged Owner identity, wrong outlet, invalid input, altered proof, competing and repeated saves, no-op, restoration, disk restart and a replacement service.
+- [Browser check](../../tests/preorder-policy.spec.ts) exercised a manual change, local prompt preparation of a second change, keyboard confirmation, role switch, Settings denial and the 375 px layout. The local tsx CLI socket was unavailable. A disposable Playwright configuration started the unchanged fixture with `node --import tsx` and Chromium headless shell.
+- Checked the added dependency names and exported types in the architecture inventory. The new storage owner imports only the transaction and existing company, site, directory and duty operations. No raw table crosses the boundary. The guide was generated from the action catalogue. The first combined focused run passed 1,040 checks including workflow coverage and ownership. A malformed-input test initially used a TypeScript excess property literal. The test now passes that same malformed object through a variable to exercise runtime validation.
+
+This checkpoint does not establish end-to-end enforcement. Keep OB-02D-01 through OB-02D-08 open until all callers and recovery have been exercised. No approval for shop use.

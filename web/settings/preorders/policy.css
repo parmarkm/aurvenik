@@ -1,0 +1,9 @@
+.policy-panel { padding: var(--inset); overflow-wrap: anywhere; }
+.policy-panel fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+.policy-panel h3 { margin-top: 14px; }
+.policy-panel details { border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.policy-panel summary { font-weight: 600; cursor: pointer; }
+.policy-panel label { display: flex; align-items: center; gap: 10px; min-height: 40px; flex-wrap: wrap; }
+.policy-panel input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--green); }
+.policy-panel input:not([type]) { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px; }
+.policy-panel article { border-top: 1px solid var(--line); margin: 10px 0; padding: 10px 0; }

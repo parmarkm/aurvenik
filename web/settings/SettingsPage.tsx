@@ -1,3 +1,5 @@
+import { PolicyPanel } from './preorders/Panel'
+import { CalendarCheck } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { MappingCard } from './company/MappingCard'
 import { CompanyCard } from './company/CompanyCard'
@@ -23,6 +25,7 @@ const sections = [
   ['profile', Building2, 'Company profile'],
   ['ai', Sparkles, 'AI'],
   ['otp', ShieldCheck, 'OTP'],
+  ['preorders', CalendarCheck, 'Pre-orders'],
   ['payments', Banknote, 'Payments'],
   ['receipt', ReceiptText, 'Receipts'],
   ['branding', Palette, 'Branding'],
@@ -84,17 +87,18 @@ function enterGeneral({ section, select, prefs }: Props) {
 
 function SettingsSections(props: Props) {
   const { section, select, prefs } = props
-  const active = prefs.payments?.panel ? 'payments' : prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
-  function navigate(key: Section | 'profile' | 'otp' | 'payments') {
+  const active = prefs.preorders?.panel ? 'preorders' : prefs.payments?.panel ? 'payments' : prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
+  function navigate(key: Section | 'profile' | 'otp' | 'payments' | 'preorders') {
     if (active === key || prefs.busy) return
-    if (key !== 'payments' && key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
+    if (key !== 'preorders' && key !== 'payments' && key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
     if (!enterGeneral(props)) return
+    if (key === 'preorders') prefs.preorders?.open({ action: 'open' })
     if (key === 'payments') prefs.payments?.open({ action: 'open' })
     if (key === 'otp') prefs.otp?.open({ action: 'open' })
     if (key === 'profile') prefs.openProfile({ section: 'details', action: 'show' })
   }
   return <div className="settings-list" role="group" aria-label="Settings sections">
-    {sections.filter(([key]) => key !== 'payments' || prefs.payments).map(([key, Icon, name]) =>
+    {sections.filter(([key]) => (key !== 'payments' || prefs.payments) && (key !== 'preorders' || prefs.preorders)).map(([key, Icon, name]) =>
       <button key={key} aria-pressed={active === key} onClick={() => navigate(key)}>
         <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
       </button>)}
@@ -102,6 +106,8 @@ function SettingsSections(props: Props) {
 }
 
 function SettingsContent({section, prefs, preview, proposal}: Editor & { proposal?: CompanyRequest }) {
+  if (prefs.preorders?.panel) return <PolicyPanel intent={prefs.preorders.panel}
+    mark={prefs.markProfile} block={prefs.preorders.block}/>
   if (prefs.payments?.panel) return <PaymentsPanel key={prefs.payments.panel.key} intent={prefs.payments.panel.intent}
     mark={prefs.markProfile} block={prefs.payments.block}/>
   if (prefs.otp?.panel) return <Suspense fallback={<p role="status">Loading OTP settings…</p>}>

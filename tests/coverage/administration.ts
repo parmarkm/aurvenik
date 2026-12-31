@@ -9,6 +9,10 @@ const billing = combine(sample('billing', 'review', 'billing.setup', 'Configure 
   'billing.preorder', 'billing.fulfil', 'billing.cancel', 'billing.credit', 'billing.debit'))
 
 export const administration: Routes = {
+  'GET /api/settings/preorders': actions('preorderSettings', 'read', 'preorderSettings.open'),
+  'POST /api/settings/preorders/review': actions('preorderSettings', 'review', 'preorderSettings.grant', 'preorderSettings.field'),
+  'PUT /api/settings/preorders': controlled('The Owner alone confirms reviewed permissions and buyer field choices.',
+    actions('preorderSettings', 'review', 'preorderSettings.grant', 'preorderSettings.field')),
   'GET /api/company/demand-drafts': actions('demandDrafts', 'read', 'demandDrafts.list'),
   'PUT /api/company/demand-drafts': controlled('The Owner confirms receipt, bank clearance or return in the private register.',
     actions('demandDrafts', 'review', 'demandDrafts.receive', 'demandDrafts.clear', 'demandDrafts.return')),
