@@ -11,3 +11,9 @@ The Owner can prepare a role matrix and field selections for the mapped outlet. 
 - Checked the added dependency names and exported types in the architecture inventory. The new storage owner imports only the transaction and existing company, site, directory and duty operations. No raw table crosses the boundary. The guide was generated from the action catalogue. The first combined focused run passed 1,040 checks including workflow coverage and ownership. A malformed-input test initially used a TypeScript excess property literal. The test now passes that same malformed object through a variable to exercise runtime validation.
 
 This checkpoint does not establish end-to-end enforcement. Keep OB-02D-01 through OB-02D-08 open until all callers and recovery have been exercised. No approval for shop use.
+
+## Billing identity prerequisite
+
+[Settings checkpoint](https://github.com/parmarkm/aurvenik/commit/01790f0c75cbfb695d93e3eea66044a6a52dd11f) passed the build and drift check against the approved implementation boundary. The [identity cases](../../shared/billing/pickup.test.ts) use the existing Billing fixture. The partial booking identity stays in private event metadata. Unaddressed retail estimates use the existing assessment. A named invoice needs a validated completion, with no replacement of the original buyer or previously supplied fields. The Owner bill input and Customer schema are unchanged.
+
+All 36 shared Billing tests passed, including the four optional-field combinations, malformed facts, conflict and unmodified legacy booking cases. The architecture check and TypeScript build passed. The next checkpoint connects the scoped port and authorized counter review.

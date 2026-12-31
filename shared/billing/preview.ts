@@ -1,3 +1,4 @@
+import { invoiceOrder, validateIdentity } from './pickup'
 import { journal, missingAccounts } from '../billingJournal'
 import { CompanyError } from '../company'
 import { issue } from './issue'
@@ -26,15 +27,20 @@ function posted(ctx: BillingContext, policy: Policy, document: BillDocument): Pr
 
 function preorder(ctx: BillingContext, { order, readyAt }: Extract<BillChange, { kind: 'preorder' }>, terms: Terms) {
   check(Date.parse(readyAt) > Date.parse(ctx.now), 'Enter a future pickup time.')
-  saleFacts(ctx, order, true)
+  if (ctx.pickup) {
+    validateIdentity(ctx.pickup.identity, ctx.pickup.rules)
+    check(order.market === 'retail' && order.channel === 'takeaway' && order.settlement === 'cash' && !order.receipt,
+      'Choose retail pickup without an existing receipt.')
+  }
+  saleFacts(ctx, order, !ctx.pickup || !!order.buyer)
   return { order, terms }
 }
 
-function reservation(ctx: BillingContext, original: string) {
+function reservation(ctx: BillingContext, original: string, issuing = false) {
   const row = ctx.entries.find(e => e.id === original)
   check(row && row.change.kind === 'preorder' && row.terms, 'Choose the original pre-order.')
   check(billingRows(ctx.entries).find(e => e.id === original)?.open, 'This pre-order is already closed.')
-  return { order: row.change.order, terms: row.terms }
+  return { order: issuing ? invoiceOrder(row, ctx.completion) : row.change.order, terms: row.terms }
 }
 
 export function advanceEstimate(ctx: BillingContext, original: string) {
@@ -44,7 +50,7 @@ export function advanceEstimate(ctx: BillingContext, original: string) {
 }
 
 function fulfil(ctx: BillingContext, policy: Policy, original: string): Proposal {
-  const request = reservation(ctx, original)
+  const request = reservation(ctx, original, true)
   const advance = ctx.preorderAdvance ?? 0
   const document = issue(ctx, request.order, request.terms)
   check(advance <= document.totals.payable, 'The received advance exceeds the current invoice. Review the price before fulfilment.')

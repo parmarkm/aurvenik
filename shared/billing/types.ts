@@ -1,3 +1,4 @@
+import type { PickupEvidence, Completion } from './pickup'
 import type { BookEntry, Books } from '../books'
 import type { Sale } from '../contracts'
 import type { MenuData } from '../products'
@@ -30,6 +31,7 @@ export type BillDocument = {
 }
 
 export type BillEntry = BillDraft & {
+  pickup?: PickupEvidence
   actor: string
   at: string
   document?: BillDocument
@@ -77,6 +79,8 @@ type PreviousSerial = { number: string; date: string }
 export type CounterSeries = { revision: number; gstin: string; invoice?: PreviousSerial; supply?: PreviousSerial }
 
 export type BillingContext = {
+  pickup?: PickupEvidence
+  completion?: Completion
   preorderAdvance?: number
   counterSeries?: CounterSeries
   books: Books
