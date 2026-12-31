@@ -37,16 +37,17 @@ function amounts(query: TotalQuery, now: Date, menu: Awaited<ReturnType<typeof r
   }
 }
 
-function assess(
-  context: Awaited<ReturnType<typeof counterSnapshot>>, policy: PosPolicy, query: TotalQuery,
-  items: ReturnType<typeof amounts>, offer: Awaited<ReturnType<typeof discountFor>>,
-): Summary {
+type Prices = ReturnType<typeof amounts>
+type Allocation = ReturnType<typeof allocateSavings>
+type Fiscal = { context: Awaited<ReturnType<typeof counterSnapshot>>; policy: PosPolicy }
+
+function assess(query: TotalQuery, items: Prices, allocation: Allocation, fiscal?: Fiscal, rateBps?: number): Summary {
   try {
-    const allocation = allocateSavings(items.lines, offer)
     const lines = items.lines.map((line, i) => ({ ...line, ...allocation[i] }))
-    const calculated = previewCounterPrices(context, policy, query, lines)
     const saving = allocation.reduce((sum, line) => sum + line.saving, 0)
-    return { ...calculated, original: items.original, saving, ...(offer && { rateBps: offer.rateBps }) }
+    const calculated = fiscal ? previewCounterPrices(fiscal.context, fiscal.policy, query, lines)
+      : { lines, payable: items.original - saving }
+    return { ...calculated, original: items.original, saving, ...(rateBps && { rateBps }) }
   } catch (error) {
     if (error instanceof RangeError) staleDecision()
     if (!(error instanceof CompanyError)) throw error
@@ -55,7 +56,7 @@ function assess(
   }
 }
 
-async function review(tx: Reader, { query, actor, clock, source }: Review) {
+async function pricing(tx: Reader, { query, actor, clock }: Review) {
   const now = clock()
   const outlet = await reviewBasket(tx, query, actor, now)
   const entry = await currentPos(tx)
@@ -63,18 +64,45 @@ async function review(tx: Reader, { query, actor, clock, source }: Review) {
   const basket = key(actor, outlet, operationId, service, items, cartCommand, holdRevision, menuRevision, entry?.revision)
   if (!entry?.policy) {
     if (discountRef) staleDecision()
-    const menu = amounts(query, now, await readMenu(tx))
-    const lines = menu.lines.map(line => ({ ...line, saving: 0, eligible: false }))
-    return result(query, basket, { lines, saving: 0, original: menu.original, payable: menu.original })
+    return { scope: basket, prices: amounts(query, now, await readMenu(tx)), fiscal: undefined }
   }
   const policy = entry.policy
   if (outlet && policy.config.siteId !== outlet) denied()
   if (items.length > 30) throw new StockError('Split this order into bills of up to 30 distinct items.')
-  const ctx = await counterSnapshot(tx, now, policy)
-  const prices = amounts(query, now, ctx.menu)
-  const scope = key(basket, policy.proof, policy.config.siteId, ctx.today, ctx.tax.revision)
-  const offer = await discountFor(source, scope, discountRef, clock)
-  return result(query, key(scope, offer), assess(ctx, policy, query, prices, offer))
+  const context = await counterSnapshot(tx, now, policy)
+  const prices = amounts(query, now, context.menu)
+  const scope = key(basket, policy.proof, policy.config.siteId, context.today, context.tax.revision)
+  return { scope, prices, fiscal: { context, policy } }
+}
+
+async function review(tx: Reader, input: Review) {
+  const { query, clock, source } = input
+  const { scope, prices, fiscal } = await pricing(tx, input)
+  const offer = fiscal ? await discountFor(source, scope, query.discountRef, clock) : undefined
+  try {
+    const allocation = allocateSavings(prices.lines, offer)
+    const summary = assess(query, prices, allocation, fiscal, offer?.rateBps)
+    return result(query, fiscal ? key(scope, offer) : scope, summary)
+  } catch (error) {
+    if (error instanceof RangeError) staleDecision()
+    throw error
+  }
+}
+
+// The caller owns eligibility. Billing owns the live basket, GST and final payable.
+type Decision = { rateBps: number; allocation: Allocation; proof: string }
+export async function priceAllocated<T extends Decision>(
+  tx: Reader, input: Review, decide: (lines: Prices['lines']) => T,
+) {
+  const { query, clock, source } = input
+  const { scope, prices, fiscal } = await pricing(tx, input)
+  if (query.discountRef || await discountFor(source, scope, undefined, clock)) staleDecision()
+  const decision = decide(prices.lines)
+  if (decision.allocation.length !== prices.lines.length || decision.allocation.some(({ saving }, i) =>
+    !Number.isSafeInteger(saving) || saving < 0 || saving > prices.lines[i].original)) staleDecision()
+  const summary = assess(query, prices, decision.allocation, fiscal, decision.rateBps)
+  const total = result(query, key(scope, decision.proof), summary)
+  return { total: { ...total, rateBps: decision.rateBps }, decision }
 }
 
 export function counterTotalStore(db: PgliteDatabase, clock: () => Date, source?: DiscountSource) {

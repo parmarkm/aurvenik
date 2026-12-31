@@ -1,6 +1,7 @@
 import type { StaffPermission } from '../shared/staff'
 
 const checkoutPosts = new Set([
+  '/api/checkout/member-discount',
   '/api/checkout', '/api/checkout/total', '/api/checkout/member', '/api/checkout/validate', '/api/checkout/readiness',
 ])
 

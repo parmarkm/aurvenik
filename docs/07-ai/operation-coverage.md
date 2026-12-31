@@ -4,6 +4,10 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## OB-03C · Read a member discount in v0.1.113
+
+**Member → Review discount** and “Show this order’s member discount.” reach the same [private read](../../server/counterReviews/member.ts) for Owner, Café and Barista. The [local action](../../shared/actions/membership.ts) needs no model. Without prior verification the private form opens. Only a human may confirm permission and compare the presented card. [Prompt privacy tests](../../shared/memberPrompt.test.ts) reject pasted codes, quoted percentages and payment instructions. [Desktop and phone comparisons](../../tests/counter-member-discount.spec.ts) cover both directions, a lost refresh and cancellation. No checkout, points or allowance changes.
+
 ## OB-03B · Check membership in v0.1.112
 
 **Member**, “Find a member for this order” and “Verify membership for this order” open one [private review](../15-roadmap/ordering-and-billing.md#v01111-practice-review) for Owner, Café and Barista. The [local action](../../shared/actions/membership.ts) works with the model disabled. The prompt opens an empty form even when it says “verify”. Only the operator may attest permission, enter the identifier, compare the card, confirm or end the check. Pasted IDs and combined requests stay out of the model. [Product name checks](../15-roadmap/ordering-and-billing.md#ob-03b-prompt-compatibility-correction) also protect production advice for “Nu’Ark Café 2.0”. Review the [role checks](../../server/staff-policy.test.ts) and [screen and prompt comparison](../../tests/counter-member.spec.ts).

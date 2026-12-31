@@ -1,6 +1,6 @@
 # Development handoff · 31 December 2026
 
-**Active · P10 [OB-03C · Review a member discount](../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount).** The Owner has resumed Aurvenik membership work alongside Nu’Ark N01–N06. Publish and verify this brief before implementation. Prove the four local practice checks, record results and stop before OB-03D. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) supersedes the old opening window. No connected or shop acceptance.
+**Active · P10 [OB-03C · Review a member discount](../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount).** The Owner has resumed Aurvenik membership work alongside Nu’Ark N01–N06. The [published brief](https://github.com/parmarkm/aurvenik/commit/da7eb20ba1c33c27153cb546721876a8ccfb31e1) preceded implementation. Candidate verification is pending on GitHub. Prove the four local practice checks, record results and stop before OB-03D. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) supersedes the old opening window. No connected or shop acceptance.
 
 ## Last verified counter check
 

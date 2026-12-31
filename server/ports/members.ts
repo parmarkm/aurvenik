@@ -1,3 +1,4 @@
+import type { MemberDiscountRequest, MemberDiscountResult } from '../../shared/memberDiscount'
 import type { MemberRecord } from '../../modules/membership'
 import type { MemberRequest, MemberResult } from '../../shared/membership'
 import type { StaffIdentity } from '../../shared/staff'
@@ -8,3 +9,7 @@ export type MemberDirectory = (scope: Readonly<{ companyId: string; outletId: st
 export type ReviewCounterMember = (
   request: MemberRequest, user: StaffIdentity, session: string,
 ) => Promise<MemberResult>
+
+export type ReviewMemberDiscount = (
+  request: MemberDiscountRequest, user: StaffIdentity, session: string,
+) => Promise<MemberDiscountResult>

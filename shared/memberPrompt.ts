@@ -1,7 +1,15 @@
-// The only intent that can leave the composer opens an empty private form.
+// Only complete requests without identifiers or prices may leave the composer.
+function words(text: string) {
+  return text.trim().replace(/ +/g, ' ').replace(/^please /i, '').replace(/[?.!]$/, '')
+}
+
 export function memberPrompt(text: string) {
-  const value = text.trim().replace(/ +/g, ' ').replace(/^please /i, '').replace(/[?.!]$/, '')
+  const value = words(text)
   if (/^(?:find (?:a |the )?member|verify (?:a member|membership))(?: for this order)?$/i.test(value)) return true
+}
+
+export function memberDiscountPrompt(text: string) {
+  if (/^(?:show this order['’]s member discount|review (?:the )?member discount(?: for this order)?)$/i.test(words(text))) return true
 }
 
 // Normalize separators inside the card prefix only. Removing word boundaries
@@ -26,5 +34,5 @@ export function mentionsMember(text: string) {
 }
 
 export function privateMemberInput(text: string) {
-  return mentionsMember(text) && !memberPrompt(text)
+  return mentionsMember(text) && !memberPrompt(text) && !memberDiscountPrompt(text)
 }

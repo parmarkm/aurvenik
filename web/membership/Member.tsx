@@ -1,6 +1,7 @@
 import { BadgeCheck, IdCard } from 'lucide-react'
 import { Modal } from '../Modal'
 import { PrivateView } from '../StaffGate'
+import { Discount } from './Discount'
 import { LookupForm } from './LookupForm'
 import type { MemberCheck } from './useMemberCheck'
 import './member.css'
@@ -18,6 +19,7 @@ function Comparison({ check }: { check: MemberCheck }) {
     </section>
     {verified ? <p>Membership verified for this order. Editing the basket clears this check.</p> :
       <p>Active membership. Compare the ending privately with the member’s card. Only verify if it matches.</p>}
+    {verified && check.discount && <button className="primary" disabled={busy} onClick={check.discount}>Review discount</button>}
     <button className={verified ? 'secondary' : 'primary'} disabled={busy} onClick={() => check.submit()}>
       {busy ? 'Checking…' : verified ? 'End check' : 'Verify member'}
     </button>
@@ -25,12 +27,13 @@ function Comparison({ check }: { check: MemberCheck }) {
 }
 
 function Panel({ check }: { check: MemberCheck }) {
+  if (check.view.discount) return <Discount check={check} review={check.view.discount}/>
   const { card, error, busy } = check.view
   const verified = card?.status === 'verified'
   const title = verified ? 'Member verified' : card ? 'Check the match' : 'Find a member'
   return <Modal title={title} close={check.close}>
     <div className="member-panel">
-      <p className="member-practice">Practice check only · No discounts or rewards</p>
+      <p className="member-practice">Practice only · Charge still uses the regular price</p>
       {error && <p role="alert">{error}</p>}
       {card ? <Comparison check={check}/> : <LookupForm key={error} check={check}/>}
       <button className="member-back" onClick={check.close}>

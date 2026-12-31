@@ -221,6 +221,12 @@ pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list,github \
 
 **Stop.** Follow the [release checklist](../13-testing/release-checklist.md). Run focused Vitest and Chromium checks plus build, lint and drift against the brief. Record each result and the next decision, then verify the implementation commit on GitHub. Real LAN model, connected comparison, settlement and shop use remain separate.
 
+#### v0.1.113 practice review
+
+**Implementation candidate · GitHub checks pending.** [Approved brief](https://github.com/parmarkm/aurvenik/commit/da7eb20ba1c33c27153cb546721876a8ccfb31e1) · [Module contracts](../TECHNOLOGY-ARCHITECTURE.md#private-discount-review).
+
+Before the workspace disconnected, the local build and 168 focused tests passed. Manual and local AI checks passed at desktop and mobile widths. The initial compatibility run flagged the nominal comparison class and required UI extension. The candidate uses an adapter around the original class and an optional review extension. Reconstructed changes require a fresh full run before release. Original checkout prices remain unchanged.
+
 ### Member receipt
 
 Apply the [confirmed individual’s entitlement](../11-integrations/aur-continuity.md#at-registration-and-at-the-counter) at sale time. One bill, one card, one discount. Use the [lifetime R02 rule](#ob-03c--review-a-member-discount) with confirmed monthly evidence. Recheck across the IST month boundary even while offline. Unknown, inactive, ambiguous or unprovable status must show a reason and offer walk-in checkout explicitly. Never silently remove a promised saving. If payment may have moved, recover the original attempt before repricing or collecting again.
