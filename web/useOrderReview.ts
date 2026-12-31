@@ -1,3 +1,4 @@
+import { mentionsPricing, totalPrompt } from '../shared/pricingPrompt'
 import { readinessPrompt, mentionsReadiness } from '../shared/readinessPrompt'
 import { holdKey } from '../shared/holds'
 import { useRef, useState } from 'react'
@@ -50,6 +51,13 @@ function checkOrder(order: Order, text: string) {
 }
 
 async function suggest(order: Order, instructions: string): Promise<Suggestion | undefined> {
+  if (mentionsPricing(instructions)) {
+    if (!totalPrompt(instructions)) throw new BasketError('Try “Explain this bill” without changes or amounts.')
+    if (!order.count || order.unavailable) throw new BasketError('Choose an order with available items first.')
+    if (!order.pricing?.enabled) throw new BasketError('Finish the pending order update first.')
+    order.pricing.open()
+    return
+  }
   if (mentionsReadiness(instructions) || readinessPrompt(instructions)) {
     checkOrder(order, instructions)
     return

@@ -31,7 +31,7 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
-**31 December · OB-03A only.** The Owner approved implementation of [the read-only pricing, discount and GST review](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) at `a1e3c5c`. This lifts the previous documentation pause for that review alone. Keep OB-03B onwards, discounted collection, all website changes and connected verification pending.
+**31 December · OB-03A only.** The Owner approved implementation of [the read-only pricing, discount and GST review](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) at `a1e3c5c`. The [approved brief](https://github.com/parmarkm/aurvenik/commit/fa2a5e4558e6e194941f440f2c5ef458b3f9cf92) precedes the [v0.1.110 practice review](../15-roadmap/ordering-and-billing.md#v01110-practice-review). Its pricing reference gives no authority to take payment. Keep OB-03B onwards, discounted collection, all website changes and connected verification pending.
 
 ### Billing priority before implementation
 

@@ -1,5 +1,6 @@
 import { forgetStockCart, reservedCart, useStockReservation } from './useStockReservation'
 import { pendingCashKey, restoreCash, type Payment } from './useCheckoutSubmission'
+import { useTotalReview } from './pricing/useTotalReview'
 import { usePayment } from './usePayment'
 import type { RecoverableCart } from '../shared/carts'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
@@ -121,21 +122,25 @@ function cartEdits(
 export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const basket = useBasket(defaultService, menu)
   const { order, setOrder, payment, kitchen, ...holds } = basket
-  const extension: { kitchen?: typeof kitchen } = { kitchen }
   const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
   const lines = order.items.map(priceLine)
   const stock = useStockReservation(setOrder, menu.refreshStock, holds.release)
   const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
   const heldStock = !!holds.resumed && tracks(holds.resumed.items)
   const stockBusy = stock.busy || !!stock.pending
+  const checkoutBlocked = stockBusy || kitchen.changed || !!kitchen.dialog
+  const unavailable = lines.some(line => !line.active)
+  const editable = !checkoutBlocked && !unavailable && payment.payment === 'editing' && !payment.sandbox?.command
+  const pricing = useTotalReview(order, holds.resumed, editable && !!lines.length)
+  const extension: { kitchen?: typeof kitchen; pricing?: typeof pricing } = { kitchen, pricing }
   const edits = cartEdits(basket, menu, stock, heldStock)
   const recover = (cart: RecoverableCart) => stock.recover(cart, menu.data.revision)
 
   return {
-    ...order, ...payment, ...holds, ...extension, recover, resetCart: holds.release, lines, priceLine, menu, unavailable: lines.some(line => !line.active),
+    ...order, ...payment, ...holds, ...extension, recover, resetCart: holds.release, lines, priceLine, menu, unavailable,
     amount: sum(lines), ...edits,
     count: lines.reduce((count, line) => count + line.quantity, 0),
-    draft: order, stock, stockBusy, heldStock, checkoutBlocked: stockBusy || kitchen.changed || !!kitchen.dialog,
+    draft: order, stock, stockBusy, heldStock, checkoutBlocked,
   }
 }
 

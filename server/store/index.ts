@@ -1,3 +1,5 @@
+import type { DiscountSource } from '../ports/discounts'
+import { counterTotalStore } from './billing/totals'
 import { pickupStore } from './billing/pickups'
 import { countOpenBookings } from './billing'
 import { createPublicationLog, createPolicyHistory, preorderSettingsStore } from './preorders'
@@ -156,7 +158,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
 
 export async function openStore(
   dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false,
-  secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined), sandbox = false,
+  secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined), sandbox = false, discounts?: DiscountSource,
 ) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
@@ -178,6 +180,7 @@ export async function openStore(
     otpSettings: otpSettingsStore(db, secrets),
     ...materialServices(db, clock),
     ...counterServices(db, clock, sandbox),
+    reviewCounterTotal: counterTotalStore(db, clock, discounts),
     close: () => client.close(),
   } satisfies Services
 }

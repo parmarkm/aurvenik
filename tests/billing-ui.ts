@@ -1,3 +1,4 @@
+import type { DiscountSource } from '../server/ports/discounts'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -24,9 +25,11 @@ async function accounts(store: Store) {
   return { password, barista }
 }
 
-export async function practice(page: Page, run: (sample: Team) => Promise<void>, configured = true, sandbox = false) {
+export async function practice(
+  page: Page, run: (sample: Team) => Promise<void>, configured = true, sandbox = false, discounts?: DiscountSource,
+) {
   test.setTimeout(150_000)
-  const store = await openStore(undefined, billingClock, false, undefined, sandbox)
+  const store = await openStore(undefined, billingClock, false, undefined, sandbox, discounts)
   const app = buildApp(store)
   try {
     const { password, barista } = await accounts(store)

@@ -111,5 +111,8 @@ export async function start(chef: Page) {
   await ask(chef, 'Start batch #1, ready 2026-12-15 09:30 IST')
   await expect(chef.getByLabel('Expected ready time (IST)')).toHaveValue('2026-12-15T09:30')
   await button(chef, 'Start production').click()
-  await expect(chef.getByLabel('Production status')).toContainText('In progress')
+  // The selector already contains “In progress” before the save returns.
+  const status = chef.getByLabel('Production status')
+  await expect(status).toContainText('In progress · Expected')
+  await expect(status).toContainText('Stock deducted for 10 units')
 }

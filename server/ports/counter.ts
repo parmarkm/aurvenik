@@ -1,3 +1,4 @@
+import type { CounterTotal, TotalQuery } from '../../shared/counterTotal'
 import type { SaleReadiness, ReadinessQuery } from '../../shared/readiness'
 import type { RecoverableCart } from '../../shared/carts'
 import type { ClosingInput, ClosingRecord, ClosingSettings, ClosingView } from '../../shared/closing'
@@ -16,6 +17,7 @@ export interface CounterServices {
     read(): Promise<MenuData>
     save(edit: MenuEdit): Promise<MenuData>
   }
+  reviewCounterTotal?(input: TotalQuery, actor: string): Promise<CounterTotal>
   reviewSaleReadiness?(input: ReadinessQuery, actor?: string): Promise<SaleReadiness>
   checkout(input: Checkout, actor?: string): Promise<Sale>
   today(): Promise<SalesSummary>

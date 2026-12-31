@@ -8,6 +8,7 @@ import type { Order } from './order'
 import { money } from './format'
 import { Photo } from './Photo'
 import { canClear, Charge, ClearReview, ReturnReview } from './CounterReview'
+import { ReviewTotal } from './pricing/Review'
 import { CustomerPicker } from './customerOrder'
 
 function Service({order}: {order: Order}) {
@@ -69,7 +70,11 @@ function ReturnHold({ order }: { order: Order }) {
 
 function CartFooter({ order, enabled }: BasketProps) {
   return <footer className="cart-footer">
-    <div className="cart-total"><b>Total</b><strong>{money(order.amount)}</strong></div>
+    <div className="cart-total">
+      <b>Total</b>
+      {!!order.count && order.pricing && <ReviewTotal review={order.pricing}/>}
+      <strong>{money(order.amount)}</strong>
+    </div>
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
     <div className="cart-actions">
       <HeldOrders receive order={order} enabled={enabled}/>

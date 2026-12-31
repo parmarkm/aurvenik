@@ -1,3 +1,4 @@
+import type { DiscountSource } from '../server/ports/discounts'
 import { reviewed } from './cleared-sale'
 import { randomUUID } from 'node:crypto'
 import { onTestFinished } from 'vitest'
@@ -12,9 +13,9 @@ export function order(...products: string[]) {
   return { operationId: randomUUID(), service: 'Takeaway' as const, items }
 }
 
-async function start(dir?: string, sandbox = false) {
+async function start(dir?: string, sandbox = false, discounts?: DiscountSource) {
   let now = billingClock()
-  const store = await openStore(dir, () => now, true, undefined, sandbox)
+  const store = await openStore(dir, () => now, true, undefined, sandbox, discounts)
   const setup = await store.directory.setup({ username: owner.username, password: randomUUID(), operationId: randomUUID() })
   await store.directory.save({
     operationId: randomUUID(), revision: setup.revision, ...cashier, active: true, password: randomUUID(),
@@ -23,8 +24,8 @@ async function start(dir?: string, sandbox = false) {
   return { store, advance, ...await setupBilling(store) }
 }
 
-export async function practice(dir?: string, sandbox = false) {
-  const context = await start(dir, sandbox)
+export async function practice(dir?: string, sandbox = false, discounts?: DiscountSource) {
+  const context = await start(dir, sandbox, discounts)
   const { store, cafe, company } = context
   if (!dir) onTestFinished(() => store.close())
   const pos = store.posBilling

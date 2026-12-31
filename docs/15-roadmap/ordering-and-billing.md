@@ -2,7 +2,7 @@
 
 [P10 phase brief](../16-tasks/foundation/P10.md) · [Development roadmap](development.md#phase-numbering-after-p09) · [Current handoff](../18-progress/current-status.md) · [Operating rules](../00-index/nuark-operational-decisions.md) · [OB-01 baseline audit](../18-progress/ob01-ordering-billing-audit.md)
 
-**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. Keep the plan and its acceptance examples here. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
+**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. [v0.1.110 practice results](#v01110-practice-review) are recorded here alongside the original acceptance criteria. OB-03B member identification is next for Owner review. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
 
 **30 December 2026.** The Owner moved ordering and billing, including Zomato and Swiggy, to the top of the delivery queue after v0.1.104. P10 draws on the existing P08, P08-A and P09 foundations. Remaining P09 work keeps its existing task and release history. The current release has a practice counter, saved carts and kitchen tickets, sales documents, tenders, advances and pre-order refunds. Billing can label an order as Zomato or Swiggy. Automated intake and marketplace settlement are pending. The UPI QR uses Aurvenik’s built-in practice simulator.
 
@@ -24,13 +24,13 @@
 
 **Cashier outcome.** Take an ordinary walk-in order or identify a Nu’Ark member, show the saving before taking money, collect the exact balance once and hand over a receipt showing membership and rewards. The Owner approves the policy and both layouts in advance. Routine bills need only the usual cashier confirmation. Only exceptions go for authorized review.
 
-**What is missing in [v0.1.109](../18-progress/ob02d-evidence.md).** [Direct Billing](../../shared/billing/issue.test.ts) accepts line discounts. [POS checkout](../../server/store/checkout.ts) totals menu prices, [automatic issue](../../shared/posBilling/issue.ts) sets discounts to zero and [conversion](../../shared/billing/orders.ts) rejects a new discount on a paid receipt. [Saved sales](../../shared/contracts.ts) carry no membership or reward print facts. Changing the printed total alone would leave payment, tax and Books inconsistent.
+**Starting point in [v0.1.109](../18-progress/ob02d-evidence.md).** [Direct Billing](../../shared/billing/issue.test.ts) accepts line discounts. [POS checkout](../../server/store/checkout.ts) totals menu prices, [automatic issue](../../shared/posBilling/issue.ts) sets discounts to zero and [conversion](../../shared/billing/orders.ts) rejects a new discount on a paid receipt. [Saved sales](../../shared/contracts.ts) carry no membership or reward print facts. Changing the printed total alone would leave payment, tax and Books inconsistent.
 
 Use the existing [module boundaries](../17-decisions/013-module-boundaries.md) and [membership rules](../11-integrations/aur-counter.md). Each row is a separate outcome, in order. Only OB-03A is authorized. Use the same authorized operation from the screen and local assistant. Each brief must prove role and outlet checks, manual use without AI, switching input methods and safe retries. A prompt never supplies a trusted rate, confirms money, writes points or starts the printer.
 
 | P10 step | Operator action and prompt | Evidence required in Aurvenik |
 | --- | --- | --- |
-| OB-03A · Price | Current order → Review total beside Charge · “Explain this bill.” | [Read-only review below](#ob-03a--review-the-payable-amount). Prove the total before changing checkout. |
+| OB-03A · Price | Current order → Review total beside Charge · “Explain this bill.” | [v0.1.110 practice review](#v01110-practice-review). The ordinary checkout amount is unchanged. |
 | OB-03B · Identify | Order → Member · “Find a member for this order.” | With [permission](../10-modules/26-customers/privacy.md), scan a saved QR or barcode, or privately enter an exact ID or verified mobile. Membership returns the same masked individual and confirmed status locally. Keep the presenting member separate from the primary wallet. Never enrol, merge profiles or opt into marketing at checkout. |
 | OB-03C · Apply | Member → Review discount · “Show this order’s member discount.” | The Discounts module supplies one quote bound to the person, family and policy revisions, outlet and basket. Show eligible lines, exclusions, rate, savings and final amount. Changing the card or basket invalidates the quote. Reject stacking. Verify the expiry and refusal cases below. |
 | OB-03D · Settle | Charge → Payment · “Review split payment for this bill.” | Recheck the reviewed facts at payment. Match cash, UPI, card or split to the amount due. Save the sale, discount allocation, applicable fiscal issue, stock effects and one durable reward request for an eligible paid bill in the local transaction. Only Books posts journals. Manual conversion preserves the saved values. A lost reply recovers the original result. |
@@ -52,7 +52,7 @@ Preserve walk-ins, held orders, pre-order advances applied once at final billing
 - **Discount boundary.** Accept at most one opaque reference. An injected local source resolves a decision for the operator, outlet, basket, menu and policy versions with an expiry. The normal installation has no offer source in this step. For the practice example, round the total saving on eligible inclusive prices to the nearest paisa, half up. Allocate remaining paise by largest remainder, breaking ties by product ID. Excluded lines keep their full prices. This is a test convention pending live policy approval.
 - **Repeat and stop.** Identical reads over unchanged inputs return the same reference. An optional previous reference detects stale decisions. Closing the review or receiving a late reply must leave the current order alone. No review result can authorize checkout. All four cases below require evidence before moving on.
 
-**Proposed contract.** `reviewCounterTotal` resolves the authenticated operator, outlet, basket revision, menu, applicable billing and tax rules and optional discount reference on the server. The Discounts module decides eligibility. Billing allocates the approved saving to eligible lines and uses the [existing tax calculation](../../modules/tax/index.ts). Return the original amounts, allocated savings, taxable bases, tax components, rounding, payable and review reference, or an actionable reason to stop. Use integer paise and basis points. Neither the caller nor the model sets prices. A review grants no authority to collect.
+**[Counter contract](../../shared/counterTotal.ts).** `reviewCounterTotal` resolves the authenticated operator, outlet, basket revision, menu, applicable billing and tax rules and optional discount reference on the server. The Discounts module decides eligibility. Billing allocates the approved saving to eligible lines and uses the [existing tax calculation](../../modules/tax/index.ts). Return the original amounts, allocated savings, taxable bases, tax components, rounding, payable and review reference, or an actionable reason to stop. Use integer paise and basis points. Neither the caller nor the model sets prices. A review grants no authority to collect.
 
 | Check | Expected result |
 | --- | --- |
@@ -62,6 +62,46 @@ Preserve walk-ins, held orders, pre-order advances applied once at final billing
 | OB-03A-04 | Compare authorized manual and local prompt results in both directions, including AI unavailable, cancellation and blocked tax coverage. Replacing the discount source must leave Billing callers unchanged. |
 
 **Stop.** Run focused pricing tests, the [counter regression](../00-index/working-agreement.md#3-use-one-demonstration-to-judge-progress), `pnpm build` and `pnpm check:drift`. Record all four results under the [release checklist](../13-testing/release-checklist.md). Do not enable discounted collection through this review alone.
+
+#### v0.1.110 practice review
+
+[Approved brief](https://github.com/parmarkm/aurvenik/commit/fa2a5e4558e6e194941f440f2c5ef458b3f9cf92) · [Module boundaries](../TECHNOLOGY-ARCHITECTURE.md#counter-pricing-before-payment) · [Prompt guide](../07-ai/action-guide.md#counter--pricing)
+
+**Try it.** On an isolated practice installation, sign in as Owner, Café or Barista. Add a Cappuccino and a Sourdough Loaf. On a phone open **View order**. Select **Review total** or use **Ask AI** with “Explain this bill.” Check ₹180 at the original menu prices. The [dialog](../../web/pricing/Review.tsx) shows the included components under an active, approved POS policy. A paused or absent policy shows **GST unavailable**. If coverage is missing on an active policy, have the Owner check the item and dated rule. Split incompatible supplies before trying again.
+
+**Return or recover.** Use Escape or **Back to basket**. Correct the basket or reopen it from Held orders or the current saved cart if another operator changed it. Retry a missed read from **Try again**. After a restart, recover the order first and request a fresh total. **Charge** runs the [existing sale checks](../10-modules/18-pos/sale-readiness.md) independently. A review never starts a payment attempt. If a separate payment is already in progress, recover that attempt before taking money.
+
+| Check | Operation and scope | Observed result in practice |
+| --- | --- | --- |
+| [OB-03A-01](../../tests/counter-total.test.ts) | [Billing read](../../server/store/billing/totals.ts) for the authorized counter | Repeated and concurrent ₹180 reviews agreed. The basket, holds, stock, material balances, sales, fiscal history and ledger were unchanged. The subsequent ordinary sale received receipt 1 and TI/2026/000001. There is no wallet operation in this read. |
+| [OB-03A-02](../../modules/pricing/allocation.test.ts) | [Saving allocation](../../modules/pricing/allocation.ts) and [approved GST preview](../../shared/posBilling/pricing.ts) | The [fictional decision](../../tests/total-fixture.ts) saved ₹136.50 on ₹1,050. The ₹870 base plus ₹21.75 each CGST and SGST gave ₹913.50. With ₹105 excluded, the base became ₹970, eligible net stayed ₹870 and the total was ₹1,018.50. Three ₹10.01 units and a ₹10.03 item shared ₹5.21 as ₹3.90 and ₹1.31 even in reverse order. |
+| [OB-03A-03](../../tests/counter-total-api.test.ts) | [Session and role](../../server/counterTotal.ts), [current basket](../../server/store/counterBasket.ts) and [decision validation](../../server/store/billing/discount.ts) | Missing or ended session, wrong role, outlet or cart owner, changed hold, menu, policy, expired decision, stacked references and caller prices were rejected. A pricing reference could not clear payment. An exempt line was distinguishable from missing GST. Mixed taxable and exempt lines stopped review. |
+| [OB-03A-04](../../tests/counter-total.spec.ts) | [Counter prompts](../../shared/actions/pricing.ts) and [manual control](../../web/pricing/useTotalReview.ts) | Without a model, desktop button → prompt and mobile Barista prompt → button sent identical queries and displayed matching amounts. Blocked tax, Escape, a late reply after editing, connection loss and retry preserved the order. No claim, provider order request or sale occurred during review. [Replacing the source](../../tests/counter-total.test.ts) changed eligibility through the same caller. |
+
+**Verification notes.** The first drift run found the GST registration guard also claimed “Show the GST breakdown.” The pricing parser now resolves only exact counter reads ahead of that guard. The remaining Owner requests keep their permission checks. One original store case exceeded its 15-second limit under concurrent load. All 157 focused cases passed with one worker and unchanged limits. During the practice shift the existing test observed zero material issues because it could match “In progress” in the stage selector before saving. Require the [shift helper](../../tests/practice-day/setup.ts) to observe the saved status and deduction before reading inventory. Keep all quantity and restart assertions.
+
+**Local checks.** Linux, Node 24.22.3, pnpm 11.25.0 and Chromium 156, with disposable practice stores and no external model.
+
+- Drift passed 23 architecture and tooling tests, eight ownership and service checks, 1,063 action and workflow checks and compatibility with `6504a925f6`, `7a492fdd9a` and `fa2a5e4558`. No runtime file or module cycles. The [generated guide](../07-ai/action-guide.md) and route coverage include the pricing read. The [workflow](../../.github/workflows/architecture.yml) selects its browser tests.
+- Build passed, with a Vite chunk warning above 500 kB. Lint reported zero errors and the existing 64 length warnings.
+- The original [lost reply and restart](../../server/store/index.test.ts) preserved one ₹180 sale, then a separate identical basket brought sales to ₹360. The checkout, tender, counter prompt, POS billing and sale readiness browser cases passed. The initial regression run passed 15 of 16 cases. After the test correction, all five cases in the final browser run passed, including the [signed shift](../../tests/practice-day.spec.ts), [piece and bulk handoffs](../../tests/operational-foundation.spec.ts) and the three pricing scenarios. The shift recorded 10 produced, seven received and five sold, then checked waste, close, restart and expiry. In total, 20 distinct browser cases passed across runs. Inspected desktop and 375 px phone layouts and checked keyboard operation. These are focused local checks.
+
+Reproduce the scoped checks from the project root after installation.
+
+```sh
+AURVENIK_BASE_SHA=fa2a5e4558e6e194941f440f2c5ef458b3f9cf92 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  server/store/billing/discount.test.ts modules/pricing tests/counter-total.test.ts \
+  tests/counter-total-api.test.ts tests/readiness-api.test.ts server/store/billing/pos.test.ts \
+  shared/billing/issue.test.ts server/staff-policy.test.ts server/store/index.test.ts server/store/checkout/automatic.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 tests/counter-total.spec.ts \
+  tests/checkout.spec.ts tests/sale-readiness.spec.ts tests/pos-billing.spec.ts tests/checkout-tender.spec.ts \
+  tests/counter-prompts.spec.ts tests/practice-day.spec.ts tests/operational-foundation.spec.ts
+```
+
+**Verified in practice · 4 of 4 acceptance cases.** This review adds no payment, reward, print job, schema migration, external delivery or durable write to restore. Discounts are exercised only with a local test source. Live policy, physical equipment and connected acceptance still require separate evidence.
 
 ### Member receipt
 
@@ -95,7 +135,7 @@ Stop with a short evidence table showing what passed, what was reproduced as a g
 
 The Owner authorized the first pair of tasks on 30 December. [OB-02A · Kitchen amendment](../16-tasks/foundation/OB-02A.md) passed the [practice checks](../18-progress/ob02a-evidence.md). The [OB-02B cancellation brief](../16-tasks/foundation/OB-02B.md) is implemented for practice in [v0.1.106](../18-progress/ob02b-evidence.md). Keep kitchen cancellation, menu and recipe readiness, and pre-order booking permissions as separate OB-02 briefs. The existing sequence then covers direct billing and payments, stock and closing checks, the AUR demonstration, Owner review, separately approved recovery, a further Owner decision, shared delivery intake, the two provider adapters, settlement and the pilot. Partner access remains a dependency for each provider test.
 
-**Current checkpoint.** [OB-02C](../18-progress/ob02c-evidence.md) closes the unlinked ₹99 sale gap in v0.1.108 practice. The [cashier and local AI review](../10-modules/18-pos/sale-readiness.md) checks the current recipe, decision and stock. Preserve finished batches and purchased stock. [OB-02D](../16-tasks/foundation/OB-02D.md) covers configurable pre-order rights, separate final billing and pickup permissions, and configurable billing address and postal PIN at booking. Retain the [walkthrough](../10-modules/18-pos/preorder-permissions.md) and [v0.1.109 results](../18-progress/ob02d-evidence.md). Future production, custom cakes, adding or cancelling individual kitchen lines, preparation status and recorded physical handover stay open under OB-02. Resume them after the local billing review unless a specific dependency blocks billing.
+**OB-02 checkpoint.** [OB-02C](../18-progress/ob02c-evidence.md) closes the unlinked ₹99 sale gap in v0.1.108 practice. The [cashier and local AI review](../10-modules/18-pos/sale-readiness.md) checks the current recipe, decision and stock. Preserve finished batches and purchased stock. [OB-02D](../16-tasks/foundation/OB-02D.md) covers configurable pre-order rights, separate final billing and pickup permissions, and configurable billing address and postal PIN at booking. Retain the [walkthrough](../10-modules/18-pos/preorder-permissions.md) and [v0.1.109 results](../18-progress/ob02d-evidence.md). Future production, custom cakes, adding or cancelling individual kitchen lines, preparation status and recorded physical handover stay open under OB-02. Resume them after the local billing review unless a specific dependency blocks billing.
 
 ## Partner access and launch prerequisites
 

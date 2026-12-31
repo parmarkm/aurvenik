@@ -1,9 +1,11 @@
+import type { CounterTotal, TotalQuery } from '../../shared/counterTotal'
 import type { SaleReadiness } from '../../shared/readiness'
 import type { CartClaim } from '../../shared/carts'
 import type { HoldClaim } from '../../shared/holds'
 import type { Checkout, Sale } from '../../shared/contracts'
 import { request } from '../request'
 
+export const reviewCounterTotal = (query: TotalQuery) => request<CounterTotal>('/api/checkout/total', query)
 export const reviewSaleReadiness = ({ operationId, service, items, menuRevision, cartCommand }: Checkout, holdRevision?: number) =>
   request<SaleReadiness>('/api/checkout/readiness', { operationId, service, items, menuRevision, cartCommand, holdRevision })
 export const checkBilling = ({ operationId, service, items, menuRevision, tender, claimId, cartCommand, reviewRef }: Checkout) =>

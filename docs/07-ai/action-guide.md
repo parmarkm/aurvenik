@@ -280,6 +280,13 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Read indent | local | manual | Owner, Executive Chef, Bakery | `procurement.document` |
 | Read purchase order | local | manual | Owner, Executive Chef | `procurement.document` |
 
+## Counter · pricing
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Explain this bill. | local | read | Owner, Café, Barista | `counter.total` |
+| Show the GST breakdown. | local | read | Owner, Café, Barista | `counter.total` |
+
 ## Settings · company
 
 | Example | Source | Result | Access | Operation |
@@ -727,6 +734,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/upi-sandbox/:id` | counter.payment | The cashier checks the server-verified status of their bill. |
 | `POST /api/upi-sandbox/:id/cancel` | counter.payment | The cashier explicitly cancels a pending sandbox attempt. |
 | `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
+| `POST /api/checkout/total` | counter.total | — |
 | `POST /api/checkout/readiness` | counter.readiness | — |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |
 | `POST /api/checkout` | counter.cash, counter.payment, customers.link, customers.unlink | Review the customer or walk-in choice. The cashier confirms the reviewed payment before posting. |

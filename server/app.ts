@@ -1,4 +1,5 @@
 import { registerPickups, registerPreorderSettings } from './preorders'
+import { registerCounterTotal } from './counterTotal'
 import { registerReadiness, validateReview } from './readiness'
 import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
@@ -79,6 +80,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
 
 function registerPayments(app: FastifyInstance, store: Store) {
   registerReadiness(app, store)
+  registerCounterTotal(app, store)
   app.post('/api/checkout/validate', async (request, reply) => {
     const input = checkoutReviewSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)

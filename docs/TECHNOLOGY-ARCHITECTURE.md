@@ -62,6 +62,14 @@ The [counter read](../server/store/billing/review.ts) projects the latest billin
 
 [Closing](../server/store/closingReview.ts) consumes the projection through its injected sales reader. New snapshots carry the totals by method and preserve the existing `cash` field for drawer comparison. Older snapshots retain their signed values. The closed trading interval and distinct signer continue to govern recount and sign-off. The local collections prompt opens the same current-trading-day read with counter permissions.
 
+### Counter pricing before payment
+
+[OB-03A](15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) adds an optional `reviewCounterTotal` read on the [counter service](../server/ports/counter.ts). **Review total** and the [local pricing prompts](../shared/actions/pricing.ts) share the [same browser request](../web/pricing/useTotalReview.ts). The [route](../server/counterTotal.ts) takes the identity from the current counter session. [Basket checks](../server/store/counterBasket.ts) reuse existing cart, hold, outlet and payment-claim checks. The [strict query](../shared/counterTotal.ts) accepts a menu revision and product quantities. It excludes customer information, prices, tax amounts, payment authority and user-supplied rates.
+
+[Billing](../server/store/billing/totals.ts) reads a consistent local snapshot. It prices the active menu with the existing checkout helper. A replaceable [discount source](../server/ports/discounts.ts) can answer for that basket, actor, outlet, day and policy. Only isolated tests supply one. [Allocation](../modules/pricing/allocation.ts) distributes the eligible saving in paise. The [POS preview](../shared/posBilling/pricing.ts) reuses the approved item classification and dated Billing tax assessment. The response excludes private rule evidence, sample serials and journal details. An absent or paused policy permits menu prices alone. An active policy with incomplete coverage stops review.
+
+The review fingerprint detects an outdated result on repeat. It cannot clear a sale. [Charge](10-modules/18-pos/sale-readiness.md) retains its own review, claim and posting checks. No additional database tables, external calls, durable events or dependencies are required.
+
 ### Confirmed payments at checkout
 
 [P09 PAY-02](16-tasks/foundation/P09.md#pay-02--record-the-payment-at-pos-checkout) validates the cashier's allocation against the priced basket in paise. [Tender](../shared/tender.ts) owns that calculation, and [Checkout](../server/store/checkout.ts) saves the allocation with the receipt. The operation fingerprint binds new allocations to the submitting actor. A cash payload from an older version follows its original retry identity. The response includes only the amounts by method. Checkout does not accept payment credentials, bank references or provider tokens.
