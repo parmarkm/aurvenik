@@ -1,6 +1,6 @@
 # Development handoff · 31 December 2026
 
-**Single next action · Owner review of [OB-03A · Review the payable amount](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount).** Use the existing [P10 billing and membership plan](../15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) for the sequence and sample receipt. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) prioritizes Aurvenik billing, member discounts, printed membership and Crumbs. Remaining OB-02 work stays queued. Implementation awaits approval. No website, SMS, partner or live work in this update.
+**Active · [OB-03A · Review the payable amount](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount).** The Owner approved the Aurvenik pricing, discount and GST review at `a1e3c5c`. Implement only that read, verify all four cases and stop. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) keeps later billing, membership, website, partner and live work separate. v0.1.109 remains the practice baseline.
 
 **v0.1.109 · OB-02D practice.** [Results by ID](ob02d-evidence.md) · [Owner setup and staff walkthrough](../10-modules/18-pos/preorder-permissions.md) · [Original acceptance criteria](../16-tasks/foundation/OB-02D.md#acceptance-cases). The Owner approved configurable permissions and independent address and postal PIN settings. Each booking, advance, cancellation, approval, payout, final bill and handover check requires its own current grant.
 

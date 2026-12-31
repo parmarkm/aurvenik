@@ -31,6 +31,10 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**31 December · OB-03A only.** The Owner approved implementation of [the read-only pricing, discount and GST review](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) at `a1e3c5c`. This lifts the previous documentation pause for that review alone. Keep OB-03B onwards, discounted collection, all website changes and connected verification pending.
+
+### Billing priority before implementation
+
 **31 December 2026 · Aurvenik billing first.** Following OB-02D, the Owner brought [direct POS billing with Nu’Ark membership](../15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) ahead of the remaining OB-02 work. A complete local bill must apply the correct discount and print membership and earned rewards. Keep this sequence in the existing P10 plan. The first proposed task is [OB-03A](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount). This direction updates documentation only. Wait for approval before coding.
 
 This replaces the earlier requirement to finish all ordering gaps before starting OB-03. Keep future production, custom cakes and fulfilment pending. Rehearse the local parts of AUR-04–06 with fictional confirmed records through the existing module boundaries. The connected AUR-01–07 sequence and shared contracts remain unchanged. Local evidence cannot pass a joint check. Website work, SMS, synchronization, partner access and release remain outside this update.
