@@ -26,7 +26,7 @@ function restore(key: string) {
 }
 
 function definiteFailure(cause: unknown) {
-  return cause instanceof ApiError && (cause.status === 400 || cause.status === 409)
+  return cause instanceof ApiError && (cause.status === 400 || cause.status === 403 || cause.status === 409)
 }
 
 function usePendingRefund() {

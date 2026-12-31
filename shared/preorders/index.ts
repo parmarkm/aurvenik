@@ -31,7 +31,7 @@ export type PolicyEvent = Approval & { actor: string; at: string; before: Preord
 export type PolicyView = Pick<PolicyDraft, 'companyId' | 'outletId' | 'directoryRevision' | 'revision' | 'policy'> & {
   accounts: DirectoryAccount[]; history: PolicyEvent[]; outlet: string; enabled: boolean
 }
-export type PolicyReview = { proof: string; gaps: PreorderAction[]; changes: string[] }
+export type PolicyReview = { open?: number; proof: string; gaps: PreorderAction[]; changes: string[] }
 export type Authority = Pick<PolicyView, 'companyId' | 'outletId' | 'revision' | 'directoryRevision'> & {
   actions: PreorderAction[]; address: boolean; pin: boolean
 }

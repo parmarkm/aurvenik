@@ -73,7 +73,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   if (store.preorderSettings) registerPreorderSettings(app, store.preorderSettings)
   if (store.sandboxUpi) registerSandboxUpi(app, store.sandboxUpi)
   if (store.advances) registerAdvances(app, store.advances)
-  if (store.refunds) registerRefunds(app, store.refunds)
+  if (store.refunds) registerRefunds(app, store.refunds, store.preorderSettings)
 }
 
 function registerPayments(app: FastifyInstance, store: Store) {
@@ -132,7 +132,7 @@ export function buildApp(
   app: FastifyInstance = Fastify({ bodyLimit: 16 * 1024 }), otp?: InitialGateway,
 ) {
   protectRequests(app)
-  const directory = registerStaff(app, staff, store.directory, secure, store.workforce)
+  const directory = registerStaff(app, staff, store.directory, secure, store.workforce, store.preorderSettings)
   installOrganization(app, store, directory)
   if (store.customers) registerCustomers(app, store.customers, otp, store.otpSettings)
   if (store.activity) registerActivity(app, store.activity)

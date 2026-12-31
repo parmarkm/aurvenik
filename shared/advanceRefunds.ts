@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { hasStaffPermission, type StaffRole } from './staff'
 import { advanceMethod, type AdvanceReceipt } from './advances'
 
-const details = { id: z.uuid(), receipt: z.uuid() }
+const details = { policyRevision: z.int().positive().optional(), directoryRevision: z.int().positive().optional(), id: z.uuid(), receipt: z.uuid() }
 const reason = z.string().trim().min(1).max(200)
 export const approveRefund = z.strictObject({
   ...details, action: z.literal('approve'), method: advanceMethod, reason, exception: reason.optional(),

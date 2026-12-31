@@ -1,3 +1,4 @@
+import type { Authority } from '../../shared/preorders'
 import { useState } from 'react'
 import { refundAccess, type refundPrompt, type RefundCommand, type RefundRow } from '../../shared/advanceRefunds'
 import { businessDate, time } from '../format'
@@ -45,10 +46,12 @@ function Review({ command, row }: { command: RefundCommand; row?: RefundRow }) {
   </div>
 }
 
-function RefundDialog({ choice, confirmation, close }: { choice?: Selection; confirmation: Confirmation; close: () => void }) {
+function RefundDialog({ choice, confirmation, close, grant }: { grant?: Authority; choice?: Selection; confirmation: Confirmation; close: () => void }) {
   const [review, prepare] = useState<RefundCommand>()
   const { pending, busy, error, post } = confirmation
-  const command = pending ?? review
+  const command = pending ?? (review && grant ? {
+    ...review, policyRevision: grant.revision, directoryRevision: grant.directoryRevision,
+  } : review)
   const stage = command?.action ?? choice?.stage
   const row = choice?.row
   return <Modal title={stage === 'approve' ? 'Approve advance refund' : 'Record advance refund'}
@@ -86,11 +89,11 @@ function useRefundWorkspace() {
   return { list, choice, open, note, confirmation }
 }
 
-export function RefundWorkspace({ intent, all, back }: { intent: RefundIntent; all: () => void; back?: () => void }) {
+export function RefundWorkspace({ intent, all, back, grant }: { grant?: Authority; intent: RefundIntent; all: () => void; back?: () => void }) {
   const { list, choice, open, note, confirmation } = useRefundWorkspace()
   const role = useStaff().user?.role
-  const approve = refundAccess(role, 'approve') && intent.action !== 'record'
-  const record = refundAccess(role, 'record') && intent.action !== 'approve'
+  const approve = (grant ? grant.actions.includes('approve') : refundAccess(role, 'approve')) && intent.action !== 'record'
+  const record = (grant ? grant.actions.includes('record') : refundAccess(role, 'record')) && intent.action !== 'approve'
   const rows = visibleRows(list.rows, intent)
   return <main className="workspace-scroll"><div className="workspace-page workspace-stack">
     <h1>Pre-order refunds</h1>
@@ -105,6 +108,6 @@ export function RefundWorkspace({ intent, all, back }: { intent: RefundIntent; a
     {!rows && !list.error && <p role="status">Loading refunds…</p>}
     {rows?.length === 0 && <p>{intent.action === 'list' ? 'No cancelled pre-orders with an advance.' : 'No refundable advance found for B' + intent.revision + '.'}</p>}
     {rows?.map(row => <RefundCard key={row.original.id} row={row} open={open} approve={approve} record={record}/>)}
-    {(choice || confirmation.pending) && <RefundDialog choice={choice} confirmation={confirmation} close={() => open(undefined)}/>}
+    {(choice || confirmation.pending) && <RefundDialog grant={grant} choice={choice} confirmation={confirmation} close={() => open(undefined)}/>}
   </div></main>
 }

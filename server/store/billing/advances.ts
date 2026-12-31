@@ -9,13 +9,14 @@ import { currentOperator, sessionCurrent } from '../../operator'
 import type { AdvanceService } from '../../ports/billing'
 import { write } from '../activity/context'
 import { appendBillingJournal, lockBooks } from '../books'
+import { decidePreorderAction } from '../preorders'
 import { readDirectory } from '../staffDirectoryRows'
 import { addAdvance, advanceHistory, bookingAdvance, repeatAdvance } from './advanceRows'
 import { snapshot } from './review'
 import { lockBilling, type Reader } from './rows'
 
 type Clock = () => Date
-type Access = { actor: string; directory: number }
+type Access = { actor: string; directory: number; outlet?: string; policyRevision?: number }
 const readOnly = { accessMode: 'read only', isolationLevel: 'repeatable read' } as const
 
 function denied(): never {
@@ -28,11 +29,18 @@ function verify() {
 
 async function authorize(tx: Reader, { username, role }: StaffIdentity): Promise<Access> {
   verify()
+  const grant = await decidePreorderAction(tx, { username, role }, 'advance')
+  if (grant) return { actor: username, directory: grant.directoryRevision, outlet: grant.outletId, policyRevision: grant.revision }
   const acting = currentOperator()
   if (!username.trim() || (acting !== undefined && acting !== username) || !hasStaffPermission(role, 'counter')) denied()
   const { accounts, revision } = await readDirectory(tx)
   if (revision && !accounts.some(account => account.username === username && account.active && account.role === role)) denied()
   return { actor: username, directory: revision }
+}
+
+function scoped(ctx: BillingContext, access: Access) {
+  if (!access.outlet) return ctx
+  return { ...ctx, entries: ctx.entries.filter(({ change }) => change.kind !== 'preorder' || change.order.siteId === access.outlet) }
 }
 
 function chooseBookings({ entries }: BillingContext, receipts: AdvanceView['receipts']) {
@@ -86,9 +94,10 @@ function saveAdvance(db: PgliteDatabase, clock: Clock): AdvanceService['save'] {
     const access = await authorize(tx, user)
     await tx.execute(lockBilling)
     await lockBooks(tx)
-    const ctx = await snapshot(tx, clock())
+    const ctx = scoped(await snapshot(tx, clock()), access)
     const approval = advanceApproval.parse(input)
     const companyId = companyOf(ctx)
+    if (access.outlet && !ctx.entries.some(row => row.id === approval.booking && row.change.kind === 'preorder')) denied()
     const prior = await repeatAdvance(tx, approval, companyId, access.actor)
     if (prior) { verify(); return prior }
     const { proof, ...draft } = approval
@@ -104,17 +113,18 @@ function saveAdvance(db: PgliteDatabase, clock: Clock): AdvanceService['save'] {
 export function advanceStore(db: PgliteDatabase, clock: Clock, readRefunded?: (tx: Reader, company: string) => Promise<string[]>): AdvanceService {
   return {
     read: user => db.transaction(async tx => {
-      await authorize(tx, user)
-      const ctx = await snapshot(tx, clock())
+      const access = await authorize(tx, user)
+      const ctx = scoped(await snapshot(tx, clock()), access)
       const company = companyOf(ctx)
-      const receipts = await advanceHistory(tx, company)
-      const refunded = await readRefunded?.(tx, company)
+      const ids = new Set(ctx.entries.filter(row => row.change.kind === 'preorder').map(row => row.id))
+      const receipts = (await advanceHistory(tx, company)).filter(row => ids.has(row.booking))
+      const refunded = (await readRefunded?.(tx, company))?.filter(id => receipts.some(row => row.id === id))
       verify()
       return { receipts, bookings: chooseBookings(ctx, receipts), ...(refunded?.length && { refunded }) }
     }, readOnly),
     preview: (input, user) => db.transaction(async tx => {
       const access = await authorize(tx, user)
-      const { preview } = await checkedReview(tx, await snapshot(tx, clock()), advanceDraft.parse(input), access)
+      const { preview } = await checkedReview(tx, scoped(await snapshot(tx, clock()), access), advanceDraft.parse(input), access)
       verify()
       return preview
     }, readOnly),

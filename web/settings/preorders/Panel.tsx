@@ -64,6 +64,7 @@ export function PolicyPanel(props: PolicyProps) {
         <p>{review.draft.reason}</p>
         {review.result.changes.map(text => <p key={text}>{text}</p>)}
         {!review.result.changes.length && <p>Keep the settings shown.</p>}
+        {!!review.result.open && <p>{review.result.open} open bookings. Check who can complete or cancel them after this change.</p>}
         {review.result.gaps.map(key => <p key={key}>No assigned operator · {actionLabels[key]}</p>)}
         <button className="secondary" onClick={back}>Edit settings</button>
       </>}

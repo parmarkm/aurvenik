@@ -1,3 +1,4 @@
+import type { PreorderSettings } from './ports/preorders'
 import type { WorkforceService } from './ports/workforce'
 import { registerWorkforce } from './workforce'
 import { asApproval, withSessionCheck } from './operator'
@@ -13,7 +14,7 @@ import { mutationPermission } from './staff-policy'
 import { createSessions, type Sessions } from './staff-sessions'
 
 export type StaffOptions = { accounts: StaffAccount[]; secure: boolean }
-function protectApi(app: FastifyInstance, sessions: Sessions, service?: WorkforceService) {
+function protectApi(app: FastifyInstance, sessions: Sessions, service?: WorkforceService, settings?: PreorderSettings) {
   app.addHook('onRequest', async (request, reply) => {
     const path = request.routeOptions.url ?? request.url.split('?')[0]
     if (!path.startsWith('/api/') && path !== '/api') return
@@ -25,6 +26,17 @@ function protectApi(app: FastifyInstance, sessions: Sessions, service?: Workforc
     if (reviewer) return
     const location = (request.params as { location?: string }).location
     const route = location === 'outlet' || location === 'bakery' ? path.replace(':location', location) : path
+    // Only the named PAY routes may replace their pre-activation transport guard.
+    // Their stores repeat the decision with the actual booking in the write transaction.
+    if (settings && ['/api/preorder-advances', '/api/preorder-advances/preview', '/api/preorder-refunds/record'].includes(route)) {
+      const access = await settings.access(session.user)
+      if (access) {
+        if (!access.actions.includes(route.endsWith('/record') ? 'record' : 'advance')) {
+          return reply.code(403).send({ message: 'Pre-order permission required.' })
+        }
+        return
+      }
+    }
     const permission = mutationPermission(request.method, route)
     if (permission !== 'read' && !hasStaffPermission(session.user.role, permission)) {
       return reply.code(403).send({ message: 'Your role does not allow this action.' })
@@ -45,7 +57,8 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
         path?.startsWith('/api/company/billing')) {
       return withSessionCheck(current, next)
     }
-    if (customer || path?.startsWith('/api/holds/') || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
+    if (path?.startsWith('/api/pickups') || path === '/api/settings/preorders' || path === '/api/settings/preorders/review' ||
+        customer || path?.startsWith('/api/holds/') || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
         path?.startsWith('/api/upi-sandbox') || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
       return withSessionCheck(current, next)
     }
@@ -68,11 +81,12 @@ function recordDenials(app: FastifyInstance, directory: DirectoryStore) {
 
 export function registerStaff(
   app: FastifyInstance, options?: StaffOptions, db?: DirectoryStore, secure = false, workforce?: WorkforceService,
+  settings?: PreorderSettings,
 ) {
   const source = staffSource(options, db)
   const sessions = createSessions(options?.secure ?? secure)
   const service = source.managed ? workforce : undefined
-  protectApi(app, sessions, service)
+  protectApi(app, sessions, service, settings)
   if (service) {
     protectApprovals(app, sessions)
     registerWorkforce(app, service, sessions.revokeUser)

@@ -1,3 +1,4 @@
+import { DirectoryError } from '../../../shared/directory'
 import { isDeepStrictEqual } from 'node:util'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { refundCommand, type RefundCommand, type RefundEvent } from '../../../shared/advanceRefunds'
@@ -28,9 +29,9 @@ function listRows(receipts: AdvanceReceipt[], events: RefundEvent[]) {
 }
 
 async function inspect(tx: Reader, user: Parameters<RefundService['read']>[0]) {
-  await authorizeRefund(tx, user, 'list')
+  const { grant } = await authorizeRefund(tx, user, 'list')
   const company = (await readPostingBooks(tx)).company
-  const result = company && listRows((await cancelledAdvances(tx, company.id)).receipts, await refundHistory(tx, company.id))
+  const result = company && listRows((await cancelledAdvances(tx, company.id, undefined, grant?.outletId)).receipts, await refundHistory(tx, company.id))
   verifyRefundSession()
   return result ?? []
 }
@@ -46,14 +47,20 @@ async function prepare(tx: Reader, state: Posting, command: RefundCommand) {
 function saveRefund(db: PgliteDatabase, clock: Clock): RefundService['save'] {
   return (input, user) => write(db, async tx => {
     const command = refundCommand.parse(input)
-    const actor = await authorizeRefund(tx, user, command.action)
+    const { actor, grant } = await authorizeRefund(tx, user, command.action)
     await lockRefundSource(tx)
     await lockBooks(tx)
     const books = await readPostingBooks(tx)
     if (!books.company) throw new CompanyError('Set up the legal company before refunding advances.', 400)
     const company = books.company.id
+    if (grant && !(await cancelledAdvances(tx, company, command.receipt, grant.outletId)).receipts.length) {
+      throw new DirectoryError('Choose a cancelled advance for this outlet.', 403)
+    }
     const prior = await findOperation(tx, command.id)
     if (prior) { verifyRefundSession(); return compareOperation(prior, command, company, actor) }
+    if (grant?.revision !== command.policyRevision || grant?.directoryRevision !== command.directoryRevision) {
+      throw new CompanyError('Reload refunds and review your access again.', 409)
+    }
     const { event, post } = await prepare(tx, { books, actor, now: clock() }, command)
     await post?.(tx)
     const saved = await addEvent(tx, company, command, event)

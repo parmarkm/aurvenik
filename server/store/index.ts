@@ -1,5 +1,6 @@
 import { pickupStore } from './billing/pickups'
-import { createPolicyHistory, preorderSettingsStore } from './preorders'
+import { countOpenBookings } from './billing'
+import { createPublicationLog, createPolicyHistory, preorderSettingsStore } from './preorders'
 import { rejectOtherSandboxTender, sandboxUpiStore } from './upiSandbox'
 import { createSandboxAttempts } from './upiSandbox/attempts'
 import { createSandboxProvider } from './upiSandbox/provider'
@@ -74,6 +75,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createPosBilling)
   await db.execute(createWorkforce)
   await db.execute(createPolicyHistory)
+  await db.execute(createPublicationLog)
 }
 
 async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
@@ -111,7 +113,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     advances: advanceStore(db, clock, refundedReceipts),
     refunds: refundStore(db, clock),
     paymentSettings: paymentSettingsStore(db, clock),
-    preorderSettings: preorderSettingsStore(db, clock),
+    preorderSettings: preorderSettingsStore(db, clock, false, countOpenBookings),
     pickups: pickupStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),
