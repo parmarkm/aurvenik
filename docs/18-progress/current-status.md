@@ -1,14 +1,16 @@
 # Development handoff · 31 December 2026
 
+**Single next action · Owner review of [OB-03A · Review the payable amount](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount).** Use the existing [P10 billing and membership plan](../15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) for the sequence and sample receipt. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) prioritizes Aurvenik billing, member discounts, printed membership and Crumbs. Remaining OB-02 work stays queued. Implementation awaits approval. No website, SMS, partner or live work in this update.
+
 **v0.1.109 · OB-02D practice.** [Results by ID](ob02d-evidence.md) · [Owner setup and staff walkthrough](../10-modules/18-pos/preorder-permissions.md) · [Original acceptance criteria](../16-tasks/foundation/OB-02D.md#acceptance-cases). The Owner approved configurable permissions and independent address and postal PIN settings. Each booking, advance, cancellation, approval, payout, final bill and handover check requires its own current grant.
 
 **Try it on a closed practice copy.** Reconcile pending work first. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload all tabs at [the local counter](http://127.0.0.1:3001). With an approved outlet menu, Billing terms and eligible stock, open **Workspaces → Settings → Pre-orders**. Assign people, set permissions and field choices, give a reason and confirm the review. Sign in as an assigned operator and open **Sales** or **Pre-orders**. Type “Start a pickup booking for two loaves” in **Ask AI** or select **Book pickup**. Supply fictional buyer details on screen. Check the B reference before collecting an advance. Missing invoice details must be completed privately before issue. Verify collection separately. The pickup check does not record a physical handover.
 
-**Independent website result.** [Nu’Ark W03](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) passed eight isolated cases. Review the simultaneous claim that returned 503 before a deliberate retry gave 409. No SMS delivery, public registration, website deployment or POS connection.
-
-**Single next action.** Owner review of the two independent results. Keep future production and custom cakes for a separate OB-02 brief. No OB-03, local AUR, W04 or live work is authorized. Rehearse the actual Qbit equipment, LAN, printing, shift and recovery before any shop release.
+**Documentation review.** Compared [43478be](https://github.com/parmarkm/aurvenik/commit/43478be) with [automatic billing evidence](p08a-evidence.md), checkout, fiscal issue, receipt conversion, both print layouts and the [membership examples](../11-integrations/aur-sync-v1.md#shared-examples-for-acceptance). Checked local links and anchors, the four proposed OB-03A IDs and the example arithmetic. Existing tax and tender helpers agreed on ₹913.50, including a ₹300 cash and ₹613.50 UPI split. All OB-03 acceptance cases remain pending. No build, full drift, connected or device run for this documentation change. Rehearse the Qbit, LAN, printing, shift and recovery before shop release.
 
 ## Earlier checkpoints
+
+**Independent website result.** [Nu’Ark W03](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) passed eight isolated cases. Review the simultaneous claim that returned 503 before a deliberate retry gave 409. No SMS delivery, public registration, website deployment or POS connection.
 
 ### Historical approvals and prerequisites superseded by v0.1.109
 
