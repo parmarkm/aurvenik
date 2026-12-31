@@ -96,7 +96,13 @@ test('first owner creates a bakery account and switches the entire counter after
     await expect(button(second, 'Point of sale')).toBeVisible()
     await switchToBaker(page, password)
     await checkSession(page, second)
-  } finally { await second.close(); await app.close(); await store.close() }
+  } finally {
+    // The two tabs can still have idle or speculative connections after sign-out.
+    await Promise.all([page.close(), second.close()])
+    app.server.closeAllConnections()
+    await app.close()
+    await store.close()
+  }
 })
 
 test('remote setup shows instructions without collecting credentials or admitting anonymous sessions', async ({ page }) => {

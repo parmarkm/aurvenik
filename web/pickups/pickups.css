@@ -1,0 +1,11 @@
+.pickup-work { margin: 16px 0; overflow-wrap: anywhere; }
+.pickup-work fieldset, .pickup-work form { padding: 0; margin: 0; border: 0; min-width: 0; display: grid; gap: 14px; }
+.pickup-work .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pickup-work label { display: grid; gap: 5px; min-width: 0; }
+.pickup-work input:not([type=checkbox]), .pickup-work select {
+  width: 100%; max-width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 9px;
+}
+.pickup-work .selection { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 10px; }
+.pickup-work .permission { display: flex; align-items: center; gap: 10px; }
+.pickup-work input[type=checkbox] { accent-color: var(--green); min-width: 18px; height: 18px; }
+.pickup-work article { padding: 14px 0; border-block: 1px solid var(--line); }

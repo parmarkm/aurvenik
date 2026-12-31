@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { version } from '../package.json'
 import type { Section } from '../shared/settings'
-import { hasStaffPermission, staffRoleLabels, type StaffRole, type StaffSession } from '../shared/staff'
+import { hasStaffPermission, staffRoleLabels, type StaffRole } from '../shared/staff'
 import { batchWorkspace } from './batches/workspace'
 import { logoUrl } from './branding/logos'
 import { PrivateView, usePermission, useStaff } from './StaffGate'
@@ -35,9 +35,12 @@ export function isSettings(page: Page): page is Section {
 }
 
 // The prompt catalogue checks the role ceiling. Navigation must also check the active assignment.
-export function staffPage(role: StaffRole | undefined, page: Page, session?: StaffSession) {
+export function staffPage(role: StaffRole | undefined, page: Page, session?: ReturnType<typeof useStaff>) {
   if (!role) return false
   if (hasStaffPermission(role, 'admin') || page === 'Batches' || page === 'Dashboard') return true
+  if (page === 'Sales' && session?.preorders && session.preorders !== 'failed' && !hasStaffPermission(role, 'counter')) {
+    return !session.scope?.blocked && session.preorders.actions.length > 0
+  }
   if (page === 'Sales' && role === 'executive-chef') return !session?.scope?.blocked
   if (page === 'Recipes' || page === 'Inventory management') return hasStaffPermission(role, 'production')
   if (page === 'Night close' && hasStaffPermission(role, 'reviewStock')) return !session || (!session.scope?.blocked && !!session.scope?.review.length)
@@ -45,8 +48,11 @@ export function staffPage(role: StaffRole | undefined, page: Page, session?: Sta
   return false
 }
 
-function workspaceEntry(key: Page, session: StaffSession) {
+function workspaceEntry(key: Page, session: ReturnType<typeof useStaff>) {
   const role = session.user?.role
+  if (key === 'Sales' && role && session.preorders && !hasStaffPermission(role, 'counter')) {
+    return { title: 'Pre-orders', description: 'Your assigned pickup and payment duties' }
+  }
   if (key === 'Sales' && role === 'executive-chef') {
     return { title: 'Pre-order refunds', description: 'Review the return of advances' }
   }
@@ -84,7 +90,10 @@ function WorkspaceMenu({ page, go, blocked }: Navigation & { blocked?: boolean }
     setOpen(false)
     if (next !== page) go(next)
   }
-  return <Dialog.Root open={open} onOpenChange={setOpen}>
+  return <Dialog.Root open={open} onOpenChange={next => {
+    if (next) window.dispatchEvent(new Event('aurvenik:preorders'))
+    setOpen(next)
+  }}>
     <Dialog.Trigger className="workspace-trigger" disabled={blocked}><LayoutGrid/>Workspaces</Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Overlay className="shade workspace-shade"/>

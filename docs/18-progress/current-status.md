@@ -1,5 +1,17 @@
 # Development handoff · 31 December 2026
 
+**v0.1.109 · OB-02D practice.** [Results by ID](ob02d-evidence.md) · [Owner setup and staff walkthrough](../10-modules/18-pos/preorder-permissions.md) · [Original acceptance criteria](../16-tasks/foundation/OB-02D.md#acceptance-cases). The Owner approved configurable permissions and independent address and postal PIN settings. Each booking, advance, cancellation, approval, payout, final bill and handover check requires its own current grant.
+
+**Try it on a closed practice copy.** Reconcile pending work first. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload all tabs at [the local counter](http://127.0.0.1:3001). With an approved outlet menu, Billing terms and eligible stock, open **Workspaces → Settings → Pre-orders**. Assign people, set permissions and field choices, give a reason and confirm the review. Sign in as an assigned operator and open **Sales** or **Pre-orders**. Type “Start a pickup booking for two loaves” in **Ask AI** or select **Book pickup**. Supply fictional buyer details on screen. Check the B reference before collecting an advance. Missing invoice details must be completed privately before issue. Verify collection separately. The pickup check does not record a physical handover.
+
+**Independent website result.** [Nu’Ark W03](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) passed eight isolated cases. Review the simultaneous claim that returned 503 before a deliberate retry gave 409. No SMS delivery, public registration, website deployment or POS connection.
+
+**Single next action.** Owner review of the two independent results. Keep future production and custom cakes for a separate OB-02 brief. No OB-03, local AUR, W04 or live work is authorized. Rehearse the actual Qbit equipment, LAN, printing, shift and recovery before any shop release.
+
+## Earlier checkpoints
+
+### Historical approvals and prerequisites superseded by v0.1.109
+
 **v0.1.108 · OB-02C practice.** [Evidence by acceptance ID](ob02c-evidence.md) · [Cashier and local AI steps](../10-modules/18-pos/sale-readiness.md) · [Approved task](../16-tasks/foundation/OB-02C.md). The Owner approved `ec52f9e`. The implementation boundary was recorded at `c1f422a` before code. Every new applicable payment requires current clearance, enough eligible materials and a matching review. Existing receipts remain retrievable.
 
 **Try it on the development laptop.** Stop collection and reconcile pending attempts before upgrading. Use a separate closed backup of practice data. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`, then open [the practice counter](http://127.0.0.1:3001) and reload all tabs. On a fresh store add Cappuccino and ask “Can I charge this order?” or select **Charge**. Expect the Owner review message. In [Recipes](../10-modules/06-recipes/sale-clearance.md) the Owner selects Cappuccino, **Sale review** and **Review for sale**, checks the measured recipe, confirms the listed packaging or explicitly selects **None required** and confirms approval. Recheck the basket, select **Charge** and confirm the practice tender manually. No bulk clearance. Older unlinked items need a measured recipe first.
@@ -18,7 +30,6 @@
 
 **Earlier documentation checks · 31 December.** Compared `6af79a3` and prior release evidence with access, Billing, stock and payment paths. Checked Markdown-only scope, phase links and anchors, tables, eight unique case IDs, the matching joint documents, six shared JSON examples and staged whitespace. Application version unchanged. No application, hardware, provider or connected test was run for this documentation review.
 
-## Earlier checkpoints
 
 **Previous release** — v0.1.107 · [OB-02C-P practice evidence](ob02cp-evidence.md). Back up the closed practice store, install with `pnpm install --frozen-lockfile`, start `pnpm dev:demo` and reload the browser. Follow [Recipes → Sale review](../10-modules/06-recipes/sale-clearance.md). The Owner confirms packaging or a withdrawal. A new revision requires another review. No change to checkout.
 

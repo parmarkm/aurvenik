@@ -113,7 +113,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     advances: advanceStore(db, clock, refundedReceipts),
     refunds: refundStore(db, clock),
     paymentSettings: paymentSettingsStore(db, clock),
-    preorderSettings: preorderSettingsStore(db, clock, false, countOpenBookings),
+    preorderSettings: preorderSettingsStore(db, clock, true, countOpenBookings),
     pickups: pickupStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),

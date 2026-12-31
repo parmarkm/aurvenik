@@ -65,13 +65,14 @@ export async function preparePickup(tx: Reader, ctx: BillingContext, draft: Pick
   const { id, companyId, change } = draft
   const { revision, address, pin, directoryRevision } = grant
   ctx.pickup = { rules: { revision, address, pin }, request: digest(draft) }
-  const pos = change.kind === 'book' ? await approved(tx, ctx) : undefined
+  const pos = change.kind === 'cancel' ? undefined : await approved(tx, ctx)
   const input: BillDraft = {
     id, companyId, revision: ctx.entries.length,
     change: change.kind === 'book' ? booking(ctx, change, pos!) : terminal(ctx, change),
   }
   const { preview } = await review(tx, new Date(ctx.now), input, { actor, directoryRevision }, undefined, ctx)
-  const total = pos ? estimate(ctx, preview, pos) : preview.document?.totals.payable
+  if (preview.document && pos) checkPickupClassification(pos, preview.document)
+  const total = change.kind === 'book' ? estimate(ctx, preview, pos!) : preview.document?.totals.payable
   const lines = preview.order!.lines.map(({ productId, quantity }) => {
     const product = ctx.menu.products.find(p => p.id === productId)
     return { name: product?.name ?? productId, quantity, price: product?.price ?? 0 }

@@ -1,3 +1,4 @@
+import type { PreorderSettings } from './ports/preorders'
 import type { WorkforceService } from './ports/workforce'
 import { scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -28,7 +29,17 @@ function attempts() {
   }
 }
 
-function authenticate(source: StaffSource, sessions: Sessions, service?: WorkforceService) {
+async function permissions(user: StaffIdentity, settings?: PreorderSettings) {
+  try {
+    const preorders = await settings?.access(user)
+    return preorders ? { preorders } : {}
+  } catch {
+    // Keep unrelated work available while the Owner restores a damaged policy.
+    return { preorders: 'failed' as const }
+  }
+}
+
+function authenticate(source: StaffSource, sessions: Sessions, service?: WorkforceService, settings?: PreorderSettings) {
   const attempt = attempts()
   return async (request: FastifyRequest, reply: FastifyReply, previous?: StaffIdentity) => {
     const input = credentialsSchema.safeParse(request.body)
@@ -45,7 +56,9 @@ function authenticate(source: StaffSource, sessions: Sessions, service?: Workfor
     }
     success()
     const user = { username: account.username, role: account.role }
-    return { ...sessions.signIn(request, reply, user), scope }
+    const grants = await permissions(user, settings)
+    if (previous && sessions.matched(request)?.user !== previous) return expired(reply)
+    return { ...sessions.signIn(request, reply, user), scope, ...grants }
   }
 }
 
@@ -82,13 +95,14 @@ function registerSetup(app: FastifyInstance, source: StaffSource, sessions: Sess
   })
 }
 
-function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService) {
+function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService, settings?: PreorderSettings) {
   app.get('/staff/session', async request => {
     const current = sessions.current(request)
     if (current) {
       const scope = await service?.scope(current.user)
+      const grants = await permissions(current.user, settings)
       if (scope?.blocked || sessions.current(request) !== current) return { required: true }
-      return { required: true, user: current.user, context: current.context, scope }
+      return { required: true, user: current.user, context: current.context, scope, ...grants }
     }
     if (source.managed && !await source.required()) {
       return { required: true, setupRequired: true, ...(!local(request) && { setupLocalOnly: true }) }
@@ -104,10 +118,10 @@ function registerStatus(app: FastifyInstance, source: StaffSource, sessions: Ses
   })
 }
 
-export function registerAccess(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService) {
-  const login = authenticate(source, sessions, service)
+export function registerAccess(app: FastifyInstance, source: StaffSource, sessions: Sessions, service?: WorkforceService, settings?: PreorderSettings) {
+  const login = authenticate(source, sessions, service, settings)
   const transition = onCurrent(sessions)
-  registerStatus(app, source, sessions, service)
+  registerStatus(app, source, sessions, service, settings)
   registerSetup(app, source, sessions)
   app.post('/staff/sign-in', async (request, reply) => {
     if (sessions.current(request)) return reply.code(409).send({ message: 'Already signed in. Use Switch account.' })

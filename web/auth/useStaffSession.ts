@@ -13,12 +13,14 @@ function useSessionChecks(refresh: (lock?: boolean) => void) {
       channel.current.onmessage = changed
     }
     window.addEventListener('aurvenik:sign-in-required', changed)
+    window.addEventListener('aurvenik:preorders', visible)
     window.addEventListener('focus', visible)
     document.addEventListener('visibilitychange', visible)
     refresh()
     return () => {
       channel.current?.close()
       window.removeEventListener('aurvenik:sign-in-required', changed)
+      window.removeEventListener('aurvenik:preorders', visible)
       window.removeEventListener('focus', visible)
       document.removeEventListener('visibilitychange', visible)
     }

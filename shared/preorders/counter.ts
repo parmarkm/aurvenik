@@ -28,6 +28,7 @@ export type PickupView = Authority & {
   outlet: string; items: { id: string; name: string; price: number }[]
 }
 export type BookingStatus = {
+  outlet?: string; timing?: 'booking' | 'before-pickup' | 'none'
   reference: number; readyAt: string; state: 'open' | 'cancelled' | 'fulfilled'
   needsAddress?: boolean; needsPin?: boolean; handover?: boolean
 }

@@ -45,6 +45,17 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Counter · pickups
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Start a pickup booking for two loaves | local | review | Owner, Café, Barista | `pickups.book` |
+| Review this pickup booking | local | review | Owner, Café, Barista | `pickups.review` |
+| Did my last pickup booking save? | local | read | Owner, Café, Barista | `pickups.recover` |
+| Fulfil pickup B12 | local | review | Owner, Café, Barista | `pickups.fulfil` |
+| Cancel pickup B12 | local | review | Owner, Café, Barista | `pickups.cancel` |
+| Can I hand over pre-order 12? | local | read | Owner, Café, Barista | `pickups.pickup` |
+
 ## Settings · preorderSettings
 
 | Example | Source | Result | Access | Operation |
@@ -701,9 +712,13 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/customers` | customers.create, customers.edit | Review the profile and each separate permission before saving. |
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
+| `GET /api/pickups` | pickups.book | — |
+| `POST /api/pickups/lookup` | pickups.recover, pickups.pickup, pickups.fulfil, pickups.cancel | — |
+| `POST /api/pickups/review` | pickups.review, pickups.fulfil, pickups.cancel | — |
+| `PUT /api/pickups` | pickups.review, pickups.fulfil, pickups.cancel | The authorized operator confirms the current private review. |
 | `GET /api/preorder-refunds` | refunds.list | — |
-| `PUT /api/preorder-refunds/approve` | refunds.approve | The Owner or Executive Chef confirms the reviewed advance refund. |
-| `PUT /api/preorder-refunds/record` | refunds.record | Counter staff verify the actual refund and confirm the recorded payout. |
+| `PUT /api/preorder-refunds/approve` | refunds.approve | The assigned approver confirms the reviewed advance refund. |
+| `PUT /api/preorder-refunds/record` | refunds.record | Authorized staff verify the actual refund and confirm the recorded payout. |
 | `GET /api/preorder-advances` | advances.list | — |
 | `POST /api/preorder-advances/preview` | advances.receive | — |
 | `PUT /api/preorder-advances` | advances.receive | The cashier checks funds received and confirms the reviewed advance. |

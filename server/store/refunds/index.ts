@@ -8,7 +8,7 @@ import type { RefundService } from '../../ports/refunds'
 import { write } from '../activity/context'
 import { cancelledAdvances, lockRefundSource } from '../billing/refundSource'
 import { readPostingBooks, lockBooks } from '../books'
-import { authorizeRefund, verifyRefundSession } from './access'
+import { refundAuthority, verifyRefundSession } from './access'
 import { prepareRefund, type Posting } from './posting'
 import { addEvent, findOperation, refundHistory, type Reader } from './rows'
 
@@ -29,7 +29,7 @@ function listRows(receipts: AdvanceReceipt[], events: RefundEvent[]) {
 }
 
 async function inspect(tx: Reader, user: Parameters<RefundService['read']>[0]) {
-  const { grant } = await authorizeRefund(tx, user, 'list')
+  const { grant } = await refundAuthority(tx, user, 'list')
   const company = (await readPostingBooks(tx)).company
   const result = company && listRows((await cancelledAdvances(tx, company.id, undefined, grant?.outletId)).receipts, await refundHistory(tx, company.id))
   verifyRefundSession()
@@ -47,7 +47,7 @@ async function prepare(tx: Reader, state: Posting, command: RefundCommand) {
 function saveRefund(db: PgliteDatabase, clock: Clock): RefundService['save'] {
   return (input, user) => write(db, async tx => {
     const command = refundCommand.parse(input)
-    const { actor, grant } = await authorizeRefund(tx, user, command.action)
+    const { actor, grant } = await refundAuthority(tx, user, command.action)
     await lockRefundSource(tx)
     await lockBooks(tx)
     const books = await readPostingBooks(tx)

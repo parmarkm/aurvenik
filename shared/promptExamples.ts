@@ -1,4 +1,6 @@
 import { actionCatalogue, workspaces, type PromptExample } from './actions/index'
+import { requiredGrant } from './preorders/requests'
+import type { Authority } from './preorders'
 import { permits } from './operations'
 import { allowsTask } from '../modules/operations/index'
 import { insightTopics } from './insights'
@@ -23,8 +25,23 @@ export function promptLibrary(role: StaffRole | undefined, now: number) {
   return groupExamples(local, ({ text, policy }) => ({ text, policy }))
 }
 
-export function assistantLibrary(role: StaffRole | undefined, now: number, enabled = true, scope?: StaffScope | null) {
-  const rows = actionCatalogue(now).filter(row => (enabled || row.source === 'local') && permits(role, row) &&
+function visible(role: StaffRole | undefined, row: PromptExample, grants?: Authority | 'failed' | null) {
+  if (!role) return false
+  if (row.owner === 'pickups' || row.owner === 'advances' || row.owner === 'refunds') {
+    if (grants === 'failed' || (grants === null && row.owner === 'pickups')) return false
+    if (grants) return !!requiredGrant(row.text)?.some(action => grants.actions.includes(action))
+  }
+  if (row.owner === 'billing' && ['billing.preorder', 'billing.cancel', 'billing.fulfil'].includes(row.id)) {
+    if (grants === 'failed') return false
+    const action = row.id === 'billing.preorder' ? 'book' : row.id === 'billing.cancel' ? 'cancel' : 'fulfil'
+    if (grants && !grants.actions.includes(action)) return false
+  }
+  return permits(role, row)
+}
+
+export function assistantLibrary(role: StaffRole | undefined, now: number, enabled = true, scope?: StaffScope | null,
+  grants?: Authority | 'failed' | null) {
+  const rows = actionCatalogue(now).filter(row => (enabled || row.source === 'local') && visible(role, row, grants) &&
     (scope === undefined || assignedPrompt(role, scope ?? undefined, row, row.text)))
   const groups = groupExamples(rows, ({ text, policy, source }) => ({ text, policy, source }))
   const insights = Object.values(insightTopics)

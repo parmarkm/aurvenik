@@ -61,6 +61,7 @@ export function usePolicy({ intent, mark, block }: PolicyProps) {
         const next = await request<PolicyView>(endpoint, { ...review.draft, proof: review.result.proof }, 'PUT')
         show(next)
         edit(next.policy)
+        window.dispatchEvent(new Event('aurvenik:preorders'))
         notify('Settings saved · Revision ' + next.revision)
         mark(false)
         explain('')

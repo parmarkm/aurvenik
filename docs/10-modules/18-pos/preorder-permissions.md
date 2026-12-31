@@ -1,14 +1,18 @@
 # Counter pre-orders · Who can promise a pickup?
 
-31 December 2026 · **Proposed for practice.** [OB-02D permission matrix and acceptance](../../16-tasks/foundation/OB-02D.md) · [Current handoff](../../18-progress/current-status.md)
+31 December 2026 · **v0.1.109 · Practice only.** [OB-02D permission matrix and acceptance](../../16-tasks/foundation/OB-02D.md) · [Current handoff](../../18-progress/current-status.md)
 
-In v0.1.108 the Owner still books, cancels and fulfils through **Books → Billing → Pre-orders**. The new **Sales → Book pickup** steps below are for review. No new staff permission is enabled.
+Before the Owner confirms the first policy, **Books → Billing → Pre-orders** and the existing payment roles retain their previous behaviour. After activation, each action follows the saved policy, even for the Owner. Staff with access to sales reports use **Workspaces → Sales**. Other assigned staff use **Workspaces → Pre-orders**. Both routes use the [same checks](../../18-progress/ob02d-evidence.md).
+
+Use a closed practice copy with a mapped outlet, a configured Billing policy, an approved POS menu and eligible finished stock. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo` from the repository root. Open [the local counter](http://127.0.0.1:3001). Use fictional buyers. An empty counter must be configured first. The [isolated exercise](../../../tests/pickup-counter.spec.ts) builds those prerequisites itself.
 
 ## Configure the outlet
 
 As Owner, open **Workspaces → Settings → Pre-orders** or ask “Show pre-order settings for my outlet.” Confirm the outlet shown. The grid lists the current staff roles and a separate checkbox for each action. Select **Billing address** and **Postal PIN** independently as **Required** or **Optional**.
 
-**Example for discussion.** These are sample selections for a practice shift. The Owner can change them.
+Select the named staff who work at the outlet. Expand each role and choose its actions. An action requires an assignment and a grant. Removing a grant leaves past orders unchanged. The full Billing register and Settings stay restricted. The review shows uncovered actions and the number of open bookings. If assignments change, reopen Settings and check the names again.
+
+**Practice example.** The Owner can change these sample selections.
 
 | Action | Café | Barista |
 | --- | --- | --- |
@@ -39,13 +43,13 @@ A customer wants two finished loaves tomorrow at 4 pm IST. Three at this outlet 
 
 ## Same action from the screen or local assistant
 
-These are proposed permission checks and access paths. Keep the existing financial reviews and use the scoped controls for delegated work. Substitute the actual B reference for B12. The example prompts use no buyer information.
+Use **Ask AI** and type one request at a time. The local parser requires no model service. Keep the existing financial reviews and use the scoped controls for delegated work. Substitute the actual B reference for B12. The example prompts use no buyer information.
 
 | Operator and screen | Example prompt | Shared operation and limit |
 | --- | --- | --- |
 | Book pickup · Sales → Book pickup | “Start a pickup booking for two loaves.” | Open the limited draft. Resolve a unique product or ask the operator to choose. Require the exact date, time, identity and permission on screen. |
 | Same operator · Review booking | “Review this pickup booking.” | Use `reviewCounterPreorder`. Show the same availability, terms and estimate. Both routes end at the same private review. Only a human button can invoke `confirmCounterPreorder`. |
-| Same operator · Check last booking | “Did my last pickup booking save?” | Use `recoverCounterPreorder` for the current operation. Show the masked result or reconcile. No search, resubmission or payment. |
+| Same operator · Check last booking | “Did my last pickup booking save?” | Use `recoverCounterPreorder` for the current operation. Show the masked result or reconcile. No search, resubmission or payment. Use the same browser and account. |
 | Receive advance · Sales → Pre-order advances | “Record a ₹200 advance for pre-order 12.” | [PAY-03](../30-finance/preorder-advances.md) reviews eligible terms and the balance. A person checks the funds and confirms once. |
 | Final billing · Pre-orders → Fulfil order | “Fulfil pre-order 12.” | Check the selected booking, buyer details needed for issue, actual stock, invoice, applied advance and balance. Resolve omissions privately before taking the balance. Human confirms issue once. |
 | Authorize pickup · Pre-orders → Check pickup | “Can I hand over pre-order 12?” | Check current permission, exact order, completed issue and settlement. A person verifies the collection and hands over the order. No new invoice, payment or automatic physical delivery. |

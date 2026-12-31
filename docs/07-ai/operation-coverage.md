@@ -4,9 +4,9 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
-## OB-02D · Configurable pre-order access for review
+## OB-02D · Configurable pre-order access in v0.1.109
 
-[Revised brief](../16-tasks/foundation/OB-02D.md) · [Owner and operator examples](../10-modules/18-pos/preorder-permissions.md). An Owner can ask “Show pre-order settings for my outlet” or prepare a permission or field change. Settings and the local assistant use the same role and outlet policy review. Only the Owner confirms a change on screen. Staff actions and recovery use the latest server decision, including final billing and pickup separately. Keep private data out of prompts. Check denial and switching in both directions, including after revocation or model failure. All proposed prompts await approval and tests.
+[Revised brief](../16-tasks/foundation/OB-02D.md) · [Owner and operator examples](../10-modules/18-pos/preorder-permissions.md). An Owner can ask “Show pre-order settings for my outlet” or prepare a permission or field change. Settings and the local assistant use the same role and outlet policy review. Only the Owner confirms a change on screen. Staff actions and recovery use the latest server decision, including final billing and pickup separately. Keep private data out of prompts. Check denial and switching in both directions, including after revocation or model failure. The [local catalogue](../../shared/actions/pickups.ts) covers the private draft, review, recovery, final billing, cancellation and handover check. Existing advance and refund examples apply only with the corresponding grant after activation. [Browser tests](../../tests/pickup-access.spec.ts) compare the seven roles with working permissions and after revocation. See [evidence](../18-progress/ob02d-evidence.md).
 
 ## OB-02C · Recipe decisions and payment review
 

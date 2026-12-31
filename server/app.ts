@@ -1,4 +1,4 @@
-import { registerPreorderSettings } from './preorders'
+import { registerPickups, registerPreorderSettings } from './preorders'
 import { registerReadiness, validateReview } from './readiness'
 import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
@@ -70,6 +70,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   app.get('/api/sales/today', async () => store.today())
   registerPayments(app, store)
   if (store.paymentSettings) registerPaymentSettings(app, store.paymentSettings)
+  if (store.pickups) registerPickups(app, store.pickups)
   if (store.preorderSettings) registerPreorderSettings(app, store.preorderSettings)
   if (store.sandboxUpi) registerSandboxUpi(app, store.sandboxUpi)
   if (store.advances) registerAdvances(app, store.advances)

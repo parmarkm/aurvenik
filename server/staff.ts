@@ -92,7 +92,7 @@ export function registerStaff(
     registerWorkforce(app, service, sessions.revokeUser)
   }
   if (source.managed) recordDenials(app, source.managed)
-  registerAccess(app, source, sessions, service)
+  registerAccess(app, source, sessions, service, settings)
   registerDirectory(app, source, sessions.revokeUser)
   return source
 }

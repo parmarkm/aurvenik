@@ -1,3 +1,4 @@
+import type { Authority } from '../shared/preorders'
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react'
 import { hasStaffPermission, type StaffPermission, type StaffSession } from '../shared/staff'
 import type { Order } from './order'
@@ -7,7 +8,7 @@ import { StaffBar } from './auth/StaffBar'
 import { useStaffSession, type SessionActions } from './auth/useStaffSession'
 import './auth/access.css'
 
-export const StaffContext = createContext<StaffSession>({ required: true })
+export const StaffContext = createContext<StaffSession & { preorders?: Authority | 'failed' }>({ required: true })
 const SwitchGuard = createContext<(reason: string) => void>(() => {})
 const WatchAccess = createContext<() => void | (() => void)>(() => {})
 

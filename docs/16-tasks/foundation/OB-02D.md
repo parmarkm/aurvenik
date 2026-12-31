@@ -1,12 +1,12 @@
 # OB-02D · Configurable pre-order permissions and booking fields
 
-31 December 2026 · P10 / OB-02 · **Owner approved implementation at `ff9f3d9`. Practice only. Eight workflow cases pending.** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md)
+31 December 2026 · P10 / OB-02 · **Owner approved implementation at `ff9f3d9`. v0.1.109 · [Practice evidence for eight workflows](../../18-progress/ob02d-evidence.md).** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md)
 
 **One outcome.** Each pre-order action at the mapped outlet follows the Owner’s current settings, regardless of whether the operator starts on screen or through local AI.
 
 **Owner decision · 31 December.** Replace the [original fixed permission matrix](https://github.com/parmarkm/aurvenik/blob/5668296988ac215431e9c540f7b6c3ef73878863/docs/16-tasks/foundation/OB-02D.md) with configurable permissions, including final billing and pickup. Make the billing address and postal PIN requirements configurable at booking. Future production and custom cake bookings belong in a separate OB-02 task.
 
-**Proposed administration.** The Owner chooses permissions by role and outlet in **Workspaces → Settings → Pre-orders**. Address and PIN have independent settings for that outlet. These are proposed settings and defaults for review. Saving a change must take effect locally without a build, restart, website connection or source edit.
+**Administration.** The Owner chooses permissions by role and outlet in **Workspaces → Settings → Pre-orders**. Address and PIN have independent settings for that outlet. The Owner reviews the initial settings before activation. Saving a change must take effect locally without a build, restart, website connection or source edit.
 
 ## Implementation boundary · 31 December 2026
 
@@ -22,7 +22,7 @@ The Owner authorized [this revision](https://github.com/parmarkm/aurvenik/commit
 
 Before connecting counter actions, extend only Billing’s internal order context and immutable event metadata. Store a validated booking name, state, permission notice, supplied address or PIN, and the effective field rules at confirmation. Complete buyers retain their ordinary representation. For missing fields use the existing unaddressed retail estimate, subject to the same product classification and tax checks. Never present an estimate as an issued invoice. Completion supplies only missing fields, confirms permission again and uses the full existing buyer validator before issue. Do not change the general Owner draft format, historical records, Customer profile schema or printed invoice contract. Add no table for this identity. Test each field pair, conflicting replacements, consent, classification and original buyer immutability.
 
-## What works today
+## Pre-implementation comparison
 
 Compared [6af79a3](https://github.com/parmarkm/aurvenik/commit/6af79a345c92084954c58ca4a44b9583f0796e6b) with the [OB-01 audit](../../18-progress/ob01-ordering-billing-audit.md) and [module rules](../../17-decisions/013-module-boundaries.md). These are source and prior evidence findings. No booking was made in this review.
 
@@ -103,7 +103,7 @@ Staff decides access through the configured policy. Workforce supplies the curre
 
 ## Acceptance cases
 
-All pending. Run the [manual and AI walkthrough](../../10-modules/18-pos/preorder-permissions.md) with fictional buyers. Record each ID against the implementation, test path, observed figures, redacted activity and outstanding checks.
+See [the results by ID](../../18-progress/ob02d-evidence.md#results-by-acceptance-id). Run the [manual and AI walkthrough](../../10-modules/18-pos/preorder-permissions.md) with fictional buyers. Record each ID against the implementation, test path, observed figures, redacted activity and outstanding checks.
 
 | ID | Required practice observation |
 | --- | --- |
@@ -118,7 +118,7 @@ All pending. Run the [manual and AI walkthrough](../../10-modules/18-pos/preorde
 
 ## Release and stop
 
-This is a review brief. After explicit approval, pin its verified GitHub SHA, compare the then-current baseline and record the implementation boundary before editing behavior. Apply [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md), including the original checkout, [10 → 7 → 5 shift](../../00-index/nuark-practice-shift.md), recovery and applicable migration exercises. Run the [v0.1.108 verification sequence](../../18-progress/ob02c-evidence.md#verification) with the new documented pre-code base for `AURVENIK_BASE_SHA`, regenerate the action guide, check drift, lint, build and run full Vitest and browser suites. Preserve a closed backup and restore into a separate practice store. Never roll back over unreconciled transactions.
+The approved brief and pre-code boundary are pinned above. Keep their acceptance criteria for repeat exercises. Apply [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md), including the original checkout, [10 → 7 → 5 shift](../../00-index/nuark-practice-shift.md), recovery and applicable migration exercises. Run the [v0.1.108 verification sequence](../../18-progress/ob02c-evidence.md#verification) with the new documented pre-code base for `AURVENIK_BASE_SHA`, regenerate the action guide, check drift, lint, build and run full Vitest and browser suites. Preserve a closed backup and restore into a separate practice store. Never roll back over unreconciled transactions.
 
 Record failures, missing hardware checks, every acceptance ID and the runnable version in the release evidence and handoff. Commit and verify GitHub. Stop for Owner review. Future production and custom cake bookings, OB-03, local AUR and shop use remain separate decisions.
 

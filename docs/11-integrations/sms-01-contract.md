@@ -1,6 +1,6 @@
 # SMS-01 · Membership OTP delivery and Owner diagnostics
 
-31 December 2026 · Design for Owner review · No code, deployment, provider access or SMS authorized
+31 December 2026 · W01–W03 verified in isolation · Provider access, sending and connected diagnostics remain outside this approval
 
 [Joint sequence](aur-launch.md) · [Device authentication](aur-sync-v1.md#connection) · [Membership continuity](aur-continuity.md)
 
@@ -15,7 +15,7 @@
 | StartMessaging adapter | HTTPS field mapping, credentials, timeouts and conversion of provider responses | Replaceable through documented operations. Never selects a recipient, changes the code or retries through another provider. |
 | Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and AUR membership remain separate. |
 
-Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. The [Nu’Ark W03 proposal](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W03.md) awaits Owner approval. [Aurvenik OB-02D](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02D.md) concerns local booking rights only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
+Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. The [W03 results](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) cover the eight simulated cases. Membership preserved a single owner of a phone number during contention. Review the temporary 503 and subsequent 409 before public use. Quota examples do not establish provider enforcement. Resend and phone-change guidance exists only in the test fixture. [Aurvenik OB-02D](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02D.md) concerns local booking rights only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
 
 **Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later AUR-02 ID lookup must resolve the destination on the server. AUR-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the AUR sync queue.
 

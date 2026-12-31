@@ -14,7 +14,7 @@ export function verifyRefundSession() {
   if (!sessionCurrent()) denied()
 }
 
-export async function authorizeRefund(tx: Reader, { username, role }: StaffIdentity, action: Parameters<typeof refundAccess>[1]) {
+export async function refundAuthority(tx: Reader, { username, role }: StaffIdentity, action: Parameters<typeof refundAccess>[1]) {
   verifyRefundSession()
   const grant = await decidePreorderAction(tx, { username, role }, action === 'list' ? undefined : action)
   if (grant) {
@@ -26,4 +26,9 @@ export async function authorizeRefund(tx: Reader, { username, role }: StaffIdent
   const { accounts, revision } = await readDirectory(tx)
   if (revision && !accounts.some(row => row.username === username && row.active && row.role === role)) denied()
   return { actor: username, grant: null }
+}
+
+// Keep the original actor-only return contract for existing consumers.
+export async function authorizeRefund(tx: Reader, user: StaffIdentity, action: Parameters<typeof refundAccess>[1]) {
+  return (await refundAuthority(tx, user, action)).actor
 }

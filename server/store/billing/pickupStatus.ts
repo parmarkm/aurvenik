@@ -20,9 +20,12 @@ function status(ctx: BillingContext, reference: number, purpose?: Lookup['kind']
     (entry.change.kind === 'cancel' || entry.change.kind === 'fulfil'))
   const state = !final ? 'open' : final.change.kind === 'cancel' ? 'cancelled' : 'fulfilled'
   const missing = purpose === 'fulfil' && row.pickup?.identity
+  const site = ctx.tax.sites.find(item => item.id === ctx.outletId)
   const settled = state === 'fulfilled' && final?.document?.order.settlement === 'cash' && !!final.receipt
   return {
     reference, readyAt, state,
+    ...(site && { outlet: site.code + ' · ' + site.location }),
+    ...(state === 'open' && { timing: row.terms?.advance }),
     ...(missing && { needsAddress: !missing.address, needsPin: !missing.pin }),
     ...(purpose === 'pickup' && { handover: settled }),
   }

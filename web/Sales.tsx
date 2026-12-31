@@ -1,3 +1,7 @@
+import { pickupIntent } from '../shared/preorders/requests'
+import type { Authority } from '../shared/preorders'
+import { Pickups } from './pickups/Panel'
+import { PrivateView, usePermission } from './StaffGate'
 import { refundPrompt } from '../shared/advanceRefunds'
 import { RefundWorkspace, type RefundIntent } from './refunds/RefundWorkspace'
 import { useStaff } from './StaffGate'
@@ -18,10 +22,14 @@ type SalesQuery = Extract<BrowsePrompt, { task: 'sales' }>
 const allRefunds = { action: 'list' } as const
 
 function useSalesNavigation() {
+  const [pickup, show] = useState<ReturnType<typeof pickupIntent>>()
   const [query, select] = useState<SalesQuery>()
   const [advance, openAdvance] = useState<AdvanceIntent>()
   const [refund, openRefund] = useState<RefundIntent>()
   usePromptRoute({ task: 'sales', submit: text => {
+    const intent = pickupIntent(text)
+    if (intent) { openRefund(undefined); openAdvance(undefined); return show(intent) }
+    show(undefined)
     const refund = refundPrompt(text)
     if (refund) { openAdvance(undefined); return openRefund(refund) }
     const advance = advancePrompt(text)
@@ -29,7 +37,7 @@ function useSalesNavigation() {
     const browse = browsePrompt(text)
     if (browse?.task === 'sales') { openRefund(undefined); select(browse) }
   } })
-  return { query, advance, openAdvance, refund, openRefund }
+  return { query, advance, openAdvance, refund, openRefund, pickup }
 }
 
 function useSales(query?: SalesQuery) {
@@ -86,31 +94,53 @@ function Transactions({ data }: { data: SalesSummary }) {
   </>
 }
 
-function SalesReport({ nav }: { nav: ReturnType<typeof useSalesNavigation> }) {
-  const { query, advance, openAdvance, openRefund } = nav
-  const { data, failed, reload } = useSales(query)
+type Navigation = ReturnType<typeof useSalesNavigation>
+function SalesReport({ nav, controls }: { nav: Navigation; controls: React.ReactNode }) {
+  const { data, failed, reload } = useSales(nav.query)
   return <main className="sales-scroll">
     <section className="sales-page">
       <div className="flex items-center justify-between">
         <h1>Today’s sales</h1>
         <button className="secondary" onClick={reload}><RefreshCw size={16}/>Refresh</button>
       </div>
-      <div className="actions">
-        <button className="secondary" onClick={() => openAdvance({ action: 'list' })}>Pre-order advances</button>
-        <button className="secondary" onClick={() => openRefund(allRefunds)}>Pre-order refunds</button>
-      </div>
-      {advance && <AdvancePanel intent={advance} close={() => openAdvance(undefined)}/>}
+      {controls}
       {failed ? <p role="alert">Couldn't load sales. Check your connection, then refresh.</p> :
-        data ? <><p>{data.day} · India Standard Time</p><Report data={data} average={query?.action === 'average'}/></> :
+        data ? <><p>{data.day} · India Standard Time</p><Report data={data} average={nav.query?.action === 'average'}/></> :
           <p role="status">Loading sales…</p>}
     </section>
   </main>
 }
 
+function SalesControls({ nav, grant }: { nav: Navigation; grant: Authority | null }) {
+  const advance = !grant || grant.actions.includes('advance')
+  const refunds = !grant || grant.actions.some(key => key === 'approve' || key === 'record')
+  return <>
+    {grant && <PrivateView/>}
+    <div className="actions">
+      {advance && <button className="secondary" onClick={() => nav.openAdvance({ action: 'list' })}>Pre-order advances</button>}
+      {refunds && <button className="secondary" onClick={() => nav.openRefund(allRefunds)}>Pre-order refunds</button>}
+    </div>
+    {advance && nav.advance && <AdvancePanel intent={nav.advance} close={() => nav.openAdvance(undefined)}/>}
+    {grant && grant.actions.some(a => ['book', 'cancel', 'fulfil', 'pickup'].includes(a)) &&
+      <Pickups grant={grant} intent={nav.pickup}/>}
+  </>
+}
+
 export function Sales() {
   const nav = useSalesNavigation()
-  const scoped = useStaff().user?.role === 'executive-chef'
-  if (scoped || nav.refund) return <RefundWorkspace intent={nav.refund ?? allRefunds}
-    all={() => nav.openRefund(allRefunds)} back={scoped ? undefined : () => nav.openRefund(undefined)}/>
-  return <SalesReport nav={nav}/>
+  const access = useStaff().preorders ?? null
+  const report = usePermission('counter')
+  const legacy = access === null && !report
+  const grant = access && access !== 'failed' ? access : undefined
+  const key = grant && [grant.outletId, grant.revision, grant.directoryRevision].join('/')
+  if (legacy || (nav.refund && (access === null || grant?.actions.some(a => a === 'approve' || a === 'record')))) {
+    return <RefundWorkspace key={key} grant={grant} intent={nav.refund ?? allRefunds}
+      all={() => nav.openRefund(allRefunds)} back={legacy ? undefined : () => nav.openRefund(undefined)}/>
+  }
+  const controls = access === 'failed' ? <p role="alert">Pre-order access unavailable. Open Workspaces to retry.</p>
+    : <SalesControls key={key} nav={nav} grant={access}/>
+  if (report) return <SalesReport nav={nav} controls={controls}/>
+  return <main className="sales-scroll"><section className="sales-page"><h1>Pre-orders</h1>
+    {grant && !grant.actions.length ? <p>No assigned duties.</p> : controls}
+  </section></main>
 }
