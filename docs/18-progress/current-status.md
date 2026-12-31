@@ -1,10 +1,14 @@
 # Development handoff · 31 December 2026
 
+**Active · P10 [OB-03C · Review a member discount](../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount).** The Owner has resumed Aurvenik membership work alongside Nu’Ark N01–N06. Publish and verify this brief before implementation. Prove the four local practice checks, record results and stop before OB-03D. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) supersedes the old opening window. No connected or shop acceptance.
+
+## Last verified counter check
+
 **v0.1.112 · Verified in practice · [OB-03B · Identify and verify a member](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member).** The Owner approved the Aurvenik-only check at `ec1587a`. The [brief](https://github.com/parmarkm/aurvenik/commit/80aadc83118573ade38df76d6c84160fede09f2d) preceded code. See the [same plan for the four practice checks](../15-roadmap/ordering-and-billing.md#v01111-practice-review), the [prompt correction](../15-roadmap/ordering-and-billing.md#ob-03b-prompt-compatibility-correction) after the v0.1.111 hosted forecast failure and [Decision 017](../17-decisions/017-aur-counter.md#current-authorization).
 
 **Try it in practice.** Finish pending work, stop the previous practice process and use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in at the [practice counter](http://127.0.0.1:3001) as Owner, Café or Barista. Check the [company and outlet setup](../00-index/employees.md#try-a-shift). Add an item. Choose **Member** or ask “Find a member for this order.” After permission, enter fictional `NUARK-A7K92P` in the private form, check the family card ending **92P** and select **Verify member**. Select **Verified → End check** to change members. Regular checkout remains available. Checks expire after five minutes and a restart requires fresh verification. There is no schema migration.
 
-**Next decision · OB-03C.** Wait for Owner approval to review the member discount quote. Actual discounted collection, rewards, printing, SMS and connected acceptance remain pending. The website is outside this release. The LAN, device, shift, compliance and recovery gates remain open before shop release.
+**At v0.1.112.** OB-03C awaited Owner approval. Actual discounted collection, rewards, printing, SMS and connected acceptance remain pending. The website is outside this release. The LAN, device, shift, compliance and recovery gates remain open before shop release.
 
 ## Earlier counter pricing practice
 

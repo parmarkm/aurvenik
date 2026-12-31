@@ -31,6 +31,12 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**31 December · OB-03C.** The Owner lifted the Aurvenik pause to progress membership alongside Nu’Ark N01–N06. Complete [local quotation](../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount) next in P10. Keep the independent website work in its own repository. OB-03B proves an identity check only. The [R02 plan at Nu’Ark](https://github.com/parmarkm/nuark/blob/c52e98f711f6e5f90ed9c75a4050d85a09664f5f/horizons/AUR-linked-cards-plan.md) replaces the six-month rule for this work. Keep the 10% lifetime saving separate from the monthly allowance for increases. Never infer a rate from registration age or from a scan.
+
+[Legacy V1-02](../11-integrations/aur-sync-v1.md#shared-examples-for-acceptance) and the opening-code examples in the shared continuity documents remain historical for pricing. Update the mirrored contract on both sides before connected acceptance. A fictional confirmed snapshot is sufficient to prove this single counter read. No website traffic, live account or cash movement. Stop before settlement and earning.
+
+### Previous authorization for OB-03B
+
 **31 December · OB-03B only.** The Owner authorized [local member identification and verification](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) at `ec1587a`. Use confirmed fictional records in the separate practice counter. Check one consenting adult’s masked membership locally. Keep entitlement, member billing, website work, SMS and connected acceptance pending. Preserve the P07 customer boundary and OB-03A price read.
 
 The [brief](https://github.com/parmarkm/aurvenik/commit/80aadc83118573ade38df76d6c84160fede09f2d) preceded the [v0.1.111 practice implementation](../15-roadmap/ordering-and-billing.md#v01111-practice-review). The [v0.1.112 prompt correction](../15-roadmap/ordering-and-billing.md#ob-03b-prompt-compatibility-correction) preserves this scope. Stop here for Owner review before OB-03C. The temporary check grants no entitlement or account access.

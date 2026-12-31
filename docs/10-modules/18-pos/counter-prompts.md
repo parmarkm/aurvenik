@@ -7,6 +7,7 @@
 | Search menu, scan P000002 and press Enter | Add barcode P000002 | One additional item from the specified batch, with a proposed total. Choose **Apply to order** to reserve it. |
 | Current order or View order | Show current order | A read-only summary with the current service and total. |
 | [Review total](../../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) | Explain this bill · Show the GST breakdown | Check menu prices, any trusted practice saving, included GST and payable before Charge. Works with the model disabled. **Back to basket** leaves the order unchanged. |
+| [Member discount](../../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount) · OB-03C brief | Show this order’s member discount. | Review a verified member’s saving via **Member → Review discount**. Keep the private comparison manual. No payment or points. |
 | [Member](../../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) | Find a member for this order · Verify membership for this order | Open the same empty, private form. Explain the notice and ask permission. Scan or enter the ID or verified mobile there. Compare the masked result and verify it yourself. A scan inside **Member** never adds a product. |
 | Clear | Clear current order | The same confirmation to remove items. Cancelling keeps reservations. |
 | Held orders | Show held orders | The saved baskets. Select one to review it. |
