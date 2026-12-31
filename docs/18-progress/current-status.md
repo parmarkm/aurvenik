@@ -4,7 +4,7 @@
 
 **Try it on a closed practice copy.** Reconcile pending work first. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload the [counter](http://127.0.0.1:3001) and sign in as Owner, Café or Barista. Add a Cappuccino and a Sourdough Loaf. Choose **Review total** or ask “Explain this bill.” Expect ₹180 on the original menu. With automatic billing off the dialog shows **GST unavailable**. Only isolated tests inject discounts. Close the dialog to edit or use ordinary **Charge**. No storage migration is needed.
 
-**Next for Owner review · OB-03B.** Scope consent-based local member identification in the [same sequence](../15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) before further implementation. Member lookup, entitlement, discounted collection, rewards, member printing, connected and website work remain separate. Shop release still needs the LAN, device, shift, compliance and recovery checks.
+**Active · [OB-03B identification and verification](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member).** At `ec1587a` the Owner authorized the current-order member check in Aurvenik alone. Verify all four cases in the same document. Entitlement, discounted collection, rewards, member printing, connected and website work remain separate. Shop release still needs the LAN, device, shift, compliance and recovery checks.
 
 ## Previous practice release
 
