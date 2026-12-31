@@ -33,7 +33,7 @@ jobs:
           tests/cart-recovery.spec.ts tests/hold-amendment.spec.ts tests/hold-cancellation.spec.ts tests/hold-claim.spec.ts
           tests/closing-tender.spec.ts tests/night-close.spec.ts tests/closing-prompts.spec.ts
           tests/cutoff-change.spec.ts tests/late-sale.spec.ts
-          tests/counter-total.spec.ts tests/counter-member.spec.ts tests/sale-readiness.spec.ts tests/sale-review.spec.ts tests/checkout.spec.ts tests/checkout-tender.spec.ts tests/payment-settings.spec.ts tests/upi-sandbox.spec.ts tests/preorder-advance.spec.ts tests/preorder-refund.spec.ts tests/local-assistant.spec.ts
+          tests/counter-total.spec.ts tests/counter-member.spec.ts tests/counter-member-discount.spec.ts tests/sale-readiness.spec.ts tests/sale-review.spec.ts tests/checkout.spec.ts tests/checkout-tender.spec.ts tests/payment-settings.spec.ts tests/upi-sandbox.spec.ts tests/preorder-advance.spec.ts tests/preorder-refund.spec.ts tests/local-assistant.spec.ts
           tests/customers.spec.ts tests/customer-checkout.spec.ts tests/customer-otp.spec.ts
           tests/customer-notice.spec.ts tests/customer-privacy.spec.ts tests/settings-access.spec.ts
           tests/customer-prompts.spec.ts tests/settings-prompts.spec.ts tests/otp-settings.spec.ts

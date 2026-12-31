@@ -35,6 +35,8 @@ Record both application revisions and separate simulated, connected and real-del
 
 [Legacy V1-02](../11-integrations/aur-sync-v1.md#shared-examples-for-acceptance) and the opening-code examples in the shared continuity documents remain historical for pricing. Update the mirrored contract on both sides before connected acceptance. A fictional confirmed snapshot is sufficient to prove this single counter read. No website traffic, live account or cash movement. Stop before settlement and earning.
 
+The [OB-03C brief](https://github.com/parmarkm/aurvenik/commit/da7eb20ba1c33c27153cb546721876a8ccfb31e1) preceded the [v0.1.113 practice checks](../15-roadmap/ordering-and-billing.md#v01113-practice-review). The quote is read-only. A later settlement must recheck the exact card, policy and available allowance at payment and save the actual allocation with the paid receipt.
+
 ### Previous authorization for OB-03B
 
 **31 December · OB-03B only.** The Owner authorized [local member identification and verification](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) at `ec1587a`. Use confirmed fictional records in the separate practice counter. Check one consenting adult’s masked membership locally. Keep entitlement, member billing, website work, SMS and connected acceptance pending. Preserve the P07 customer boundary and OB-03A price read.

@@ -1,4 +1,4 @@
-import { memberPrompt, mentionsMember } from '../shared/memberPrompt'
+import { memberDiscountPrompt, memberPrompt, mentionsMember } from '../shared/memberPrompt'
 import { mentionsPricing, totalPrompt } from '../shared/pricingPrompt'
 import { readinessPrompt, mentionsReadiness } from '../shared/readinessPrompt'
 import { holdKey } from '../shared/holds'
@@ -51,11 +51,18 @@ function checkOrder(order: Order, text: string) {
   order.inspect()
 }
 
+function checkMember(order: Order, instructions: string) {
+  const discount = memberDiscountPrompt(instructions)
+  if (!discount && !memberPrompt(instructions)) throw new BasketError('Use Member to enter private details.')
+  if (!order.member?.enabled) throw new BasketError('Choose an editable order with available items first.')
+  if (!discount) return order.member.open()
+  if (!order.member.discount) throw new BasketError('Member discount review is unavailable.')
+  void order.member.discount()
+}
+
 async function suggest(order: Order, instructions: string): Promise<Suggestion | undefined> {
   if (mentionsMember(instructions)) {
-    if (!memberPrompt(instructions)) throw new BasketError('Use Member to enter private details.')
-    if (!order.member?.enabled) throw new BasketError('Choose an editable order with available items first.')
-    order.member.open()
+    checkMember(order, instructions)
     return
   }
   if (mentionsPricing(instructions)) {

@@ -1,6 +1,6 @@
 import type { MemberDirectory } from '../ports/members'
-import { memberStore } from './membership'
-import type { DiscountSource } from '../ports/discounts'
+import { memberServices } from './membership'
+import type { DiscountSource, EntitlementSource } from '../ports/discounts'
 import { counterTotalStore } from './billing/totals'
 import { pickupStore } from './billing/pickups'
 import { countOpenBookings } from './billing'
@@ -161,7 +161,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
 export async function openStore(
   dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false,
   secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined), sandbox = false, discounts?: DiscountSource,
-  members?: MemberDirectory,
+  members?: MemberDirectory, entitlements?: EntitlementSource,
 ) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
@@ -183,7 +183,7 @@ export async function openStore(
     otpSettings: otpSettingsStore(db, secrets),
     ...materialServices(db, clock),
     ...counterServices(db, clock, sandbox),
-    reviewCounterMember: memberStore(db, clock, members),
+    ...memberServices(db, clock, members, entitlements, discounts),
     reviewCounterTotal: counterTotalStore(db, clock, discounts),
     close: () => client.close(),
   } satisfies Services

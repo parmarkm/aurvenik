@@ -29,6 +29,16 @@
 .member-card p { color: var(--green); font-size: 14px; margin-top: 4px; }
 .member-card svg { flex: none; }
 .member-back:hover { text-decoration: underline; }
+.member-quote, .member-lines, .member-savings { display: grid; gap: 12px; font-variant-numeric: tabular-nums; }
+.member-quote { overflow-wrap: anywhere; }
+.member-quote p { font-size: 14px; }
+.member-amount { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; }
+.member-amount > :last-child { margin-left: auto; }
+.member-quote-total { padding: 14px; color: var(--green); background: var(--mint); border-radius: 12px; }
+.member-quote-total strong { font-size: 20px; }
+.member-savings { border-top: 1px dashed var(--line); padding-top: 12px; gap: 5px; font-size: 15px; }
+.member-quote-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.member-quote-actions button { flex: 1 1 auto; padding-inline: 12px; }
 @media (max-width: 390px) {
   .member-methods { grid-template-columns: 1fr 1fr; }
   .cart-people .cart-customer { padding-inline: 3px; gap: 5px; }

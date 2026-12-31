@@ -1,5 +1,5 @@
 import type { MemberDirectory } from '../server/ports/members'
-import type { DiscountSource } from '../server/ports/discounts'
+import type { DiscountSource, EntitlementSource } from '../server/ports/discounts'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import fastifyStatic from '@fastify/static'
@@ -28,10 +28,10 @@ async function accounts(store: Store) {
 
 export async function practice(
   page: Page, run: (sample: Team) => Promise<void>, configured = true, sandbox = false, discounts?: DiscountSource,
-  members?: MemberDirectory,
+  members?: MemberDirectory, entitlements?: EntitlementSource,
 ) {
   test.setTimeout(150_000)
-  const store = await openStore(undefined, billingClock, false, undefined, sandbox, discounts, members)
+  const store = await openStore(undefined, billingClock, false, undefined, sandbox, discounts, members, entitlements)
   const app = buildApp(store)
   try {
     const { password, barista } = await accounts(store)

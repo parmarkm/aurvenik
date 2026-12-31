@@ -78,6 +78,16 @@ The review fingerprint detects an outdated result on repeat. It cannot clear a s
 
 Only [practice mode](../server/main.ts) installs the [fictional reader](../server/practiceMembers.ts). This rehearsal has no external lookup, enrolment, second ledger, durable membership association, charge or benefit. A future entitlement decision must revalidate the evidence. A masked view or review reference alone conveys no authority.
 
+### Private discount review
+
+[OB-03C](15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount) adds the optional [reviewMemberDiscount operation](../server/ports/members.ts). The [screen](../web/membership/Discount.tsx) and local prompt share [one request](../web/api/membership.ts). The [query and result schemas](../shared/memberDiscount.ts) accept a basket and references only and exclude identifiers from the quote. The [route](../server/counterReviews/member.ts) reuses the counter permission and checks the browser session. [Membership](../server/store/membership/index.ts) checks authorization and records the access purpose in one transaction. A lost session during pricing rolls it back.
+
+[Verification evidence](../server/store/membership/evidence.ts) wraps the unchanged comparison. It fingerprints the same directory snapshot at human confirmation and compares both current records at quotation. A new check, end, edit or five-minute deadline invalidates that evidence. No additional stored identifier, private table or second member database is required.
+
+The [injected reader](../server/ports/discounts.ts) supplies one confirmed R02 entitlement for the authenticated context and IST month. Only [practice startup](../server/main.ts) supplies the [fictional example](../server/practiceMembers.ts). [Discounts](../modules/discounts/index.ts) alone rounds and distributes two pools. [Billing](../server/store/billing/totals.ts) supplies current prices, rejects a competing decision and checks each allocation before applying its GST preview. Its additional operation accepts a generic function with priced lines and returns an allocation-bound total. No dependency on a membership table or human-readable code. The existing total, check, receipt and payment contracts remain available.
+
+The [coordinator](../server/store/membership/discount.ts) keeps provider exceptions private, binds revisions and pricing to the digest and limits validity to the earliest of consent check, evidence deadline or month boundary. Review never authorizes payment, updates a wallet or touches a printer. Connected supply, receipt allocation persistence and financial validation remain separate gates.
+
 ### Confirmed payments at checkout
 
 [P09 PAY-02](16-tasks/foundation/P09.md#pay-02--record-the-payment-at-pos-checkout) validates the cashier's allocation against the priced basket in paise. [Tender](../shared/tender.ts) owns that calculation, and [Checkout](../server/store/checkout.ts) saves the allocation with the receipt. The operation fingerprint binds new allocations to the submitting actor. A cash payload from an older version follows its original retry identity. The response includes only the amounts by method. Checkout does not accept payment credentials, bank references or provider tokens.

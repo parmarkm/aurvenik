@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.112 counter demo
+# Aurvenik · v0.1.113 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -8,7 +8,7 @@ Practice a cash sale, reopen the receipt and check today's takings. The counter 
 
 **Check a bill before payment** — Add items and select **Review total** or ask “Explain this bill.” Owner, Café and Barista can check prices and included GST locally. With automatic billing off, the review shows menu prices and **GST unavailable**. [OB-03A](docs/15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) exercises discounts with fictional test decisions only. **Back to basket** returns to ordinary checkout.
 
-**Check a practice member** — Run `pnpm dev:demo` with a [company and mapped outlet](docs/00-index/employees.md#try-a-shift). Add an item and choose **Member**, or ask “Find a member for this order.” After permission, use the private form with fictional ID `NUARK-A7K92P` or mobile `+1 202 555 0103`. Compare the masked card before choosing **Verify member**. [OB-03B](docs/15-roadmap/ordering-and-billing.md#v01111-practice-review) checks membership only. Charge stays at the regular price. The standard counter has no member directory.
+**Check a practice member** — Run `pnpm dev:demo` with a [company and mapped outlet](docs/00-index/employees.md#try-a-shift). Add an item and choose **Member**, or ask “Find a member for this order.” After permission, use the private form with fictional ID `NUARK-A7K92P` or mobile `+1 202 555 0103`. Compare the masked card before choosing **Verify member**. [OB-03B](docs/15-roadmap/ordering-and-billing.md#v01111-practice-review) verifies the individual. Choose **Review discount** or ask “Show this order’s member discount.” [OB-03C](docs/15-roadmap/ordering-and-billing.md#v01113-practice-review) shows the lifetime saving, eligible increases, exclusions and monthly allowance. Charge stays at the regular price. The standard counter has no member or entitlement reader.
 
 **Counter payments** — Choose **Charge** and select Cash, UPI, Card or Split. Confirm the amount received to record one sale. The Owner can [set up separate clearing accounts](docs/10-modules/30-finance/counter-payments.md) for digital payments.
 

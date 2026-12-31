@@ -3,7 +3,7 @@ import { cardId } from '../modules/membership'
 import { checkoutSchema } from './contracts'
 import { normalizePhone, privacyNotice } from './customers'
 
-const basket = checkoutSchema.omit({ claimId: true }).extend({
+export const memberBasket = checkoutSchema.omit({ claimId: true }).extend({
   menuRevision: checkoutSchema.shape.menuRevision.unwrap(),
   holdRevision: z.int().nonnegative().optional(),
 }).refine(value => value.holdRevision === undefined || !value.cartCommand)
@@ -19,12 +19,12 @@ export const memberLookup = z.strictObject({
 })
 
 const search = {
-  basket, lookup: memberLookup, notice: z.literal(privacyNotice.notice), adult: z.literal(true), consent: z.literal(true),
+  basket: memberBasket, lookup: memberLookup, notice: z.literal(privacyNotice.notice), adult: z.literal(true), consent: z.literal(true),
 }
 export const memberRequest = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('find'), ...search }),
   z.strictObject({ action: z.literal('verify'), ...search, reviewRef: z.uuid(), matched: z.literal(true) }),
-  z.strictObject({ action: z.literal('end'), basket, reviewRef: z.uuid() }),
+  z.strictObject({ action: z.literal('end'), basket: memberBasket, reviewRef: z.uuid() }),
 ])
 export type MemberRequest = z.infer<typeof memberRequest>
 

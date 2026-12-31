@@ -1,6 +1,10 @@
 # Development handoff · 31 December 2026
 
-**Active · P10 [OB-03C · Review a member discount](../15-roadmap/ordering-and-billing.md#ob-03c--review-a-member-discount).** The Owner has resumed Aurvenik membership work alongside Nu’Ark N01–N06. Publish and verify this brief before implementation. Prove the four local practice checks, record results and stop before OB-03D. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) supersedes the old opening window. No connected or shop acceptance.
+**v0.1.113 · Verified in local practice · [OB-03C · Review a member discount](../15-roadmap/ordering-and-billing.md#v01113-practice-review).** The [GitHub brief](https://github.com/parmarkm/aurvenik/commit/da7eb20ba1c33c27153cb546721876a8ccfb31e1) preceded implementation. All four local acceptance cases have evidence. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) adopts lifetime savings and a monthly allowance. Earlier time-limited examples are historical.
+
+**Try it.** Run `pnpm install --frozen-lockfile` and `pnpm dev:demo` in a separate practice store. Follow the [example](../15-roadmap/ordering-and-billing.md#v01113-practice-review) with one coffee and one loaf. Compare the fictional family card, then choose **Review discount** or ask “Show this order’s member discount.” The quote is ₹153. Charge still uses ₹180. No schema migration or live member data.
+
+**Next decision · OB-03D.** Review an atomic settlement brief before applying any member price or posting a reward request to a real bill. Keep the shared R02 contract update, website connection, earnings, receipts, correction, close, LAN model and shop acceptance separate. The last practice build without this read is v0.1.112.
 
 ## Last verified counter check
 
