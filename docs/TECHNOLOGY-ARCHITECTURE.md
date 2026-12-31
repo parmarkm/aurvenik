@@ -68,9 +68,11 @@ The [counter read](../server/store/billing/review.ts) projects the latest billin
 
 The existing issuer gives [Billing's journal adapter](../shared/billingJournal/index.ts) the verified amounts. Billing debits the approved cash and digital clearing accounts for an issued paid document. Manual conversion links the immutable receipt and uses the same debit calculation. The [local prompts](../shared/tenderPrompt.ts) prepare an editable review while the confirmation and retry use the existing authorized checkout route.
 
-### Proposed counter booking access
+### Proposed pre-order permissions
 
-[OB-02D](16-tasks/foundation/OB-02D.md) proposes a separate, limited Billing interface for authorized pickup bookings. The counter and local assistant share a private review. Staff and Workforce establish identity and site. Billing checks the approved item mapping, terms and replay identity. Stock owns the dated reservation in the same transaction. Return a masked booking reference. Keep full Billing restricted to the Owner. No new collection, issue, storage migration or remote dependency is approved.
+[OB-02D](16-tasks/foundation/OB-02D.md) proposes an Owner-managed, versioned policy for each outlet. Staff owns grant decisions and history. Workforce verifies the assignment. The same typed decision applies to screen, AI, direct requests and recovery, including scoped actions from Owner Billing. Recheck at commit against the current revision. Keep full Billing and Settings protected. Grants for final billing and release are separate. The pickup check cannot trigger a second invoice.
+
+Billing owns the booking identity, estimate and complete invoice. Address and PIN can be optional at booking independently. Preserve the original field settings with the reservation and gather missing invoice details privately before issue. Stock owns the dated reservation. Retain current money, approval and posting rules. No website dependency. Persistence and migration need their own review before implementation.
 
 ### Pre-order advance receipts
 

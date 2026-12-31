@@ -4,9 +4,9 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
-## OB-02D · Proposed pickup booking
+## OB-02D · Configurable pre-order access for review
 
-[Permission brief](../16-tasks/foundation/OB-02D.md) · [Screen, prompt and handoff examples](../10-modules/18-pos/preorder-permissions.md). Pending Owner review. A mapped operator could start a draft, ask “Review this pickup booking” or recover their own interrupted confirmation. Keep buyer data and permission capture on the private form. The human confirms. Keep existing Owner and PAY-03/04 prompts unchanged. Do not list the proposed prompts as supported until tested.
+[Revised brief](../16-tasks/foundation/OB-02D.md) · [Owner and operator examples](../10-modules/18-pos/preorder-permissions.md). An Owner can ask “Show pre-order settings for my outlet” or prepare a permission or field change. Settings and the local assistant use the same role and outlet policy review. Only the Owner confirms a change on screen. Staff actions and recovery use the latest server decision, including final billing and pickup separately. Keep private data out of prompts. Check denial and switching in both directions, including after revocation or model failure. All proposed prompts await approval and tests.
 
 ## OB-02C · Recipe decisions and payment review
 

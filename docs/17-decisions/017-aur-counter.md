@@ -31,6 +31,12 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**31 December · Owner correction to OB-02D.** The [original matrix](https://github.com/parmarkm/aurvenik/blob/5668296988ac215431e9c540f7b6c3ef73878863/docs/16-tasks/foundation/OB-02D.md) fixed business actions to job titles and required both buyer fields. The Owner requires configurable permissions, including final billing and pickup, and configurable address and postal PIN at booking. Future production and custom cakes move to a separate OB-02 task. The [revised brief](../16-tasks/foundation/OB-02D.md) supersedes those restrictions. All eight cases remain pending. No wiring approved.
+
+**Proposed boundary.** The Owner administers a local policy by outlet and role under [Decision 015](015-employees-and-access.md). Staff supplies one authorization decision to every caller. The policy sets the role ceiling for pre-order actions only. Workforce validates assignment, Billing determines invoice requirements and each financial owner retains its transaction rules. AI can review and prepare changes. A human confirms them. Keep current behavior until the approved changes are verified. Nu’Ark W03 is unaffected.
+
+### Superseded permission proposal and original review
+
 **31 December · Documentation only.** The Owner requested an [OB-02 permission brief](../16-tasks/foundation/OB-02D.md) and [Nu’Ark SMS-01-W03](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W03.md) in parallel. At Aurvenik `6af79a3` a counter operator can receive money against an eligible booking but cannot create one. Consider one scoped booking operation for mapped Café and Barista accounts. Leave general Billing, cancellation and fulfilment protected. At Nu’Ark `81ce6f5` consider an isolated challenge rehearsal using the current Membership handlers. Both proposals include manual and local AI access with human confirmation. No new role, provider call, code, deployment or connection is approved. Stop at publication for Owner review.
 
 ### Previous implementation and results
