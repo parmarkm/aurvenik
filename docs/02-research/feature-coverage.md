@@ -28,6 +28,7 @@
 | Read sales by product | The [order report model][report] includes product, quantity and sales amount. Verified in source. | Next | Sell one cappuccino and one loaf. Compare the screen and AI results against ₹120 and ₹60 on the receipt. Unpaid baskets contribute ₹0. |
 | Print a paid receipt again | The [receipt guide][receipt] describes finding a paid order and selecting Print Receipt. | Device trial | Select a paid order by receipt number. Cancel the print dialog, then retry. Confirm one sale, the original prices and a legible physical copy. |
 | Pause and resume an unpaid order | The [order list][orders] exposes Load Order for an active order. Verified in source. | Practice shift | Hold basket A, pay for B, then resume A. Check A's items and service type. Only B should appear in sales. |
+| Reserve finished stock for pickup at the counter | [OB-01 audit](../18-progress/ob01-ordering-billing-audit.md) found Owner-only booking. Proposal dated 31 December 2026. | P10 OB-02 | [OB-02D](../16-tasks/foundation/OB-02D.md) is pending Owner review. Check scoped access, exact reservation, recovery and handoff through [both entry methods](../10-modules/18-pos/preorder-permissions.md). |
 
 ## Production supplies · 18 December 2026
 

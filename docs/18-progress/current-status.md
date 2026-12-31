@@ -1,10 +1,14 @@
-# Development handoff · 30 December 2026
+# Development handoff · 31 December 2026
 
 **v0.1.108 · OB-02C practice.** [Evidence by acceptance ID](ob02c-evidence.md) · [Cashier and local AI steps](../10-modules/18-pos/sale-readiness.md) · [Approved task](../16-tasks/foundation/OB-02C.md). The Owner approved `ec52f9e`. The implementation boundary was recorded at `c1f422a` before code. Every new applicable payment requires current clearance, enough eligible materials and a matching review. Existing receipts remain retrievable.
 
 **Try it on the development laptop.** Stop collection and reconcile pending attempts before upgrading. Use a separate closed backup of practice data. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`, then open [the practice counter](http://127.0.0.1:3001) and reload all tabs. On a fresh store add Cappuccino and ask “Can I charge this order?” or select **Charge**. Expect the Owner review message. In [Recipes](../10-modules/06-recipes/sale-clearance.md) the Owner selects Cappuccino, **Sale review** and **Review for sale**, checks the measured recipe, confirms the listed packaging or explicitly selects **None required** and confirms approval. Recheck the basket, select **Charge** and confirm the practice tender manually. No bulk clearance. Older unlinked items need a measured recipe first.
 
-**Stop for Owner review.** The next Aurvenik decision is whether to prepare the separate pre-order permission brief. OB-03 and the local AUR connection remain closed. [Nu’Ark W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) passed six isolated cases at `0b31638`. W03 awaits a new brief. No shop, hosted or live activation. See the [joint plan](../11-integrations/aur-launch.md).
+**Stop for Owner review · 31 December.** [OB-02D · Pre-order permissions](../16-tasks/foundation/OB-02D.md) is the sole proposed Aurvenik task. Read the [counter walkthrough](../10-modules/18-pos/preorder-permissions.md). Decide whether mapped Café and Barista accounts may book eligible finished stock. Cancellation, issue and pickup authority stay with the Owner. All eight cases await approval and testing. The current version still requires Owner Billing to book. Future production, OB-03 and local AUR remain open.
+
+**Parallel website review.** [Nu’Ark W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) passed six isolated cases. [W03](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W03.md) proposes an offline Membership exercise. See the [joint plan](../11-integrations/aur-launch.md). No code, hosted change, provider access, integrated release or shop operation authorized.
+
+**Documentation checks · 31 December.** Compared `6af79a3` and prior release evidence with access, Billing, stock and payment paths. Checked Markdown-only scope, phase links and anchors, tables, eight unique case IDs, the matching joint documents, six shared JSON examples and staged whitespace. Application version unchanged. No application, hardware, provider or connected test was run for this documentation review.
 
 ## Earlier checkpoints
 

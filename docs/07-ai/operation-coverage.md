@@ -4,6 +4,10 @@
 
 The [roadmap prompts](../15-roadmap/development.md) describe acceptance examples for planned work. Add an example to the supported list only when its permission, review and equivalent manual outcome have been tested.
 
+## OB-02D · Proposed pickup booking
+
+[Permission brief](../16-tasks/foundation/OB-02D.md) · [Screen, prompt and handoff examples](../10-modules/18-pos/preorder-permissions.md). Pending Owner review. A mapped operator could start a draft, ask “Review this pickup booking” or recover their own interrupted confirmation. Keep buyer data and permission capture on the private form. The human confirms. Keep existing Owner and PAY-03/04 prompts unchanged. Do not list the proposed prompts as supported until tested.
+
 ## OB-02C · Recipe decisions and payment review
 
 **Implemented for practice.** [Sale clearance](../10-modules/06-recipes/sale-clearance.md#local-ai-access) supports `saleRecipe.review` for production users, `saleRecipe.approve` and `saleRecipe.withdraw` for the Owner. Both the local parser and the manual screen use `readSaleRecipeApproval`. The Owner must confirm before `setSaleRecipeApproval`. No external model is needed. See [the cases](../18-progress/ob02cp-evidence.md).

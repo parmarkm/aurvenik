@@ -1,6 +1,6 @@
 # SMS-01 · Membership OTP delivery and Owner diagnostics
 
-30 December 2026 · Design for Owner review · No code, deployment, provider access or SMS authorized
+31 December 2026 · Design for Owner review · No code, deployment, provider access or SMS authorized
 
 [Joint sequence](aur-launch.md) · [Device authentication](aur-sync-v1.md#connection) · [Membership continuity](aur-continuity.md)
 
@@ -15,7 +15,7 @@
 | StartMessaging adapter | HTTPS field mapping, credentials, timeouts and conversion of provider responses | Replaceable through documented operations. Never selects a recipient, changes the code or retries through another provider. |
 | Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and AUR membership remain separate. |
 
-Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. Stop before W03. Aurvenik OB-02C uses local recipe and stock evidence only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
+Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. The [Nu’Ark W03 proposal](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W03.md) awaits Owner approval. [Aurvenik OB-02D](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02D.md) concerns local booking rights only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
 
 **Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later AUR-02 ID lookup must resolve the destination on the server. AUR-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the AUR sync queue.
 
@@ -69,6 +69,10 @@ The adapter must pass the same fixture tests before replacement. Preserve approv
 **Provider qualification.** Before using the account, confirm the send response schema, message lookup field, idempotency scope and retention, delivery status vocabulary, timeout limits and charges on the selected route. Do not substitute the envelope request ID or verification ID for the message ID. Use a test double for malformed and lost replies. No real fault injection. These field mappings are based on the published reference. No account-specific capability has been tested.
 
 **W02 boundary.** Compare the published sample with fictional responses in memory. Require a well-formed response tied to the originating call and an eligible current attempt. The provider request and verification identifiers do not establish correlation with a local challenge. Keep the existing sender null in every application package. Only the injected test caller can observe simulated acceptance. W02 introduces no provider credentials, hosted simulation, delivery polling, Owner diagnostics or Aurvenik permission. Members keep the same manual and local AI sign-in guidance. Production and multi-worker retry rules below are later requirements.
+
+**W03 boundary for review.** Exercise the existing Membership handlers with a disposable local database and an injected in-memory sender. A login challenge can establish a pending application or a returning member session. A change requires the same recently verified member session at request and verification. A successful request cannot itself authorize either account action. A replacement invalidates the older challenge even if the new send fails. Preserve the original membership on failure.
+
+Test the seven local rate buckets and single-use proof under contention. Report the two delivery ceilings below separately from website enforcement. Local help may explain the next permitted step. The person requests delivery, supplies the code, consents and submits. Keep the proposed help cases within the isolated exercise. No deployed sender, provider account, POS diagnostic, card activation or new shared payload is authorized.
 
 ### Failure and retry rules
 

@@ -31,6 +31,10 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**31 December · Documentation only.** The Owner requested an [OB-02 permission brief](../16-tasks/foundation/OB-02D.md) and [Nu’Ark SMS-01-W03](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W03.md) in parallel. At Aurvenik `6af79a3` a counter operator can receive money against an eligible booking but cannot create one. Consider one scoped booking operation for mapped Café and Barista accounts. Leave general Billing, cancellation and fulfilment protected. At Nu’Ark `81ce6f5` consider an isolated challenge rehearsal using the current Membership handlers. Both proposals include manual and local AI access with human confirmation. No new role, provider call, code, deployment or connection is approved. Stop at publication for Owner review.
+
+### Previous implementation and results
+
 **30 December · Practice result.** [OB-02C](../18-progress/ob02c-evidence.md) and [Nu’Ark W02](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) were exercised independently. The counter enforces current recipe clearance without a website call. The website response adapter runs only in isolated tests. Stop for Owner review before the next brief in each repository.
 
 **30 December · Implementation.** The Owner approved [OB-02C](../16-tasks/foundation/OB-02C.md) at `ec52f9e` and Nu’Ark SMS-01-W02 at `98084d1` in parallel. Apply the exact recipe and stock rule to fresh made-to-order sales, preserve historic settlement and keep the website adapter offline. The earlier documentation hold is lifted only for these tasks. Stop before any further work or release.
