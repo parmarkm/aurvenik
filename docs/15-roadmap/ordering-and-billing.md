@@ -2,7 +2,7 @@
 
 [P10 phase brief](../16-tasks/foundation/P10.md) · [Development roadmap](development.md#phase-numbering-after-p09) · [Current handoff](../18-progress/current-status.md) · [Operating rules](../00-index/nuark-operational-decisions.md) · [OB-01 baseline audit](../18-progress/ob01-ordering-billing-audit.md)
 
-**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. [v0.1.110 practice results](#v01110-practice-review) are recorded here alongside the original acceptance criteria. The Owner authorized [OB-03B identification](#ob-03b--identify-and-verify-a-member) at `ec1587a`. See the [v0.1.111 verification results](#v01111-practice-review). [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
+**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. [v0.1.110 practice results](#v01110-practice-review) are recorded here alongside the original acceptance criteria. The Owner authorized [OB-03B identification](#ob-03b--identify-and-verify-a-member) at `ec1587a`. See the [v0.1.111 verification results](#v01111-practice-review) and the [v0.1.112 prompt correction](#ob-03b-prompt-compatibility-correction). [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
 
 **30 December 2026.** The Owner moved ordering and billing, including Zomato and Swiggy, to the top of the delivery queue after v0.1.104. P10 draws on the existing P08, P08-A and P09 foundations. Remaining P09 work keeps its existing task and release history. The current release has a practice counter, saved carts and kitchen tickets, sales documents, tenders, advances and pre-order refunds. Billing can label an order as Zomato or Swiggy. Automated intake and marketplace settlement are pending. The UPI QR uses Aurvenik’s built-in practice simulator.
 
@@ -31,7 +31,7 @@ Use the existing [module boundaries](../17-decisions/013-module-boundaries.md) a
 | P10 step | Operator action and prompt | Evidence required in Aurvenik |
 | --- | --- | --- |
 | OB-03A · Price | Current order → Review total beside Charge · “Explain this bill.” | [v0.1.110 practice review](#v01110-practice-review). The ordinary checkout amount is unchanged. |
-| [OB-03B · Identify](#ob-03b--identify-and-verify-a-member) | Order → Member · “Find a member for this order.” | [v0.1.111 practice review](#v01111-practice-review). With [permission](../10-modules/26-customers/privacy.md), scan a saved QR or barcode, or privately enter an exact ID or verified mobile. Membership returns the same masked individual and confirmed status locally. Keep the presenting member separate from the primary wallet. Never enrol, merge profiles or opt into marketing at checkout. |
+| [OB-03B · Identify](#ob-03b--identify-and-verify-a-member) | Order → Member · “Find a member for this order.” | [Practice review](#v01111-practice-review) · [v0.1.112](#ob-03b-prompt-compatibility-correction). With [permission](../10-modules/26-customers/privacy.md), scan a saved QR or barcode, or privately enter an exact ID or verified mobile. Membership returns the same masked individual and confirmed status locally. Keep the presenting member separate from the primary wallet. Never enrol, merge profiles or opt into marketing at checkout. |
 | OB-03C · Apply | Member → Review discount · “Show this order’s member discount.” | The Discounts module supplies one quote bound to the person, family and policy revisions, outlet and basket. Show eligible lines, exclusions, rate, savings and final amount. Changing the card or basket invalidates the quote. Reject stacking. Verify the expiry and refusal cases below. |
 | OB-03D · Settle | Charge → Payment · “Review split payment for this bill.” | Recheck the reviewed facts at payment. Match cash, UPI, card or split to the amount due. Save the sale, discount allocation, applicable fiscal issue, stock effects and one durable reward request for an eligible paid bill in the local transaction. Only Books posts journals. Manual conversion preserves the saved values. A lost reply recovers the original result. |
 | OB-03E · Earn | Receipt → Rewards · “Show rewards for this receipt.” | Rewards applies the paid event once to the original primary wallet. Keep whole Crumbs and remaining eligible spend for the next award. Test prior carry, a separate second sale, duplicate delivery and restart. An unpaid order, advance alone, failed payment or cancellation before payment earns nothing. |
@@ -174,6 +174,29 @@ pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list,github \
 ```
 
 **Verified in practice · 4 of 4 acceptance cases.** This covers local identification in V1-07 with simulated scanner keystrokes. No live directory, phone ownership challenge, physical device, connected service, membership pricing, reward, printer or shop rollout was exercised. There is no storage migration or external delivery. The only durable effect of the check is redacted staff activity. Stop for Owner review before OB-03C.
+
+#### OB-03B prompt compatibility correction
+
+[The v0.1.111 hosted check](https://github.com/parmarkm/aurvenik/actions/runs/52982381323) passed drift, lint and build, then failed the [existing production advice test](../../shared/advice/prompt.test.ts). This reopened the local review. Removing all punctuation and spaces joined the brand and the next word in “Show production advice for Nu’Ark Café 2.0”. The membership guard then captured an unrelated product request. This is an OB-03B-03 regression, with no change to the approved business scope.
+
+Keep the boundary between a brand and the next ordinary word. Preserve local forecast reads, role checks and preset prompts. Continue to block explicit membership requests, card IDs, disguised IDs and mixed requests before model inference. Exercise both the counter composer and the existing advice route. Make the existing production advice regression part of the automatic action checks. Repeat drift, build, lint, the counter demonstration and the affected browser tests before release. Keep OB-03C paused.
+
+**v0.1.112 · OB-03B-03.** Reproduced the original failure and four failed [brand and product examples](../../shared/memberPrompt.test.ts) on `2aa6bfa`. The [membership guard](../../shared/memberPrompt.ts) now distinguishes the next product word from a card suffix. The production advice parser, consumers, access decisions and private review contract are unchanged. The automated [action check](../../package.json) now runs the original advice tests and the new cases. Four brand examples reached local production advice. Eleven pasted card examples stayed local and produced no action.
+
+The six affected test files passed all 297 cases, including assistant routing, staff authorization, private API access and the original ₹180 → retry → restart → ₹360 counter check. The rebuilt client passed the six [membership cases](../../tests/counter-member.spec.ts), two [production advice cases](../../tests/production-advice.spec.ts) and both [GST cases](../../tests/tax-rules.spec.ts). Build and lint passed with the existing large chunk warning and 64 length warnings.
+
+**Local review complete · 4 of 4 practice cases.** Drift passed 23 tooling tests, eight service and ownership tests and 1,124 action and workflow tests. The current graph has no runtime cycles. Contracts remained compatible with `6504a925f6`, `7a492fdd9a` and `2aa6bfa0b6`. The [hosted suite](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml) checks the published commit separately. The practice limits and stop before OB-03C still apply.
+
+```sh
+AURVENIK_BASE_SHA=2aa6bfa0b602cecd4b19d25cc3a1b5226d86f7a2 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  shared/advice/prompt.test.ts shared/memberPrompt.test.ts tests/assistant-routing.test.ts \
+  tests/counter-member-api.test.ts server/staff-policy.test.ts server/store/index.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list,github \
+  tests/counter-member.spec.ts tests/production-advice.spec.ts tests/tax-rules.spec.ts
+```
 
 ### Member receipt
 
