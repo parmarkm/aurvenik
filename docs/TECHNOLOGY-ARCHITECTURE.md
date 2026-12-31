@@ -70,6 +70,14 @@ The [counter read](../server/store/billing/review.ts) projects the latest billin
 
 The review fingerprint detects an outdated result on repeat. It cannot clear a sale. [Charge](10-modules/18-pos/sale-readiness.md) retains its own review, claim and posting checks. No additional database tables, external calls, durable events or dependencies are required.
 
+### Private counter membership checks
+
+[OB-03B](15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) exposes the optional [`reviewCounterMember` service](../server/ports/members.ts). The [counter dialog](../web/membership/Member.tsx) and [local prompt](../shared/actions/membership.ts) share one [browser operation](../web/api/membership.ts). [Strict schemas](../shared/membership.ts) exclude tender, discount authority and profile linkage. A [separate route](../server/counterReviews/member.ts) requires the authenticated staff session and its browser context. Neither the customer editor nor the sale payload gains a membership field.
+
+[Membership](../modules/membership/index.ts) resolves exactly one confirmed adult presenter’s card and its current primary wallet from a scoped snapshot. Adult status and consent are human attestations. The [store adapter](../server/store/membership/index.ts) uses existing public reads for the live directory, [basket and outlet](../server/store/counterBasket.ts), company and menu. It commits a redacted staff-access event before any disclosure. A revoked session or failure in that transaction prevents the lookup. The [temporary check](../server/store/membership/checks.ts) retains an opaque reference, fingerprints, expiry and verification state in process memory. It compares both current revisions before accepting a repeat. There is one active check per order. A replacement local reader can supply the same typed contract without changes to the UI, prompts, POS or billing.
+
+Only [practice mode](../server/main.ts) installs the [fictional reader](../server/practiceMembers.ts). This rehearsal has no external lookup, enrolment, second ledger, durable membership association, charge or benefit. A future entitlement decision must revalidate the evidence. A masked view or review reference alone conveys no authority.
+
 ### Confirmed payments at checkout
 
 [P09 PAY-02](16-tasks/foundation/P09.md#pay-02--record-the-payment-at-pos-checkout) validates the cashier's allocation against the priced basket in paise. [Tender](../shared/tender.ts) owns that calculation, and [Checkout](../server/store/checkout.ts) saves the allocation with the receipt. The operation fingerprint binds new allocations to the submitting actor. A cash payload from an older version follows its original retry identity. The response includes only the amounts by method. Checkout does not accept payment credentials, bank references or provider tokens.

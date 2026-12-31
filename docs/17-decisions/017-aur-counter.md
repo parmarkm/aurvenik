@@ -33,6 +33,8 @@ Record both application revisions and separate simulated, connected and real-del
 
 **31 December · OB-03B only.** The Owner authorized [local member identification and verification](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) at `ec1587a`. Use confirmed fictional records in the separate practice counter. Check one consenting adult’s masked membership locally. Keep entitlement, member billing, website work, SMS and connected acceptance pending. Preserve the P07 customer boundary and OB-03A price read.
 
+The [brief](https://github.com/parmarkm/aurvenik/commit/80aadc83118573ade38df76d6c84160fede09f2d) preceded the [v0.1.111 practice implementation](../15-roadmap/ordering-and-billing.md#v01111-practice-review). Stop here for Owner review before OB-03C. The temporary check grants no entitlement or account access.
+
 ### Previous authorization for OB-03A
 
 **31 December · OB-03A only.** The Owner approved implementation of [the read-only pricing, discount and GST review](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) at `a1e3c5c`. The [approved brief](https://github.com/parmarkm/aurvenik/commit/fa2a5e4558e6e194941f440f2c5ef458b3f9cf92) precedes the [v0.1.110 practice review](../15-roadmap/ordering-and-billing.md#v01110-practice-review). Its pricing reference gives no authority to take payment. At that checkpoint OB-03B and later work remained pending.

@@ -1,3 +1,4 @@
+import { memberPrompt, mentionsMember } from '../shared/memberPrompt'
 import { mentionsPricing, totalPrompt } from '../shared/pricingPrompt'
 import { readinessPrompt, mentionsReadiness } from '../shared/readinessPrompt'
 import { holdKey } from '../shared/holds'
@@ -51,6 +52,12 @@ function checkOrder(order: Order, text: string) {
 }
 
 async function suggest(order: Order, instructions: string): Promise<Suggestion | undefined> {
+  if (mentionsMember(instructions)) {
+    if (!memberPrompt(instructions)) throw new BasketError('Use Member to enter private details.')
+    if (!order.member?.enabled) throw new BasketError('Choose an editable order with available items first.')
+    order.member.open()
+    return
+  }
   if (mentionsPricing(instructions)) {
     if (!totalPrompt(instructions)) throw new BasketError('Try “Explain this bill” without changes or amounts.')
     if (!order.count || order.unavailable) throw new BasketError('Choose an order with available items first.')

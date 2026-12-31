@@ -1,3 +1,4 @@
+import { useMemberCheck } from './membership/useMemberCheck'
 import { forgetStockCart, reservedCart, useStockReservation } from './useStockReservation'
 import { pendingCashKey, restoreCash, type Payment } from './useCheckoutSubmission'
 import { useTotalReview } from './pricing/useTotalReview'
@@ -132,7 +133,8 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const unavailable = lines.some(line => !line.active)
   const editable = !checkoutBlocked && !unavailable && payment.payment === 'editing' && !payment.sandbox?.command
   const pricing = useTotalReview(order, holds.resumed, editable && !!lines.length)
-  const extension: { kitchen?: typeof kitchen; pricing?: typeof pricing } = { kitchen, pricing }
+  const member = useMemberCheck(order, holds.resumed, editable && !!lines.length)
+  const extension: { kitchen?: typeof kitchen; pricing?: typeof pricing; member?: typeof member } = { kitchen, pricing, member }
   const edits = cartEdits(basket, menu, stock, heldStock)
   const recover = (cart: RecoverableCart) => stock.recover(cart, menu.data.revision)
 

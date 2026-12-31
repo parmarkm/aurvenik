@@ -1,3 +1,4 @@
+import type { MemberDirectory } from '../server/ports/members'
 import type { DiscountSource } from '../server/ports/discounts'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -27,9 +28,10 @@ async function accounts(store: Store) {
 
 export async function practice(
   page: Page, run: (sample: Team) => Promise<void>, configured = true, sandbox = false, discounts?: DiscountSource,
+  members?: MemberDirectory,
 ) {
   test.setTimeout(150_000)
-  const store = await openStore(undefined, billingClock, false, undefined, sandbox, discounts)
+  const store = await openStore(undefined, billingClock, false, undefined, sandbox, discounts, members)
   const app = buildApp(store)
   try {
     const { password, barista } = await accounts(store)

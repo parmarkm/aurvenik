@@ -45,6 +45,13 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Summarize branding | Owner |
 | Summarize ai settings | Owner |
 
+## Counter · membership
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Find a member for this order. | local | read | Owner, Café, Barista | `counter.member` |
+| Verify membership for this order. | local | read | Owner, Café, Barista | `counter.member` |
+
 ## Counter · pickups
 
 | Example | Source | Result | Access | Operation |
@@ -734,6 +741,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/upi-sandbox/:id` | counter.payment | The cashier checks the server-verified status of their bill. |
 | `POST /api/upi-sandbox/:id/cancel` | counter.payment | The cashier explicitly cancels a pending sandbox attempt. |
 | `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
+| `POST /api/checkout/member` | counter.member | Ask permission in the private form. Only the operator can compare, verify or end the check. |
 | `POST /api/checkout/total` | counter.total | — |
 | `POST /api/checkout/readiness` | counter.readiness | — |
 | `POST /api/checkout/validate` | counter.cash, counter.payment | Check the current order and reviewed amount before accepting payment. |

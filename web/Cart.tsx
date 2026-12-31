@@ -1,3 +1,4 @@
+import { Member } from './membership/Member'
 import { planCode } from '../shared/planCode'
 import type { BatchAllocation } from '../shared/stock'
 import { Amendment } from './holds/Amendment'
@@ -92,8 +93,11 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
       <Clear order={order}/>
     </div>
     <Service order={order}/>
-    <CustomerPicker operationId={order.operationId} count={order.count}
-      disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
+    <div className="cart-people">
+      <CustomerPicker operationId={order.operationId} count={order.count}
+        disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
+      {!!order.count && order.member && <Member check={order.member}/>}
+    </div>
     {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
       {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy} reserved={order.heldStock} key={line.productId}/>)}

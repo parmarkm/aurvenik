@@ -2,7 +2,7 @@
 
 [P10 phase brief](../16-tasks/foundation/P10.md) · [Development roadmap](development.md#phase-numbering-after-p09) · [Current handoff](../18-progress/current-status.md) · [Operating rules](../00-index/nuark-operational-decisions.md) · [OB-01 baseline audit](../18-progress/ob01-ordering-billing-audit.md)
 
-**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. [v0.1.110 practice results](#v01110-practice-review) are recorded here alongside the original acceptance criteria. The Owner authorized [OB-03B identification](#ob-03b--identify-and-verify-a-member) at `ec1587a`. [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
+**31 December 2026 · Current priority.** Finish [Aurvenik counter billing with Nu’Ark membership](#billing-and-membership-at-the-counter). The Owner authorized [OB-03A](#ob-03a--review-the-payable-amount) at `a1e3c5c`. [v0.1.110 practice results](#v01110-practice-review) are recorded here alongside the original acceptance criteria. The Owner authorized [OB-03B identification](#ob-03b--identify-and-verify-a-member) at `ec1587a`. See the [v0.1.111 verification results](#v01111-practice-review). [Decision 017](../17-decisions/017-aur-counter.md#current-authorization) records the scope.
 
 **30 December 2026.** The Owner moved ordering and billing, including Zomato and Swiggy, to the top of the delivery queue after v0.1.104. P10 draws on the existing P08, P08-A and P09 foundations. Remaining P09 work keeps its existing task and release history. The current release has a practice counter, saved carts and kitchen tickets, sales documents, tenders, advances and pre-order refunds. Billing can label an order as Zomato or Swiggy. Automated intake and marketplace settlement are pending. The UPI QR uses Aurvenik’s built-in practice simulator.
 
@@ -26,12 +26,12 @@
 
 **Starting point in [v0.1.109](../18-progress/ob02d-evidence.md).** [Direct Billing](../../shared/billing/issue.test.ts) accepts line discounts. [POS checkout](../../server/store/checkout.ts) totals menu prices, [automatic issue](../../shared/posBilling/issue.ts) sets discounts to zero and [conversion](../../shared/billing/orders.ts) rejects a new discount on a paid receipt. [Saved sales](../../shared/contracts.ts) carry no membership or reward print facts. Changing the printed total alone would leave payment, tax and Books inconsistent.
 
-Use the existing [module boundaries](../17-decisions/013-module-boundaries.md) and [membership rules](../11-integrations/aur-counter.md). Each row is a separate outcome, in order. OB-03A passed in practice. Only OB-03B is now open for implementation. Use the same authorized operation from the screen and local assistant. Each brief must prove role and outlet checks, manual use without AI, switching input methods and safe retries. A prompt never supplies a trusted rate, confirms money, writes points or starts the printer.
+Use the existing [module boundaries](../17-decisions/013-module-boundaries.md) and [membership rules](../11-integrations/aur-counter.md). Each row is a separate outcome, in order. OB-03A and OB-03B passed in practice. The next decision is whether to authorize OB-03C. Use the same authorized operation from the screen and local assistant. Each brief must prove role and outlet checks, manual use without AI, switching input methods and safe retries. A prompt never supplies a trusted rate, confirms money, writes points or starts the printer.
 
 | P10 step | Operator action and prompt | Evidence required in Aurvenik |
 | --- | --- | --- |
 | OB-03A · Price | Current order → Review total beside Charge · “Explain this bill.” | [v0.1.110 practice review](#v01110-practice-review). The ordinary checkout amount is unchanged. |
-| [OB-03B · Identify](#ob-03b--identify-and-verify-a-member) | Order → Member · “Find a member for this order.” | With [permission](../10-modules/26-customers/privacy.md), scan a saved QR or barcode, or privately enter an exact ID or verified mobile. Membership returns the same masked individual and confirmed status locally. Keep the presenting member separate from the primary wallet. Never enrol, merge profiles or opt into marketing at checkout. |
+| [OB-03B · Identify](#ob-03b--identify-and-verify-a-member) | Order → Member · “Find a member for this order.” | [v0.1.111 practice review](#v01111-practice-review). With [permission](../10-modules/26-customers/privacy.md), scan a saved QR or barcode, or privately enter an exact ID or verified mobile. Membership returns the same masked individual and confirmed status locally. Keep the presenting member separate from the primary wallet. Never enrol, merge profiles or opt into marketing at checkout. |
 | OB-03C · Apply | Member → Review discount · “Show this order’s member discount.” | The Discounts module supplies one quote bound to the person, family and policy revisions, outlet and basket. Show eligible lines, exclusions, rate, savings and final amount. Changing the card or basket invalidates the quote. Reject stacking. Verify the expiry and refusal cases below. |
 | OB-03D · Settle | Charge → Payment · “Review split payment for this bill.” | Recheck the reviewed facts at payment. Match cash, UPI, card or split to the amount due. Save the sale, discount allocation, applicable fiscal issue, stock effects and one durable reward request for an eligible paid bill in the local transaction. Only Books posts journals. Manual conversion preserves the saved values. A lost reply recovers the original result. |
 | OB-03E · Earn | Receipt → Rewards · “Show rewards for this receipt.” | Rewards applies the paid event once to the original primary wallet. Keep whole Crumbs and remaining eligible spend for the next award. Test prior carry, a separate second sale, duplicate delivery and restart. An unpaid order, advance alone, failed payment or cancellation before payment earns nothing. |
@@ -125,6 +125,55 @@ pnpm exec playwright test --workers=1 --timeout=90000 tests/counter-total.spec.t
 | OB-03B-04 | Compare manual → prompt and prompt → manual on desktop and phone. Cover keyboard input, cancellation, late replies, duplicate and concurrent requests, outage, expiry, restart and recovery. No automatic profile, permission, sale, wallet, stock or ledger change. |
 
 **Stop.** Record all four outcomes here under the [release checklist](../13-testing/release-checklist.md). Run the original ₹180 → retry → restart → ₹360 demonstration, pricing and counter regressions, build, lint and drift against the approved brief. Stop for review before member discount decisions.
+
+#### v0.1.111 practice review
+
+[Approved brief](https://github.com/parmarkm/aurvenik/commit/80aadc83118573ade38df76d6c84160fede09f2d) · [Membership boundary](../TECHNOLOGY-ARCHITECTURE.md#private-counter-membership-checks) · [Prompt guide](../07-ai/action-guide.md#counter--membership)
+
+**Try it with fictional data.** Use the separate `pnpm dev:demo` counter. If needed, have the Owner record a practice company and [map the outlet](../00-index/employees.md#try-a-shift) first. Use the existing mapping if present. Sign in as Owner, Café or Barista. Add an item to an editable order. On a phone select **View order**. Choose **Member** beside **Customer**, or ask “Find a member for this order.” The prompt only opens the form. Never put a card or phone in a prompt.
+
+1. Explain the check to the adult presenting their own card, privately and in a language they understand. Without permission, select **Continue without membership**. Otherwise confirm permission for this search.
+2. In the private form, select **Member ID** and enter `NUARK-A7K92P`. Alternatively select **Scan QR** or **Barcode** and use a keyboard reader containing just that ID, or select **Mobile** and enter `+1 202 555 0103`. All four options should show the same family card ending **92P**. Only fictional records are installed in this rehearsal.
+3. Compare the displayed ending against the presented card. If it matches, select **Verify member → Back to basket**. A verified check leaves the ordinary total in place. To change members, select **Verified → End check**, then start again with fresh permission. The primary example is `NUARK-P4M8CX`. Pending `NUARK-T6J3BZ` should stop without identifying anyone.
+
+**Recover safely.** A missing reader, unclear match or refusal leaves the regular sale available. Retry a lost verification response on the same screen. For a changed order, expired check, changed operator or restart, recover the current order and repeat the private search. An active check on the same basket must end or expire before another person is verified. A check lasts at most five minutes. Never ring another sale to resolve a member check.
+
+| Check | Operation and scope | Observed result in practice |
+| --- | --- | --- |
+| [OB-03B-01](../../tests/counter-member.test.ts) | [Membership](../../modules/membership/index.ts) via an injected [local reader](../../server/ports/members.ts) | The four exact inputs resolved the masked family card. The primary appeared as a separate person. A replacement reader received the mapped scope and detected member and family revision changes without consumer edits. |
+| [OB-03B-02](../../modules/membership/index.test.ts) | [Strict request](../../shared/membership.ts) and [temporary check](../../server/store/membership/checks.ts) | Missing consent or comparison, extra fields, partial or unknown IDs, ambiguous contacts, unverified, inactive, pending or suspended records and invalid beneficiaries failed closed. A second card was refused until the first check ended. The previous reference failed after expiry or restart. |
+| [OB-03B-03](../../tests/counter-member-api.test.ts) | [Private route](../../server/counterReviews/member.ts), [all seven roles](../../server/staff-policy.test.ts) and [store](../../server/store/membership/index.ts) | Only Owner, Café and Barista had matching prompt and route access. Foreign carts, wrong outlet, stale held or menu versions, invalid origin, missing context, claimed payments, revoked accounts and substituted sessions were refused. A lost session rolled back the audit transaction. Access details held the purpose and notice only. Pasted identifiers and mixed requests were blocked from model routing. |
+| [OB-03B-04](../../tests/counter-member.spec.ts) | [Member](../../web/membership/Member.tsx) and the [local command](../../shared/actions/membership.ts) | On desktop the keyboard scan and prompted lookup agreed. On a 375 px phone the Barista started by prompt, then checked manually. Cancellation ignored a late response. The unavailable reader preserved walk-in checkout. Concurrent retries agreed, edited orders cleared the display, and the isolated restart required a new check. No profile, wallet, stock, payment or ledger changes came from verification. Retrying a lost verification response returned the same reference and an account switch removed the check. A separate cash confirmation recorded one ₹120 sale with no membership on the receipt. |
+
+**What the checks caught.** The first API run assumed the existing branding preset was a local prompt and attempted to claim a coffee without its recipe approval. Preserved the preset’s model route and used the existing recipe, stock and readiness fixture. A broad activity search also matched the route ending in `member` followed by the event name **Access denied**. The test now checks the exact action, the absence of a disclosure and the presence of the denial. Reviewed the shared route composition and split browser helpers to keep the new units small. A final review also found that closing the dialog during **End check** could leave an obsolete **Verified** badge. The UI now removes that badge on close during a pending or failed end request.
+
+**Inherited browser check.** The [v0.1.110 workflow](https://github.com/parmarkm/aurvenik/actions/runs/52976554922) and [OB-03B brief workflow](https://github.com/parmarkm/aurvenik/actions/runs/52977797900) failed in the screen and prompt step. Hosted logs were unavailable. A local replay of [GST-004,007](../../tests/tax-rules.spec.ts) found an obsolete assumption that nothing separates the label **Total** from ₹120. Since OB-03A, **Review total** sits between them. The corrected test reads the payable in that row separately. It passed with ₹120, zero saved tax checks and zero sales. The workflow keeps the full test selection and adds GitHub annotations for failures. The local reproduction does not establish every cause of the earlier hosted failures.
+
+**Local environment.** Linux, Node 24.22.3, pnpm 11.25.0 and Chromium 156, isolated databases and the model disabled. The [CI workflow](../../.github/workflows/architecture.yml) includes the new browser suite.
+
+- Drift passed 23 tooling tests, eight ownership and service tests and 1,066 AI and workflow tests. There were no runtime import cycles between files or modules. Compatibility passed against `6504a925f6`, `7a492fdd9a` and `80aadc8311`.
+- Build passed with the Vite warning for a chunk above 500 kB. Lint reported zero errors and the existing 64 length warnings. The membership and role run passed 127 tests. The pricing, readiness and [original counter](../../server/store/index.test.ts) run passed 17. The original ₹180 receipt survived retry and restart. A separate order brought sales to ₹360.
+- Both [startup paths](../../server/main.ts) ran against one isolated store. Only `--practice-stock` verified the fictional member. The standard process reported an unavailable reader on the same request.
+- All 30 broader browser checks passed. These included customer permissions, order edits and retries, the earlier three pricing cases and the [practice shift](../../tests/practice-day.spec.ts) with 10 produced, seven received, five sold, waste, a signed close and restart. Inspected the desktop basket and private form and the phone comparison screen.
+- After the late-response fix, all six membership and both GST browser cases passed on the rebuilt client. The delayed end check cleared the badge and allowed a different card. The two runs covered 33 distinct browser cases.
+
+```sh
+AURVENIK_BASE_SHA=80aadc83118573ade38df76d6c84160fede09f2d pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  tests/counter-member*.test.ts modules/membership server/staff-policy.test.ts
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  tests/counter-total.test.ts tests/counter-total-api.test.ts tests/readiness-api.test.ts server/store/index.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 tests/counter-member.spec.ts \
+  tests/counter-total.spec.ts tests/checkout.spec.ts tests/customer-checkout.spec.ts \
+  tests/customers.spec.ts tests/customer-prompts.spec.ts tests/counter-prompts.spec.ts \
+  tests/practice-day.spec.ts tests/sale-readiness.spec.ts
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list,github \
+  tests/counter-member.spec.ts tests/tax-rules.spec.ts
+```
+
+**Verified in practice · 4 of 4 acceptance cases.** This covers local identification in V1-07 with simulated scanner keystrokes. No live directory, phone ownership challenge, physical device, connected service, membership pricing, reward, printer or shop rollout was exercised. There is no storage migration or external delivery. The only durable effect of the check is redacted staff activity. Stop for Owner review before OB-03C.
 
 ### Member receipt
 

@@ -1,5 +1,9 @@
 import type { StaffPermission } from '../shared/staff'
 
+const checkoutPosts = new Set([
+  '/api/checkout', '/api/checkout/total', '/api/checkout/member', '/api/checkout/validate', '/api/checkout/readiness',
+])
+
 const workspacePermissions = new Map<string, StaffPermission | 'read'>([
   ['/api/recipes/sale-approval', 'admin'], ['/api/recipes/sale-review', 'production'],
   ['/api/closing', 'counter'], ['/api/closing/submit', 'counter'], ['/api/closing/sign', 'counter'],
@@ -32,7 +36,7 @@ export function mutationPermission(method: string, url: string): StaffPermission
   if (method === 'GET' || method === 'HEAD') return 'read'
   if (method === 'POST' && (url === '/api/assistant' || url === '/api/assistant/insight')) return 'read'
   if (method === 'PUT') return putPermission(url)
-  if (method === 'POST' && (url === '/api/checkout' || url === '/api/checkout/total' || url === '/api/checkout/validate' || url === '/api/checkout/readiness')) return 'counter'
+  if (method === 'POST' && checkoutPosts.has(url)) return 'counter'
   return 'admin'
 }
 

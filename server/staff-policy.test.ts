@@ -46,6 +46,7 @@ test.each<[string, string, StaffRole[]]>([
   ['GET', '/api/closing', counter], ['PUT', '/api/closing/sign', counter], ['PUT', '/api/closing/submit', counter],
   ['PUT', '/api/preorder-refunds/record', counter],
   ['POST', '/api/holds/amend', counter],
+  ['POST', '/api/checkout/member', counter],
   ['POST', '/api/checkout/total', counter],
   ['POST', '/api/checkout', counter], ['POST', '/api/checkout/validate', counter], ['GET', '/api/sales/today', counter],
 ])('%s %s checks the assigned roles', (method, path, allowed) => {
@@ -64,6 +65,7 @@ test.each<[string, StaffRole[]]>([
   ['Return stock for purchase bill 123', reviewers], ['Record payment for purchase bill 123', owner],
   ['Record credit note for supplier invoice 123', owner], ['Show staff', owner],
   ['Show average order value today', counter],
+  ['Find a member for this order.', counter], ['Verify membership for this order.', counter],
   ['Explain this bill.', counter], ['Review total', counter],
   ['Open sandbox UPI simulator', owner], ['Review sandbox UPI checkout', counter],
   ['Open payment settings', owner], ['Enable demand drafts', owner], ['Test simulated payment gateway', owner],

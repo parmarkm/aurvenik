@@ -6,6 +6,7 @@ import lockfile from 'proper-lockfile'
 import { environmentGateway } from './customerOtp'
 import { buildApp } from './app'
 import { readStaffAccounts } from './staff-config'
+import { practiceMembers } from './practiceMembers'
 import { openStore } from './store'
 import { preparePracticeStock } from './store/practiceStock'
 
@@ -59,7 +60,8 @@ async function run() {
   await mkdir(dataDir, { recursive: true, mode: 0o700 })
   const release = await lockfile.lock(dataDir)
   try {
-    const store = await openStore(dataDir, undefined, true, undefined, practice)
+    const members = practice ? practiceMembers : undefined
+    const store = await openStore(dataDir, undefined, true, undefined, practice, undefined, members)
     try {
       if (practice) {
         await preparePracticeStock(store)

@@ -1,0 +1,35 @@
+.cart-people { display: flex; gap: 6px; margin: 8px var(--inset) 0; }
+.cart-people .cart-customer { flex: 1; min-width: 0; margin: 0; }
+.cart-member, .member-back, .member-methods button {
+  color: var(--green); font-weight: 620; font-size: 14px; min-height: 40px;
+}
+.cart-member {
+  display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.cart-member:hover, .cart-member[aria-label="Member verified"] { background: var(--mint); }
+.cart-member:disabled { color: var(--subtle); background: var(--paper); }
+.member-panel, .member-panel form, .member-panel fieldset { display: grid; gap: 15px; min-width: 0; }
+.member-panel .member-practice { color: var(--green); font-size: 13px; font-weight: 620; }
+.member-panel [role="alert"] { padding: 10px; border-radius: 9px; background: var(--warning-paper); color: var(--warning-ink); }
+.member-panel label { font-size: 14px; font-weight: 590; }
+.member-consent { display: flex; align-items: flex-start; gap: 10px; }
+.member-consent input { flex: none; width: 18px; height: 18px; accent-color: var(--green); margin-top: 2px; }
+.member-panel input[type=text] {
+  width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 6px;
+  font-size: 16px; font-weight: 500;
+}
+.member-methods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.member-methods button {
+  display: grid; place-items: center; align-content: center; gap: 5px; padding: 10px 2px; font-size: 13px;
+  border: 1px solid var(--line); border-radius: 10px;
+}
+.member-methods button[aria-pressed=true] { background: var(--mint); border-color: var(--green); }
+.member-card { display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 16px; background: var(--mint); color: var(--green); }
+.member-card p { color: var(--green); font-size: 14px; margin-top: 4px; }
+.member-card svg { flex: none; }
+.member-back:hover { text-decoration: underline; }
+@media (max-width: 390px) {
+  .member-methods { grid-template-columns: 1fr 1fr; }
+  .cart-people .cart-customer { padding-inline: 3px; gap: 5px; }
+}

@@ -1,10 +1,16 @@
 # Development handoff · 31 December 2026
 
+**v0.1.111 · Verified in practice · [OB-03B · Identify and verify a member](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member).** The Owner approved the Aurvenik-only check at `ec1587a`. The [brief](https://github.com/parmarkm/aurvenik/commit/80aadc83118573ade38df76d6c84160fede09f2d) preceded code. See the [same plan for the four practice checks](../15-roadmap/ordering-and-billing.md#v01111-practice-review) and [Decision 017](../17-decisions/017-aur-counter.md#current-authorization).
+
+**Try it in practice.** Finish pending work, stop the previous practice process and use `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Sign in at the [practice counter](http://127.0.0.1:3001) as Owner, Café or Barista. Check the [company and outlet setup](../00-index/employees.md#try-a-shift). Add an item. Choose **Member** or ask “Find a member for this order.” After permission, enter fictional `NUARK-A7K92P` in the private form, check the family card ending **92P** and select **Verify member**. Select **Verified → End check** to change members. Regular checkout remains available. Checks expire after five minutes and a restart requires fresh verification. There is no schema migration.
+
+**Next decision · OB-03C.** Wait for Owner approval to review the member discount quote. Actual discounted collection, rewards, printing, SMS and connected acceptance remain pending. The website is outside this release. The LAN, device, shift, compliance and recovery gates remain open before shop release.
+
+## Earlier counter pricing practice
+
 **v0.1.110 · Verified in practice · [OB-03A · Review the payable amount](../15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount).** The [practice walkthrough and four cases](../15-roadmap/ordering-and-billing.md#v01110-practice-review) remain in the ordering and billing plan. The Owner approved this read at `a1e3c5c`. [The brief](https://github.com/parmarkm/aurvenik/commit/fa2a5e4558e6e194941f440f2c5ef458b3f9cf92) preceded code. See [Decision 017](../17-decisions/017-aur-counter.md#current-authorization).
 
 **Try it on a closed practice copy.** Reconcile pending work first. Run `pnpm install --frozen-lockfile` and `pnpm dev:demo`. Reload the [counter](http://127.0.0.1:3001) and sign in as Owner, Café or Barista. Add a Cappuccino and a Sourdough Loaf. Choose **Review total** or ask “Explain this bill.” Expect ₹180 on the original menu. With automatic billing off the dialog shows **GST unavailable**. Only isolated tests inject discounts. Close the dialog to edit or use ordinary **Charge**. No storage migration is needed.
-
-**Active · [OB-03B identification and verification](../15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member).** At `ec1587a` the Owner authorized the current-order member check in Aurvenik alone. Verify all four cases in the same document. Entitlement, discounted collection, rewards, member printing, connected and website work remain separate. Shop release still needs the LAN, device, shift, compliance and recovery checks.
 
 ## Previous practice release
 

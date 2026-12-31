@@ -1,0 +1,97 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { Checkout } from '../../shared/contracts'
+import { privacyNotice } from '../../shared/customers'
+import type { Held } from '../../shared/holds'
+import type { MemberRequest, MemberResult } from '../../shared/membership'
+import { ApiError, reviewCounterMember } from '../api'
+import { usePermission, useStaff } from '../StaffGate'
+
+export type Lookup = Extract<MemberRequest, { action: 'find' }>['lookup']
+type Card = Extract<MemberResult, { maskedCard: string }>
+type View = { visible: boolean; busy?: boolean; error?: string; card?: Card; lookup?: Lookup }
+type Basket = MemberRequest['basket']
+
+const reasons = {
+  offline: 'Member records are unavailable. Try again later or continue at the regular price.',
+  unconfirmed: 'Could not confirm a unique active membership. Check the details with the presenter.',
+  changed: 'The check expired or details changed. Ask permission and start again.',
+  occupied: 'A member is already verified on this basket. End that check first or wait for it to expire.',
+}
+
+function command(basket: Basket, view: View, lookup?: Lookup): MemberRequest {
+  if (view.card && view.lookup) {
+    return { action: 'verify', ...privacyNotice, consent: true, matched: true,
+      reviewRef: view.card.reviewRef, basket, lookup: view.lookup }
+  }
+  if (view.card) return { action: 'end', basket, reviewRef: view.card.reviewRef }
+  if (!lookup) throw new Error()
+  return { action: 'find', ...privacyNotice, consent: true, basket, lookup }
+}
+
+async function nextView(input: MemberRequest): Promise<View> {
+  const started = Date.now()
+  const result = await reviewCounterMember(input)
+  if (result.status === 'unavailable') return { visible: true, error: reasons[result.reason] }
+  if (input.action === 'end' && result.status === 'ended') return { visible: false }
+  if (result.status === 'ended') throw new Error()
+  const seconds = result.seconds - Math.ceil((Date.now() - started) / 1000)
+  if (seconds <= 0) return { visible: true, error: reasons.changed }
+  const card = { ...result, seconds }
+  if (input.action === 'find' && result.status === 'match') return { visible: true, card, lookup: input.lookup }
+  if (input.action === 'verify' && result.status === 'verified' && input.reviewRef === result.reviewRef) {
+    return { visible: true, card }
+  }
+  throw new Error()
+}
+
+function usePanel(order: Checkout, held: Held | undefined, enabled: boolean) {
+  const [view, set] = useState<View>({ visible: false })
+  const sequence = useRef(0)
+  useLayoutEffect(() => {
+    set({ visible: false })
+    return () => { sequence.current++ }
+  }, [order, held, enabled])
+  useLayoutEffect(() => {
+    if (!view.card) return
+    const timer = window.setTimeout(() => {
+      sequence.current++
+      set(old => old.visible ? { visible: true, error: reasons.changed } : { visible: false })
+    }, view.card.seconds * 1000)
+    return () => window.clearTimeout(timer)
+  }, [view.card])
+  function close() {
+    sequence.current++
+    // An interrupted End check can already have succeeded on the counter.
+    const keep = !view.busy && !view.error && view.card?.status === 'verified'
+    set({ visible: false, card: keep ? view.card : undefined })
+  }
+  return { view, set, sequence, close }
+}
+
+export function useMemberCheck(order: Checkout, held: Held | undefined, editable: boolean) {
+  const { scope } = useStaff()
+  const allowed = usePermission('counter') && !scope?.blocked
+  const enabled = allowed && editable
+  const { view, set, sequence, close } = usePanel(order, held, enabled)
+  async function submit(lookup?: Lookup) {
+    if (!enabled || view.busy) return
+    const current = ++sequence.current
+    set({ ...view, busy: true, error: undefined })
+    const { operationId, service, items, menuRevision = 0, cartCommand } = order
+    const holdRevision = held ? held.revision ?? 0 : undefined
+    try {
+      const input = command({ operationId, service, items, menuRevision, cartCommand, holdRevision }, view, lookup)
+      const result = await nextView(input)
+      if (sequence.current === current) set(result)
+    } catch (error) {
+      const message = error instanceof ApiError ? error.message : 'Could not check membership. Please try again.'
+      if (sequence.current !== current) return
+      if (error instanceof ApiError && error.status < 500) set({ visible: true, error: message })
+      else set({ ...view, busy: false, error: message })
+    }
+  }
+  const open = () => { if (enabled) set({ ...view, visible: true }) }
+  return { view, allowed, enabled, open, submit, close }
+}
+
+export type MemberCheck = ReturnType<typeof useMemberCheck>

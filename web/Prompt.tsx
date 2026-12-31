@@ -1,3 +1,4 @@
+import { privateMemberInput } from '../shared/memberPrompt'
 import { customerPrompt, mentionsCustomer } from '../shared/customerPrompt'
 import type { AssistantTask } from '../shared/tasks'
 import { usePromptRoute } from './PromptRoute'
@@ -17,6 +18,11 @@ type Props = {
 
 function protectFields(input: HTMLInputElement, task: AssistantTask) {
   const text = input.value
+  if (privateMemberInput(text)) {
+    input.setCustomValidity('Choose Member on the counter. Keep private details out of AI prompts.')
+    input.reportValidity()
+    return false
+  }
   if (!/\p{Nd}/u.test(text) || !mentionsCustomer(text) || (task === 'order' && customerPrompt(text))) return true
   input.setCustomValidity('Use Customer on the counter. Enter a verification code only in Verify phone.')
   input.reportValidity()

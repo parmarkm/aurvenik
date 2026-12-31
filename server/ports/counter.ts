@@ -1,3 +1,4 @@
+import type { ReviewCounterMember } from './members'
 import type { CounterTotal, TotalQuery } from '../../shared/counterTotal'
 import type { SaleReadiness, ReadinessQuery } from '../../shared/readiness'
 import type { RecoverableCart } from '../../shared/carts'
@@ -17,6 +18,7 @@ export interface CounterServices {
     read(): Promise<MenuData>
     save(edit: MenuEdit): Promise<MenuData>
   }
+  reviewCounterMember?: ReviewCounterMember
   reviewCounterTotal?(input: TotalQuery, actor: string): Promise<CounterTotal>
   reviewSaleReadiness?(input: ReadinessQuery, actor?: string): Promise<SaleReadiness>
   checkout(input: Checkout, actor?: string): Promise<Sale>

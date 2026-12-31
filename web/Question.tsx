@@ -1,3 +1,4 @@
+import { privateMemberInput } from '../shared/memberPrompt'
 import { useRef, useState, type RefObject } from 'react'
 import { ArrowUp, Barcode, BookOpen, Bookmark, ChefHat, Coffee, CookingPot, Package, Pencil, Sparkles } from 'lucide-react'
 import { PromptLibrary } from './PromptLibrary'
@@ -25,7 +26,7 @@ function Message({ input, text, change, busy }: Editor) {
   return <div className="question">
     <Sparkles size={19}/>
     <textarea ref={input} autoComplete="off" rows={3} aria-label="AI request" maxLength={500} value={text} disabled={busy}
-      placeholder="Ask a question or describe a task…" onChange={event => change(event.target.value)}
+      placeholder="Ask a question or describe a task…" onChange={event => { event.target.setCustomValidity(''); change(event.target.value) }}
       onKeyDown={event => {
         if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
         event.preventDefault()
@@ -45,6 +46,7 @@ function Examples({ input, change, busy, enabled }: Omit<Editor, 'text'> & { ena
   const role = useStaff().user?.role
   const production = usePermission('production')
   function choose(prompt: string) {
+    input.current?.setCustomValidity('')
     change(prompt)
     input.current?.focus()
     input.current?.scrollIntoView({ block: 'nearest' })
@@ -62,12 +64,20 @@ function Examples({ input, change, busy, enabled }: Omit<Editor, 'text'> & { ena
   </fieldset>}<PromptLibrary choose={choose} busy={busy} enabled={enabled}/></>
 }
 
+function privateRequest(prompt: string, input: HTMLTextAreaElement | null) {
+  if (!privateMemberInput(prompt)) return false
+  input?.setCustomValidity('Choose Member on the counter. Keep private details out of AI prompts.')
+  input?.reportValidity()
+  return true
+}
+
 export function Question({ busy, ask, answered, enabled = true }: Props) {
   const [text, change] = useState('')
   const counter = usePermission('counter')
   const input = useRef<HTMLTextAreaElement>(null)
   function send(prompt: string) {
     if (busy || !prompt.trim()) return
+    if (privateRequest(prompt, input.current)) return
     change(prompt)
     ask(prompt)
   }

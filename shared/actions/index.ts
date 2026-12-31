@@ -1,3 +1,4 @@
+import { membership } from './membership'
 import { pricing } from './pricing'
 import { pickups } from './pickups'
 import { preorderSettings } from './preorderSettings'
@@ -37,7 +38,7 @@ export { workspaces, type PromptExample, type ActionPack } from './contract'
 // Only this composition point knows which owners are installed. Priority
 // handlers run before ordinary routes. Order resolves deliberate overlaps.
 export const actionPacks: readonly ActionPack[] = [
-  pickups, preorderSettings, otp, upiSandbox, paymentSettings, demandDrafts, refunds, advances, billing, customers, tax, books, payables, profile, procurement, pricing, company, dashboard, production, transfers, menu,
+  membership, pickups, preorderSettings, otp, upiSandbox, paymentSettings, demandDrafts, refunds, advances, billing, customers, tax, books, payables, profile, procurement, pricing, company, dashboard, production, transfers, menu,
   settings, staff, workforce, planning, inventory, supply, recipes, trials, counter, closing,
 ]
 
