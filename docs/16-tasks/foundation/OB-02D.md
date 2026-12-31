@@ -1,12 +1,22 @@
 # OB-02D · Configurable pre-order permissions and booking fields
 
-31 December 2026 · P10 / OB-02 · **Owner direction recorded. Revised design for review. No implementation approved.** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md)
+31 December 2026 · P10 / OB-02 · **Owner approved implementation at `ff9f3d9`. Practice only. Eight workflow cases pending.** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md)
 
 **One outcome.** Each pre-order action at the mapped outlet follows the Owner’s current settings, regardless of whether the operator starts on screen or through local AI.
 
 **Owner decision · 31 December.** Replace the [original fixed permission matrix](https://github.com/parmarkm/aurvenik/blob/5668296988ac215431e9c540f7b6c3ef73878863/docs/16-tasks/foundation/OB-02D.md) with configurable permissions, including final billing and pickup. Make the billing address and postal PIN requirements configurable at booking. Future production and custom cake bookings belong in a separate OB-02 task.
 
 **Proposed administration.** The Owner chooses permissions by role and outlet in **Workspaces → Settings → Pre-orders**. Address and PIN have independent settings for that outlet. These are proposed settings and defaults for review. Saving a change must take effect locally without a build, restart, website connection or source edit.
+
+## Implementation boundary · 31 December 2026
+
+The Owner authorized [this revision](https://github.com/parmarkm/aurvenik/commit/ff9f3d922155925bb1cb8112726e8ed93ec7e9ad) alongside independent Nu’Ark W03. Work on the local practice store only. Keep one Aurvenik outcome in progress, verify and commit each prerequisite before using it. Retain the original eight acceptance IDs and the closed-copy release checks.
+
+**First operation.** In Owner Settings publish one audited, outlet-scoped policy revision after the same manual or local AI review. Use the seven existing rows below. Let the Owner assign named active staff at the mapped outlet explicitly for these duties. Calculate effective access by intersecting that assignment with current role grants. Reuse Staff directory, Workforce mapping and active employee checks. No change to inventory duties. Exclude self-assignment by staff. Derive the starting grid from existing service permissions. Owners have no employee record requirement. Review shows affected roles and any gap in coverage.
+
+**Storage and rollback.** Add an append-only Staff policy history with unique operation ID and outlet revision, company and outlet scope, immutable actor, time, reason, grants, assignments and field choices. Previous and new targets supply the audit differences. No update of historical bookings or seeded employee records. Reject a damaged chain. Use the current local write transaction, a revision check and authorization before replay. Only a human confirmation can write. Before upgrading, stop transactions, make a separate closed copy and test migration there. Reverting a policy appends a reviewed revision. If an installation must revert, reconcile new work and restore a known closed copy in isolation.
+
+**Verification for this prerequisite.** Test a replaced service, owner access, forged role, assignment and mapping changes, invalid settings, stale concurrent approvals, no-op, exact retry, audit, restart and rollback. Cover all four field combinations and each action independently. Exercise Settings and local prompts, manual fallback and denial. The settings remain in preparation until each pre-order caller uses the same decision. No partial deployment. Record the GitHub revision before proceeding to the booking identity and estimate step.
 
 ## What works today
 
