@@ -52,7 +52,7 @@ export async function post(
   tx: Writer, input: BillDraft, actor: string, context: BillingContext, preview: BillingPreview,
 ) {
   const { terms, document, proof } = preview
-  const entry = { ...input, actor, at: context.now, revision: input.revision + 1, terms, document }
+  const entry = { ...input, ...(context.pickup && { pickup: context.pickup }), actor, at: context.now, revision: input.revision + 1, terms, document }
   const effects = await operational(tx, entry, context)
   if (!isDeepStrictEqual(preview.batches ?? [], effects.batches ?? [])) {
     throw new CompanyError('The selected batches changed. Review the order again.', 409)

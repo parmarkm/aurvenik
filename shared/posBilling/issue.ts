@@ -3,7 +3,7 @@ import { CompanyError } from '../company'
 import type { FiscalReceipt, Sale, SaleLine } from '../contracts'
 import type { PosPolicy } from './schema'
 
-function classified(ctx: BillingContext, policy: PosPolicy, line: SaleLine): BillLine {
+function classified(ctx: BillingContext, policy: PosPolicy, line: Pick<SaleLine, 'productId' | 'quantity'>): BillLine {
   const { productId, quantity } = line
   const item = policy.config.items.find(row => row.productId === productId)
   if (!item) throw new CompanyError('This item is outside the approved POS menu. Review POS billing.', 400)
@@ -79,4 +79,13 @@ export function examples(ctx: BillingContext, policy: PosPolicy, id: string): Sa
     const { fiscal } = automaticIssue(ctx, policy, sample, id)
     return { ...sample, fiscal: { ...fiscal, number: 'PREVIEW' } }
   })
+}
+
+// A reservation uses the approved classification without creating a sale or fiscal serial.
+export function pickupLines(ctx: BillingContext, policy: PosPolicy, items: Pick<SaleLine, 'productId' | 'quantity'>[]) {
+  return items.map(line => classified(ctx, policy, line))
+}
+
+export function checkPickupClassification(policy: PosPolicy, doc: BillDocument) {
+  fiscalReceipt(policy, doc)
 }

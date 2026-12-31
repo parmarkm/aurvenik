@@ -4,3 +4,4 @@ export type { BillDocument, BillEntry, BillRow, BillingView, BillingContext, Bil
 export { billingRows, billingPolicy } from './rows'
 export { prefix as fiscalPrefix } from './series'
 export { advanceEstimate, previewBilling } from './preview'
+export { issue as estimateOrder } from './issue'

@@ -17,3 +17,11 @@ This checkpoint does not establish end-to-end enforcement. Keep OB-02D-01 throug
 [Settings checkpoint](https://github.com/parmarkm/aurvenik/commit/01790f0c75cbfb695d93e3eea66044a6a52dd11f) passed the build and drift check against the approved implementation boundary. The [identity cases](../../shared/billing/pickup.test.ts) use the existing Billing fixture. The partial booking identity stays in private event metadata. Unaddressed retail estimates use the existing assessment. A named invoice needs a validated completion, with no replacement of the original buyer or previously supplied fields. The Owner bill input and Customer schema are unchanged.
 
 All 36 shared Billing tests passed, including the four optional-field combinations, malformed facts, conflict and unmodified legacy booking cases. The architecture check and TypeScript build passed. The next checkpoint connects the scoped port and authorized counter review.
+
+## Scoped Billing port
+
+[Identity checkpoint](https://github.com/parmarkm/aurvenik/commit/0a05241c4224bc2cb51918dab9b433968be6e693). The [counter tests](../../server/store/billing/pickups.test.ts) passed all three initial cases. The scoped operation requires a current grant before opening, reviewing, posting or recovering. It binds the reviewed terms, allocation, operator, request and policy. A tagged event distinguishes a counter operation from a general Owner command. Retrying one booking returned the same reference. Two competing full-stock reservations yielded one winner. Cancelling released the stock once. The private completion test issued once and allowed a separate handover check only after payment. The architecture check found no owner cycle.
+
+### Next step · compatibility
+
+Apply the same live decision to the existing Owner booking calls, PAY-03 and PAY-04. Keep the old guards before the first publication. Restrict the new route exception to the existing payment methods and their authenticated policy check. Keep the nonce, actor and policy revision in confirmation checks. Scope receipt queries by the original booking site. Compare the behaviour of an unconfigured copy and an activated copy. Count affected open bookings through a read supplied by Billing. Guard an active history against truncation with a separate append-only activation record per revision. Exercise rollback and recovery on a closed copy.

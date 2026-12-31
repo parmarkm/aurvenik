@@ -98,9 +98,9 @@ export async function register(tx: Reader, now: Date, number?: number, readDraft
 
 // The server reconstructs the reviewed proposal on approval. Bind the day,
 // the operator and the versions behind the amounts, never a ticking clock.
-export async function review(tx: Reader, now: Date, input: BillDraft, access: Access, readDrafts?: ReadDraftAllocations) {
+export async function review(tx: Reader, now: Date, input: BillDraft, access: Access, readDrafts?: ReadDraftAllocations, scoped?: BillingContext) {
   const number = input.change.kind === 'issue' ? input.change.order.receipt : undefined
-  const context = await snapshot(tx, now, number)
+  const context = scoped ?? await snapshot(tx, now, number)
   if (input.change.kind === 'fulfil' || input.change.kind === 'cancel') {
     context.preorderAdvance = await bookingAdvance(tx, input.companyId, input.change.original)
   }

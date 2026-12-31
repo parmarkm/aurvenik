@@ -72,7 +72,7 @@ export async function replay(tx: Reader, input: BillApproval, actor: string) {
   const { entry, proof } = row
   const { id, companyId, revision, change } = entry
   const original = { id, companyId, revision: revision - 1, change, proof }
-  if (entry.actor !== actor || !isDeepStrictEqual(original, JSON.parse(JSON.stringify(input)))) {
+  if (entry.pickup || entry.actor !== actor || !isDeepStrictEqual(original, JSON.parse(JSON.stringify(input)))) {
     throw new CompanyError('This approval belongs to another billing proposal or operator.', 409)
   }
   return entry
@@ -90,4 +90,9 @@ export async function readDocument(tx: Writer, id: string, actor: string, compan
   if (row?.companyId !== companyId || !row.entry.document) throw new CompanyError('Choose an issued document.', 400)
   await tx.execute(sql`SELECT record_activity('Billing access', 'Document review', ARRAY[]::text[], ${actor}::text)`)
   return row.entry.document
+}
+
+export async function priorPickup(tx: Reader, id: string) {
+  const [row] = await tx.select({ entry: events.entry, proof: events.proof }).from(events).where(eq(events.id, id))
+  return row
 }

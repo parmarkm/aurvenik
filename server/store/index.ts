@@ -1,3 +1,4 @@
+import { pickupStore } from './billing/pickups'
 import { createPolicyHistory, preorderSettingsStore } from './preorders'
 import { rejectOtherSandboxTender, sandboxUpiStore } from './upiSandbox'
 import { createSandboxAttempts } from './upiSandbox/attempts'
@@ -111,6 +112,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
     refunds: refundStore(db, clock),
     paymentSettings: paymentSettingsStore(db, clock),
     preorderSettings: preorderSettingsStore(db, clock),
+    pickups: pickupStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),
       check: (input: Checkout, actor: string) => checkCounterBilling(db, clock, input, actor),
