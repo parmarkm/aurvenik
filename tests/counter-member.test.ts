@@ -119,7 +119,7 @@ test('OB-03B-03 · deny previous outlet, stale holds, wrong menu and changed sav
 }, 90000)
 
 test('OB-03B-04 · a restart loses all verification authority, retaining the redacted activity only', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'aur-member-'))
+  const dir = await mkdtemp(join(tmpdir(), 'ark-member-'))
   onTestFinished(() => rm(dir, { force: true, recursive: true }))
   const store = await memberCounter(practiceMembers, kitchenClock, dir)
   const request = search()
