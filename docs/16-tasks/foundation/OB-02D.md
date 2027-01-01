@@ -1,6 +1,6 @@
 # OB-02D · Configurable pre-order permissions and booking fields
 
-31 December 2026 · P10 / OB-02 · **Owner approved implementation at `ff9f3d9`. v0.1.109 · [Practice evidence for eight workflows](../../18-progress/ob02d-evidence.md).** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md)
+31 December 2026 · P10 / OB-02 · **Owner approved implementation at `ff9f3d9`. v0.1.109 · [Practice evidence for eight workflows](../../18-progress/ob02d-evidence.md).** [Practice baseline v0.1.108](../../18-progress/ob02c-evidence.md) · [Operator walkthrough](../../10-modules/18-pos/preorder-permissions.md) · [Handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-ark-counter.md)
 
 **One outcome.** Each pre-order action at the mapped outlet follows the Owner’s current settings, regardless of whether the operator starts on screen or through local AI.
 
@@ -120,7 +120,7 @@ See [the results by ID](../../18-progress/ob02d-evidence.md#results-by-acceptanc
 
 The approved brief and pre-code boundary are pinned above. Keep their acceptance criteria for repeat exercises. Apply [module checks](../../13-testing/module-checks.md) and the [release checklist](../../13-testing/release-checklist.md), including the original checkout, [10 → 7 → 5 shift](../../00-index/nuark-practice-shift.md), recovery and applicable migration exercises. Run the [v0.1.108 verification sequence](../../18-progress/ob02c-evidence.md#verification) with the new documented pre-code base for `AURVENIK_BASE_SHA`, regenerate the action guide, check drift, lint, build and run full Vitest and browser suites. Preserve a closed backup and restore into a separate practice store. Never roll back over unreconciled transactions.
 
-Record failures, missing hardware checks, every acceptance ID and the runnable version in the release evidence and handoff. Commit and verify GitHub. Stop for Owner review. Future production and custom cake bookings, OB-03, local AUR and shop use remain separate decisions.
+Record failures, missing hardware checks, every acceptance ID and the runnable version in the release evidence and handoff. Commit and verify GitHub. Stop for Owner review. Future production and custom cake bookings, OB-03, local ARK and shop use remain separate decisions.
 
 ## Scoped counter implementation
 

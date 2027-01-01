@@ -58,4 +58,4 @@ pnpm exec playwright test --workers=1 --timeout=90000
 
 ## Limits and stop
 
-The tests use local practice data, simulated payments and Chromium. Physical printers, scanners, the Qbit W55, shop LAN, live money, external inference, real SMS and connected membership remain unverified. The separate [Nu’Ark W02 result](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) keeps sending disabled. Stop for Owner review before a separate pre-order permissions brief. No OB-03, local AUR or deployment.
+The tests use local practice data, simulated payments and Chromium. Physical printers, scanners, the Qbit W55, shop LAN, live money, external inference, real SMS and connected membership remain unverified. The separate [Nu’Ark W02 result](https://github.com/parmarkm/nuark/blob/main/horizons/SMS-01-W02-evidence.md) keeps sending disabled. Stop for Owner review before a separate pre-order permissions brief. No OB-03, local ARK or deployment.

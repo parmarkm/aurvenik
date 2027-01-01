@@ -5,7 +5,7 @@
 | To answer | Use |
 | --- | --- |
 | What are we delivering next? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
-| How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/aur-continuity.md) · [Owner recovery](11-integrations/aur-counter.md#owner-recovery-controls) |
+| How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/ark-continuity.md) · [Owner recovery](11-integrations/ark-counter.md#owner-recovery-controls) |
 | How will membership SMS differ from counter OTP? | [SMS-01 Owner diagnostics](16-tasks/foundation/SMS-01.md) · [Shared delivery controls](11-integrations/sms-01-contract.md) · [P07 counter OTP](16-tasks/foundation/P07-OTP.md) |
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
 | Which business rules must survive? | [Questionnaire](00-index/nuark-questionnaire.md), [operating decisions](00-index/nuark-operational-decisions.md) and [company and accounting decisions](17-decisions/010-native-accounting.md) |
@@ -36,7 +36,7 @@ See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md
 
 Keep the [original checkout](10-modules/18-pos/v0.1-counter-sale.md) running throughout. POS remains the primary workspace for counter staff. Place administrative work under the existing workspaces and settings. Reuse the shared design on desktop and mobile.
 
-Finish [Aurvenik billing with local Nu’Ark membership](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) first. Keep the [connected AUR demonstration](11-integrations/aur-counter.md) before Zomato and Swiggy. Keep the [existing phase dependencies](15-roadmap/development.md). The company and site records, balanced books, dated tax rules and staff permissions support the sales and settlement workflows. Broader finance and costing follow this priority.
+Finish [Aurvenik billing with local Nu’Ark membership](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) first. Keep the [connected ARK demonstration](11-integrations/ark-counter.md) before Zomato and Swiggy. Keep the [existing phase dependencies](15-roadmap/development.md). The company and site records, balanced books, dated tax rules and staff permissions support the sales and settlement workflows. Broader finance and costing follow this priority.
 
 ## Recipe task breakdown
 

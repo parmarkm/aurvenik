@@ -1,6 +1,6 @@
 # OB-02C · Can the counter sell this item?
 
-30 December 2026 · P10 · **v0.1.108 · [Practice results](../../18-progress/ob02c-evidence.md).** Owner approved `ec52f9e`. The [implementation boundary](https://github.com/parmarkm/aurvenik/commit/c1f422a1e5918d19b4631efef2d2e82176d3588f) preceded code. Baseline [v0.1.107](../../18-progress/ob02cp-evidence.md) at `36dda58`. [Counter workflow](../../10-modules/18-pos/sale-readiness.md) · [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-aur-counter.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps)
+30 December 2026 · P10 · **v0.1.108 · [Practice results](../../18-progress/ob02c-evidence.md).** Owner approved `ec52f9e`. The [implementation boundary](https://github.com/parmarkm/aurvenik/commit/c1f422a1e5918d19b4631efef2d2e82176d3588f) preceded code. Baseline [v0.1.107](../../18-progress/ob02cp-evidence.md) at `36dda58`. [Counter workflow](../../10-modules/18-pos/sale-readiness.md) · [Current handoff](../../18-progress/current-status.md) · [P10](P10.md) · [Decision 017](../../17-decisions/017-ark-counter.md) · [OB-01 gap](../../18-progress/ob01-ordering-billing-audit.md#reproduced-gaps)
 
 **Outcome.** Stop a new made-to-order sale before money is requested if Aurvenik cannot account for its ingredients and applicable packaging, and enforce the same rule when the sale is committed.
 
@@ -94,7 +94,7 @@ The [release record](../../18-progress/ob02c-evidence.md) reports each of the ei
 
 ## Scope and stop
 
-Limit future edits to the owning readiness rule, its public port, necessary composition, existing checkout and Billing entry points, local actions, views, tests and evidence. No new booking privileges, menu redesign, tax, tender policy, discount, AUR, SMS, marketplace, hosted change or live operation. Keep [P09](P09.md#p09-work-after-pay-06) obligations intact.
+Limit future edits to the owning readiness rule, its public port, necessary composition, existing checkout and Billing entry points, local actions, views, tests and evidence. No new booking privileges, menu redesign, tax, tender policy, discount, ARK, SMS, marketplace, hosted change or live operation. Keep [P09](P09.md#p09-work-after-pay-06) obligations intact.
 
 Before enabling the rule, inventory unlinked practice items and open orders on a closed backup copy. Some fixtures depend on permissive unlinked sales. Supply explicit measured recipes and approvals for intended successes. Keep negative fixtures. Never mass-approve a seed, silently change stock mode or introduce a demo bypass. Rehearse upgrade, reopening existing holds, restoring the closed copy and protecting committed sales. Stop new attempts and reconcile any payments before rollback. Never restore over later transactions.
 
@@ -107,4 +107,4 @@ pnpm exec playwright test tests/{sale-review,cafe-materials,practice-day,checkou
 
 Run the dedicated read, authorization, transaction rollback, UI and prompt tests linked from the release record. Follow the [release checklist](../../13-testing/release-checklist.md), including the ₹180 sale, lost response, restart and ₹360 deliberate repeat. Reconcile 10 produced, 7 transferred and 5 sold. Compare residue, receipt numbers, exact decision links, posting totals and Night Close. Existing regression commands alone cannot satisfy these cases.
 
-**Stop after OB-02C.** Verify the release evidence on GitHub. The next Owner decision concerns pre-order permissions. Keep OB-03 and local AUR-01 closed.
+**Stop after OB-02C.** Verify the release evidence on GitHub. The next Owner decision concerns pre-order permissions. Keep OB-03 and local ARK-01 closed.

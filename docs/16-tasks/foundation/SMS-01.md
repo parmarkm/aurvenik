@@ -4,7 +4,7 @@
 
 **Outcome.** The Owner can tell whether Nu’Ark has recent SMS service evidence and what happened to one existing delivery attempt without exposing a phone number, sending a message or approving an identity.
 
-**Order of work.** [OB-02B](OB-02B.md) remains the next local brief for review. The website has its own AUR-01 empty pull and status brief. Neither has implementation approval. Finish OB-02, OB-03 and the authenticated local [AUR-01 rehearsal](../../11-integrations/aur-counter.md) before connecting SMS diagnostics. Verify the corresponding website reads and the Owner authorization contract first. Obtain separate approval for this work. Complete the health read and its checks before starting the delivery lookup. Preserve the [existing release gates](../../17-decisions/017-aur-counter.md).
+**Order of work.** [OB-02B](OB-02B.md) remains the next local brief for review. The website has its own ARK-01 empty pull and status brief. Neither has implementation approval. Finish OB-02, OB-03 and the authenticated local [ARK-01 rehearsal](../../11-integrations/ark-counter.md) before connecting SMS diagnostics. Verify the corresponding website reads and the Owner authorization contract first. Obtain separate approval for this work. Complete the health read and its checks before starting the delivery lookup. Preserve the [existing release gates](../../17-decisions/017-ark-counter.md).
 
 ## Existing customer verification stays separate
 
@@ -25,11 +25,11 @@ Use the same typed reads, role checks and results for both paths. Handle these i
 
 ## Contract and failure handling
 
-- The integration module owns the two reads behind a narrow port. Inject the device transport, clock and test adapter. Bind the operator, deployment, installation and outlet to authenticated server context. Nu’Ark must verify device identity **and** delegated Owner scope for the requested outlet and record. A device credential alone confers no diagnostic permission. If delegated access cannot be proved, deny the read. AUR-01 and the membership sync cursor remain unchanged.
+- The integration module owns the two reads behind a narrow port. Inject the device transport, clock and test adapter. Bind the operator, deployment, installation and outlet to authenticated server context. Nu’Ark must verify device identity **and** delegated Owner scope for the requested outlet and record. A device credential alone confers no diagnostic permission. If delegated access cannot be proved, deny the read. ARK-01 and the membership sync cursor remain unchanged.
 - Validate the versioned response against the shared contract. Health returns `version`, `mode`, `state`, `observedAt` and `reason`. Delivery returns `version`, `deliveryRef`, `status`, `observedAt` and `reason`. Match the selected reference and render only recognized states and safe reasons. Reject malformed or mismatched replies. Both reads use existing evidence without polling the provider.
 - Recheck access on every read and before display. Refuse cross-outlet or unavailable references without disclosing whether they exist. Clear the view on logout, revocation or context switch. Ignore cancelled, late or superseded replies. No search by phone or member is available through this interface.
 - On timeout or interruption show **Unavailable**. An already displayed result may remain as dated history only in the same authorized session and scope. With no prior evidence show **Unknown**. Never infer delivery from a successful connection. A retry reads the same record using fresh transport authentication. No retry can issue an OTP, advance a queue, replay checkout or update a wallet.
-- Restrict edits to the new integration read port and adapter, server authorization and composition, Owner view, local action registration, tests, guides and evidence. Keep business data with its owner. No new billing dependency, direct provider call, inbound POS connection, shared database, credential management or change to registration, redemption or [offline service](../../11-integrations/aur-continuity.md).
+- Restrict edits to the new integration read port and adapter, server authorization and composition, Owner view, local action registration, tests, guides and evidence. Keep business data with its owner. No new billing dependency, direct provider call, inbound POS connection, shared database, credential management or change to registration, redemption or [offline service](../../11-integrations/ark-continuity.md).
 
 ## Acceptance after approval
 

@@ -97,4 +97,4 @@ pnpm exec playwright install chromium
 pnpm exec playwright test --workers=1 --timeout=90000
 ```
 
-**Stop for Owner review.** No live model, LAN trial, shop hardware, thermal output or physical collection was verified. A paid status permits a collection check. It does not establish who took the goods or prevent repeat physical collection. Use the Owner’s control for unresolved operations. Production promises, custom cakes, real tender, connected AUR and the next brief require separate decisions.
+**Stop for Owner review.** No live model, LAN trial, shop hardware, thermal output or physical collection was verified. A paid status permits a collection check. It does not establish who took the goods or prevent repeat physical collection. Use the Owner’s control for unresolved operations. Production promises, custom cakes, real tender, connected ARK and the next brief require separate decisions.

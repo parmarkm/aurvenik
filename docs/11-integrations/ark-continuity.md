@@ -1,22 +1,22 @@
-# AUR · Membership at the café and on nuark.in
+# ARK · Membership at the café and on nuark.in
 
-30 December 2026 · Operating requirements for review · [Delivery plan](aur-launch.md) · [Interface and test cases](aur-sync-v1.md)
+30 December 2026 · Operating requirements for review · [Delivery plan](ark-launch.md) · [Interface and test cases](ark-sync-v1.md)
 
 **The cashier can serve a confirmed member when nuark.in or the café internet is down.** After a paid bill the primary member earns once. The website catches up automatically. When the counter is unavailable, the website accepts verified requests and shows what is still pending.
 
-These are planned behaviours. Aurvenik OB-02C-P records recipe clearance. Website SMS-01-W01 locks delivery. Neither establishes a connected membership result. Website AUR-01 used a simulated device for its empty pull and status read. No live service, card issuance or billing is authorized.
+These are planned behaviours. Aurvenik OB-02C-P records recipe clearance. Website SMS-01-W01 locks delivery. Neither establishes a connected membership result. Website ARK-01 used a simulated device for its empty pull and status read. No live service, card issuance or billing is authorized.
 
 ## What each stage must prove
 
 | Stage | Review scope | Shared practice cases |
 | --- | --- | --- |
-| AUR-01 | Test identity, empty pull and status. No real member traffic. | [Empty pull](aur-sync-v1.md#aur-01--empty-pull-for-owner-review) and applicable authentication checks in V1-05 |
-| AUR-02–03 | Deliver registrations, issue digital cards, confirm family changes and offer basic Owner sync. | V1-01, V1-02, V1-06 and the initial Sync now check in V1-10 |
-| AUR-04–05 | Quote and earn during an outage. Publish once after reconnect. | V1-03, V1-05, V1-07 and V1-08 |
-| AUR-06 | Reverse the original credit and reconcile Night Close. Stop for Owner review. | V1-04, V1-05 and V1-09 |
-| AUR-07 | After separate approval, prove advanced recovery before release. | V1-10 in full and regression of prior cases |
+| ARK-01 | Test identity, empty pull and status. No real member traffic. | [Empty pull](ark-sync-v1.md#ark-01--empty-pull-for-owner-review) and applicable authentication checks in V1-05 |
+| ARK-02–03 | Deliver registrations, issue digital cards, confirm family changes and offer basic Owner sync. | V1-01, V1-02, V1-06 and the initial Sync now check in V1-10 |
+| ARK-04–05 | Quote and earn during an outage. Publish once after reconnect. | V1-03, V1-05, V1-07 and V1-08 |
+| ARK-06 | Reverse the original credit and reconcile Night Close. Stop for Owner review. | V1-04, V1-05 and V1-09 |
+| ARK-07 | After separate approval, prove advanced recovery before release. | V1-10 in full and regression of prior cases |
 
-All [shared cases](aur-sync-v1.md#shared-examples-for-acceptance) are pending. Preserve each application's own acceptance checks as well. Future website orders need independent approval and tests.
+All [shared cases](ark-sync-v1.md#shared-examples-for-acceptance) are pending. Preserve each application's own acceptance checks as well. Future website orders need independent approval and tests.
 
 ## Who decides each fact
 
@@ -64,7 +64,7 @@ The last confirmed local change remains effective during a simple outage. A know
 
 ## Night Close
 
-AUR-06 adds a **Membership reconciliation** section to every outlet close. Use the existing trading-day window, including its saved cutoff and close revision. Capture each side’s last contiguous acknowledged position and latest published position in both directions. Compare the same period and confirmed records. List later activity and unacknowledged work separately. A matching total alone never establishes agreement.
+ARK-06 adds a **Membership reconciliation** section to every outlet close. Use the existing trading-day window, including its saved cutoff and close revision. Capture each side’s last contiguous acknowledged position and latest published position in both directions. Compare the same period and confirmed records. List later activity and unacknowledged work separately. A matching total alone never establishes agreement.
 
 | Report line | Required comparison |
 | --- | --- |
@@ -97,13 +97,13 @@ Use **Aurvenik → Administration → Integration → Nu’Ark**. Human and AI e
 
 | Stage and screen | Example prompt | Result |
 | --- | --- | --- |
-| AUR-01 · Connection status | “Show membership sync health.” | `readSyncStatus` shows last contact and known pending count, or unknown. The website trial uses a simulated device. |
-| AUR-02 · Pending requests and Sync now | “Which registrations are waiting?” or “Prepare a sync now.” | Show age and last result. `reviewSync` previews outstanding work. After explicit Owner confirmation, `runSync` wakes the ordinary worker from its saved position. |
-| AUR-05 · Pending events | “Which rewards are still waiting for delivery?” | List affected references and distinguish local processing from web delivery. |
-| AUR-06 · Night Close | “Show yesterday’s membership discrepancies.” | `readMembershipClose` reads the authorized report. `compareMembershipClose` compares the selected cutoff without changing financial records. |
-| AUR-07 · Retry failed transactions | “Prepare a retry of the failed updates.” | Preview eligible failures by direction and event. Send only the confirmed selection. Keep conflicts separate. |
-| AUR-07 · Resync individual member | “Prepare a resync for member NUARK-A7K92P.” | Resolve one exact record in the authorized UI. Compare revisions and propose only missing requests or confirmed snapshots. |
-| AUR-07 · Full reconciliation and history | “Compare all membership records.” or “Show the last recovery run.” | Review a bounded, resumable comparison by outlet. Show differences first. Review and approve repairs separately. `readSyncHistory` shows prior runs and outcomes. |
+| ARK-01 · Connection status | “Show membership sync health.” | `readSyncStatus` shows last contact and known pending count, or unknown. The website trial uses a simulated device. |
+| ARK-02 · Pending requests and Sync now | “Which registrations are waiting?” or “Prepare a sync now.” | Show age and last result. `reviewSync` previews outstanding work. After explicit Owner confirmation, `runSync` wakes the ordinary worker from its saved position. |
+| ARK-05 · Pending events | “Which rewards are still waiting for delivery?” | List affected references and distinguish local processing from web delivery. |
+| ARK-06 · Night Close | “Show yesterday’s membership discrepancies.” | `readMembershipClose` reads the authorized report. `compareMembershipClose` compares the selected cutoff without changing financial records. |
+| ARK-07 · Retry failed transactions | “Prepare a retry of the failed updates.” | Preview eligible failures by direction and event. Send only the confirmed selection. Keep conflicts separate. |
+| ARK-07 · Resync individual member | “Prepare a resync for member NUARK-A7K92P.” | Resolve one exact record in the authorized UI. Compare revisions and propose only missing requests or confirmed snapshots. |
+| ARK-07 · Full reconciliation and history | “Compare all membership records.” or “Show the last recovery run.” | Review a bounded, resumable comparison by outlet. Show differences first. Review and approve repairs separately. `readSyncHistory` shows prior runs and outcomes. |
 
 The Owner checks the preview, reason and scope before any manual recovery. Recheck role, outlet and versions at confirmation. Cancel or stale review makes no change. Log the run ID, actor, time, scope, original references, outcome and remaining exceptions. A retry resumes the same run. Overlapping manual and automatic attempts must produce one business effect. A fresh intentional run may find no work. Never reset a cursor blindly, overwrite a newer record, replay checkout or credit points a second time.
 

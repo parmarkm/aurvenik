@@ -6,7 +6,7 @@
 
 ## Release boundary
 
-The approved documentation at [72d2cb5](https://github.com/parmarkm/aurvenik/commit/72d2cb5) preceded implementation. The separate Nu’Ark AUR-01 rehearsal used a simulated device. No application imports the other, no new SMS transport was added and no café installation changed.
+The approved documentation at [72d2cb5](https://github.com/parmarkm/aurvenik/commit/72d2cb5) preceded implementation. The separate Nu’Ark ARK-01 rehearsal used a simulated device. No application imports the other, no new SMS transport was added and no café installation changed.
 
 The [typed port](../../server/ports/counter.ts) keeps older adapters compatible. The existing held-order module authorizes the operator and coordinates [review, commit and recovery](../../server/store/holds/cancel.ts). The stock owner supplies [remaining units](../../server/store/stock/heldReservation.ts). The [terminal row](../../server/store/holdRows.ts) gains nullable cancellation and actor fields and unique notice references. The redacted notice and [activity projection](../../server/store/activity/orders.ts) commit with the release. No new financial writer or cross-module table access. The dependency inventory adds the site read and kitchen types. Only the required operations and schemas are published.
 

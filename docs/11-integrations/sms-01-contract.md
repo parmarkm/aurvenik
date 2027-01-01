@@ -2,7 +2,7 @@
 
 31 December 2026 · W01–W03 verified in isolation · Provider access, sending and connected diagnostics remain outside this approval
 
-[Joint sequence](aur-launch.md) · [Device authentication](aur-sync-v1.md#connection) · [Membership continuity](aur-continuity.md)
+[Joint sequence](ark-launch.md) · [Device authentication](ark-sync-v1.md#connection) · [Membership continuity](ark-continuity.md)
 
 **Decision requested.** Let Nu’Ark issue and verify membership codes, with StartMessaging delivering the SMS. Let the Aurvenik Owner inspect a redacted result. Keep the existing private tester site isolated. No provider credential, OTP or customer phone crosses the POS diagnostic interface.
 
@@ -13,15 +13,15 @@
 | Nu’Ark membership | Consent, verified destination, purpose, session, challenge, expiry and successful verification | Calls one delivery operation. A provider response never signs anyone in. |
 | Nu’Ark SMS service | Effective mode, recipient restrictions, send limits, attempt history and status | Selects exactly one configured adapter. No customer, discount or wallet writes. |
 | StartMessaging adapter | HTTPS field mapping, credentials, timeouts and conversion of provider responses | Replaceable through documented operations. Never selects a recipient, changes the code or retries through another provider. |
-| Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and AUR membership remain separate. |
+| Aurvenik | Local Owner permission, outlet selection, diagnostics, offline presentation and audit | Outbound reads only. P07 customer verification, device authentication and ARK membership remain separate. |
 
-Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. The [W03 results](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) cover the eight simulated cases. Membership preserved a single owner of a phone number during contention. Review the temporary 503 and subsequent 409 before public use. Quota examples do not establish provider enforcement. Resend and phone-change guidance exists only in the test fixture. [Aurvenik OB-02D](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02D.md) concerns local booking rights only. A connected status read requires the local AUR-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
+Nu’Ark W01 at `314d772` and [W02 at `0b31638`](https://github.com/parmarkm/nuark/blob/0b316386b32cc92d132a263649fc5ad810650972/horizons/SMS-01-W02-evidence.md) passed independently of Aurvenik. W02 exercised simulated responses in one test process. All five application and test package profiles exclude that adapter. No application sender was enabled. The [W03 results](https://github.com/parmarkm/nuark/blob/274b73a5068ff2424b403172bf226bf3373aefe8/horizons/SMS-01-W03-evidence.md) cover the eight simulated cases. Membership preserved a single owner of a phone number during contention. Review the temporary 503 and subsequent 409 before public use. Quota examples do not establish provider enforcement. Resend and phone-change guidance exists only in the test fixture. [Aurvenik OB-02D](https://github.com/parmarkm/aurvenik/blob/main/docs/16-tasks/foundation/OB-02D.md) concerns local booking rights only. A connected status read requires the local ARK-01 trust path after OB-03, a separately approved SMS permission and both implementations. Complete one approved brief per repository at a time.
 
-**Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later AUR-02 ID lookup must resolve the destination on the server. AUR-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the AUR sync queue.
+**Initial use.** Registration and passwordless sign-in use the existing login challenge. A phone change keeps its separate purpose and recent-session check. A later ARK-02 ID lookup must resolve the destination on the server. ARK-03 requires separate proof for each eligible family member. New family journeys, redemption, order alerts, delivery updates, promotions and any POS-initiated send require their own approvals. No membership SMS uses the ARK sync queue.
 
 ## Configuration on Hostinger
 
-The six names below describe a future sending adapter. W01 only checks for delivery conflicts. The standalone, private and WEB-01 profiles accept absent settings, empty key and list values, `false` for enablement, `SIMULATOR` for mode and the exact provider and base URL below if supplied. Private packages refuse conflicting settings. The isolated AUR-01 device build rejects any `SMS_` or `STARTMESSAGING_` variable, even a disabled flag. The ordinary site keeps delivery off. No combination selects a real sender. Nu’Ark must enforce these controls independently of the provider. A key labelled for testing can still send billable SMS. Never add a live key to a simulator. If one is present, remove it from that application's runtime settings before any deployment. If exposure is suspected, revoke and replace it. Never include the value in the review record.
+The six names below describe a future sending adapter. W01 only checks for delivery conflicts. The standalone, private and WEB-01 profiles accept absent settings, empty key and list values, `false` for enablement, `SIMULATOR` for mode and the exact provider and base URL below if supplied. Private packages refuse conflicting settings. The isolated ARK-01 device build rejects any `SMS_` or `STARTMESSAGING_` variable, even a disabled flag. The ordinary site keeps delivery off. No combination selects a real sender. Nu’Ark must enforce these controls independently of the provider. A key labelled for testing can still send billable SMS. Never add a live key to a simulator. If one is present, remove it from that application's runtime settings before any deployment. If exposure is suspected, revoke and replace it. Never include the value in the review record.
 
 | Name | Rule for a future SMS-01 build |
 | --- | --- |
@@ -34,7 +34,7 @@ The six names below describe a future sending adapter. W01 only checks for deliv
 
 | Deployment | Enabled and mode | Recipient and effect |
 | --- | --- | --- |
-| Existing locked private package, WEB-01 or isolated AUR-01 | Always locked | Keep the tester gate and OTP blocks. A variable cannot unlock it. |
+| Existing locked private package, WEB-01 or isolated ARK-01 | Always locked | Keep the tester gate and OTP blocks. A variable cannot unlock it. |
 | Isolated simulator | `false` and `SIMULATOR` | Fictional records only. No provider secret or recipient allowlist. Simulated codes stay inside the gated fixture. No network delivery. |
 | Dedicated private user acceptance test (UAT) | `true` and `UAT` plus explicit test authorization | Require tester access, isolated data, dedicated key, exact allowlist and approved spend limit. Check the normalized destination again immediately before every send, including a replacement phone. |
 | Approved public release | `true` and `PRODUCTION` plus explicit launch authorization | Separate production key and approved production binding. Only eligible, user-requested service codes. No UAT list, test screen, fixed code or simulation transport. |
@@ -83,7 +83,7 @@ Test the seven local rate buckets and single-use proof under contention. Report 
 
 ## Owner status exchange
 
-These proposed version 1 reads are separate from the AUR-01 empty pull. They require no sync cursor change. An Owner action reads the last recorded evidence. It cannot open a provider connection, reveal a secret or initiate an SMS.
+These proposed version 1 reads are separate from the ARK-01 empty pull. They require no sync cursor change. An Owner action reads the last recorded evidence. It cannot open a provider connection, reveal a secret or initiate an SMS.
 
 | Operation and route | Request | Restricted result |
 | --- | --- | --- |

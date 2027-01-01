@@ -45,4 +45,4 @@ A separate v0.1.104 practice store at `4ddc7ee` contained a paid ₹180 receipt,
 
 Before any rollout, close the app and back up the store. On a discrepancy, pause affected writes, preserve current data and compare receipts, holds, stock and audit with the backup in isolation. Reconcile later activity before recovery. Never overwrite new sales with an older copy.
 
-**Stop here.** Physical printer delivery and kitchen acknowledgement, the shop device, real LAN model, connected AUR testing and Owner live approval remain unverified. No live counter, customer data, website deployment or membership transport was used for this practice test. Cancellation and the remaining gaps require separate briefs.
+**Stop here.** Physical printer delivery and kitchen acknowledgement, the shop device, real LAN model, connected ARK testing and Owner live approval remain unverified. No live counter, customer data, website deployment or membership transport was used for this practice test. Cancellation and the remaining gaps require separate briefs.
