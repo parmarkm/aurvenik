@@ -2,7 +2,7 @@
 
 ## P10 · OB-03D · v0.1.114
 
-**Scope.** [Scan before item entry and settle the reviewed bill](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill). [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) separates local practice settlement from connected profile lookup. This entry supersedes the earlier laptop interruption below. Start from the source release on `p10/ob-03d-member-billing` after the [recovery brief](https://github.com/parmarkm/aurvenik/commit/22013348b708dc13ee4ae0214718332961e4d3b2).
+**Scope.** [Scan before item entry and settle the reviewed bill](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill). [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) separates local practice settlement from connected profile lookup. This entry supersedes the earlier laptop interruption below. Use the consolidated `main` release. The [tested source](https://github.com/parmarkm/aurvenik/commit/b61cd6b066b11dc9de628d967bca6d4766cba264) follows the [recovery brief](https://github.com/parmarkm/aurvenik/commit/22013348b708dc13ee4ae0214718332961e4d3b2).
 
 | ID | Operation | Implementation and observed result | Boundary |
 | --- | --- | --- | --- |
@@ -18,7 +18,23 @@
 
 **Regression record.** `pnpm exec vitest run --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000` started before the final two corrections. It passed 4,117 of 4,119 tests and caught two failures in the new cases for ending an early scan and refusing a second presenter. A fresh run of both affected files passed all six tests. The [ordering plan](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill) records the trigger and fix for each. The [GitHub workflow](../../.github/workflows/architecture.yml) repeats the full suite from the committed source.
 
-**Final local checks.** All 64 focused tests passed across nine files including both regressions, member APIs, prompts, store restart and fiscal conversion. Chromium passed 13/13 member cases and 33/33 associated cases in checkout, tenders, totals, customer selection, fiscal and automatic billing, claims, sale readiness, sandbox and cart recovery. A keyboard test initially pressed Enter before the reservation finished. After asserting Member was enabled, three consecutive repeats and the complete membership run passed. Used one worker, a 90-second timeout and temporary settings to start the fixture with `node --import tsx` without the standalone runner socket. Verified both startup modes in isolated directories, including missing and malformed key denial. D1–D5 have practice evidence. The branch workflow will check the exact commit. Real card, physical reader, printer, model service and outlet sign-off are outstanding.
+**Final local checks.** All 64 focused tests passed across nine files including both regressions, member APIs, prompts, store restart and fiscal conversion. Chromium passed 13/13 member cases and 33/33 associated cases in checkout, tenders, totals, customer selection, fiscal and automatic billing, claims, sale readiness, sandbox and cart recovery. A keyboard test initially pressed Enter before the reservation finished. After asserting Member was enabled, three consecutive repeats and the complete membership run passed. Used one worker, a 90-second timeout and temporary settings to start the fixture with `node --import tsx` without the standalone runner socket. Verified both startup modes in isolated directories, including missing and malformed key denial. D1–D5 have practice evidence. The [branch workflow](https://github.com/parmarkm/aurvenik/actions/runs/53243084526) passed on the exact commit, including full Vitest and 155 Chromium cases. Real card, physical reader, printer, model service and outlet sign-off are outstanding.
+
+**Consolidation · 2 January.** The Owner requested both tested branches on `main`. Aurvenik advances from `a41c8ed` through `b61cd6b`. Nu’Ark advances from `9ca6323` through the registration alert revision `928cdc4` to the [read-only lookup revision](https://github.com/parmarkm/nuark/commit/27f53b09e734c8046ab6a36479f90f3bd9d50ebd) `27f53b0`. Both [Nu’Ark MySQL checks](https://github.com/parmarkm/nuark/actions/runs/53264509372) passed at the published `8ff19a7`. The four shared documents matched byte for byte. Five in-memory requests from [Aurvenik](../../server/arkLookup.ts) passed Nu’Ark validation for current and legacy IDs, QR, barcode and a verified Indian mobile format. The responses were simulated profiles. Consolidation changes no application logic, grants no new authority and performs no deployment.
+
+**Local consolidation checks.** On Node 24.22.3 and pnpm 11.25.0 the drift check passed against the previous `main` and both historical baselines. It found no runtime cycles and passed 23 tooling, eight ownership and service, and 1,138 action and prompt checks. Lint and build passed with the same 94 size warnings and bundle warning. All 32 focused tests and 14 browser cases passed, including recovery of the ₹153 practice payment, the original ₹180 → restart → ₹360 sale sequence and the signed practice close. Check the published commit separately in [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml?query=branch%3Amain).
+
+```sh
+AURVENIK_BASE_SHA=a41c8edaf0639bce9cf69b33402d5a850746cb97 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  tests/ark-connected.test.ts tests/member-settlement.test.ts tests/counter-member*.test.ts \
+  server/store/index.test.ts server/store/billing/memberSettlement.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list \
+  tests/counter-member.spec.ts tests/counter-member-discount.spec.ts \
+  tests/counter-member-checkout.spec.ts tests/practice-day.spec.ts
+```
 
 **Rehearse and recover.** Follow the [two isolated launch paths](../../README.md). The receipt is the authority for replay. Do not downgrade over discounted sales, erase the local request journal or substitute sample offers for a missing remote reader. Stop the connected process to disconnect. Retire its key on the private API if needed. Keep the gateway and private API rollback pair in the Nu’Ark record.
 

@@ -72,11 +72,11 @@ The review fingerprint detects an outdated result on repeat. It cannot clear a s
 
 ### Private counter membership checks
 
-[OB-03B](15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) exposes the optional [`reviewCounterMember` service](../server/ports/members.ts). The [counter dialog](../web/membership/Member.tsx) and [local prompt](../shared/actions/membership.ts) share one [browser operation](../web/api/membership.ts). [Strict schemas](../shared/membership.ts) exclude tender, discount authority and profile linkage. A [separate route](../server/counterReviews/member.ts) requires the authenticated staff session and its browser context. Neither the customer editor nor the sale payload gains a membership field.
+[OB-03B](15-roadmap/ordering-and-billing.md#ob-03b--identify-and-verify-a-member) exposes the optional [`reviewCounterMember` service](../server/ports/members.ts). The [counter dialog](../web/membership/Member.tsx) and [local prompt](../shared/actions/membership.ts) share one [browser operation](../web/api/membership.ts). [Strict schemas](../shared/membership.ts) exclude tender, discount authority and profile linkage. A [separate route](../server/counterReviews/member.ts) requires the authenticated staff session and its browser context. OB-03B alone made no change to the customer editor or sale payload. For the later payment contract see [OB-03D](#ark-practice-settlement-and-connected-lookup).
 
 [Membership](../modules/membership/index.ts) resolves exactly one confirmed adult presenter’s card and its current primary wallet from a scoped snapshot. Adult status and consent are human attestations. The [store adapter](../server/store/membership/index.ts) uses existing public reads for the live directory, [basket and outlet](../server/store/counterBasket.ts), company and menu. It commits a redacted staff-access event before any disclosure. A revoked session or failure in that transaction prevents the lookup. The [temporary check](../server/store/membership/checks.ts) retains an opaque reference, fingerprints, expiry and verification state in process memory. It compares both current revisions before accepting a repeat. There is one active check per order. A replacement local reader can supply the same typed contract without changes to the UI, prompts, POS or billing.
 
-Only [practice mode](../server/main.ts) installs the [fictional reader](../server/practiceMembers.ts). This rehearsal has no external lookup, enrolment, second ledger, durable membership association, charge or benefit. A future entitlement decision must revalidate the evidence. A masked view or review reference alone conveys no authority.
+Only [practice mode](../server/main.ts) installs the [fictional reader](../server/practiceMembers.ts). The original OB-03B rehearsal excluded external lookup and settlement. Each entitlement decision must revalidate the evidence. A masked view or review reference alone conveys no authority.
 
 ### Private discount review
 
@@ -86,7 +86,14 @@ Only [practice mode](../server/main.ts) installs the [fictional reader](../serve
 
 The [injected reader](../server/ports/discounts.ts) supplies one confirmed R02 entitlement for the authenticated context and IST month. Only [practice startup](../server/main.ts) supplies the [fictional example](../server/practiceMembers.ts). [Discounts](../modules/discounts/index.ts) alone rounds and distributes two pools. [Billing](../server/store/billing/totals.ts) supplies current prices, rejects a competing decision and checks each allocation before applying its GST preview. Its additional operation accepts a generic function with priced lines and returns an allocation-bound total. No dependency on a membership table or human-readable code. The existing total, check, receipt and payment contracts remain available.
 
-The [coordinator](../server/store/membership/discount.ts) keeps provider exceptions private, binds revisions and pricing to the digest and limits validity to the earliest of consent check, evidence deadline or month boundary. Review never authorizes payment, updates a wallet or touches a printer. Connected supply, receipt allocation persistence and financial validation remain separate gates.
+The [coordinator](../server/store/membership/discount.ts) keeps provider exceptions private, binds revisions and pricing to the digest and limits validity to the earliest of consent check, evidence deadline or month boundary. Review never authorizes payment, updates a wallet or touches a printer. OB-03D adds separate financial validation and receipt allocation for practice orders.
+
+### ARK practice settlement and connected lookup
+
+[OB-03D](15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill) separates two modes at [startup](../server/main.ts). The private form and authorized local prompt share the same review. Consent, comparison and payment confirmation stay with the operator.
+
+- In local practice, [Membership](../server/store/membership/payment.ts) rechecks the session, outlet, basket and quote inside checkout. The saved receipt includes masked membership facts and line savings. A single [pending request](../server/store/membership/journal.ts) records allowance use with the sale. Retry returns the original receipt. No points move.
+- On the connected laptop, the [reader](../server/arkLookup.ts) obtains a profile with `checkout: false`. [Confirmation](../server/store/membership/connected.ts) rechecks the match outside the database write. A failed lookup leaves walk-in service available. The read never substitutes a fictional entitlement, changes a customer record or authorizes payment. The planned two-way exchange remains separate.
 
 ### Confirmed payments at checkout
 
