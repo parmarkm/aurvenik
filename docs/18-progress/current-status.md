@@ -1,5 +1,11 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-02F · Kitchen preparation and handoff
+
+**Brief first · 2 January 2027.** The Owner selected [OB-02F](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) for Aurvenik. OB-03E stays on hold. Independent website work remains separate. The [workflow](../10-modules/21-kitchen/held-ticket.md#preparation-and-handoff) is planned. No software change or runtime check in this documentation pass. Reviewed baseline, payment and ticket gaps, access, release boundaries, links, anchors and staged scope. Next, implement F1–F4 against the published brief.
+
+**Runnable baseline.** Local and GitHub main agreed at `a368206` (v0.1.115). The full local suite completed with 4,139 passing tests after the checkpoint below. [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/runs/53286660388) passed, including 155 browser checks.
+
 ## P10 · OB-02E · v0.1.115
 
 **Practice counter.** [The brief](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) was [published first](https://github.com/parmarkm/aurvenik/commit/386f9953c4b02a2da5057828b5d920a7f2064033) against v0.1.114 at `7d2192b`. The Owner requested independent ordering work alongside Nu’Ark. OB-03E stays on hold for the real-card check and Owner confirmation. No change to membership, shared contracts, Nu’Ark or marketplace authority. Earlier next actions below apply to their own checkpoints.

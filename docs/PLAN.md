@@ -4,6 +4,7 @@
 
 | To answer | Use |
 | --- | --- |
+| What is the active ordering task? | [Kitchen preparation and handoff](15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) |
 | What can staff practise now? | [Record pre-order collection once](15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) · OB-03E remains on hold |
 | What follows the membership check and Owner approval? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
 | How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/ark-continuity.md) · [Owner recovery](11-integrations/ark-counter.md#owner-recovery-controls) |

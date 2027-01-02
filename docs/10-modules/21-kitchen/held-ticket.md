@@ -12,6 +12,16 @@
 
 The local store takes a copy of the active item names and quantities when the hold is saved. The hold sequence supplies the ticket number. The model returns the lookup intent and exact label. The application matches the held order and reads its ticket by ID. A renamed item keeps the original name. During upgrade, earlier active holds get ticket details only if the menu still has the same revision.
 
-The ticket represents the saved version of the order. Unsaved changes after resuming are excluded. Check amendments with the kitchen. Closing a hold removes its ticket details. This demo has no kitchen queue, dispatch status or automatic printing. Browser printing cannot verify paper delivery.
+The ticket represents the saved version of the order. Unsaved changes after resuming are excluded. Check amendments with the kitchen. Closing a hold removes its ticket details. The original printing workflow has no progress or automatic printing. The separate queue below preserves these printing limits. Browser printing cannot verify paper delivery.
 
 Run `pnpm test` and `pnpm test:e2e`. Inspect [snapshots and upgrades](../../../server/store/holdTickets.test.ts), [request checks](../../../tests/kitchen-intent.test.ts) and [manual and prompt printing](../../../tests/kitchen.spec.ts). Verify the physical device separately.
+
+## Preparation and handoff
+
+[OB-02F brief](../../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) · Planned practice workflow for ordinary held orders at a mapped outlet.
+
+1. Hold two Cappuccinos. Check the KOT number. Go to **Workspaces → Dashboard → Kitchen queue** or ask “Show kitchen queue”. Use “Show kitchen ticket 12” to check one KOT. Staff see quantities and service without prices or private order names.
+2. Bakery, Executive Chef or Owner checks the current revision, selects Start or asks “Start preparing kitchen ticket 12” and confirms when work begins. When the order is ready, review “Mark kitchen ticket 12 ready” and confirm on screen.
+3. Checkout can occur before or after preparation. If the cashier changes the order, stop and compare the latest revision with work already done. Confirm preparation again only after reconciling the food. A cancellation stops work. Contact the kitchen directly and use the [cancellation procedure](../18-pos/kitchen-cancellation.md).
+4. Once **Ready** and paid, the Barista, Café operator or Owner compares the KOT and actual goods. Choose handoff or ask “Hand off kitchen ticket 12”. Confirm once at the physical exchange. Rechecking the number shows when staff recorded it. No automatic print or new charge.
+5. If disconnected, verify the same number before proceeding. Recover the original confirmation on retry. Never repeat delivery based on an old screen. Reconcile uncertainty, missing mapping or unverified legacy tickets with the Owner. Pre-orders continue through [their own pickup check](../18-pos/preorder-permissions.md#record-a-handover).
