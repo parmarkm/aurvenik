@@ -3,7 +3,7 @@ import { CircleCheck, History, Link2, PenLine, ShieldCheck } from 'lucide-react'
 import { VerifyButton } from './Availability'
 import type { CustomerDraft, CustomerOrder } from '../../shared/customers'
 import { states } from '../../shared/siteOptions'
-import { businessDate, money, receiptNumber, time } from '../format'
+import { businessDate, lineAmount, money, receiptNumber, time } from '../format'
 import { selection, type CustomerSummary, type Page, type PanelProps } from './types'
 
 function Billing({ business }: { business: NonNullable<CustomerDraft['business']> }) {
@@ -64,7 +64,7 @@ export function HistoryList({ customer, orders }: { customer: CustomerSummary; o
       </div>
       <p>{businessDate(order.createdAt)} · {time(order.createdAt)} IST</p>
       {order.lines.map((line, i) => <div key={i} className="customer-line">
-        <span>{line.quantity} × {line.name}</span><span>{money(line.quantity * line.price)}</span></div>)}
+        <span>{line.quantity} × {line.name}</span><span>{money(lineAmount(line))}</span></div>)}
     </section>)}
   </>
 }

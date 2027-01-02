@@ -50,7 +50,9 @@ test('OB-03B-02/04 · confirmation binds session, basket and presenter, serializ
   expect(await read({ ...confirm, basket: kitchenOrder().basket })).toEqual(changed)
   expect(await read({ ...confirm, lookup: primary })).toEqual(changed)
   const [a, b, other] = await Promise.all([read(confirm), read(confirm), read({ ...request, lookup: primary })])
-  expect(a).toEqual({ ...first, status: 'verified' })
+  expect(first).not.toHaveProperty('details')
+  expect(a).toEqual({ ...first, status: 'verified',
+    details: { displayName: 'Simran', preferences: ['Oat milk'], rateBps: 1750, checkout: true } })
   expect(b).toEqual(a)
   expect(other).toMatchObject({ reason: 'occupied' })
   const end = { action: 'end', reviewRef: confirm.reviewRef, basket: request.basket } as const

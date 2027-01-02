@@ -12,6 +12,7 @@ test.each(['Nu’Ark Café 2.0', "Nu'Ark Croissant", 'NuArk Coffee', 'NuArk Butt
 )
 
 test.each([
+  'NUARK 1AB3C4D5E6F089AB', 'NUARK 1 A B 3 C 4 D 5 E 6 F 0 8 9 A B', 'NuArk ABCDEF0123456789',
   'NUARK-A7K92P', 'nuarkabcdef', 'N U A R K - A 7 K 9 2 P', 'NUARK Ａ７Ｋ９２Ｐ', 'NUARK A B C D E F',
   'Nu’Ark—A7K92P', 'NUARK-AB', 'nuark a7k92p', 'NUARK-ABCDEF', 'NUARK:A7K92P', 'NUARK\u200bA7K92P',
 ])('OB-03B-03 · keep card input private even inside a product request · %s', card => {

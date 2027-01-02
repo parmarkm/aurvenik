@@ -13,6 +13,7 @@ export type Payment = 'checking' | 'editing' | 'stock-rejected' | 'confirm' | 's
 export function restoreCash(text: string) {
   const checkout = paymentSchema.parse(JSON.parse(text))
   const draft = { ...checkout }
+  delete draft.member
   delete draft.customer
   delete draft.linkConsent
   delete draft.claimId
@@ -52,17 +53,20 @@ async function rejected(order: Checkout, submitted: Checkout, error: ApiError, e
 function useCheckoutFailure(order: Checkout, storage: string) {
   const [stockIssue, describe] = useState('')
   const [customerIssue, flagCustomer] = useState(false)
-  const explain: typeof describe = message => {
+  const [memberIssue, flagMember] = useState(false)
+  const explain = (message: Parameters<typeof describe>[0], member = false) => {
     flagCustomer(false)
+    flagMember(member)
     describe(message)
   }
   async function recover(error: unknown, submitted?: Checkout): Promise<Payment> {
     if (!submitted || !(error instanceof ApiError) || ![400, 409, 412, 422].includes(error.status)) return 'retry'
     sessionStorage.removeItem(storage)
     flagCustomer(error.issue === 'customer')
+    flagMember(!!error.memberIssue)
     return rejected(order, submitted, error, describe)
   }
-  return { recover, stockIssue, explain, ...(customerIssue && { customerIssue }) }
+  return { recover, stockIssue, explain, ...(customerIssue && { customerIssue }), ...(memberIssue && { memberIssue }) }
 }
 
 export function useCheckoutSubmission(order: Checkout, setPayment: (stage: Payment) => void, saved: (sale: Sale) => void) {

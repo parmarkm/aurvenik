@@ -1,20 +1,42 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Checkout } from '../../shared/contracts'
 import { privacyNotice } from '../../shared/customers'
 import type { Held } from '../../shared/holds'
-import type { MemberDiscountRequest, MemberDiscountResult } from '../../shared/memberDiscount'
+import { staffStorageKey } from '../staff-storage'
+import { useMemberQuote } from './useMemberQuote'
+import type { MemberDiscountResult } from '../../shared/memberDiscount'
 import type { MemberRequest, MemberResult } from '../../shared/membership'
-import { ApiError, reviewCounterMember, reviewMemberDiscount } from '../api'
+import { ApiError, reviewCounterMember } from '../api'
 import { usePermission, useStaff } from '../StaffGate'
 
 export type Lookup = Extract<MemberRequest, { action: 'find' }>['lookup']
 type Card = Extract<MemberResult, { maskedCard: string }>
-type DiscountView = { result?: MemberDiscountResult; error?: string; previousQuote?: string }
-type View = { visible: boolean; busy?: boolean; error?: string; card?: Card; lookup?: Lookup; discount?: DiscountView }
+type View = {
+  visible: boolean; busy?: boolean; error?: string; card?: Card; lookup?: Lookup
+  selected?: boolean; beforeItems?: boolean; reviewing?: boolean; checked?: Basket
+}
 type Basket = MemberRequest['basket']
+type Quote = ReturnType<typeof useMemberQuote>['quote']
+
+export type MemberCheck = {
+  view: View & { discount?: Quote }
+  allowed: boolean
+  enabled: boolean
+  open: () => void
+  submit: (lookup?: Lookup) => Promise<void>
+  close: () => void
+  discount?: () => Promise<void>
+  regular?: () => void
+  invalidate?: () => void
+  eligible?: boolean
+  charge?: Checkout['member']
+  result?: MemberDiscountResult
+  issue?: string
+  blocked?: boolean
+  customerLinked?: boolean
+}
 
 const reasons = {
-  expired: 'This discount review expired. Check the current amount again.',
   offline: 'Member records are unavailable. Try again later or continue at the regular price.',
   unconfirmed: 'Could not confirm a unique active membership. Check the details with the presenter.',
   changed: 'The check expired or details changed. Ask permission and start again.',
@@ -48,70 +70,57 @@ async function nextView(input: MemberRequest): Promise<View> {
   const card = { ...result, seconds }
   if (input.action === 'find' && result.status === 'match') return { visible: true, card, lookup: input.lookup }
   if (input.action === 'verify' && result.status === 'verified' && input.reviewRef === result.reviewRef) {
-    return { visible: true, card }
+    return { visible: true, card, selected: true, checked: input.basket, beforeItems: !input.basket.items.length }
   }
   throw new Error()
 }
 
-async function readDiscount(input: MemberDiscountRequest): Promise<DiscountView> {
-  const started = Date.now()
-  try {
-    const result = await reviewMemberDiscount(input)
-    const seconds = result.seconds - (Date.now() - started) / 1000
-    if (seconds <= 0) return { error: reasons.expired }
-    return { result: { ...result, seconds } }
-  } catch (error) {
-    if (error instanceof ApiError) return { error: error.message }
-    return { error: 'Could not check the discount. Please try again.', previousQuote: input.previousQuote }
-  }
+function invalidated(view: View): View {
+  return view.selected ? { visible: view.visible, selected: true, error: reasons.changed } : { visible: false }
 }
 
-function usePanel(order: Checkout, held: Held | undefined, enabled: boolean) {
-  const [view, set] = useState<View>({ visible: false })
+function usePanel(order: Checkout, held: Held | undefined, allowed: boolean) {
+  const key = staffStorageKey('aurvenik.cart.recheck.v1')
+  const [view, set] = useState<View>(() => ({
+    visible: false, selected: sessionStorage.getItem(key) === order.operationId,
+  }))
   const sequence = useRef(0)
+  const previous = useRef(order)
+  // Remember only which interrupted order needs a fresh decision. No member
+  // identity, review, price or authority can be recovered from the marker.
   useLayoutEffect(() => {
-    set({ visible: false })
+    if (order.operationId !== previous.current.operationId) return
+    if (view.selected && !held && order.items.length) sessionStorage.setItem(key, order.operationId)
+    else sessionStorage.removeItem(key)
+  }, [key, order, held, view.selected])
+  useLayoutEffect(() => {
+    const old = previous.current
+    previous.current = order
+    set(current => {
+      if (!allowed || order.operationId !== old.operationId) return { visible: false }
+      if (current.beforeItems && !held && order.service === old.service && order.menuRevision === old.menuRevision &&
+          !(old.items.length && !order.items.length) && !current.busy) return current
+      return invalidated(current)
+    })
     return () => { sequence.current++ }
-  }, [order, held, enabled])
+  }, [order, held, allowed])
   useLayoutEffect(() => {
     if (!view.card) return
     const timer = window.setTimeout(() => {
       sequence.current++
-      set(old => old.visible ? { visible: true, error: reasons.changed } : { visible: false })
+      set(old => ({ ...invalidated(old), visible: old.visible, error: reasons.changed }))
     }, view.card.seconds * 1000)
     return () => window.clearTimeout(timer)
   }, [view.card])
   function close() {
     sequence.current++
-    // An interrupted End check can already have succeeded on the counter.
     const keep = !view.busy && !view.error && view.card?.status === 'verified'
-    set({ visible: false, card: keep ? view.card : undefined })
+    set({ ...(keep ? view : invalidated(view)), visible: false, reviewing: false })
   }
   return { view, set, sequence, close }
 }
 
 type Panel = ReturnType<typeof usePanel>
-
-function useDiscount({ view, set, sequence }: Panel, basket: Basket, enabled: boolean) {
-  const result = view.discount?.result
-  useLayoutEffect(() => {
-    if (!result) return
-    const timer = window.setTimeout(() => {
-      set(old => old.discount?.result === result ? { ...old, discount: { error: reasons.expired } } : old)
-    }, result.seconds * 1000)
-    return () => window.clearTimeout(timer)
-  }, [result, set])
-  return async () => {
-    if (!enabled || view.busy) return
-    if (view.card?.status !== 'verified') return set({ ...view, visible: true })
-    const current = ++sequence.current
-    const next = { visible: true, card: view.card }
-    const previousQuote = result?.quoteRef ?? view.discount?.previousQuote
-    set({ ...next, discount: {} })
-    const discount = await readDiscount({ basket, reviewRef: view.card.reviewRef, previousQuote })
-    if (sequence.current === current) set({ ...next, discount })
-  }
-}
 
 function checkMember({ view, set, sequence }: Panel, basket: Basket, enabled: boolean) {
   return async (lookup?: Lookup) => {
@@ -121,27 +130,61 @@ function checkMember({ view, set, sequence }: Panel, basket: Basket, enabled: bo
     try {
       const input = command(basket, view, lookup)
       const result = await nextView(input)
-      if (sequence.current === current) set(result)
+      if (sequence.current === current) {
+        const selected = input.action !== 'end' || result.visible ? view.selected : false
+        set({ selected, ...result })
+      }
     } catch (error) {
       const message = error instanceof ApiError ? error.message : 'Could not check membership. Please try again.'
       if (sequence.current !== current) return
-      if (error instanceof ApiError && error.status < 500) set({ visible: true, error: message })
+      if (error instanceof ApiError && error.status < 500) set({ visible: true, selected: view.selected, error: message })
+      else if (view.card?.status === 'verified') set({ visible: true, selected: true, error: message })
       else set({ ...view, busy: false, error: message })
     }
   }
 }
 
-export function useMemberCheck(order: Checkout, held: Held | undefined, editable: boolean) {
-  const { scope } = useStaff()
-  const allowed = usePermission('counter') && !scope?.blocked
-  const enabled = allowed && editable
-  const panel = usePanel(order, held, enabled)
-  const { view, set, close } = panel
-  const basket = currentBasket(order, held)
-  const submit = checkMember(panel, basket, enabled)
-  const extension: { discount?: () => Promise<void> } = { discount: useDiscount(panel, basket, enabled) }
-  const open = () => { if (enabled) set({ ...view, visible: true }) }
-  return { view, allowed, enabled, open, submit, close, ...extension }
+function validScope(view: View, basket: Basket) {
+  const prior = view.checked
+  if (!prior || !view.beforeItems) return prior === basket
+  return basket.holdRevision === undefined && prior.operationId === basket.operationId && prior.service === basket.service &&
+    prior.menuRevision === basket.menuRevision
 }
 
-export type MemberCheck = ReturnType<typeof useMemberCheck>
+export function useMemberCheck(order: Checkout, held: Held | undefined, editable: boolean, customerLinked = false): MemberCheck {
+  const { scope } = useStaff()
+  const allowed = usePermission('counter') && !scope?.blocked
+  const enabled = allowed && editable && !customerLinked
+  const panel = usePanel(order, held, allowed)
+  const { view, set } = panel
+  const basket = useMemo(() => currentBasket(order, held), [order, held])
+  const submit = checkMember(panel, basket, enabled)
+  const verified = allowed && validScope(view, basket) && view.card?.status === 'verified' ? view.card : undefined
+  const eligible = verified && verified.details?.checkout !== false && !!basket.items.length
+  const request = useMemo(() => eligible ? { basket, reviewRef: verified.reviewRef } : undefined, [basket, eligible, verified])
+  const { quote, refresh, cancel, invalidate } = useMemberQuote(request)
+  const result = request && quote?.result
+  const charge = result && { reviewRef: request.reviewRef, quoteRef: result.quoteRef, holdRevision: basket.holdRevision }
+  const open = () => { if (enabled) set({ ...view, visible: true }) }
+  async function discount() {
+    if (!enabled || view.busy) return
+    if (!request) return open()
+    set({ ...view, visible: true, reviewing: true })
+    if (view.reviewing || quote?.error) await refresh()
+  }
+  function close() {
+    if (view.reviewing) cancel()
+    panel.close()
+  }
+  function regular() {
+    if (!enabled) return
+    if (verified) return void submit()
+    panel.sequence.current++
+    set({ visible: false })
+  }
+  return {
+    view: { ...view, discount: view.reviewing ? quote : undefined },
+    allowed, enabled, open, submit, close, regular, discount, eligible, charge, invalidate,
+    result, issue: quote?.error, blocked: !!view.selected && !charge, customerLinked,
+  }
+}

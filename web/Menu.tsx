@@ -1,3 +1,4 @@
+import { MemberSwitch } from './membership/Member'
 import { useComposer } from './PromptRoute'
 import { HeldOrders } from './holds/HeldOrders'
 import { CakeSlice, Coffee, Croissant, LayoutGrid, Plus, Sandwich, ShoppingBag, Sparkles } from 'lucide-react'
@@ -91,6 +92,7 @@ export function Menu({ order, showCart, filters, ...props }: MenuProps & { filte
 
   return <section className="menu" aria-label="Menu">
     <OrderTools order={order} search={search} change={setSearch} {...props}/>
+    {order.member && <MemberSwitch check={order.member}/>}
     {order.stock.error && <p role="alert">{order.stock.error}</p>}
     {order.stock.pending && <button className="secondary" disabled={order.stock.busy} onClick={order.stock.retry}>Retry stock update</button>}
     {order.heldStock && <p>Reserved stock. Review quantity changes in the cart before charging.</p>}
@@ -110,7 +112,7 @@ function MobileTotal({ order, open, enabled }: {order: Order; open: () => void; 
   return <div className="mobile-total">
     <HeldOrders order={order} enabled={enabled}/>
     <button className="primary" onClick={open}>
-      <ShoppingBag size={19}/>View order ({order.count})<span className="ml-auto">{money(order.amount)}</span>
+      <ShoppingBag size={19}/>View order ({order.count})<span className="ml-auto">{order.member?.blocked && order.count ? '—' : money(order.amount)}</span>
     </button>
   </div>
 }

@@ -4,8 +4,8 @@ import { memberLookup } from '../../shared/membership'
 import type { Lookup, MemberCheck } from './useMemberCheck'
 
 const methods = [
-  ['id', 'Member ID', IdCard], ['mobile', 'Mobile', Smartphone],
   ['qr', 'Scan QR', QrCode], ['barcode', 'Barcode', Barcode],
+  ['id', 'Member ID', IdCard], ['mobile', 'Mobile', Smartphone],
 ] as const
 
 function Methods({ method, choose }: { method: Lookup['method']; choose: (method: Lookup['method']) => void }) {
@@ -19,7 +19,7 @@ function Methods({ method, choose }: { method: Lookup['method']; choose: (method
 
 function Notice({ agree }: { agree: (value: boolean) => void }) {
   return <>
-    <p>Ask to check this adult’s membership for this order only. They can decline and pay the regular price.
+    <p>Ask permission to check this adult’s membership and shared preferences for this order only. They can decline and pay the regular price.
       We record staff access and keep the check for up to five minutes. No marketing or sign-in.</p>
     <label className="member-consent">
       <input type="checkbox" onChange={event => agree(event.target.checked)}/>
@@ -46,7 +46,7 @@ function Entry({ check, method, choose }: Input) {
 }
 
 export function LookupForm({ check }: { check: MemberCheck }) {
-  const [method, choose] = useState<Lookup['method']>('id')
+  const [method, choose] = useState<Lookup['method']>('qr')
   const [agreed, agree] = useState(false)
   return <form autoComplete="off" onSubmit={event => {
     event.preventDefault()

@@ -1,14 +1,38 @@
-.cart-people { display: flex; gap: 6px; margin: 8px var(--inset) 0; }
-.cart-people .cart-customer { flex: 1; min-width: 0; margin: 0; }
-.cart-member, .member-back, .member-methods button {
+.member-choice { margin: 9px var(--inset) 0; }
+.member-choice [role=group] {
+  display: grid; grid-template-columns: 1fr 1fr; border-radius: 11px; padding: 3px;
+  gap: 3px; border: 1px solid var(--line);
+}
+.member-choice button, .member-back, .member-methods button {
   color: var(--green); font-weight: 620; font-size: 14px; min-height: 40px;
 }
-.cart-member {
-  display: flex; align-items: center; gap: 6px; padding: 0 9px; border-radius: 9px;
-  border: 1px solid var(--line);
+.member-choice button {
+  display: flex; align-items: center; gap: 6px; justify-content: center; padding: 0 4px;
+  border-radius: 8px; color: var(--subtle);
 }
-.cart-member:hover, .cart-member[aria-label="Member verified"] { background: var(--mint); }
-.cart-member:disabled { color: var(--subtle); background: var(--paper); }
+.member-choice button:hover, .member-choice button[aria-pressed=true] { background: var(--mint); color: var(--green); }
+.member-choice button:disabled { opacity: .7; }
+.member-choice p {
+  color: var(--green); font-size: 13px; line-height: 1.4; margin-top: 6px; overflow-wrap: anywhere;
+}
+.member-choice p[role=alert] { color: var(--warning-ink); }
+.member-choice p[role=status] { font-variant-numeric: tabular-nums; }
+.member-card, .member-preferences { overflow-wrap: anywhere; }
+.member-preferences ul { list-style: disc; padding-left: 20px; }
+.member-preferences :is(ul, p) { color: var(--subtle); margin-top: 4px; }
+.menu > .member-choice { display: none; }
+@media (max-width: 790px) {
+  .menu > .member-choice { display: block; margin: 10px 0 0; }
+}
+@media (max-height: 780px) {
+  .cart:has(.member-choice) .cart-head, .cart:has(.member-choice) .cart-footer { padding-block: 14px; }
+  .cart:has(.member-choice) .order-line { padding-block: 11px; }
+  .cart:has(.member-choice) .cart-total { margin-bottom: 12px; }
+}
+@media (max-height: 680px) {
+  .cart .cart-head, .cart .cart-footer { padding-block: 10px; }
+  .member-choice button { min-height: 34px; }
+}
 .member-panel, .member-panel form, .member-panel fieldset { display: grid; gap: 15px; min-width: 0; }
 .member-panel .member-practice { color: var(--green); font-size: 13px; font-weight: 620; }
 .member-panel [role="alert"] { padding: 10px; border-radius: 9px; background: var(--warning-paper); color: var(--warning-ink); }
@@ -41,5 +65,4 @@
 .member-quote-actions button { flex: 1 1 auto; padding-inline: 12px; }
 @media (max-width: 390px) {
   .member-methods { grid-template-columns: 1fr 1fr; }
-  .cart-people .cart-customer { padding-inline: 3px; gap: 5px; }
 }

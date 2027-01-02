@@ -42,6 +42,7 @@ function Review({ order, holds }: Control) {
 
 function Holding({ order, holds }: Control) {
   return <div className="holding">
+    {order.member?.view.selected && <p>Check membership again when you resume this order.</p>}
     <b>{order.service} · {order.count} {order.count === 1 ? 'item' : 'items'} · {money(order.amount)}</b>
     <div>
       <input aria-label="Order label" value={holds.label} maxLength={40} placeholder="e.g. Table 4"

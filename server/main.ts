@@ -1,3 +1,4 @@
+import { arkLookup } from './arkLookup'
 import type { Services } from './ports'
 import { access, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -11,9 +12,10 @@ import { openStore } from './store'
 import { preparePracticeStock } from './store/practiceStock'
 
 const webRoot = resolve(import.meta.dirname, '../dist')
-const practice = process.argv.includes('--practice-stock')
+const connected = process.argv.includes('--ark-reader')
+const practice = connected || process.argv.includes('--practice-stock')
 const dataDir = practice
-  ? resolve(process.env.AURVENIK_PRACTICE_ROOT || '.aurvenik', 'practice-counter')
+  ? resolve(process.env.AURVENIK_PRACTICE_ROOT || '.aurvenik', connected ? 'connected' : '.', 'practice-counter')
   : resolve(process.env.AURVENIK_DATA_DIR || '.aurvenik/data')
 
 function assistantConfig() {
@@ -23,7 +25,7 @@ function assistantConfig() {
 }
 
 async function connection(store: Pick<Services, 'directory'>) {
-  const host = process.env.HOST || '127.0.0.1'
+  const host = connected ? '127.0.0.1' : process.env.HOST || '127.0.0.1'
   const file = process.env.AURVENIK_STAFF_FILE
   const secure = process.env.AURVENIK_SECURE_COOKIES === '1'
   if (file && !(await store.directory.read()).accounts.length) {
@@ -56,17 +58,18 @@ async function serve(store: Services) {
 }
 
 async function run() {
+  const reader = connected ? arkLookup(process.env.ARK_POS_SECRET ?? '') : undefined
   await access(resolve(webRoot, 'index.html'))
   await mkdir(dataDir, { recursive: true, mode: 0o700 })
   const release = await lockfile.lock(dataDir)
   try {
-    const members = practice ? practiceMembers : undefined
-    const offers = practice ? practiceEntitlements : undefined
-    const store = await openStore(dataDir, undefined, true, undefined, practice, undefined, members, offers)
+    const members = practice && !connected ? practiceMembers : undefined
+    const offers = practice && !connected ? practiceEntitlements : undefined
+    const store = await openStore(dataDir, undefined, true, undefined, practice, undefined, members, offers, reader)
     try {
       if (practice) {
         await preparePracticeStock(store)
-        console.log('Using the separate practice counter with sample bread stock.')
+        console.log(connected ? 'ARK read-only lookup. Practice counter only.' : 'Using the separate practice counter with sample bread stock.')
       }
       await serve(store)
     } finally {

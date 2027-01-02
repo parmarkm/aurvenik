@@ -7,7 +7,7 @@ import type { Checkout } from '../../shared/contracts'
 import { parsePaise } from '../../shared/books/posting'
 import { receiptTender, type TenderAllocation, type TenderTotals } from '../../shared/tender'
 import type { TenderChoice } from '../../shared/tenderPrompt'
-import { checkBilling } from '../api'
+import { ApiError, checkBilling } from '../api'
 import { CapturedAmounts } from './PaidTender'
 
 type Method = TenderChoice['method']
@@ -57,7 +57,7 @@ function initialTender(policy: ChannelPayments, choice?: TenderChoice) {
   }
 }
 
-function useTenderReview(order: Checkout, total: number, policy: ChannelPayments, choice?: TenderChoice) {
+function useTenderReview(order: Checkout, total: number, policy: ChannelPayments, choice?: TenderChoice, invalidate?: () => void) {
   const { options, initial, rejected } = initialTender(policy, choice)
   const [{ method, amounts }, draft] = useState(initial)
   const [reviewed, approve] = useState<TenderTotals>()
@@ -74,6 +74,7 @@ function useTenderReview(order: Checkout, total: number, policy: ChannelPayments
       await checkBilling({ ...order, tender })
       approve(tender)
     } catch (cause) {
+      if (cause instanceof ApiError && cause.memberIssue) invalidate?.()
       report(cause instanceof Error ? cause.message : 'Could not review this payment. Try again.')
     } finally { check(false) }
   }
@@ -87,6 +88,7 @@ function useTenderReview(order: Checkout, total: number, policy: ChannelPayments
 type Props = {
   order: Checkout; amount: number; choice?: TenderChoice; saving: boolean
   pay: (tender?: TenderAllocation) => void; close: () => void; startSandbox?: () => void
+  invalidate?: () => void
 }
 type State = ReturnType<typeof useTenderReview>
 
@@ -113,8 +115,8 @@ function Confirmation({ state, saving, pay }: Pick<Props, 'saving' | 'pay'> & { 
   </button>
 }
 
-function PaymentReview({ order, amount, choice, saving, pay, close, policy, startSandbox }: Props & { policy: ChannelPayments }) {
-  const state = useTenderReview(order, amount, policy, choice)
+function PaymentReview({ order, amount, choice, saving, pay, close, policy, startSandbox, invalidate }: Props & { policy: ChannelPayments }) {
+  const state = useTenderReview(order, amount, policy, choice, invalidate)
   const sandbox = useSandboxAvailability(!!startSandbox && state.method === 'upi')
   return <div className="tender-controls">
     <Methods state={state} disabled={saving || state.checking || !!state.reviewed}/>

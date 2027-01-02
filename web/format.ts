@@ -5,8 +5,9 @@ const currency = new Intl.NumberFormat('en-IN', {
 })
 
 export const money = (paise: number) => currency.format(paise / 100)
+export const lineAmount = (line: SaleLine) => line.quantity * line.price - (line.discount ?? 0)
 export const sum = (lines: SaleLine[]) =>
-  lines.reduce((total, line) => total + line.quantity * line.price, 0)
+  lines.reduce((total, line) => total + lineAmount(line), 0)
 export const receiptNumber = (n: number) => '#' + String(n).padStart(4, '0')
 export const businessDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',

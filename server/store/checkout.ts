@@ -24,7 +24,7 @@ type Clock = () => Date
 type Writer = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'execute' | 'insert' | 'update'>
 export const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 
-function fingerprint({ service, items, claimId, cartCommand, customer, menuRevision, tender, reviewRef: inputRef }: Checkout, actor: string): string {
+function fingerprint({ member, service, items, claimId, cartCommand, customer, menuRevision, tender, reviewRef: inputRef }: Checkout, actor: string): string {
   // A client may rebuild a cart in a different display order after reconnecting.
   const cart = items
     .map(({ productId, quantity }) => [productId, quantity] as const)
@@ -36,7 +36,9 @@ function fingerprint({ service, items, claimId, cartCommand, customer, menuRevis
   // one operator and customer revision, independent of JSON property order.
   const approval = customer ? [...target, { actor, id: customer.id, revision: customer.revision, menuRevision }] : target
   const payment = tender ? [...approval, { actor, tender: [tender.cash ?? 0, tender.upi ?? 0, tender.card ?? 0] }] : approval
-  return createHash('sha256').update(JSON.stringify(inputRef ? [payment, actor, menuRevision, inputRef] : payment)).digest('hex')
+  const checked = inputRef ? [payment, actor, menuRevision, inputRef] : payment
+  const bound = member ? [checked, actor, menuRevision, member.reviewRef, member.quoteRef, member.holdRevision] : checked
+  return createHash('sha256').update(JSON.stringify(bound)).digest('hex')
 }
 
 function priceLine({ productId, quantity }: OrderItem, products: MenuProduct[]): SaleLine {
@@ -79,9 +81,10 @@ type Settlement = {
   now: Date
   claimedHold?: boolean
   issue?: AutoIssue
+  record?: (sale: Sale) => Promise<void>
 }
 
-async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claimedHold, issue }: Settlement) {
+async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claimedHold, issue, record }: Settlement) {
   const businessDay = calendar.format(now)
   const batches = await settleStock(tx, input, businessDay, menu, actor, now, !!claimedHold)
   const recordUsage = await prepareSaleMaterials(tx, input, menu, actor, now, batches)
@@ -97,6 +100,7 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
   })
   await recordUsage(sale.number)
   await link?.(sale)
+  await record?.(sale)
   issued?.verify()
   if (!sessionCurrent()) {
     throw Object.assign(new Error('Sign in again and review the payment.'), { statusCode: 403 })
@@ -106,7 +110,13 @@ async function settle(tx: Writer, { input, menu, receipt, key, actor, now, claim
 
 type CheckMethod = (tx: Writer, input: Checkout, now: Date) => Promise<void>
 
-export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, actor: string, issue?: AutoIssue, checkMethod?: CheckMethod): Promise<Sale> {
+type MemberPayment = (tx: Writer, input: Checkout, actor: string, now: Date) =>
+  Promise<{ receipt: Receipt; record: (sale: Sale) => Promise<void> }>
+
+export function checkout(
+  db: PgliteDatabase, input: Checkout, clock: Clock, actor: string,
+  issue?: AutoIssue, checkMethod?: CheckMethod, prepareMember?: MemberPayment,
+): Promise<Sale> {
   const { operationId } = input
   const key = fingerprint(input, actor)
   // PGlite serializes transactions on its single connection. Replay the snapshot
@@ -117,11 +127,13 @@ export function checkout(db: PgliteDatabase, input: Checkout, clock: Clock, acto
 
     const now = clock()
     await requireReadiness(tx, input, actor, now, true)
+    if (input.member && !prepareMember) throw new StockError('Verify the member again before taking payment.')
+    const member = input.member ? await prepareMember!(tx, input, actor, now) : undefined
     const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId, input.items)
     const menu = await readMenu(tx)
-    const receipt = makeReceipt(input, now, menu)
+    const receipt = member?.receipt ?? makeReceipt(input, now, menu)
     await checkMethod?.(tx, input, now)
-    return settle(tx, { input, menu, receipt, key, actor, now, issue, claimedHold: !!claimedHold })
+    return settle(tx, { input, menu, receipt, key, actor, now, issue, record: member?.record, claimedHold: !!claimedHold })
   })
 }
 

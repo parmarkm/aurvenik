@@ -12,6 +12,7 @@ export type PanelProps = {
   owner?: boolean
   erase?: boolean
   selected?: SelectedCustomer
+  member?: boolean
   canLink: boolean
   select: (customer?: SelectedCustomer) => void
   clearSelection: () => void

@@ -10,17 +10,17 @@ import { findStockOrder } from './stockRows'
 
 type Reader = Pick<PgliteDatabase, 'select'>
 
-async function savedCart(tx: Reader, query: TotalQuery, actor: string, now: Date) {
+async function savedCart(tx: Reader, query: TotalQuery, actor: string, now: Date, claimId?: string) {
   const cart = await findStockOrder(tx, query.operationId)
   checkCartVersion(cart, query, actor)
   if (!cart) return
   const { change, state } = cart
   if (state !== 'open' || (change.owner && change.owner !== actor) ||
       !isDeepStrictEqual(byProduct(query.items), byProduct(change.items))) throw staleCart()
-  checkClaim(change.payment ?? cleared, now)
+  checkClaim(change.payment ?? cleared, now, claimId)
 }
 
-export async function reviewBasket(tx: Reader, query: TotalQuery, actor: string, now: Date) {
+export async function reviewBasket(tx: Reader, query: TotalQuery, actor: string, now: Date, claimId?: string) {
   const row = await find(tx, query.operationId)
   const outlet = row ? row.outlet : await holdOutlet(tx)
   await authorize(tx, actor, outlet)
@@ -31,10 +31,10 @@ export async function reviewBasket(tx: Reader, query: TotalQuery, actor: string,
         query.service !== held.service || !isDeepStrictEqual(byProduct(query.items), byProduct(held.items))) {
       throw staleCart()
     }
-    checkClaim(row, now)
+    checkClaim(row, now, claimId)
   } else {
     if (query.holdRevision !== undefined) throw staleCart()
-    await savedCart(tx, query, actor, now)
+    await savedCart(tx, query, actor, now, claimId)
   }
   return outlet
 }

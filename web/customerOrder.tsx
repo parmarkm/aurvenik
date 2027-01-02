@@ -64,15 +64,15 @@ export function CustomerCaption({ operationId }: { operationId: string }) {
   return selected ? <p>Customer · <b>{selected.display}</b></p> : null
 }
 
-type PickerProps = { operationId: string; count: number; disabled: boolean }
+type PickerProps = { operationId: string; count: number; disabled: boolean; member?: boolean }
 
-export function CustomerPicker({ operationId, count, disabled }: PickerProps) {
+export function CustomerPicker({ operationId, count, disabled, member }: PickerProps) {
   const flow = useContext(CustomerContext)
   const owner = usePermission('admin')
   const summary = useId()
   if (!flow) return null
   const selected = current(flow.link, operationId)
-  const canLink = count > 0 && !disabled
+  const canLink = count > 0 && !disabled && !member
   const close = () => flow.show()
   const select = (customer?: SelectedCustomer) => {
     if (customer && !canLink) return
@@ -82,12 +82,12 @@ export function CustomerPicker({ operationId, count, disabled }: PickerProps) {
   return <>
     <button className="cart-customer" aria-label="Customer" aria-describedby={summary} aria-haspopup="dialog"
       disabled={disabled} onClick={() => flow.show({})}>
-      <UserRound size={17}/>Customer<span id={summary}>{selected?.display ?? 'Walk-in'}</span><ChevronRight size={16}/>
+      <UserRound size={17}/>Customer<span id={summary}>{selected?.display ?? (member ? 'Directory only' : 'Walk-in')}</span><ChevronRight size={16}/>
     </button>
     {flow.panel && !disabled && <Suspense fallback={<p role="status">Opening customer…</p>}>
       <PrivateView/>
       <CustomersModal key={operationId} owner={owner} erase={flow.panel.erase} intent={flow.panel.intent} selected={selected}
-        canLink={canLink} select={select} clearSelection={() => flow.choose()} close={close}/>
+        member={member} canLink={canLink} select={select} clearSelection={() => flow.choose()} close={close}/>
     </Suspense>}
   </>
 }

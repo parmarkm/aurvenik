@@ -15,6 +15,7 @@ function saleSource(ctx: BillingContext, order: BillOrder, booking: boolean) {
   const receipt = ctx.receipt
   check(!booking && order.settlement === 'cash', 'Only issue a paid document for a counter receipt.')
   check(receipt && receipt.number === order.receipt, 'Load the correct counter receipt.')
+  check(!receipt.membership || order.market === 'retail', 'Keep a member counter receipt in the retail market.')
   check(!ctx.entries.some(entry => entry.receipt === order.receipt), 'This counter sale is already billed.')
   const channel = receipt.service === 'Dine in' ? 'dine-in' : 'takeaway'
   check(order.channel === channel, 'Keep the service recorded on the counter receipt.')
@@ -25,8 +26,8 @@ function saleSource(ctx: BillingContext, order: BillOrder, booking: boolean) {
 function itemValue(ctx: BillingContext, line: BillLine, receipt: BillingContext['receipt']) {
   if (receipt) {
     const source = receipt.lines.find(item => item.productId === line.productId)
-    check(source && line.quantity === source.quantity && !line.discount && line.inclusive,
-      'Preserve the original receipt items, quantities and inclusive amounts.')
+    check(source && line.quantity === source.quantity && line.discount === (source.discount ?? 0) && line.inclusive,
+      'Preserve the original receipt items, quantities, discounts and inclusive amounts.')
     return source
   }
   const product = ctx.menu.products.find(item => item.id === line.productId)

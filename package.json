@@ -1,7 +1,7 @@
 {
   "name": "aurvenik",
   "private": true,
-  "version": "0.1.113",
+  "version": "0.1.114",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
@@ -9,6 +9,7 @@
     "dev": "vite build && tsx server/main.ts",
     "start": "tsx server/main.ts",
     "dev:demo": "vite build && tsx server/main.ts --practice-stock",
+    "dev:ark": "vite build && node --use-env-proxy --env-file=.aurvenik/device/counter.env --import tsx server/main.ts --ark-reader",
     "build": "node scripts/architecture/index.mjs && node --import tsx scripts/prompt-guide.mjs && tsc --noEmit && vite build",
     "test": "node scripts/architecture/index.mjs && node --import tsx scripts/prompt-guide.mjs && vitest run",
     "test:e2e": "pnpm build && playwright test",

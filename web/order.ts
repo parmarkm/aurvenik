@@ -124,23 +124,40 @@ export function useOrder(defaultService: Checkout['service'], menu: MenuState) {
   const basket = useBasket(defaultService, menu)
   const { order, setOrder, payment, kitchen, ...holds } = basket
   const priceLine = (item: OrderItem) => orderedLine(item, menu.data.products)
-  const lines = order.items.map(priceLine)
+  const menuLines = order.items.map(priceLine)
   const stock = useStockReservation(setOrder, menu.refreshStock, holds.release)
   const tracks = (items: OrderItem[]) => items.some(item => menu.data.stock?.[item.productId])
   const heldStock = !!holds.resumed && tracks(holds.resumed.items)
   const stockBusy = stock.busy || !!stock.pending
-  const checkoutBlocked = stockBusy || kitchen.changed || !!kitchen.dialog
-  const unavailable = lines.some(line => !line.active)
-  const editable = !checkoutBlocked && !unavailable && payment.payment === 'editing' && !payment.sandbox?.command
-  const pricing = useTotalReview(order, holds.resumed, editable && !!lines.length)
-  const member = useMemberCheck(order, holds.resumed, editable && !!lines.length)
+  const pending = stockBusy || kitchen.changed || !!kitchen.dialog
+  const unavailable = menuLines.some(line => !line.active)
+  const editable = !pending && !unavailable && payment.payment === 'editing' && !payment.sandbox?.command
+  const member = useMemberCheck(order, holds.resumed, editable && !payment.receipt, payment.customerLinked)
+  const checkoutBlocked = pending || member.blocked || !!member.view.busy
+  const pricing = useTotalReview(order, holds.resumed, editable && !!menuLines.length && !member.view.selected)
+  const total = member.result?.total
+  const lines = menuLines.map(line => {
+    const discount = total?.lines.find(item => item.productId === line.productId)?.saving
+    return { ...line, ...(discount !== undefined && { discount }) }
+  })
   const extension: { kitchen?: typeof kitchen; pricing?: typeof pricing; member?: typeof member } = { kitchen, pricing, member }
   const edits = cartEdits(basket, menu, stock, heldStock)
   const recover = (cart: RecoverableCart) => stock.recover(cart, menu.data.revision)
 
+  const draft = { ...order }
+  delete draft.member
+  const { inspect, ...paymentControls } = payment
+  const review: { inspect?: () => void } = { inspect: () => { if (!checkoutBlocked) inspect?.(member.charge) } }
   return {
-    ...order, ...payment, ...holds, ...extension, recover, resetCart: holds.release, lines, priceLine, menu, unavailable,
-    amount: sum(lines), ...edits,
+    ...draft as Omit<typeof draft, 'member'>, ...paymentControls, ...holds, ...extension, recover, resetCart: holds.release, lines, priceLine, menu, unavailable,
+    amount: total?.payable ?? sum(menuLines), ...edits, ...review,
+    cancel: () => {
+      if (payment.payment === 'stock-rejected' && payment.memberIssue) member.invalidate?.()
+      payment.cancel()
+    },
+    confirm: async (choice?: Parameters<typeof payment.confirm>[0]) => {
+      if (!checkoutBlocked) return payment.confirm(choice, member.charge)
+    },
     count: lines.reduce((count, line) => count + line.quantity, 0),
     draft: order, stock, stockBusy, heldStock, checkoutBlocked,
   }

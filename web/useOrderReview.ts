@@ -56,8 +56,8 @@ function checkMember(order: Order, instructions: string) {
   if (!discount && !memberPrompt(instructions)) throw new BasketError('Use Member to enter private details.')
   if (!order.member?.enabled) throw new BasketError('Choose an editable order with available items first.')
   if (!discount) return order.member.open()
-  if (!order.member.discount) throw new BasketError('Member discount review is unavailable.')
-  void order.member.discount()
+  if (order.member.discount) void order.member.discount()
+  else order.member.open()
 }
 
 async function suggest(order: Order, instructions: string): Promise<Suggestion | undefined> {
@@ -68,12 +68,20 @@ async function suggest(order: Order, instructions: string): Promise<Suggestion |
   if (mentionsPricing(instructions)) {
     if (!totalPrompt(instructions)) throw new BasketError('Try “Explain this bill” without changes or amounts.')
     if (!order.count || order.unavailable) throw new BasketError('Choose an order with available items first.')
+    if (order.member?.view.selected) {
+      void order.member.discount?.()
+      return
+    }
     if (!order.pricing?.enabled) throw new BasketError('Finish the pending order update first.')
     order.pricing.open()
     return
   }
   if (mentionsReadiness(instructions) || readinessPrompt(instructions)) {
     checkOrder(order, instructions)
+    return
+  }
+  if (order.member?.blocked && (tenderPrompt(instructions) || counterPrompt(instructions)?.action === 'cash')) {
+    void order.member.discount?.()
     return
   }
   const action = localReview(order, instructions)

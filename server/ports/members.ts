@@ -13,3 +13,14 @@ export type ReviewCounterMember = (
 export type ReviewMemberDiscount = (
   request: MemberDiscountRequest, user: StaffIdentity, session: string,
 ) => Promise<MemberDiscountResult>
+
+// Remote proof is a read-only projection. It cannot supply local settlement evidence.
+export type MemberLookup = (key: Exclude<MemberRequest, { action: 'end' }>['lookup']) => Promise<{
+  maskedCard: string
+  wallet: 'primary' | 'family'
+  displayName: string
+  preferences: string[]
+  revision: string
+  profileBps: number
+  checkout: false
+} | undefined>

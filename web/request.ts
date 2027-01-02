@@ -1,7 +1,7 @@
 import { staffContext } from './staff-storage'
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number, readonly issue?: 'customer' | 'delivery') {
+  constructor(message: string, readonly status: number, readonly issue?: 'customer' | 'delivery', readonly memberIssue?: boolean) {
     super(message)
   }
 }
@@ -27,6 +27,9 @@ export async function request<T>(url: string, body?: unknown, method = 'POST', t
   if (response.status === 401 && protectedRequest(url)) {
     window.dispatchEvent(new Event('aurvenik:sign-in-required'))
   }
-  if (!response.ok) throw new ApiError(data.message || 'Please try again.', response.status, data.issue)
+  if (!response.ok) {
+    const member = data.issue === 'member'
+    throw new ApiError(data.message || 'Please try again.', response.status, member ? undefined : data.issue, member)
+  }
   return data
 }

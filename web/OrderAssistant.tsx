@@ -38,7 +38,8 @@ function Preview({ order, target, reset, batch }: { order: Order; target: Basket
     </div>
     {batch && <p>Adding one from batch <b>{planCode(batch)}</b></p>}
     <ProposedItems original={order.lines} lines={lines}/>
-    <div className="review-total"><span>New total</span><strong>{money(sum(lines))}</strong></div>
+    {order.member?.view.selected && <p>Review membership and savings after applying the changes.</p>}
+    <div className="review-total"><span>{order.member?.view.selected ? 'Menu total' : 'New total'}</span><strong>{money(sum(lines))}</strong></div>
     <div className="actions">
       <button className="secondary" onClick={reset}>Cancel</button>
       <button className="primary" disabled={order.payment !== 'editing' || order.stockBusy || order.heldStock} onClick={() => {

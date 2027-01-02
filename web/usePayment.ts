@@ -17,25 +17,29 @@ function authorizedSubmission(payment: Payment, ready: () => boolean, submit: (t
 
 export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   const [payment, setPayment] = useState<Payment>(() => sessionStorage.getItem(pendingCashKey()) ? 'retry' : 'editing')
+  const [member, approve] = useState<Checkout['member']>()
   const [paymentChoice, choose] = useState<TenderChoice>()
   const [receipt, setReceipt] = useState<Sale | null>(null)
   const sandbox = useSandboxPayment(completeSandbox)
   const claim = useClaim(order, payment === 'confirm' && !sandbox.shown, () => setPayment('unavailable'))
   const customer = useCashCustomer(order)
-  const { pay: submit, stockIssue, customerIssue, explain } = useCheckoutSubmission(cashPayload(claim.payload, customer.selected), setPayment, complete)
+  const input = cashPayload({ ...claim.payload, member }, customer.selected)
+  const { pay: submit, explain, ...feedback } = useCheckoutSubmission(input, setPayment, complete)
   const review = useSaleReadiness({ order, resumed, acquire: claim.acquire, change: setPayment, explain })
-  const reviewed = { ...claim.payload, reviewRef: review.reviewRef }
-  const controls: { inspect?: () => void; review?: typeof review.view; reviewed?: Checkout } = {
-    inspect: () => check(true), review: review.view, reviewed,
+  const reviewed = { ...claim.payload, ...(member && { member }), reviewRef: review.reviewRef }
+  const controls: { inspect?: (quote?: Checkout['member']) => void; review?: typeof review.view; reviewed?: Checkout } = {
+    inspect: quote => check(true, undefined, quote), review: review.view, reviewed,
   }
 
-  async function check(preview: boolean, choice?: TenderChoice) {
+  async function check(preview: boolean, choice?: TenderChoice, quote?: Checkout['member']) {
     if (sandbox.command) return sandbox.show(true)
     choose(choice)
-    return review.check(preview)
+    approve(quote)
+    return review.check(preview, quote)
   }
 
   function complete(paid: Sale) {
+    approve(undefined)
     review.clear()
     claim.clear()
     setReceipt(paid)
@@ -51,12 +55,13 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   }
 
   function cancel() {
+    approve(undefined)
     review.clear()
     const status = sandbox.view?.status
     // Leaving an unresolved attempt is not permission to release its payment claim.
     if (!sandbox.command || (status && status !== 'pending' && status !== 'confirmed')) claim.cancel()
     if (payment === 'rejected') reset()
-    if (payment === 'stock-rejected' && customerIssue) customer.forget()
+    if (payment === 'stock-rejected' && feedback.customerIssue) customer.forget()
     setPayment('editing')
     setReceipt(null)
   }
@@ -64,14 +69,15 @@ export function usePayment(order: Checkout, reset: () => void, resumed?: Held) {
   function startSandbox() {
     if (payment === 'confirm' && claim.ready()) return sandbox.start(reviewed)
   }
-  const canSandbox = !!order.cartCommand && !resumed && !customer.selected
+  const canSandbox = !member && !!order.cartCommand && !resumed && !customer.selected
   const sandboxControls: { sandbox?: SandboxPayment; startSandbox?: () => void } = {
     sandbox, startSandbox: canSandbox ? startSandbox : undefined,
   }
   return {
-    ...sandboxControls, ...controls,
-    payment, receipt, ...(paymentChoice && { paymentChoice }), pay: authorizedSubmission(payment, claim.ready, tender => submit(tender, review.reviewRef)), stockIssue, ...(customerIssue && { customerIssue }),
-    confirm: (choice?: TenderChoice) => check(false, choice),
+    ...sandboxControls, ...controls, ...(customer.selected && { customerLinked: true }),
+    payment, receipt, ...(paymentChoice && { paymentChoice }), ...feedback,
+    pay: authorizedSubmission(payment, claim.ready, tender => submit(tender, review.reviewRef)),
+    confirm: (choice?: TenderChoice, quote?: Checkout['member']) => check(false, choice, quote),
     cancel,
   }
 }

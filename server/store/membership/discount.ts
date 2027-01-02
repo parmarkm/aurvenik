@@ -5,6 +5,7 @@ import type { DiscountSource, EntitlementSource } from '../../ports/discounts'
 import type { MemberDirectory } from '../../ports/members'
 import { priceAllocated } from '../billing/totals'
 import { calendar } from '../checkout'
+import { allowanceUsed } from './journal'
 import { digest } from './checks'
 import type { linkedChecks } from './evidence'
 
@@ -15,15 +16,19 @@ type Context = {
   sessionScope: string
   clock: () => Date
   actor: string
+  claimId?: string
   source?: DiscountSource
   entitlements?: EntitlementSource
 }
 
 function unavailable(): never {
-  throw new DirectoryError('Check the member and current discount again, or continue at the regular price.', 409)
+  const message = 'Check the member and current discount again, or continue at the regular price.'
+  throw Object.assign(new DirectoryError(message, 409), { issue: 'member' })
 }
 
-function confirmed(ctx: Context, now: Date) {
+type Reader = Parameters<typeof priceAllocated>[0]
+
+async function confirmed(tx: Reader, ctx: Context, now: Date) {
   const { checks, input, location, sessionScope } = ctx
   const verified = checks.verified(input, location, sessionScope, now.getTime())
   if (!verified || !ctx.entitlements) return unavailable()
@@ -36,15 +41,27 @@ function confirmed(ctx: Context, now: Date) {
     memberRevision: member.revision, primaryRevision: primary.revision, familyRevision: member.familyRevision,
     productIds: input.basket.items.map(item => item.productId),
   }
-  const scope = digest('R02', facts, input.reviewRef, input.basket, sessionScope)
-  const entitlement = ctx.entitlements({ ...facts, scope })
-  return { scope, entitlement, expires: Math.min(expires, monthEnd) }
+  const wallet = digest('R02-wallet', location.companyId, primary.card)
+  const used = await allowanceUsed(tx, wallet, month)
+  const scope = digest('R02', facts, input.reviewRef, input.basket, sessionScope, used)
+  const offer = ctx.entitlements({ ...facts, scope })
+  if (!offer || offer.remaining > 20000 || offer.remaining < 0) return unavailable()
+  const entitlement = { ...offer, remaining: Math.max(0, offer.remaining - used) }
+  return { scope, entitlement, expires: Math.min(expires, monthEnd), wallet, month, member, primary }
 }
 
-function decide(ctx: Context, lines: Parameters<typeof quoteBenefit>[0]) {
+async function factsFor(tx: Reader, ctx: Context) {
+  try {
+    return await confirmed(tx, ctx, ctx.clock())
+  } catch {
+    return unavailable()
+  }
+}
+
+function decide(ctx: Context, facts: Awaited<ReturnType<typeof confirmed>>, lines: Parameters<typeof quoteBenefit>[0]) {
   try {
     const now = ctx.clock()
-    const { scope, entitlement, expires } = confirmed(ctx, now)
+    const { scope, entitlement, expires } = facts
     const benefit = quoteBenefit(lines, entitlement, scope, now.getTime())
     const { offer, allocation, lifetime, extra, potential } = benefit
     return {
@@ -57,15 +74,21 @@ function decide(ctx: Context, lines: Parameters<typeof quoteBenefit>[0]) {
   }
 }
 
-export async function discountReview(
+export async function memberPrice(
   tx: Parameters<typeof priceAllocated>[0], ctx: Context,
-): Promise<MemberDiscountResult> {
+) {
   const { input, clock, actor, source } = ctx
-  const review = { query: input.basket, clock, actor, source }
-  const { total, decision } = await priceAllocated(tx, review, lines => decide(ctx, lines))
+  const facts = await factsFor(tx, ctx)
+  const review = { query: input.basket, clock, actor, source, claimId: ctx.claimId }
+  const { total, decision } = await priceAllocated(tx, review, lines => decide(ctx, facts, lines))
   const { expires, lifetime, extra, potential, remaining } = decision
   const seconds = Math.floor((expires - clock().getTime()) / 1000)
   const quoteRef = total.reviewRef
   if (seconds < 1 || (input.previousQuote && input.previousQuote !== quoteRef)) unavailable()
-  return { total, quoteRef, lifetime, extra, potential, remaining, seconds }
+  const quote: MemberDiscountResult = { total, quoteRef, lifetime, extra, potential, remaining, seconds }
+  return { quote, facts: { ...facts, expires } }
+}
+
+export async function discountReview(tx: Reader, ctx: Context): Promise<MemberDiscountResult> {
+  return (await memberPrice(tx, ctx)).quote
 }

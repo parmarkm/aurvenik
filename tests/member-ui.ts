@@ -31,6 +31,7 @@ export async function view(page: Page) {
   await compare(page, ['NUARK-•••92P', 'Family member', 'Active membership'], modal(page))
   await expect(modal(page).getByRole('textbox')).toHaveCount(0)
   await expect(modal(page)).not.toContainText(card)
+  await expect(modal(page)).not.toContainText(/Simran|Oat milk|17.5%/)
   return modal(page).innerText()
 }
 
@@ -42,7 +43,7 @@ export async function confirm(page: Page) {
 
 export async function noTrace(page: Page) {
   const saved = await page.evaluate(() => JSON.stringify([sessionStorage, localStorage, location.href]))
-  expect(saved).not.toMatch(/NUARK-A7K92P|NUARK-•••92P|555.?0103|P4M8CX/)
+  expect(saved).not.toMatch(/NUARK-A7K92P|NUARK-•••92P|555.?0103|P4M8CX|Simran|Oat milk/)
 }
 
 export function observe(page: Page) {

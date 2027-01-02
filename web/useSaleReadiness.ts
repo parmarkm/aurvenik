@@ -9,7 +9,7 @@ type Controls = {
   order: Checkout
   resumed?: Held
   change: (state: Payment) => void
-  explain: (message: string) => void
+  explain: (message: string, memberIssue?: boolean) => void
   acquire: (ref?: string) => Promise<boolean>
 }
 
@@ -22,7 +22,7 @@ async function isCurrent(order: Checkout, resumed?: Held) {
 
 const unavailable: SaleReadiness = { version: 1, status: 'unavailable', issues: [] }
 
-async function inspect({ order, resumed }: Controls) {
+async function inspect({ order, resumed }: Controls, member?: Checkout['member']) {
   if (!await isCurrent(order, resumed)) throw new ApiError(resumed
     ? 'This held order changed or closed. Review Held orders.'
     : 'This cart changed or closed on another device. Check Open carts and Sales before taking cash.', 409)
@@ -31,7 +31,7 @@ async function inspect({ order, resumed }: Controls) {
   const result = await reviewSaleReadiness(order, resumed ? resumed.revision ?? 0 : undefined)
   if (result.version !== 1 || !Array.isArray(result.issues)) return unavailable
   if (result.reviewRef !== undefined && !/^[a-f0-9]{64}$/.test(result.reviewRef)) return unavailable
-  if (result.status === 'ready' && !result.issues.length) await checkBilling({ ...order, reviewRef: result.reviewRef })
+  if (result.status === 'ready' && !result.issues.length) await checkBilling({ ...order, member, reviewRef: result.reviewRef })
   else if (result.status !== 'blocked') return unavailable
   return result
 }
@@ -40,7 +40,7 @@ function failure(error: unknown, { change, explain }: Controls, show: (view: Sal
   if (error instanceof ApiError) {
     if (error.status === 412) return change('stale')
     if (error.status === 409 || error.status === 422) {
-      explain(error.message)
+      explain(error.message, error.memberIssue)
       return change(error.status === 422 ? 'stock-rejected' : 'rejected')
     }
   }
@@ -64,13 +64,13 @@ export function useSaleReadiness(controls: Controls) {
   const running = useRef(false)
   const current = useRef(order)
   useLayoutEffect(() => { current.current = order }, [order])
-  async function check(preview: boolean) {
+  async function check(preview: boolean, member?: Checkout['member']) {
     if (running.current) return
     running.current = true
     clear()
     change('checking')
     try {
-      const result = await inspect(controls)
+      const result = await inspect(controls, member)
       if (current.current !== order) return change('stale')
       if (result.status !== 'ready' || preview) return show(result)
       if ((resumed || order.cartCommand) && !await acquire(result.reviewRef)) return change('unavailable')

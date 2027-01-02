@@ -16,7 +16,7 @@ function Items({ lines }: Pick<Total, 'lines'>) {
 }
 
 function Taxes({ gst }: Pick<Total, 'gst'>) {
-  if (!gst) return <p>Menu estimate · GST unavailable</p>
+  if (!gst) return <p>Menu prices · GST unavailable</p>
   return <>
     <div className="member-amount"><span>Before tax</span><span>{inr(gst.base)}</span></div>
     {Object.entries(gst.tax).map(([name, amount]) => amount > 0 &&
@@ -40,7 +40,7 @@ function Quote({ result }: { result: MemberDiscountResult }) {
       <Taxes gst={total.gst}/>
     </div>
     <p>{potential > extra && <>Monthly cap limits the extra saving from {inr(potential)} to {inr(extra)}. </>}
-      {inr(remaining)} available this month. This preview uses ₹0.</p>
+      {inr(remaining)} available this month before this bill.</p>
   </div>
 }
 
@@ -48,7 +48,7 @@ export function Discount({ check, review }: { check: MemberCheck; review: Review
   const { result, error } = review
   return <Modal title="Member discount" close={check.close}>
     <div className="member-panel">
-      <p className="member-practice">Preview only · Charge still uses the regular price.</p>
+      <p className="member-practice">ARK by Nu’Ark · Charge uses this reviewed total.</p>
       {result ? <Quote result={result}/> : error ? <p role="alert">{error}</p> :
         <p role="status">Checking the member discount…</p>}
       {result || error ? <div className="member-quote-actions">

@@ -54,6 +54,10 @@ function registerErrors(app: FastifyInstance) {
       return reply.code(error.statusCode).send({ message: error.message, issue })
     }
     if (error instanceof PayableError || error instanceof StudioError) return reply.code(error.statusCode).send({ message: error.message })
+    if (error instanceof DirectoryError && 'issue' in error && error.issue === 'member' &&
+        ['/api/checkout', '/api/checkout/validate'].includes(_request.url)) {
+      return reply.code(422).send({ message: error.message, issue: 'member' })
+    }
     if (error instanceof DirectoryError || error instanceof CartError || error instanceof CompanyError) return reply.code(error.statusCode).send({ message: error.message })
     if (error instanceof StockError) return reply.code(422).send({ message: error.message })
     if (error instanceof MenuError || error instanceof HoldError) return reply.code(error.statusCode).send({ message: error.message })

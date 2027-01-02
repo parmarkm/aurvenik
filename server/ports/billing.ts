@@ -15,7 +15,7 @@ export interface PosBillingService {
   read(user: StaffIdentity): Promise<PosView>
   preview(input: PosDraft, user: StaffIdentity): Promise<PosPreview>
   save(input: PosApproval, user: StaffIdentity): Promise<PosEntry>
-  check(input: Checkout, actor: string): Promise<void>
+  check(input: Checkout, actor: string, session?: string): Promise<void>
 }
 
 export interface AdvanceService {

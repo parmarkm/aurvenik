@@ -1,5 +1,5 @@
-import type { MemberDirectory } from '../ports/members'
-import { memberServices } from './membership'
+import type { MemberDirectory, MemberLookup } from '../ports/members'
+import { createRequests, memberServices } from './membership'
 import type { DiscountSource, EntitlementSource } from '../ports/discounts'
 import { counterTotalStore } from './billing/totals'
 import { pickupStore } from './billing/pickups'
@@ -65,6 +65,7 @@ type Clock = () => Date
 
 async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createSales)
+  await db.execute(createRequests)
   await db.execute(createDirectory)
   await initializeOrganization(db)
   await initializeCustomers(db)
@@ -103,7 +104,9 @@ async function initialize(db: PgliteDatabase, withCafeRecipe: boolean) {
   await db.execute(createLogos)
 }
 
-function administration(db: PgliteDatabase, clock: Clock) {
+type Prepare = ReturnType<typeof memberServices>['prepareMember']
+
+function administration(db: PgliteDatabase, clock: Clock, prepare: Prepare) {
   const books = booksStore(db, clock)
   const company = { ...companyServices(db, clock), ...books }
   return {
@@ -121,7 +124,8 @@ function administration(db: PgliteDatabase, clock: Clock) {
     pickups: pickupStore(db, clock),
     posBilling: {
       ...posBillingStore(db, clock),
-      check: (input: Checkout, actor: string) => checkCounterBilling(db, clock, input, actor),
+      check: (input: Checkout, actor: string, session?: string) => checkCounterBilling(db, clock, input, actor,
+        async (tx, query, user, now) => (await prepare(tx, query, user, now, session)).receipt),
     },
     payables: payablesStore(db, clock),
     workforce: workforceStore(db, clock),
@@ -131,7 +135,7 @@ function administration(db: PgliteDatabase, clock: Clock) {
   }
 }
 
-function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
+function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean, prepare: Prepare) {
   const check: NonNullable<Parameters<typeof checkout>[5]> = async (tx, input, now) => {
     await checkPaymentMode(tx, input)
     if (sandbox) await rejectOtherSandboxTender(tx, input, now)
@@ -149,7 +153,8 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
     carts: cartStore(db, clock, date => calendar.format(date)),
     stock: stockStore(db, () => calendar.format(clock()), saleExists, clock),
     reviewSaleReadiness: readinessService(db, clock),
-    checkout: (input: Checkout, actor = 'local-demo') => checkout(db, input, clock, actor, automaticBilling, check),
+    checkout: (input: Checkout, actor = 'local-demo', session?: string) =>
+      checkout(db, input, clock, actor, automaticBilling, check, (tx, order, user, now) => prepare(tx, order, user, now, session)),
     ...(sandbox && { sandboxUpi: sandboxUpiStore(db, clock) }),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, async (tx, window) =>
@@ -161,7 +166,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean) {
 export async function openStore(
   dataDir?: string, clock: Clock = () => new Date(), withCafeRecipe = false,
   secrets = otpSecrets(dataDir ? otpKeyDirectory() : undefined), sandbox = false, discounts?: DiscountSource,
-  members?: MemberDirectory, entitlements?: EntitlementSource,
+  members?: MemberDirectory, entitlements?: EntitlementSource, remote?: MemberLookup,
 ) {
   const client = new PGlite(dataDir)
   const db = drizzle(client)
@@ -178,12 +183,13 @@ export async function openStore(
     throw error
   }
 
+  const { prepareMember, ...membership } = memberServices(db, clock, members, entitlements, discounts, remote)
   return {
-    ...administration(db, clock),
+    ...administration(db, clock, prepareMember),
     otpSettings: otpSettingsStore(db, secrets),
     ...materialServices(db, clock),
-    ...counterServices(db, clock, sandbox),
-    ...memberServices(db, clock, members, entitlements, discounts),
+    ...counterServices(db, clock, sandbox, prepareMember),
+    ...membership,
     reviewCounterTotal: counterTotalStore(db, clock, discounts),
     close: () => client.close(),
   } satisfies Services

@@ -18,6 +18,7 @@ const prefix = /n[\s\p{P}\p{S}]*u[\s\p{P}\p{S}]*a[\s\p{P}\p{S}]*r[\s\p{P}\p{S}]*
 
 function cardSuffix(rest: string) {
   if (/^(?:[a-z0-9]|\s*[\p{Pd}_#:/])/iu.test(rest)) return true
+  if (/^\s+(?:[a-f0-9]\s*){15}[a-f0-9]\b/i.test(rest)) return true
   // Block a pasted code split into characters or separated from its prefix.
   if (/^(?:\s+[a-z0-9]){6,8}\b/i.test(rest)) return true
   const token = /^\s+([a-z0-9]{6,8})\b/i.exec(rest)?.[1]

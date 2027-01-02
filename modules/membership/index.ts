@@ -3,6 +3,9 @@
 export type MemberRecord = Readonly<{
   card: string
   verifiedMobile?: string
+  displayName?: string
+  servicePreferences?: readonly string[]
+  profileBps?: number
   status: 'active' | 'pending' | 'suspended' | 'inactive'
   revision: number
   primaryCard: string
@@ -10,7 +13,7 @@ export type MemberRecord = Readonly<{
 }>
 
 export function cardId(value: string) {
-  const match = /^NUARK-?([A-Z0-9]{6,8})$/i.exec(value.trim())
+  const match = /^NUARK-?([A-Z0-9]{6,8}|[A-F0-9]{16})$/i.exec(value.trim())
   if (match) return 'NUARK-' + match[1].toUpperCase()
 }
 

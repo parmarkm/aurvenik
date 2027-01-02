@@ -20,7 +20,7 @@ function addLine(entry: Entry, line: SaleLine, number: number, firstInOrder: boo
     row.name = line.name
   }
   row.quantity += line.quantity
-  row.total += line.quantity * line.price
+  row.total += line.quantity * line.price - (line.discount ?? 0)
   if (firstInOrder) row.orders++
 }
 
@@ -44,8 +44,8 @@ export function rankProducts(rows: ProductRow[], by: Metric) {
     a.name.localeCompare(b.name, 'en-IN') || a.productId.localeCompare(b.productId, 'en-IN'))
 }
 
-// Receipt lines retain the price charged. The latest receipt supplies the display
-// name when a product has been renamed, regardless of the order of the input.
+// The discount is for the whole line, including any indivisible paise.
+// The latest receipt supplies the display name even after a rename.
 export function productSales({ day, total, count, sales }: SalesSummary) {
   const entries = new Map<string, Entry>()
   for (const sale of sales) addReceipt(entries, sale)

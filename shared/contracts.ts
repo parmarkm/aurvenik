@@ -29,9 +29,13 @@ export const cashCheckoutSchema = checkoutSchema.extend({ customer: customerRefS
 // Keep the previous schema for pending sale recovery. An approved link is
 // carried only on final cash submission and never on the editable order.
 export const reviewReference = z.string().regex(/^[a-f0-9]{64}$/).optional()
-export const checkoutReviewSchema = checkoutSchema.extend({ reviewRef: reviewReference, tender: tenderSchema.optional() })
+const memberPayment = z.strictObject({
+  reviewRef: z.uuid(), quoteRef: reviewReference.unwrap(), holdRevision: z.int().nonnegative().optional(),
+}).optional()
+export const checkoutReviewSchema = checkoutSchema.extend({ member: memberPayment, reviewRef: reviewReference, tender: tenderSchema.optional() })
 
 export const paymentSchema = cashCheckoutSchema.extend({
+  member: memberPayment,
   reviewRef: reviewReference,
   tender: tenderSchema.optional(),
   linkConsent: z.literal(privacyNotice.notice).optional(),
@@ -39,7 +43,7 @@ export const paymentSchema = cashCheckoutSchema.extend({
 
 export type Checkout = z.infer<typeof paymentSchema>
 export type OrderItem = Checkout['items'][number]
-export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'>
+export type SaleLine = OrderItem & Pick<Product, 'name' | 'price'> & { discount?: number }
 // Public print facts for approved POS issues. A receipt carries neither the
 // billing record nor its customer, source rule evidence or journal.
 export type FiscalReceipt = {
@@ -67,6 +71,15 @@ export type FiscalReceipt = {
 }
 
 export type Sale = {
+  membership?: {
+    maskedCard: string
+    wallet: 'primary' | 'family'
+    rateBps: number
+    original: number
+    saving: number
+    lifetime: number
+    extra: number
+  }
   advance?: number
   tender?: TenderAllocation
   fiscal?: FiscalReceipt

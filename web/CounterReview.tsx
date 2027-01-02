@@ -49,7 +49,8 @@ function Summary({ order, close, cash, choice }: Props & { cash: boolean; choice
   const title = choice ? 'Review payment' : cash ? 'Review cash checkout' : 'Current order'
   return <Modal title={title} close={close}>
     <p>{order.resumed && <b>{order.resumed.label} · </b>}{order.service}</p>
-    {order.count ? <Breakdown lines={order.lines} total={order.amount}/> : <p>Your order is empty.</p>}
+    {order.member?.blocked ? <p role="alert">Review membership or select Non-member before charging.</p> :
+      order.count ? <Breakdown lines={order.lines} total={order.amount}/> : <p>Your order is empty.</p>}
     {order.unavailable && <p role="alert">Remove unavailable items before charging.</p>}
     {cash && !!order.count && <p>Charge checks current prices. Confirm only after receiving payment.</p>}
     <div className="actions">

@@ -12,7 +12,8 @@ import {
 test('OB-03B-01/03/04 · keyboard scan → local prompt, explicit comparison, private result and ordinary receipt', async ({ page }) => {
   await practice(page, async ({ store }) => {
     const calls = observe(page)
-    await expect(member(page)).toHaveCount(0)
+    await expect(member(page)).toBeEnabled()
+    await expect(button(page, 'Non-member')).toHaveAttribute('aria-pressed', 'true')
     await add(page)
     await page.screenshot({ path: test.info().outputPath('basket.png') })
     await member(page).press('Enter')
@@ -26,6 +27,8 @@ test('OB-03B-01/03/04 · keyboard scan → local prompt, explicit comparison, pr
     await noTrace(page)
     expect(calls.join(' ')).not.toMatch(/NUARK-A7K92P|nuarka7k92p|\/api\/customers|\/api\/assistant\/order|\/claim/)
     expect((await store.today()).count).toBe(0)
+    await expect(button(page, 'Charge')).toBeDisabled()
+    await button(page, 'Non-member').click()
     await button(page, 'Charge').click()
     await button(page, 'Confirm cash').click()
     await expect(modal(page)).toContainText('Payment complete')
@@ -56,6 +59,9 @@ test('OB-03B-01/04 · Barista prompt → verified phone → barcode on mobile, e
     await confirm(page)
     await button(page, 'Increase Cappuccino').click()
     await expect(member(page)).toBeEnabled()
+    await expect(button(page, 'Charge')).toBeDisabled()
+    await button(page, 'Non-member').click()
+    await expect(button(page, 'Charge')).toBeEnabled()
     await noTrace(page)
   }, true, false, undefined, practiceMembers)
 })

@@ -16,7 +16,7 @@ import { currentPos } from './posRows'
 import { counterSnapshot } from './review'
 import type { Reader } from './rows'
 
-type Review = { query: TotalQuery; actor: string; clock: () => Date; source?: DiscountSource }
+type Review = { query: TotalQuery; actor: string; clock: () => Date; claimId?: string; source?: DiscountSource }
 type Summary = Omit<CounterTotal, 'version' | 'reviewRef'>
 
 function key(...facts: unknown[]) {
@@ -56,9 +56,9 @@ function assess(query: TotalQuery, items: Prices, allocation: Allocation, fiscal
   }
 }
 
-async function pricing(tx: Reader, { query, actor, clock }: Review) {
+async function pricing(tx: Reader, { query, actor, clock, claimId }: Review) {
   const now = clock()
-  const outlet = await reviewBasket(tx, query, actor, now)
+  const outlet = await reviewBasket(tx, query, actor, now, claimId)
   const entry = await currentPos(tx)
   const { operationId, service, items, cartCommand, holdRevision, menuRevision, discountRef } = query
   const basket = key(actor, outlet, operationId, service, items, cartCommand, holdRevision, menuRevision, entry?.revision)

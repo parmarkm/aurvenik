@@ -8,8 +8,8 @@ import { request } from '../request'
 export const reviewCounterTotal = (query: TotalQuery) => request<CounterTotal>('/api/checkout/total', query)
 export const reviewSaleReadiness = ({ operationId, service, items, menuRevision, cartCommand }: Checkout, holdRevision?: number) =>
   request<SaleReadiness>('/api/checkout/readiness', { operationId, service, items, menuRevision, cartCommand, holdRevision })
-export const checkBilling = ({ operationId, service, items, menuRevision, tender, claimId, cartCommand, reviewRef }: Checkout) =>
-  request<{ ok: true }>('/api/checkout/validate', { operationId, service, items, menuRevision, tender, claimId, cartCommand, reviewRef })
+export const checkBilling = ({ operationId, service, items, menuRevision, tender, claimId, cartCommand, reviewRef, member }: Checkout) =>
+  request<{ ok: true }>('/api/checkout/validate', { operationId, service, items, menuRevision, tender, claimId, cartCommand, reviewRef, member })
 export const checkout = (input: Checkout) => request<Sale>('/api/checkout', input)
 export const claimPayment = (input: HoldClaim | CartClaim) =>
   request<{ seconds: number }>('cartCommand' in input ? '/api/carts/claim' : '/api/holds/claim', input)

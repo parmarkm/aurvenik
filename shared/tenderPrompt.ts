@@ -22,6 +22,7 @@ function splitAmounts(text: string) {
 
 export function tenderPrompt(text: string): TenderChoice | undefined {
   const request = text.trim().toLowerCase().replace(/ +/g, ' ').replace(/^please /, '').replace(/[.!?]$/, '')
+  if (request === 'review split payment for this bill') return { method: 'split' }
   if (request === 'review sandbox upi checkout') return { method: 'upi' }
   const match = /^review (?:the )?(upi|card|split) (?:checkout|payment)(?: with (.+))?$/.exec(request)
   if (!match) return

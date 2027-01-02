@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.113 counter demo
+# Aurvenik · v0.1.114 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -8,7 +8,11 @@ Practice a cash sale, reopen the receipt and check today's takings. The counter 
 
 **Check a bill before payment** — Add items and select **Review total** or ask “Explain this bill.” Owner, Café and Barista can check prices and included GST locally. With automatic billing off, the review shows menu prices and **GST unavailable**. [OB-03A](docs/15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) exercises discounts with fictional test decisions only. **Back to basket** returns to ordinary checkout.
 
-**Check a practice member** — Run `pnpm dev:demo` with a [company and mapped outlet](docs/00-index/employees.md#try-a-shift). Add an item and choose **Member**, or ask “Find a member for this order.” After permission, use the private form with fictional ID `NUARK-A7K92P` or mobile `+1 202 555 0103`. Compare the masked card before choosing **Verify member**. [OB-03B](docs/15-roadmap/ordering-and-billing.md#v01111-practice-review) verifies the individual. Choose **Review discount** or ask “Show this order’s member discount.” [OB-03C](docs/15-roadmap/ordering-and-billing.md#v01113-practice-review) shows the lifetime saving, eligible increases, exclusions and monthly allowance. Charge stays at the regular price. The standard counter has no member or entitlement reader.
+**Walk-in or ARK** — Start with **Non-member** for regular prices. For a member, choose **Member** before the first item or ask “Find a member for this order.” Run the [first sale setup](#try-the-first-sale) and [map the outlet](docs/00-index/employees.md#try-a-shift) first. Obtain permission, then scan a QR or Code 128 barcode with a keyboard scanner in the private form, or enter a full ID or verified mobile. Compare the masked card with the presenter and select **Verify member**. Check the name, rate and any shared preferences. Select **Back to basket** and add items. Scans before the first item last up to five minutes. After scanning a populated basket, repeat the check if it changes. Choose **Non-member** explicitly to drop a check.
+
+**Practice discounts** — Use `pnpm dev:demo` without device credentials. Try fictional family card `NUARK-A7K92P` or primary `NUARK-P4M8CX`. Select **Review discount** or ask “Show this order’s member discount.” On a fresh practice counter the ₹180 cappuccino and loaf cost ₹153 after ₹18 lifetime saving and ₹9 extra on the coffee. Check the amount before confirming **Charge**. One paid order records one local request. No points move.
+
+**Connected laptop** — Run `pnpm dev:ark` with the provisioned device file `.aurvenik/device/counter.env` (owner-only, excluded from Git). It binds to loopback and stores practice data under `.aurvenik/connected/practice-counter` by default. Open `http://127.0.0.1:3001`. Use a separate Owner and outlet setup for this counter. The [protected reader](docs/11-integrations/ark-counter.md) replaces the sample directory. A website match shows **Profile only**. It cannot authorize a payment. Use a consenting adult's card and end the check without recording a sale. To disconnect, stop the process. Revoke the device secret on the private API if the laptop is retired or compromised.
 
 **Counter payments** — Choose **Charge** and select Cash, UPI, Card or Split. Confirm the amount received to record one sale. The Owner can [set up separate clearing accounts](docs/10-modules/30-finance/counter-payments.md) for digital payments.
 

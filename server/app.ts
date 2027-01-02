@@ -1,5 +1,5 @@
 import { registerPickups, registerPreorderSettings } from './preorders'
-import { registerCounterReviews } from './counterReviews'
+import { privateSession, registerCounterReviews } from './counterReviews'
 import { validateReview } from './readiness'
 import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
@@ -84,7 +84,11 @@ function registerPayments(app: FastifyInstance, store: Store) {
     const input = checkoutReviewSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     if (input.data.tender) await store.paymentSettings?.check(input.data)
-    await store.posBilling?.check(input.data, staffActor(request))
+    if (input.data.member) {
+      const session = privateSession(request)
+      if (!session || !store.posBilling || request.url.includes('?')) return fail(reply, 403)
+      await store.posBilling.check(input.data, staffActor(request), session)
+    } else await store.posBilling?.check(input.data, staffActor(request))
     await validateReview(store, input.data, staffActor(request))
     return { ok: true }
   })
@@ -92,6 +96,11 @@ function registerPayments(app: FastifyInstance, store: Store) {
     const input = paymentSchema.safeParse(request.body)
     if (!input.success) return fail(reply, 400)
     if (input.data.customer && !store.customers) return fail(reply, 400)
+    if (input.data.member) {
+      const session = privateSession(request)
+      if (!session || !store.reviewMemberDiscount || request.url.includes('?')) return fail(reply, 403)
+      return store.checkout(input.data, staffActor(request), session)
+    }
     return store.checkout(input.data, staffActor(request))
   })
 }

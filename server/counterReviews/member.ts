@@ -5,7 +5,7 @@ import { fail } from '../http'
 import type { Installed } from '../ports'
 import { identity, sessionValid } from '../staffIdentity'
 
-function privateSession(request: FastifyRequest) {
+export function privateSession(request: FastifyRequest) {
   const origin = request.headers.origin
   const context = request.headers['x-aurvenik-session']
   if (typeof context !== 'string' || !context || request.headers['sec-fetch-site'] === 'same-site' ||

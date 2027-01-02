@@ -22,7 +22,7 @@ export interface CounterServices {
   reviewMemberDiscount?: ReviewMemberDiscount
   reviewCounterTotal?(input: TotalQuery, actor: string): Promise<CounterTotal>
   reviewSaleReadiness?(input: ReadinessQuery, actor?: string): Promise<SaleReadiness>
-  checkout(input: Checkout, actor?: string): Promise<Sale>
+  checkout(input: Checkout, actor?: string, session?: string): Promise<Sale>
   today(): Promise<SalesSummary>
   holds: {
     claim(input: HoldClaim, actor?: string): Promise<{ seconds: number }>

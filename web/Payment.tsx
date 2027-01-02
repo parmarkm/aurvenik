@@ -28,13 +28,18 @@ export function Receipt({sale, close, paid, invoice = false}: ReceiptProps) {
 type DialogProps = { order: Order; close: Close }
 
 function Confirm({ order, close }: DialogProps) {
-  const saving = order.payment === 'sending'
-  return <Modal title="Payment" close={saving ? undefined : close}>
+  if (order.reviewed?.member && order.reviewed.member.quoteRef !== order.member?.charge?.quoteRef) {
+    return <Modal title="Review membership" close={close}>
+      <p role="alert">The discount expired or changed. Check any payment received and review the order again.</p>
+      <button className="primary" onClick={close}>Back to basket</button>
+    </Modal>
+  }
+  return <Modal title="Payment" close={close}>
     {(order.resumed || order.cartCommand) && <p>Payment review is reserved for up to 90 seconds. Only this window should collect payment.</p>}
     <CustomerCaption operationId={order.operationId}/>
     <Breakdown lines={order.lines} total={order.amount}/>
     <TenderControls order={order.reviewed ?? order.draft} amount={order.amount} choice={order.paymentChoice}
-      saving={saving} pay={order.pay} close={close} startSandbox={order.startSandbox}/>
+      saving={false} pay={order.pay} close={close} startSandbox={order.startSandbox} invalidate={order.member?.invalidate}/>
   </Modal>
 }
 
@@ -50,6 +55,11 @@ function StaleOrder({ order, close }: DialogProps) {
 }
 
 function StockRejected({ order, close }: DialogProps) {
+  if (order.memberIssue) return <Modal title="Review membership" close={close}>
+    <p role="alert">{order.stockIssue}</p>
+    <p>No sale was recorded. Check any payment received and review the discount before charging again.</p>
+    <button className="primary" onClick={close}>Back to basket</button>
+  </Modal>
   if (order.customerIssue) return <Modal title="Review customer" close={close}>
     <p>{order.stockIssue}</p>
     <p>No sale was recorded. Select the customer again or continue as a walk-in. Check any payment already received.</p>
@@ -76,6 +86,9 @@ export function CheckoutDialogs({ order, close }: DialogProps) {
     </Modal>
     case 'stale': return <StaleOrder order={order} close={close}/>
     case 'editing': return null
+    case 'sending': return <Modal title="Checking payment">
+      <p role="status">Waiting for the receipt. Do not collect payment again.</p>
+    </Modal>
     case 'retry': return <Modal title="Check payment status">
       <p>We couldn't confirm that the sale was saved. Retry the same checkout to recover the receipt.
         Do not collect payment again.</p>

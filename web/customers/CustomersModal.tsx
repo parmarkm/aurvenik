@@ -64,7 +64,7 @@ function PrivatePages({ panel, props }: { panel: Panel; props: PanelProps }) {
   return <>
     <Summary customer={customer} go={go}/>
     {props.canLink ? <LinkOrder customer={customer} select={props.select}/>
-      : <p>Add items to an active order to link a customer.</p>}
+      : <p>{props.member ? 'Member orders cannot be linked to a separate customer.' : 'Add items to an active order to link a customer.'}</p>}
     {props.owner && <button className="customer-text" onClick={() => go('erase')}>Review erasure</button>}
     <button className="customer-text" onClick={() => panel.find('')}>Find another customer</button>
   </>

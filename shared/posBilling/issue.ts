@@ -22,7 +22,7 @@ function command(ctx: BillingContext, policy: PosPolicy, sale: Sale, id: string)
       siteId: policy.config.siteId, market: 'retail', settlement: 'cash',
       channel: sale.service === 'Dine in' ? 'dine-in' : 'takeaway',
       ...(sale.number && { receipt: sale.number }),
-      lines: sale.lines.map(line => classified(ctx, policy, line)),
+      lines: sale.lines.map(line => ({ ...classified(ctx, policy, line), discount: line.discount ?? 0 })),
     } },
   }
 }
@@ -57,7 +57,9 @@ export function automaticIssue(ctx: BillingContext, policy: PosPolicy, sale: Sal
   const draft = command(ctx, policy, sale, id)
   const context = { ...ctx, info: policy.info, receipt: sale }
   const proposal = previewBilling(context, draft)
-  if (!proposal.document) throw new CompanyError('Check automatic billing.', 400)
+  if (!proposal.document || proposal.document.totals.payable !== sale.total) {
+    throw new CompanyError('Check automatic billing.', 400)
+  }
   const { supplierAddress, fssai } = policy.config
   const counter = { supplierAddress, fssai, policyRevision: policy.revision }
   const document = { ...proposal.document, counter }

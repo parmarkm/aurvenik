@@ -29,7 +29,8 @@ function Line({ line, change, locked, reserved, batches }: {reserved: boolean; b
     <Photo id={productId} name={name}/>
     <span className="line-name">{name}{!line.active && <small className="block archived-note">Archived</small>}{batches.length > 0 && <small className="block">
       {batches.map(batch => planCode(batch.batch) + ' × ' + batch.quantity).join(', ')}
-    </small>}</span><b>{money(price * quantity)}</b>
+    </small>}{!!line.discount && <small className="block">Saved {money(line.discount)}</small>}</span>
+    <b>{money(price * quantity - (line.discount ?? 0))}</b>
     <div className="quantity">
       <button aria-label={'Decrease ' + name} disabled={locked || (reserved && quantity === 1)} onClick={() => change(productId, -1)}><Minus/></button>
       <strong>{quantity}</strong>
@@ -73,8 +74,11 @@ function CartFooter({ order, enabled }: BasketProps) {
   return <footer className="cart-footer">
     <div className="cart-total">
       <b>Total</b>
-      {!!order.count && order.pricing && <ReviewTotal review={order.pricing}/>}
-      <strong>{money(order.amount)}</strong>
+      {!!order.count && (order.member?.view.selected
+        ? <button className="counter-total-button" disabled={!order.member.enabled}
+          onClick={order.member.discount}>{order.member.eligible ? 'Review discount' : 'Check member'}</button>
+        : order.pricing && <ReviewTotal review={order.pricing}/>)}
+      <strong>{order.member?.blocked && order.count ? '—' : money(order.amount)}</strong>
     </div>
     {order.unavailable && <p className="archived-note" role="alert">Remove unavailable items before charging.</p>}
     <div className="cart-actions">
@@ -93,11 +97,9 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
       <Clear order={order}/>
     </div>
     <Service order={order}/>
-    <div className="cart-people">
-      <CustomerPicker operationId={order.operationId} count={order.count}
-        disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
-      {!!order.count && order.member && <Member check={order.member}/>}
-    </div>
+    {order.member && <Member check={order.member}/>}
+    <CustomerPicker operationId={order.operationId} count={order.count} member={order.member?.view.selected}
+      disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
     {order.resumed && <ReturnHold order={order}/>}
     {order.count ? <ul className="order-lines">
       {order.lines.map(line => <Line line={line} change={order.change} batches={order.resumed ? [] : order.stock.allocation.filter(entry => entry.productId === line.productId)} locked={order.stockBusy} reserved={order.heldStock} key={line.productId}/>)}

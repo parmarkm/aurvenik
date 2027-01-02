@@ -7,7 +7,7 @@ type Props = { order: Order; close: Close }
 
 export function SaleReadinessDialog({ order, close }: Props) {
   const view = order.review
-  const ready = view?.status === 'ready'
+  const ready = view?.status === 'ready' && !order.checkoutBlocked
   const focus = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { if (view) focus.current?.focus() }, [view])
   const title = !view ? 'Checking prices' : ready ? 'Ready for payment' : 'Payment paused'
@@ -21,11 +21,12 @@ export function SaleReadinessDialog({ order, close }: Props) {
           <p>The order could not be checked. Please try again before collecting payment.</p>}
       </div>}
     </div>
-    <Breakdown lines={order.lines} total={order.amount}/>
+    {order.member?.blocked ? <p role="alert">Review membership again before collecting payment.</p> :
+      <Breakdown lines={order.lines} total={order.amount}/>}
     {view && <div className="actions">
       <button className="secondary" onClick={close}>Back to basket</button>
-      {ready ? <button className="primary" onClick={() => order.confirm()}>Charge</button> :
-        <button className="primary" onClick={order.inspect}>Check again</button>}
+      {!order.member?.blocked && (ready ? <button className="primary" onClick={() => order.confirm()}>Charge</button> :
+        <button className="primary" onClick={order.inspect}>Check again</button>)}
     </div>}
   </Modal>
 }

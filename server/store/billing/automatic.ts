@@ -53,26 +53,38 @@ function prepare(context: Awaited<ReturnType<typeof counterSnapshot>>, policy: P
   return automaticIssue(context, policy, sale, randomUUID())
 }
 
+type Receipt = Omit<Sale, 'number' | 'operationId'>
+type PrepareMember = (tx: Writer, input: Checkout, actor: string, now: Date) => Promise<Receipt>
+
 // No number, stock, journal, approval or receipt is reserved by preflight.
-export async function reviewCounterPayment(tx: Reader, now: Date, input: Checkout, actor: string) {
+export async function reviewCounterPayment(
+  tx: Reader, now: Date, input: Checkout, actor: string, prepareReceipt?: () => Promise<Receipt>,
+) {
   const policy = await activePolicy(tx)
-  if (!policy && !input.tender) return
+  if (!policy && !input.tender && !input.member) return
   await authorizeCounter(tx, actor)
+  const member = input.member && await prepareReceipt?.()
+  if (input.member && !member?.membership) throw new StockError('Review the member discount again before payment.')
   if (!policy) {
-    makeReceipt(input, now, await readMenu(tx))
+    if (!member) makeReceipt(input, now, await readMenu(tx))
     return verify()
   }
   try {
     const context = await counterSnapshot(tx, now, policy)
-    const receipt = makeReceipt(input, now, context.menu)
+    const receipt = member ?? makeReceipt(input, now, context.menu)
     prepare(context, policy, { ...receipt, number: 0, operationId: input.operationId })
     verify()
   } catch (error) { reject(error) }
 }
 
-export function checkCounterBilling(db: PgliteDatabase, clock: () => Date, input: Checkout, actor: string) {
-  return db.transaction(tx => reviewCounterPayment(tx, clock(), input, actor),
-    { accessMode: 'read only', isolationLevel: 'repeatable read' })
+export function checkCounterBilling(
+  db: PgliteDatabase, clock: () => Date, input: Checkout, actor: string, prepareMember?: PrepareMember,
+) {
+  return db.transaction(tx => {
+    const now = clock()
+    const prepareReceipt = prepareMember && (() => prepareMember(tx, input, actor, now))
+    return reviewCounterPayment(tx, now, input, actor, prepareReceipt)
+  }, { accessMode: 'read only', isolationLevel: 'repeatable read' })
 }
 
 // Only fresh counter settlements enter this operation. Billing's own direct

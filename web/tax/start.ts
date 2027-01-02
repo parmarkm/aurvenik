@@ -2,7 +2,7 @@ import { activeThrough, type RuleDraft, type TaxBook, type TaxRecord, type TaxRu
 import type { TaxIntent } from '../../shared/taxPrompt'
 import type { CheckDraft } from './check'
 
-export type CartLine = { name: string; price: number; quantity: number; active: boolean }
+export type CartLine = { discount?: number; name: string; price: number; quantity: number; active: boolean }
 export type Start =
   | { page: 'rules' | 'history'; issue?: string }
   | { page: 'rule'; initial: Partial<RuleDraft> }
@@ -30,7 +30,7 @@ export function fromCart(cart: CartLine[]): Start {
   if (cart.length > 30 || cart.some(row => !row.active || !row.price)) {
     return { page: 'rules', issue: 'Check up to 30 available, priced items at a time.' }
   }
-  const lines = cart.map(row => ({ item: row.name, amount: row.quantity * row.price, discount: 0 }))
+  const lines = cart.map(row => ({ item: row.name, amount: row.quantity * row.price, discount: row.discount ?? 0 }))
   return { page: 'check', copied: true, initial: { flow: 'sale', lines } }
 }
 

@@ -57,7 +57,8 @@ function Fields(props: Line) {
         options={activities.length ? options : { '': 'Choose a site with this activity' }}/>
       <Select label={'Price basis ' + n} name="basis" options={view.receipt ? { inclusive: 'Inclusive' } :
         { inclusive: 'Inclusive', exclusive: 'Exclusive' }}/>
-      <Input label={'Line discount ' + n + ' (₹)'} name="discount" inputMode="decimal" readOnly={!!view.receipt} defaultValue="0"/>
+      <Input label={'Line discount ' + n + ' (₹)'} name="discount" inputMode="decimal" readOnly={!!view.receipt}
+        defaultValue={(view.receipt?.lines[n - 1]?.discount ?? 0) / 100}/>
       <Place {...props} restaurant={restaurant}/>
     </div>
     {remove && <button type="button" className="workspace-disclosure" onClick={remove}>Remove item {n}</button>}

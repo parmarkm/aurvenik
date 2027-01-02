@@ -1,3 +1,4 @@
+import { connectedChecks } from './connected'
 import { sql } from 'drizzle-orm'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { privacyNotice } from '../../../shared/customers'
@@ -7,7 +8,7 @@ import { memberRequest, type MemberRequest } from '../../../shared/membership'
 import type { StaffIdentity } from '../../../shared/staff'
 import { sessionCurrent } from '../../operator'
 import type { DiscountSource, EntitlementSource } from '../../ports/discounts'
-import type { MemberDirectory, ReviewCounterMember, ReviewMemberDiscount } from '../../ports/members'
+import type { MemberDirectory, MemberLookup, ReviewCounterMember, ReviewMemberDiscount } from '../../ports/members'
 import { write } from '../activity/context'
 import { makeReceipt } from '../checkout'
 import { readCompany } from '../company'
@@ -17,6 +18,8 @@ import { readMenu } from '../products'
 import { readDirectory } from '../staffDirectoryRows'
 import { digest, MemberChecks } from './checks'
 import { discountReview } from './discount'
+import { authorizeMemberPayment } from './payment'
+export { createRequests } from './journal'
 import { linkedChecks } from './evidence'
 
 type Access = {
@@ -47,7 +50,8 @@ function recordAccess<T>(
   })
 }
 
-function memberRead(db: PgliteDatabase, clock: () => Date, checks: Pick<MemberChecks, 'review'>): ReviewCounterMember {
+function memberRead(db: PgliteDatabase, clock: () => Date, checks: Pick<MemberChecks, 'review'>, remote?: MemberLookup): ReviewCounterMember {
+  const lookup = remote && connectedChecks(remote, clock)
   return async (request, user, session) => {
     const parsed = memberRequest.safeParse(request)
     if (!parsed.success) throw new DirectoryError('Check permission and enter one complete ID or verified mobile.', 400)
@@ -55,7 +59,8 @@ function memberRead(db: PgliteDatabase, clock: () => Date, checks: Pick<MemberCh
     const input = parsed.data
     const location = await recordAccess(db, { input, user, clock }, async (_, context) => context)
     if (!sessionCurrent()) denied()
-    return checks.review(input, location, digest(user.username, user.role, session), clock().getTime())
+    const scope = digest(user.username, user.role, session)
+    return lookup ? lookup(input, location, scope) : checks.review(input, location, scope, clock().getTime())
   }
 }
 
@@ -65,8 +70,9 @@ export function memberStore(db: PgliteDatabase, clock: () => Date, directory?: M
 
 export function memberServices(
   db: PgliteDatabase, clock: () => Date, members?: MemberDirectory, entitlements?: EntitlementSource, source?: DiscountSource,
+  remote?: MemberLookup,
 ) {
-  const checks = linkedChecks(members)
+  const checks = linkedChecks(remote ? undefined : members)
   const reviewMemberDiscount: ReviewMemberDiscount = async (request, user, session) => {
     const parsed = memberDiscountRequest.safeParse(request)
     if (!parsed.success) throw new DirectoryError('Check the order and member reference.', 400)
@@ -80,5 +86,6 @@ export function memberServices(
     if (!sessionCurrent()) denied()
     return response
   }
-  return { reviewCounterMember: memberRead(db, clock, checks), reviewMemberDiscount }
+  const prepareMember = authorizeMemberPayment({ checks, entitlements, source, clock })
+  return { reviewCounterMember: memberRead(db, clock, checks, remote), reviewMemberDiscount, prepareMember }
 }
