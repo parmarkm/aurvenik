@@ -18,10 +18,12 @@ Run `pnpm test` and `pnpm test:e2e`. Inspect [snapshots and upgrades](../../../s
 
 ## Preparation and handoff
 
-[OB-02F brief](../../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) · Planned practice workflow for ordinary held orders at a mapped outlet.
+[OB-02F brief](../../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) · [v0.1.116 practice checks](../../18-progress/current-status.md#p10--ob-02f--v01116) · Ordinary held orders only.
+
+Sign in with an active account. Before saving the hold, the Owner assigns the outlet under **Workspaces → Staff → Employees → Set up sites**. Verify the site before confirming because site assignments are permanent. Tickets from an unknown outlet stay outside the queue. Hold sends the instructions to staff at the mapped site. Printing stays optional.
 
 1. Hold two Cappuccinos. Check the KOT number. Go to **Workspaces → Dashboard → Kitchen queue** or ask “Show kitchen queue”. Use “Show kitchen ticket 12” to check one KOT. Staff see quantities and service without prices or private order names.
 2. Bakery, Executive Chef or Owner checks the current revision, selects Start or asks “Start preparing kitchen ticket 12” and confirms when work begins. When the order is ready, review “Mark kitchen ticket 12 ready” and confirm on screen.
 3. Checkout can occur before or after preparation. If the cashier changes the order, stop and compare the latest revision with work already done. Confirm preparation again only after reconciling the food. A cancellation stops work. Contact the kitchen directly and use the [cancellation procedure](../18-pos/kitchen-cancellation.md).
 4. Once **Ready** and paid, the Barista, Café operator or Owner compares the KOT and actual goods. Choose handoff or ask “Hand off kitchen ticket 12”. Confirm once at the physical exchange. Rechecking the number shows when staff recorded it. No automatic print or new charge.
-5. If disconnected, verify the same number before proceeding. Recover the original confirmation on retry. Never repeat delivery based on an old screen. Reconcile uncertainty, missing mapping or unverified legacy tickets with the Owner. Pre-orders continue through [their own pickup check](../18-pos/preorder-permissions.md#record-a-handover).
+5. If disconnected, verify the same number before proceeding. Choose **Check later** to leave the queue. Reopen it under the same login in this tab and select **Retry same confirmation** to recover the original result. Never repeat delivery based on an old screen. Reconcile uncertainty, missing mapping or unverified legacy tickets with the Owner. Pre-orders continue through [their own pickup check](../18-pos/preorder-permissions.md#record-a-handover).

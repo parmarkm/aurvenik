@@ -22,5 +22,5 @@ export function useDashboard() {
     }, 80)
     return () => { active = false; clearTimeout(timer) }
   }, [revision])
-  return { ...feed, live, refresh }
+  return { ...feed, live, refresh, revision }
 }

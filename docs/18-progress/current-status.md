@@ -1,10 +1,45 @@
 # Development handoff · 2 January 2027
 
-## P10 · OB-02F · Kitchen preparation and handoff
+## P10 · OB-02F · v0.1.116
 
-**Brief first · 2 January 2027.** The Owner selected [OB-02F](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) for Aurvenik. OB-03E stays on hold. Independent website work remains separate. The [workflow](../10-modules/21-kitchen/held-ticket.md#preparation-and-handoff) is planned. No software change or runtime check in this documentation pass. Reviewed baseline, payment and ticket gaps, access, release boundaries, links, anchors and staged scope. Next, implement F1–F4 against the published brief.
+**Practice counter.** The Owner selected [kitchen preparation and handoff](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) alongside independent Nu’Ark work. The [published brief](https://github.com/parmarkm/aurvenik/commit/087c0c0e42a2d11fe4802e06315efc4601b1d657) preceded implementation. OB-03E stays on hold pending the Owner’s actual card comparison and explicit approval. No website, marketplace, membership or live changes.
 
-**Runnable baseline.** Local and GitHub main agreed at `a368206` (v0.1.115). The full local suite completed with 4,139 passing tests after the checkpoint below. [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/runs/53286660388) passed, including 155 browser checks.
+**Try it.** Run `pnpm dev:demo` with an active managed account and mapped outlet. Hold an order and check the KOT number. Use **Workspaces → Dashboard → Kitchen queue** or “Show kitchen queue”. Follow the [walkthrough](../10-modules/21-kitchen/held-ticket.md#preparation-and-handoff). Pre-orders keep their [separate collection check](../10-modules/18-pos/preorder-permissions.md#record-a-handover).
+
+| ID | Scope and evidence | Observation |
+| --- | --- | --- |
+| F1 | [Held-order operation](../../server/store/holds/kitchen.ts), [step records](../../server/store/holdRows/progress.ts) and [practice tests](../../server/store/holds/progress.test.ts) | One KOT for two Cappuccinos. Preparation worked before or after checkout. No skipped steps or unpaid handoff. One ₹240 sale and one confirmed handoff. Recheck showed the time. Sale, stock, Books, billing, drawer, batches and material balances stayed unchanged by kitchen actions. |
+| F2 | [Instructions at payment](../../server/store/holdRows/instructions.ts) and [revision tests](../../server/store/holds/progress.test.ts) | A no-op amendment kept readiness. Two cups becoming one started a new revision. Cancellation removed the order and preserved the stop notice. Changes of product, quantity or service at payment each invalidated readiness and displayed the final instructions. |
+| F3 | [Access](../../server/store/holds/kitchenAccess.ts), [authenticated routes](../../tests/kitchen-progress-api.test.ts) and [recovery](../../server/store/holds/progressRecovery.test.ts) | Denied absent sessions, helpers, wrong role or operator, revoked accounts, unmatched outlets, changed payloads and stale reviews. Two competing handoffs had one winner. An interrupted session rolled back the transition and activity. Retry after restart recovered the original time. Older adapters still served holds. |
+| F4 | [Local routing](../../modules/operations/kitchen.test.ts), [review](../../web/kitchen/Review.tsx) and [Chromium exercise](../../tests/kitchen-queue.spec.ts) | Five local prompts obeyed the role matrix. No provider call or automatic action. Switched between prompt and screen, dismissed a review, used keyboard confirmation, rejected stale work and recovered a lost handoff response with the same command after reload. Reviewed 375, 768 and 1366 px layouts. |
+
+**Ownership.** The [optional counter operations](../../server/ports/counter.ts) isolate the queue. Held orders own progress, review and the private table. Checkout supplies final instructions in its transaction. The queue does not query sales or stock tables. [Dashboard](../../web/dashboard/Dashboard.tsx) hosts a separate view and uses its existing refresh signal. The [shared rules](../../shared/kitchen/progress.ts) apply to screen, prompt and server. Reviewed the new dependencies and names in the two architecture lists. No added package.
+
+**Upgrade and recovery.** On `a368206`, created paid KOT 1 (₹240), cancelled KOT 2 and amended KOT 3 to one Cappuccino. Closed the database and upgraded a copy. Only KOT 3 appeared, at revision 1. After restart, replaying Start kept one activity. The old sales, stock, Books, active holds and original slip matched on both checks. Preserve a closed backup before upgrading. Never restore it over subsequent activity. If a reply is lost, check the same KOT, consult the kitchen and retry the saved confirmation. Do not repeat physical work or delivery. Earlier closed tickets have no preparation history.
+
+**Local checks at publication.** F1–F4 passed on Node 24.22.3, pnpm 11.25.0, PGlite and Chromium. Full-history drift passed all three baselines, with no dependency cycles, 23 tooling tests, eight ownership and service tests and 1,177 action and prompt checks. Lint reported the existing 89 size warnings and zero errors. Build passed with the existing bundle warning. All 13 kitchen service and API cases and 27 browser cases passed, including ₹180 → lost reply → restart and reprint → ₹360, the 10 → 7 → 5 practice shift through signed close and the separate pre-order flow.
+
+**Rechecks.** Corrected the test that tried to review an already sold cart, narrowed ticket lookup for TypeScript, and made the stored and retried handoff requests serialize identically. The complete local Vitest run was still in progress at publication. It reported four timeouts in three older files during concurrent builds and browser work. A first rerun under load also timed out. All 19 tests in those files passed together after the other jobs finished. No timeout or check was weakened. Check the [workflow on main](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml?query=branch%3Amain) for the full suite on the release revision. The new kitchen browser cases run locally with the commands below.
+
+```sh
+pnpm docs:actions
+AURVENIK_BASE_SHA=087c0c0e42a2d11fe4802e06315efc4601b1d657 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=3 --testTimeout=90000 --hookTimeout=90000
+pnpm exec vitest run --maxWorkers=1 --testTimeout=90000 --hookTimeout=90000 \
+  server/store/carts.test.ts server/store/index.test.ts server/store/production.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list \
+  tests/kitchen-queue.spec.ts tests/kitchen.spec.ts tests/holds.spec.ts tests/hold-amendment.spec.ts \
+  tests/hold-cancellation.spec.ts tests/dashboard.spec.ts tests/company-counter.spec.ts \
+  tests/practice-day.spec.ts tests/checkout.spec.ts tests/pickup-counter.spec.ts
+```
+
+This workspace used `pnpm_config_verify_deps_before_run=false` to use the installed dependencies. No changes to verification scripts. The [brief workflow](https://github.com/parmarkm/aurvenik/actions/runs/53291413132) passed. No actual shop handoff, LAN model, printer or live billing validation. Prompts run locally and require manual confirmation.
+
+**Next action.** Rehearse one kitchen-to-counter handoff with separate production and counter accounts at the mapped outlet. Keep OB-03E and marketplace work gated. Earlier next actions below refer to their own checkpoints.
+
+**Previous baseline.** Local and GitHub main agreed at `a368206` (v0.1.115). The full local suite completed with 4,139 passing tests after the checkpoint below. [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/runs/53286660388) passed, including 155 browser checks.
 
 ## P10 · OB-02E · v0.1.115
 

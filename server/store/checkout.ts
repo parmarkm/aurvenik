@@ -129,9 +129,9 @@ export function checkout(
     await requireReadiness(tx, input, actor, now, true)
     if (input.member && !prepareMember) throw new StockError('Verify the member again before taking payment.')
     const member = input.member ? await prepareMember!(tx, input, actor, now) : undefined
-    const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId, input.items)
     const menu = await readMenu(tx)
     const receipt = member?.receipt ?? makeReceipt(input, now, menu)
+    const claimedHold = await completeHold(tx, operationId, now, input.cartCommand ? undefined : input.claimId, input.items, receipt)
     await checkMethod?.(tx, input, now)
     return settle(tx, { input, menu, receipt, key, actor, now, issue, record: member?.record, claimedHold: !!claimedHold })
   })

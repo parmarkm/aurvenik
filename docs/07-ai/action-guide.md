@@ -321,6 +321,16 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Show expiry alerts | local | read | All signed-in staff | `dashboard` |
 | Show production status | local | read | All signed-in staff | `dashboard` |
 
+## Dashboard · kitchen
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show kitchen queue | local | read | Owner, Executive Chef, Bakery, Café, Barista | `kitchen.queue` |
+| Show kitchen ticket 12 | local | read | Owner, Executive Chef, Bakery, Café, Barista | `kitchen.ticket` |
+| Start preparing kitchen ticket 12 | local | review | Owner, Executive Chef, Bakery | `kitchen.start` |
+| Mark kitchen ticket 12 ready | local | review | Owner, Executive Chef, Bakery | `kitchen.ready` |
+| Hand off kitchen ticket 12 | local | review | Owner, Café, Barista | `kitchen.handoff` |
+
 ## Production · production
 
 | Example | Source | Result | Access | Operation |
@@ -753,6 +763,9 @@ The workflow check compares these entries with the methods and paths registered 
 | `POST /api/holds/amend` | counter.amend | A cashier confirms an existing line change after review. |
 | `POST /api/holds/claim` | hold | — |
 | `POST /api/holds/release` | counter.return | — |
+| `GET /api/holds/kitchen` | kitchen.queue | — |
+| `GET /api/holds/kitchen/:number` | kitchen.ticket, kitchen.start, kitchen.ready, kitchen.handoff | — |
+| `PUT /api/holds/kitchen` | kitchen.start, kitchen.ready, kitchen.handoff | An authorized operator confirms the reviewed ticket and checks the physical exchange at handoff. |
 | `GET /api/holds/:operationId/ticket` | hold | The operator approves physical ticket delivery. |
 | `GET /api/holds` | counter.list | — |
 | `POST /api/holds` | hold | — |

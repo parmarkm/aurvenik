@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { intelligencePrompt } from '../../shared/intelligence/prompt'
+import { useState, type ReactNode } from 'react'
+import { useKitchen } from '../kitchen'
 import { Brief } from '../intelligence/Brief'
 import { useIntelligence } from '../intelligence/useIntelligence'
 import { ArrowUpRight, Package, RefreshCw, Sparkles } from 'lucide-react'
-import { dashboardPrompt, type DashboardData, type DashboardQuery } from '../../shared/dashboard'
+import type { DashboardData, DashboardQuery } from '../../shared/dashboard'
 import { businessDate, money, time } from '../format'
 import { staffPage, type Page } from '../Header'
-import { Prompt } from '../Prompt'
+import { DashboardPrompt } from './DashboardPrompt'
 import { useComposer, type Request } from '../PromptRoute'
 import { usePermission, useStaff } from '../StaffGate'
 import { batchWorkspace } from '../batches/workspace'
@@ -25,9 +25,9 @@ function Updated({ data, live, stale }: Feed) {
     {' · '}{businessDate(data.asOf)} · {time(data.asOf)} IST</p>
 }
 
-type HeadingProps = Navigation & { feed: Feed; visible: boolean; toggle: () => void }
+type HeadingProps = Navigation & { feed: Feed; kitchen: ReactNode; visible: boolean; toggle: () => void }
 
-function Heading({ feed, visible, toggle, go }: HeadingProps) {
+function Heading({ feed, kitchen, visible, toggle, go }: HeadingProps) {
   const session = useStaff()
   const role = session.user?.role
   const batches = batchWorkspace(role, session.scope)
@@ -36,6 +36,7 @@ function Heading({ feed, visible, toggle, go }: HeadingProps) {
     <button className="secondary" aria-label="Refresh dashboard" onClick={feed.refresh} disabled={feed.loading}>
       <RefreshCw size={17} className={feed.loading ? 'animate-spin' : ''}/>
     </button>
+    {kitchen}
     <button className="order-toggle" aria-expanded={visible} onClick={toggle}>
       <Sparkles size={17}/>Dashboard prompt
     </button>
@@ -43,27 +44,6 @@ function Heading({ feed, visible, toggle, go }: HeadingProps) {
       <Package size={18}/>{batches.outlet ? batches.title : 'Open batches'}
     </button>}
   </header>
-}
-
-function DashboardPrompt({ apply, review }: { apply: (query: DashboardQuery) => void; review?: () => void }) {
-  const [text, change] = useState('')
-  const [invalid, warn] = useState(false)
-  function submit(value: string) {
-    if (review && intelligencePrompt(value)) {
-      warn(false)
-      review()
-      return
-    }
-    const query = dashboardPrompt(value)
-    warn(!query)
-    if (query) apply(query)
-  }
-  return <div className="order-ai">
-    <Prompt task="dashboard" label="Dashboard instructions" placeholder="Show stock in transit"
-      busy={false} value={text} change={value => { change(value); warn(false) }} submit={submit} action="Show results"/>
-    {invalid ? <p role="alert">Filters unchanged. Try “Show production” or “Show dashboard for bread”.</p>
-      : <p>Try “Show expiry alerts” or “Show requests for bread”. Prompts filter batches locally.</p>}
-  </div>
 }
 
 function MaterialAlerts({ data, go }: Navigation & { data: DashboardData }) {
@@ -131,11 +111,13 @@ export function Dashboard({ go }: Navigation) {
   const produce = usePermission('production')
   const [brief, expand] = useState(false)
   const feed = useDashboard()
+  const kitchen = useKitchen(feed.revision)
   const [visible, show] = useComposer('dashboard')
   const [query, apply] = useState<DashboardQuery>({ filter: 'all' })
   return <main className="workspace-scroll"><div className="workspace-page workspace-stack dashboard">
-    <Heading go={go} feed={feed} visible={visible} toggle={() => show(!visible)}/>
-    {visible && <DashboardPrompt apply={apply} review={produce ? () => expand(true) : undefined}/>}
+    <Heading go={go} feed={feed} kitchen={kitchen.button} visible={visible} toggle={() => show(!visible)}/>
+    {visible && <DashboardPrompt kitchen={kitchen.submit} apply={apply} review={produce ? () => expand(true) : undefined}/>}
+    {kitchen.panel}
     {produce && <Intelligence go={go} open={brief} toggle={() => expand(!brief)}/>}
     {feed.stale && <p className="workspace-error" role="alert">
       {feed.data ? 'Updates paused. Figures may be out of date.' : 'Could not load the dashboard.'}

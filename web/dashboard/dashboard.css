@@ -87,3 +87,7 @@
   .dashboard-stock .search-box input { font-size: 16px; }
   .dashboard-quantities small { font-size: 12px; }
 }
+@media (740px < width <= 940px) {
+  .dashboard-heading:has(.order-toggle + .order-toggle) > div { flex-basis: calc(100% - 60px); }
+  .dashboard-heading:has(.order-toggle + .order-toggle) :is(.order-toggle, .primary) { flex: auto; }
+}

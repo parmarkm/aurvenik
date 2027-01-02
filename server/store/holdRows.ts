@@ -1,10 +1,12 @@
 import { cleared, type Reservation } from './paymentClaim'
-import { and, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, isNull, ne, or, sql } from 'drizzle-orm'
 import { bigint, jsonb, pgTable, serial, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { Held } from '../../shared/holds'
 import type { KitchenCancellation, KitchenTicket } from '../../shared/kitchen'
 import { createAmendments, forgetAmendments, ticketLines } from './holdTickets'
+import { createKitchenSteps, latestSteps } from './holdRows/progress'
+import { currentInstructions, type Instructions } from './holdRows/instructions'
 import { readMenu } from './products'
 
 export type Terminal = 'discarded' | 'completed'
@@ -20,6 +22,7 @@ const holds = pgTable('counter_holds', {
   cancellation: jsonb().$type<KitchenCancellation>(),
   cancelledBy: text('cancelled_by'),
   ticketLines: jsonb('ticket_lines').$type<KitchenTicket['lines']>(),
+  paidKitchen: jsonb('paid_kitchen').$type<Instructions>(),
   claimId: text('claim_id'),
   claimUntil: bigint('claim_until', { mode: 'number' }),
 })
@@ -60,6 +63,7 @@ export async function createHolds(db: PgliteDatabase) {
       ADD COLUMN IF NOT EXISTS outlet text,
       ADD COLUMN IF NOT EXISTS cancellation jsonb,
       ADD COLUMN IF NOT EXISTS cancelled_by text,
+      ADD COLUMN IF NOT EXISTS paid_kitchen jsonb,
       ADD COLUMN IF NOT EXISTS ticket_lines jsonb
   `)
   await db.execute(sql`
@@ -71,6 +75,7 @@ export async function createHolds(db: PgliteDatabase) {
       ON counter_holds (outlet, sequence) WHERE cancellation IS NOT NULL
   `)
   await db.execute(createAmendments)
+  await db.execute(createKitchenSteps)
   await captureLegacyTickets(db)
 }
 
@@ -102,7 +107,7 @@ export async function list(db: PgliteDatabase) {
 
 
 // Keep the storage-only outlet binding outside the original replay contract.
-export type HoldRecord = Omit<typeof holds.$inferSelect, 'outlet' | 'cancellation' | 'cancelledBy'>
+export type HoldRecord = Omit<typeof holds.$inferSelect, 'paidKitchen' | 'outlet' | 'cancellation' | 'cancelledBy'>
 
 export const heldOrderIds = sql`SELECT ${holds.operationId} FROM ${holds}`
 
@@ -125,9 +130,29 @@ export async function updateClaim(tx: Pick<PgliteDatabase, 'update'>, id: string
 
 export async function finishHold(
   tx: Pick<PgliteDatabase, 'update'>, operationId: string, state: Terminal,
-  closure?: { cancellation: KitchenCancellation; cancelledBy: string },
+  closure?: { cancellation: KitchenCancellation; cancelledBy: string }, paidKitchen?: Instructions,
 ) {
   await forgetAmendments(tx, operationId)
-  await tx.update(holds).set({ state, activeLabel: null, held: null, ticketLines: null, ...cleared, ...closure })
+  await tx.update(holds).set({ state, paidKitchen, activeLabel: null, held: null, ticketLines: null, ...cleared, ...closure })
     .where(eq(holds.operationId, operationId))
+}
+
+export async function kitchenSources(
+  tx: Pick<PgliteDatabase, 'select' | 'selectDistinctOn'>, outlet: string, number?: number,
+) {
+  const last = latestSteps(tx, outlet)
+  const { operationId, sequence, held, ticketLines, paidKitchen } = holds
+  const match = number === undefined ? or(isNull(last.action), ne(last.action, 'handoff')) : eq(sequence, number)
+  const visible = or(and(eq(holds.state, 'active'), isNotNull(ticketLines)),
+    and(eq(holds.state, 'completed'), isNotNull(paidKitchen)))
+  const rows = await tx.select({ operationId, sequence, held, ticketLines, paidKitchen,
+    step: { revision: last.revision, action: last.action, at: last.at },
+  }).from(holds).leftJoin(last, eq(last.orderId, operationId))
+    .where(and(eq(holds.outlet, outlet), visible, match)).orderBy(sequence)
+  return rows.flatMap(row => {
+    const instructions = row.paidKitchen ?? currentInstructions(row)
+    if (!instructions) return []
+    const step = row.step?.revision === instructions.revision ? row.step : undefined
+    return [{ ...instructions, orderId: row.operationId, number: row.sequence, paid: !!row.paidKitchen, step }]
+  })
 }

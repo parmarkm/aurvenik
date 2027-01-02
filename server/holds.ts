@@ -1,3 +1,6 @@
+import { kitchenAllowed, kitchenApproval, kitchenNumber, type KitchenAction } from '../shared/kitchen/progress'
+import { DirectoryError } from '../shared/directory'
+import { identity } from './staffIdentity'
 import type { Services } from './ports'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { amendHoldSchema, cancelHoldSchema, cancellationKeySchema, HoldError, holdClaimSchema, holdInputSchema } from '../shared/holds'
@@ -53,7 +56,35 @@ function registerLegacyDiscard(app: FastifyInstance, holds: Holds) {
   })
 }
 
+function kitchenAccess(request: FastifyRequest, holds: Holds, action: KitchenAction | 'ticket' | 'queue') {
+  const user = identity(request)
+  if (!kitchenAllowed(user.role, action)) throw new DirectoryError('Your role does not allow this kitchen action.', 403)
+  if (!holds.kitchen) throw new HoldError('The kitchen queue is unavailable on this counter.', 409)
+  return { user, kitchen: holds.kitchen }
+}
+
+function registerKitchen(app: FastifyInstance, holds: Holds) {
+  app.get('/api/holds/kitchen', { preHandler: sameCounter }, async request => {
+    const { user, kitchen } = kitchenAccess(request, holds, 'queue')
+    return kitchen.queue(user)
+  })
+  app.get('/api/holds/kitchen/:number', { preHandler: sameCounter }, async request => {
+    const { user, kitchen } = kitchenAccess(request, holds, 'ticket')
+    const raw = (request.params as { number: string }).number
+    const number = kitchenNumber.safeParse(/^\d{1,10}$/.test(raw) ? Number(raw) : undefined)
+    if (!number.success) throw new HoldError('Check the kitchen ticket number.', 400)
+    return kitchen.ticket(number.data, user)
+  })
+  app.put('/api/holds/kitchen', { preHandler: sameCounter }, async request => {
+    const input = kitchenApproval.safeParse(request.body)
+    if (!input.success) throw new HoldError('Check the ticket and confirm the kitchen action.', 400)
+    const { user, kitchen } = kitchenAccess(request, holds, input.data.action)
+    return kitchen.confirm(input.data, user)
+  })
+}
+
 export function registerHolds(app: FastifyInstance, holds: Holds) {
+  registerKitchen(app, holds)
   registerClaims(app, holds)
   registerCancellations(app, holds)
   registerLegacyDiscard(app, holds)

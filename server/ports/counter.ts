@@ -1,3 +1,5 @@
+import type { KitchenApproval, KitchenResult, KitchenStatus } from '../../shared/kitchen/progress'
+import type { StaffIdentity } from '../../shared/staff'
 import type { ReviewCounterMember, ReviewMemberDiscount } from './members'
 import type { CounterTotal, TotalQuery } from '../../shared/counterTotal'
 import type { SaleReadiness, ReadinessQuery } from '../../shared/readiness'
@@ -25,6 +27,11 @@ export interface CounterServices {
   checkout(input: Checkout, actor?: string, session?: string): Promise<Sale>
   today(): Promise<SalesSummary>
   holds: {
+    kitchen?: {
+      queue(user: StaffIdentity): Promise<KitchenStatus[]>
+      ticket(number: number, user: StaffIdentity): Promise<KitchenStatus>
+      confirm(input: KitchenApproval, user: StaffIdentity): Promise<KitchenResult>
+    }
     claim(input: HoldClaim, actor?: string): Promise<{ seconds: number }>
     release(input: HoldClaim): Promise<{ readonly released: true }>
     list(): Promise<Held[]>

@@ -2,7 +2,7 @@
 
 ## OB-02F · Kitchen preparation and handoff
 
-**2 January 2027 · P10 · Owner direction.** Continue ordinary held orders in parallel with independent Nu’Ark work. [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) keeps OB-03E on hold. [OB-02E](#ob-02e--record-pickup-once) still owns pre-order collection.
+**2 January 2027 · P10 · Owner direction.** Continue ordinary held orders in parallel with independent Nu’Ark work. [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) keeps OB-03E on hold. [OB-02E](#ob-02e--record-pickup-once) still owns pre-order collection. See [v0.1.116 practice evidence](../18-progress/current-status.md#p10--ob-02f--v01116).
 
 **Outcome.** Staff can follow a saved kitchen order ticket (KOT) from receipt through preparation to a single confirmed handoff of the ready, paid order.
 

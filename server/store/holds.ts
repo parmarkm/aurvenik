@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '../../shared/holds'
 import type { MenuData } from '../../shared/products'
+import { paidInstructions } from './holdRows/instructions'
+import { kitchenService } from './holds/kitchen'
 import { cancellations } from './holds/cancel'
 import { claims } from './holdClaims'
 import { checkClaim, cleared } from './paymentClaim'
@@ -85,7 +87,10 @@ async function hold(db: PgliteDatabase, input: HoldInput, actor: string, clock: 
 
 // Completed and discarded IDs stay reserved. Release the name and remove the
 // private label and unpaid basket from storage once the hold is closed.
-export async function completeHold(tx: Transaction, operationId: string, now: Date, claimId?: string, items?: Held['items']) {
+export async function completeHold(
+  tx: Transaction, operationId: string, now: Date, claimId?: string, items?: Held['items'],
+  paid?: Parameters<typeof paidInstructions>[1],
+) {
   const prior = await find(tx, operationId)
   if (!prior) {
     if (claimId !== undefined) throw new HoldError('This payment has no matching held order.', 409)
@@ -100,7 +105,8 @@ export async function completeHold(tx: Transaction, operationId: string, now: Da
     }
   }
   checkClaim(prior, now, claimId)
-  await finishHold(tx, operationId, 'completed')
+  const instructions = paid && prior.outlet ? paidInstructions(prior, paid) : undefined
+  await finishHold(tx, operationId, 'completed', undefined, instructions)
   return !!claimId
 }
 
@@ -118,6 +124,7 @@ async function ticket(db: PgliteDatabase, operationId: string) {
 export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
   return {
     list: () => list(db),
+    kitchen: kitchenService(db, clock, !!day),
     amend: amendOrder(db, clock, day),
     ticket: (operationId: string) => ticket(db, operationId),
     hold: (input: HoldInput, actor = 'local-demo') => hold(db, input, actor, clock, sold, day),
