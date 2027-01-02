@@ -1,5 +1,7 @@
 # Development handoff · 1 January 2027
 
+**2 January · Active P10 · [OB-03D](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill).** Baseline Aurvenik a41c8ed and Nu’Ark 928cdc4. Inspection found a full-price payment after a member preview, an empty-cart lookup restriction and a fictional directory. Complete the approved local settlement and protected laptop lookup. The prior evidence below concerns naming only. This brief changes no executable or deployment. Verify before connecting.
+
 **P10 · [ARK-ID](../11-integrations/ark-counter.md#ark-id--membership-identity) · Verified in local practice.** The Owner approved **ARK by Nu’Ark · Artisan Rewards & Kinship**. [The published naming brief](https://github.com/parmarkm/aurvenik/commit/5cbcd9b02e668c70d0760ba5b3f25b1b07038618) preceded the [restart test](../../tests/counter-member.test.ts) directory rename. The runnable POS remains v0.1.113 at `fe404d4`. No application or database migration, permission, operation, pricing, payment or deployment changed. Previous programme references use the current name.
 
 | Acceptance | Evidence on the naming revision | Result |

@@ -31,6 +31,10 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**2 January 2027 · Owner direction.** [OB-03D](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill) may settle local practice sales. The Owner also permits a protected read-only lookup from the development laptop to Nu’Ark, with the necessary Hostinger gateway and backend release after testing. This replaces only the earlier settlement and lookup holds for that scope. Production matches may show a profile rate for information. They confer no live payment, points, allowance debit or sales authority. Keep public terms, registration, admin and all other holds intact.
+
+### Previous authorization for ARK-ID
+
 **1 January 2027 · [ARK-ID](../11-integrations/ark-counter.md#ark-id--membership-identity).** The Owner authorized the name **ARK by Nu’Ark**, expanded as **Artisan Rewards & Kinship**. Use ARK for the programme and document references, preserving their numbers. Earlier decisions and evidence are indexed under the new name. [Original record](https://github.com/parmarkm/aurvenik/tree/fe404d42c9189884099ad4f1a38e4caa43900c17/docs). The website owns card artwork. The Aurvenik task is limited to naming. The settlement and connected-service holds continue.
 
 ### Previous authorization for OB-03C

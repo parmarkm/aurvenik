@@ -1,5 +1,21 @@
 # P10 delivery plan · Ordering and billing
 
+## OB-03D · Settle the reviewed bill
+
+**2 January 2027 · One active outcome.** A cashier starts a walk-in bill or checks a member before adding items, reviews the exact payable and records that same amount once in local practice. [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) permits a separate protected read-only source for the laptop. See [ownership](../11-integrations/ark-counter.md). Previous holds and examples below are historical for this scope.
+
+| ID | Screen and local prompt | Observation required |
+| --- | --- | --- |
+| D1 | Counter → Non-member → Charge. “Review split payment for this bill.” | No member data required. Coffee and loaf cost ₹180. Retry once then a second independent order yields ₹360. Website and model outages leave walk-ins available. |
+| D2 | Member → scan QR or Code 128. “Find a member for this order.” | Cashier permission, outlet, adult consent and personal match required. Show masked card and wallet, then authorized display name, profile rate and any explicitly shared service choices. Reject ambiguous, pending, expired or changed proofs. An empty-order verification may follow that same order for five minutes. Reprice on edits. Keep existing exact checks for nonempty orders. |
+| D3 | “Show this order’s member discount.” → review → Charge. | Fictional NUARK-A7K92P and its primary NUARK-P4M8CX share the monthly allowance. ₹180 less ₹18 lifetime and ₹9 coffee increase gives ₹153. Exclude bread from extra. No client-set rates. Check exact payment, allocation on receipt and fiscal conversion, saved carts, refusal on stale quote and no implicit switch to full price. |
+| D4 | Payment → confirm manually, retry or recover. | Cash, UPI, card and split must reconcile. Verify unchanged staff, scope, order, menu, stock, held claim, rate, tax and family allowance. Test rollback, conflicting submit, restart, lost reply and distinct operations. One local sale, allocated lines, applicable fiscal issue, stock, materials, Books and one durable pending reward request. Never award points here. |
+| D5 | Same private Member action with configured laptop reader. | Verify signed scoped HTTPS lookup against the website contract with synthetic data, denial and expiry. Reject replay and unauthenticated calls. No raw identifiers or service details in assistant context, diagnostics, audit or receipts. No fallback to fixtures in connected mode. Report actual deployment, device and outlet evidence separately. |
+
+**Interfaces and stop.** Counter coordinates Membership’s short-lived verification, Discounts’ R02 allocation and Billing’s tax computation. Extend payment review and confirmation with opaque member and quote references. The server rechecks in the transaction before consuming a claim. Persist original prices, line savings and masked receipt facts. Membership owns its private allowance and pending request journal. Only Books posts journals. Keep older non-member retries compatible. No network inside a write. Role and outlet checks, expiry, confirmation and access audit apply equally through the action catalogue. Prompts never receive scans, consent or payment authority.
+
+Limit implementation to those operations, storage and composition, their counter and receipt views, adapter, compatibility manifests, version and tests. Verify drift against this brief, lint, build, Vitest and Chromium including manual and prompt transitions, mobile and keyboard. Stop at reviewed local settlement and verified read access. Defer actual rewards, returns, live payments, website writes, fiscal activation and production outlet rollout. Recovery disables the reader, ends checks and retains paid orders and evidence. Do not downgrade over discounted receipts.
+
 [P10 phase brief](../16-tasks/foundation/P10.md) · [Development roadmap](development.md#phase-numbering-after-p09) · [Current handoff](../18-progress/current-status.md) · [Operating rules](../00-index/nuark-operational-decisions.md) · [OB-01 baseline audit](../18-progress/ob01-ordering-billing-audit.md)
 
 **1 January 2027 · [ARK-ID](../11-integrations/ark-counter.md#ark-id--membership-identity).** Complete the approved membership naming update within P10 before reviewing OB-03D. The business flow and prior checkpoint numbers stand.

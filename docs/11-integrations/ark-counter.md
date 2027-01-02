@@ -1,5 +1,7 @@
 # ARK at the counter · First integration plan
 
+**2 January 2027 · [OB-03D](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill).** Nu’Ark issues ARK identifiers and confirms active adult status, family linkage and R02 profile rate. A versioned read-only device adapter is the only connected reader. It must validate scope, authenticity, freshness and replay and must never expose marketing consents. Keep staff verification and service details private. Website profiles have no confirmed POS activity, spending allowance or checkout terms acceptance. Display their profile rate separately and prohibit charging them. Only isolated practice evidence can authorize practice settlement. The old opening window and future sync proposals do not define this exchange.
+
 30 December 2026 · P10 · Planned only · [Decision 017](../17-decisions/017-ark-counter.md) · [Active task](../18-progress/current-status.md) · [Shared contract](ark-sync-v1.md)
 
 ## ARK-ID · Membership identity
