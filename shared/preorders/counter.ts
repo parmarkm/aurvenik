@@ -17,6 +17,10 @@ export const counterDraft = z.strictObject({
   ]),
 })
 export const counterApproval = counterDraft.extend({ proof: z.string().regex(/^[a-f0-9]{64}$/) })
+export const handoverApproval = z.strictObject({
+  id: z.uuid(), reference, proof: counterApproval.shape.proof, confirmed: z.literal(true),
+})
+export type HandoverApproval = z.infer<typeof handoverApproval>
 export const counterLookup = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['cancel', 'fulfil', 'pickup']), reference }),
   z.strictObject({ kind: z.literal('recover'), id: z.uuid() }),
@@ -30,6 +34,8 @@ export type PickupView = Authority & {
 export type BookingStatus = {
   outlet?: string; timing?: 'booking' | 'before-pickup' | 'none'
   reference: number; readyAt: string; state: 'open' | 'cancelled' | 'fulfilled'
+  handoverProof?: string; handedOverAt?: string; adjusted?: boolean
+  receipt?: number; items?: { name: string; quantity: number }[]
   needsAddress?: boolean; needsPin?: boolean; handover?: boolean
 }
 export type PickupReview = {

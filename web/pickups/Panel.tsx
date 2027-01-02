@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import type { Authority } from '../../shared/preorders'
 import { Fields } from './Fields'
+import { Handover } from './Handover'
 import { Review, Status } from './Review'
 import { usePickup, type Intent } from './usePickup'
 import './pickups.css'
@@ -9,7 +9,7 @@ const titles = { book: 'booking', cancel: 'cancellation', fulfil: 'final billing
 const options = { fulfil: 'Fulfil order', pickup: 'Check pickup', cancel: 'Cancel booking' } as const
 
 function Selection({ grant, work }: { grant: Authority; work: ReturnType<typeof usePickup> }) {
-  const [ref, change] = useState('')
+  const { reference: ref, editReference } = work
   const reference = Number(ref.replace(/^b/i, ''))
   const choices = (Object.keys(options) as (keyof typeof options)[]).filter(a => grant.actions.includes(a))
   return <>
@@ -19,7 +19,7 @@ function Selection({ grant, work }: { grant: Authority; work: ReturnType<typeof 
         <button className="secondary" onClick={() => work.begin({ action: 'recover' })}>Check last booking</button>}
     </div>
     {!!choices.length && <>
-      <label>Booking reference<input value={ref} placeholder="B12" maxLength={9} onChange={e => change(e.target.value)}/></label>
+      <label>Booking reference<input value={ref} placeholder="B12" maxLength={9} onChange={e => editReference(e.target.value)}/></label>
       <div className="actions">{choices.map(action => <button className="secondary" key={action}
         disabled={!/^b?[1-9]\d{0,7}$/i.test(ref)} onClick={() => work.begin({ action, reference })}>{options[action]}</button>)}</div>
     </>}
@@ -56,8 +56,10 @@ export function Pickups({ grant, intent }: { grant: Authority; intent: Intent })
       {!work.selection && <Selection grant={grant} work={work}/>}
       {work.pending && <p>Confirmation uncertain. Check the last booking or reconcile with the Owner before repeating.</p>}
       {work.result && <Status row={work.result}/>}
+      {work.result?.handover !== undefined && grant.actions.includes('pickup') &&
+        <Handover row={work.result} confirm={work.handover} dismiss={work.clear}/>}
       <Draft work={work}/>
     </fieldset>
-    {work.error && <p role="alert">{work.error}</p>}
+    {work.error && <p className="workspace-error" role="alert">{work.error}</p>}
   </section>
 }

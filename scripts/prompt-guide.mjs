@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { actionCatalogue, actionPacks } from '../shared/actions/index.ts'
 import { permits } from '../shared/operations.ts'
+import { actionLabels } from '../shared/preorders/index.ts'
 import { allowsTask } from '../modules/operations/index.ts'
 import { staffRoles, staffRoleLabels } from '../modules/staff/index.ts'
 import { insightTopics } from '../shared/insights.ts'
@@ -40,7 +41,9 @@ for (const { owner, workspace } of actionPacks) {
   lines.push('', '## ' + workspace + ' · ' + owner, '',
     '| Example | Source | Result | Access | Operation |', '| --- | --- | --- | --- | --- |')
   for (const row of examples.filter(entry => entry.owner === owner)) {
-    const access = roles(role => permits(role, row))
+    const access = ['pickups.pickup', 'pickups.handover'].includes(row.id)
+      ? actionLabels.pickup + ' at the assigned outlet'
+      : roles(role => permits(role, row))
     lines.push('| ' + [row.text, row.source, row.policy, access, '`' + row.id + '`'].join(' | ') + ' |')
   }
 }

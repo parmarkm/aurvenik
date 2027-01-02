@@ -62,7 +62,8 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Did my last pickup booking save? | local | read | Owner, Café, Barista | `pickups.recover` |
 | Fulfil pickup B12 | local | review | Owner, Café, Barista | `pickups.fulfil` |
 | Cancel pickup B12 | local | review | Owner, Café, Barista | `pickups.cancel` |
-| Can I hand over pre-order 12? | local | read | Owner, Café, Barista | `pickups.pickup` |
+| Can I hand over pre-order 12? | local | read | Authorize pickup at the assigned outlet | `pickups.pickup` |
+| Record handover for pre-order B12 | local | review | Authorize pickup at the assigned outlet | `pickups.handover` |
 
 ## Settings · preorderSettings
 
@@ -728,7 +729,8 @@ The workflow check compares these entries with the methods and paths registered 
 | `POST /api/customers/otp` | customers.verify | The operator obtains permission before each delivery. |
 | `POST /api/customers/verify` | customers.verify | Only the private code field accepts a verification code. |
 | `GET /api/pickups` | pickups.book | — |
-| `POST /api/pickups/lookup` | pickups.recover, pickups.pickup, pickups.fulfil, pickups.cancel | — |
+| `POST /api/pickups/lookup` | pickups.recover, pickups.pickup, pickups.fulfil, pickups.cancel, pickups.handover | — |
+| `PUT /api/pickups/handover` | pickups.handover | The assigned operator checks the collector and confirms the physical exchange. |
 | `POST /api/pickups/review` | pickups.review, pickups.fulfil, pickups.cancel | — |
 | `PUT /api/pickups` | pickups.review, pickups.fulfil, pickups.cancel | The authorized operator confirms the current private review. |
 | `GET /api/preorder-refunds` | refunds.list | — |

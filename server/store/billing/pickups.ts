@@ -7,6 +7,7 @@ import { write } from '../activity/context'
 import { lockBooks } from '../books'
 import { decidePreorderAction, deny } from '../preorders'
 import { checkSession } from './access'
+import { confirmHandover } from './handover'
 import { bookedStatus, lookup } from './pickupStatus'
 import { digest, preparePickup } from './pickupReview'
 import { activePolicy } from './posRows'
@@ -81,6 +82,7 @@ export function pickupStore(db: PgliteDatabase, clock: () => Date): PickupServic
       checkSession()
       return result
     }),
+    handover: (input, user) => write(db, tx => confirmHandover(tx, clock, input, user)),
     save: save(db, clock),
   }
 }

@@ -1,10 +1,37 @@
 # Development handoff · 2 January 2027
 
-## P10 · OB-02E · Pickup handover
+## P10 · OB-02E · v0.1.115
 
-**Brief first.** The Owner authorized independent ordering work alongside Nu’Ark. [OB-02E](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) is the next Aurvenik task. OB-03E remains on hold for the actual card test and Owner confirmation. The previous next action below applies to membership only.
+**Practice counter.** [The brief](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) was [published first](https://github.com/parmarkm/aurvenik/commit/386f9953c4b02a2da5057828b5d920a7f2064033) against v0.1.114 at `7d2192b`. The Owner requested independent ordering work alongside Nu’Ark. OB-03E stays on hold for the real-card check and Owner confirmation. No change to membership, shared contracts, Nu’Ark or marketplace authority. Earlier next actions below apply to their own checkpoints.
 
-**Baseline.** Local and GitHub main matched at `7d2192b` with [passing CI](https://github.com/parmarkm/aurvenik/actions/runs/53264873044). Inspected the pickup service, policy, counter, prompts and practice tests. The documented gap is physical collection after billing. Reviewed the documentation diff and links. No runtime changes or new test results at this checkpoint. Keep v0.1.114 runnable. Verify this brief on GitHub before implementing E1–E4.
+**Try it.** Use `pnpm dev:demo` with the [practice counter prerequisites](../10-modules/18-pos/preorder-permissions.md). After billing, enter the B reference in Sales or Pre-orders and check pickup, or ask “Record handover for pre-order B12”. The current **Authorize pickup** assignment governs both paths. Verify the collector and confirm once at the exchange. No change to the walk-in POS.
+
+| ID | Operation and evidence | Result |
+| --- | --- | --- |
+| E1 | [Eligibility and recording](../../server/store/billing/handover.test.ts) using the [pickup operation](../../server/store/billing/handover.ts) | Open, cancelled and credit orders were blocked. On a ₹500 order the ₹200 day-one advance and ₹300 day-two balance stayed intact. A different operator confirmed pickup once. One redacted activity. No change to stock, materials, bills, sales, Books or either drawer. |
+| E2 | [API and proof checks](../../server/store/billing/handover.test.ts) and [role matrix](../../tests/pickup-access.spec.ts) | Missing session, false confirmation, injected actor, changed operator, policy, credentials, withdrawn grant or credit note prevented a new record. A legacy adapter retained lookup without the write. Each role saw the correct controls and local prompts when granted and revoked. |
+| E3 | [Repeat and recovery](../../server/store/billing/handoverRecovery.test.ts) with the [private pickup table](../../server/store/billing/handoverRows.ts) | Concurrent copies returned the same time. Two independent submissions for one booking produced one winner. Changed content was refused. Another booking succeeded. Final session loss rolled back the record and audit. Reopening a closed copy preserved one receipt and one handover. |
+| E4 | [Local action and privacy checks](../../modules/operations/pickupHandover.test.ts) and [browser practice](../../tests/pickup-counter.spec.ts) | Both prompts opened the authorized check. No provider call or automatic confirmation. Tested keyboard confirmation and dismissal at 375 px, a changed reference and lost response at 768 px and access revoked after review at 1366 px. Rechecking showed the saved time and no second confirmation. |
+
+**Upgrade and recovery.** Created a fictional B2 with two loaves on the original `7d2192b` code. Closed the store, opened a copy under the new code and checked it before confirming. No fabricated handover. Confirmed once and replayed after reopening. Receipt 1, the ₹120 daily total, stock, Books and billing history matched the original snapshots on both passes. One activity remained. Preserve a closed backup before upgrading. If the reply is lost, check the same reference and reconcile uncertainty with the Owner. Never release again from an old screen or restore an older store over new activity. No historical evidence can establish who took goods before this feature.
+
+**Local verification · E1–E4 passed in practice.** Full history, Node 24.22.3, pnpm 11.25.0 and Chromium. Both drift runs passed all three compatibility baselines. The final run reported zero cycles, 23 tooling checks, eight ownership and service checks and 1,150 action and prompt tests. Only the handover approval type and schema were added to the public name list. No new module dependency. Build passed with the existing bundle size warning. Lint passed with 89 size warnings. A blocked automatic pnpm store refresh required `pnpm_config_verify_deps_before_run=false` for the installed dependencies. The verification scripts themselves were unchanged.
+
+**Regressions.** All 18 focused pickup service tests passed. After separating the pickup status hook and browser fixtures, 19/19 Chromium cases passed across the nine files below. Included ₹180 → lost response → restart and reprint → ₹360, pre-order advances, refunds, policy changes and the practice shift through signed close. The full local Vitest run was still running at this checkpoint. Check the [GitHub workflow for main](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml?query=branch%3Amain) for the full suite on the published revision. The workflow selects browser regressions separately. Run the pickup cases locally as shown.
+
+```sh
+pnpm docs:actions
+AURVENIK_BASE_SHA=386f9953c4b02a2da5057828b5d920a7f2064033 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list \
+  tests/pickup-counter.spec.ts tests/pickup-access.spec.ts tests/preorder-policy.spec.ts \
+  tests/preorder-advance.spec.ts tests/preorder-refund.spec.ts tests/billing-orders.spec.ts \
+  tests/company-counter.spec.ts tests/practice-day.spec.ts tests/checkout.spec.ts
+```
+
+**Next action.** Rehearse one paid collection with two authorized staff on an isolated outlet practice counter. Confirm the second person sees the first handover time. Real collection, physical devices, live model, external payment and live approval remain unverified. Keep separate website work independent and leave OB-03E paused.
 
 ## P10 · OB-03D · v0.1.114
 

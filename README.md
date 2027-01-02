@@ -1,4 +1,4 @@
-# Aurvenik · v0.1.114 counter demo
+# Aurvenik · v0.1.115 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
@@ -15,6 +15,8 @@ Practice a cash sale, reopen the receipt and check today's takings. The counter 
 **Connected laptop** — Run `pnpm dev:ark` with the provisioned device file `.aurvenik/device/counter.env` (owner-only, excluded from Git). It binds to loopback and stores practice data under `.aurvenik/connected/practice-counter` by default. Open `http://127.0.0.1:3001`. Use a separate Owner and outlet setup for this counter. The [protected reader](docs/11-integrations/ark-counter.md) replaces the sample directory. Use the full QR, barcode or ID, including all 16 hexadecimal characters on older cards, or the verified Indian mobile (+91). A website match shows **Profile only**. It cannot authorize a payment. Use a consenting adult's card and end the check without recording a sale. To disconnect, stop the process. Revoke the device secret on the private API if the laptop is retired or compromised.
 
 **Counter payments** — Choose **Charge** and select Cash, UPI, Card or Split. Confirm the amount received to record one sale. The Owner can [set up separate clearing accounts](docs/10-modules/30-finance/counter-payments.md) for digital payments.
+
+**Pre-order collection** — After final billing, use **Sales or Pre-orders → Check pickup** or ask “Record handover for pre-order B12”. Check the receipt, quantities and collector privately. Choose **Confirm handover** at the exchange. If a time is already recorded, stop. [Pickup permissions and recovery](docs/10-modules/18-pos/preorder-permissions.md#record-a-handover)
 
 **Pre-order advances** — After setting a customer advance account and booking terms, open **Sales → Pre-order advances**. The cashier records the receipt. The Owner applies it on the pickup invoice. [Practice walkthrough](docs/10-modules/30-finance/preorder-advances.md)
 

@@ -5,6 +5,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { BillApproval, BillEntry } from '../../../shared/billing'
 import { fiscalPrefix } from '../../../shared/billing'
 import { CompanyError } from '../../../shared/company'
+import { createHandovers } from './handoverRows'
 
 export type Reader = Pick<PgliteDatabase, 'select' | 'selectDistinctOn'>
 export type Writer = Reader & Pick<PgliteDatabase, 'insert' | 'execute' | 'update'>
@@ -33,6 +34,7 @@ export const createBilling = sql`
     CREATE UNIQUE INDEX IF NOT EXISTS billing_series ON company_billing
       ((entry#>>'{document,result,registration,gstin}'), (entry#>>'{document,number}'))
       WHERE entry ? 'document';
+    ${createHandovers};
   END $$
 `
 

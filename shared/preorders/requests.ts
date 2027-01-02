@@ -8,6 +8,8 @@ export function pickupPrompt(text: string) {
   if (value === 'start a pickup booking') return { action: 'book' as const }
   if (value === 'review this pickup booking') return { action: 'review' as const }
   if (value === 'did my last pickup booking save') return { action: 'recover' as const }
+  const handover = /^record handover for pre-order b?([1-9]\d{0,7})$/.exec(value)
+  if (handover) return { action: 'pickup', reference: Number(handover[1]), handover: true } as const
   const match = /^(can i hand over pre-order|fulfil pickup|cancel pickup) b?([1-9]\d{0,7})$/.exec(value)
   if (!match) return
   const action = match[1] === 'fulfil pickup' ? 'fulfil' : match[1] === 'cancel pickup' ? 'cancel' : 'pickup'
@@ -32,5 +34,6 @@ export function requiredGrant(text: string): PreorderAction[] | undefined {
 }
 
 export function pickupMention(text: string) {
-  return /\b(?:pickup|pre[ -]?order|hand over)\b/i.test(text)
+  const value = text.normalize('NFKC').replace(/\p{Cf}/gu, '')
+  return /\b(?:pickup|pre[ -]?order|hand[\s-]*over)\b/i.test(value)
 }

@@ -1,6 +1,6 @@
 # Counter pre-orders · Who can promise a pickup?
 
-31 December 2026 · **v0.1.109 · Practice only.** [OB-02D permission matrix and acceptance](../../16-tasks/foundation/OB-02D.md) · [Current handoff](../../18-progress/current-status.md)
+2 January 2027 · **v0.1.115 · Practice only.** [OB-02D permission matrix and acceptance](../../16-tasks/foundation/OB-02D.md) · [Current handoff](../../18-progress/current-status.md)
 
 Before the Owner confirms the first policy, **Books → Billing → Pre-orders** and the existing payment roles retain their previous behaviour. After activation, each action follows the saved policy, even for the Owner. Staff with access to sales reports use **Workspaces → Sales**. Other assigned staff use **Workspaces → Pre-orders**. Both routes use the [same checks](../../18-progress/ob02d-evidence.md).
 
@@ -52,7 +52,7 @@ Use **Ask AI** and type one request at a time. The local parser requires no mode
 | Same operator · Check last booking | “Did my last pickup booking save?” | Use `recoverCounterPreorder` for the current operation. Show the masked result or reconcile. No search, resubmission or payment. Use the same browser and account. |
 | Receive advance · Sales → Pre-order advances | “Record a ₹200 advance for pre-order 12.” | [PAY-03](../30-finance/preorder-advances.md) reviews eligible terms and the balance. A person checks the funds and confirms once. |
 | Final billing · Pre-orders → Fulfil order | “Fulfil pre-order 12.” | Check the selected booking, buyer details needed for issue, actual stock, invoice, applied advance and balance. Resolve omissions privately before taking the balance. Human confirms issue once. |
-| Authorize pickup · Pre-orders → Check pickup | “Can I hand over pre-order 12?” | Check current permission, exact order, completed issue and settlement. A person verifies the collection and hands over the order. No new invoice, payment or automatic physical delivery. |
+| Authorize pickup · Pre-orders → Check pickup | “Can I hand over pre-order 12?” | Check current permission, exact order, completed issue and settlement. Review the paid receipt and any existing collection. Staff [confirm the handover](#record-a-handover) separately. No new invoice or payment. |
 | Cancel booking · Pre-orders → Cancel | “Cancel pre-order 12.” | Existing Billing cancellation. Operator checks the reason and confirms. A funded booking leaves money due. |
 | Approve advance refund · Pre-order refunds | “Approve advance refund for pre-order B12.” | [PAY-04](../30-finance/preorder-refunds.md) requires a human review of the exact receipt, amount, method and reasons. |
 | Record refund payout · Sales → Pre-order refunds | “Record advance refund for pre-order B12.” | Confirm only after actual return of funds. Check the recorded result before repeating an interrupted operation. |

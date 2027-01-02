@@ -9,6 +9,7 @@ import { configure } from './pickupFixture'
 import { openWorkspace } from './workspace'
 
 type Shop = Parameters<Parameters<typeof practice>[1]>[0]
+const handover = 'Record handover for pre-order B12'
 const samples: Record<PreorderAction, string> = {
   book: 'Start a pickup booking', advance: 'Record a ₹200 advance for pre-order 12.',
   approve: 'Approve advance refund for pre-order B12.', record: 'Record advance refund for pre-order B12.',
@@ -36,14 +37,38 @@ async function check(page: Page, active: boolean) {
   const { context, preorders } = await (await page.request.get(url('/staff/session'))).json()
   const headers = { 'X-Aurvenik-Session': context }
   expect(preorders.actions).toEqual(active ? actions : [])
-  for (const key of actions) {
-    const reply = await page.request.post(url('/api/assistant'), { headers, data: { prompt: samples[key] } })
-    expect(reply.status(), samples[key]).toBe(active ? 200 : 403)
+  for (const prompt of [...Object.values(samples), handover]) {
+    const reply = await page.request.post(url('/api/assistant'), { headers, data: { prompt } })
+    expect(reply.status(), prompt).toBe(active ? 200 : 403)
     if (active) expect(await reply.json()).toEqual({ task: 'sales' })
   }
   for (const path of ['/api/pickups', '/api/preorder-advances', '/api/preorder-refunds']) {
     expect((await page.request.get(url(path), { headers })).status(), path).toBe(active ? 200 : 403)
   }
+}
+
+async function verifyControls(page: Page, role: StaffRole) {
+  const counter = hasStaffPermission(role, 'counter')
+  await openWorkspace(page, counter ? 'Sales' : 'Pre-orders')
+  await expect(button(page, 'Book pickup')).toBeVisible()
+  await expect(button(page, 'Pre-order advances')).toBeVisible()
+  await expect(button(page, 'Pre-order refunds')).toBeVisible()
+  for (const action of ['Fulfil order', 'Check pickup', 'Cancel booking']) await expect(button(page, action)).toBeVisible()
+  if (!counter) await expect(page.getByText('Today’s sales')).toHaveCount(0)
+  await button(page, 'Ask AI').click()
+  await page.getByText('Browse prompts by workspace').click()
+  await page.getByLabel('Prompt workspace').selectOption('Counter')
+  await expect(button(page, 'Start a pickup booking for two loaves Review')).toBeVisible()
+  await expect(button(page, handover + ' Review')).toBeVisible()
+  await page.keyboard.press('Escape')
+}
+
+async function verifyRevocation(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  for (const action of ['Book pickup', 'Check pickup', 'Pre-order advances', 'Pre-order refunds']) {
+    await expect(button(page, action)).toHaveCount(0)
+  }
+  await check(page, false)
 }
 
 async function exercise(team: Shop, page: Page, role: StaffRole) {
@@ -54,25 +79,10 @@ async function exercise(team: Shop, page: Page, role: StaffRole) {
     const login = await other.request.post(new URL('/staff/sign-in', page.url()).href, { data: credentials })
     expect(login.status(), role).toBe(200)
     await other.goto(page.url())
-    const counter = hasStaffPermission(role, 'counter')
-    await openWorkspace(other, counter ? 'Sales' : 'Pre-orders')
-    await expect(button(other, 'Book pickup')).toBeVisible()
-    await expect(button(other, 'Pre-order advances')).toBeVisible()
-    await expect(button(other, 'Pre-order refunds')).toBeVisible()
-    for (const action of ['Fulfil order', 'Check pickup', 'Cancel booking']) await expect(button(other, action)).toBeVisible()
-    if (!counter) await expect(other.getByText('Today’s sales')).toHaveCount(0)
-    await button(other, 'Ask AI').click()
-    await other.getByText('Browse prompts by workspace').click()
-    await other.getByLabel('Prompt workspace').selectOption('Counter')
-    await expect(button(other, 'Start a pickup booking for two loaves Review')).toBeVisible()
-    await other.keyboard.press('Escape')
+    await verifyControls(other, role)
     await check(other, true)
     await configure(team.store, assign(role, credentials.username, false))
-    await other.evaluate(() => window.dispatchEvent(new Event('focus')))
-    await expect(button(other, 'Book pickup')).toHaveCount(0)
-    await expect(button(other, 'Pre-order advances')).toHaveCount(0)
-    await expect(button(other, 'Pre-order refunds')).toHaveCount(0)
-    await check(other, false)
+    await verifyRevocation(other)
   } finally { await other.close() }
   if (role !== 'admin' && role !== 'cashier') {
     await configure(team.store, p => { p.assigned = p.assigned.filter(a => a.username !== credentials.username) })
@@ -83,7 +93,7 @@ async function exercise(team: Shop, page: Page, role: StaffRole) {
   }
 }
 
-test('OB-02D-02 · each role uses configured grants through screens, local prompts and authenticated routes', async ({ page }) => {
+test('OB-02D-02 / OB-02E · each role uses configured grants through screens, local prompts and authenticated routes', async ({ page }) => {
   await practice(page, async team => {
     for (const role of staffRoles) await exercise(team, page, role)
   })

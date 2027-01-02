@@ -6,6 +6,7 @@ import { ApiError, request } from '../request'
 import { newId } from '../operation'
 import { staffStorageKey } from '../staff-storage'
 import { readChange } from './Fields'
+import { usePickupStatus } from './usePickupStatus'
 
 export type Intent = ReturnType<typeof pickupIntent>
 type Selection = { kind: PickupDraft['change']['kind']; status?: BookingStatus; loaves?: number }
@@ -17,7 +18,6 @@ export function usePickup(grant: Authority, intent: Intent) {
   const form = useRef<HTMLFormElement>(null)
   const [view, load] = useState<PickupView>()
   const [selection, select] = useState<Selection>()
-  const [result, show] = useState<BookingStatus>()
   const [review, propose] = useState<Proposal>()
   const [busy, wait] = useState(false)
   const [error, fail] = useState('')
@@ -35,12 +35,11 @@ export function usePickup(grant: Authority, intent: Intent) {
     } finally { wait(false); lock.current = false }
   }
 
-  function clear() {
+  const { reference, result, show, clear, editReference, handover } = usePickupStatus(run, pending, () => {
     select(undefined)
-    show(undefined)
     propose(undefined)
     fail('')
-  }
+  })
 
   async function open(next: Selection) {
     const value = await request<PickupView>(path)
@@ -53,7 +52,7 @@ export function usePickup(grant: Authority, intent: Intent) {
   }
 
   function lookup(input: Lookup) {
-    clear()
+    editReference(input.kind === 'recover' ? '' : 'B' + input.reference)
     return run(async () => {
       const row = await request<BookingStatus>(path + '/lookup', input)
       if (input.kind === 'recover') {
@@ -80,7 +79,7 @@ export function usePickup(grant: Authority, intent: Intent) {
       return form.current.requestSubmit()
     }
     if (next.action !== 'book') return lookup({ kind: next.action, reference: next.reference })
-    clear()
+    editReference('')
     return run(() => open({ kind: 'book', loaves: next.loaves }))
   }
 
@@ -118,5 +117,8 @@ export function usePickup(grant: Authority, intent: Intent) {
       } finally { propose(undefined) }
     })
   }
-  return { busy, form, error, view, result, selection, review, pending, confirm, inspect, begin, clear, edit: () => propose(undefined) }
+  return {
+    busy, form, error, view, result, selection, review, pending, confirm, inspect, begin, clear, edit: () => propose(undefined),
+    reference, editReference, handover,
+  }
 }

@@ -314,7 +314,7 @@
   "shared/planning/supplierCredit.ts": ["CreditTerms","fitsCredit","supplierTerms"],
   "shared/planning/suppliers.ts": ["SupplierOption"],
   "shared/posBilling/index.ts": ["PosApproval","PosDraft","PosEntry","PosPolicy","PosPreview","PosView","automaticIssue","checkPickupClassification","counterView","examples","pickupLines","posApprovalSchema","posDraftSchema","previewCounterPrices","proposedPolicy","rulesFor"],
-  "shared/preorders/counter.ts": ["BookingStatus","Lookup","PickupApproval","PickupDraft","PickupReview","PickupView","counterApproval","counterDraft","counterLookup"],
+  "shared/preorders/counter.ts": ["BookingStatus","HandoverApproval","Lookup","PickupApproval","PickupDraft","PickupReview","PickupView","counterApproval","counterDraft","counterLookup","handoverApproval"],
   "shared/preorders/index.ts": ["Approval","Authority","PolicyDraft","PolicyEvent","PolicyReview","PolicyView","PreorderAction","PreorderPolicy","actionLabels","actions","effective","initialPolicy","normalizePolicy","policyApproval","policyDraft"],
   "shared/preorders/prompt.ts": ["PolicyIntent","policyMention","policyPrompt"],
   "shared/preorders/requests.ts": ["pickupIntent","pickupMention","pickupPrompt","requiredGrant"],

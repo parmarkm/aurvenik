@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { estimateOrder, type BillDraft, type BillingContext, type BillingPreview } from '../../../shared/billing'
 import { bookingBuyer, validateIdentity } from '../../../shared/billing/pickup'
 import { CompanyError } from '../../../shared/company'
@@ -6,13 +5,12 @@ import { checkPickupClassification, pickupLines, proposedPolicy, type PosPolicy 
 import type { Authority } from '../../../shared/preorders'
 import type { PickupDraft } from '../../../shared/preorders/counter'
 import { currentPos } from './posRows'
+import { digest } from './pickupProof'
 import { selected } from './pickupStatus'
 import { review } from './review'
 import type { Reader } from './rows'
 
-export function digest(value: unknown) {
-  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
-}
+export { digest } from './pickupProof'
 
 export async function approved(tx: Reader, ctx: BillingContext) {
   const last = await currentPos(tx)

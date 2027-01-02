@@ -6,11 +6,8 @@ const advance = { booking: 'at booking', 'before-pickup': 'before pickup', none:
 export function Status({ row }: { row: BookingStatus }) {
   return <div role="status">
     <strong>Pre-order B{row.reference} · {row.state}</strong>
-    <p>{row.outlet} · {businessDate(row.readyAt)} · {time(row.readyAt)} IST</p>
+    <p>{row.outlet} · Scheduled for {businessDate(row.readyAt)} · {time(row.readyAt)} IST</p>
     {row.timing && <p>Reserved · Advance {advance[row.timing]}. Check the balance before taking payment.</p>}
-    {row.handover !== undefined && <p>{row.handover
-      ? 'Paid. Verify the collector and check for a previous handover. This check does not record collection.'
-      : 'Do not hand over. Billing and payment must be complete.'}</p>}
   </div>
 }
 

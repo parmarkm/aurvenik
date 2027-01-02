@@ -1,66 +1,92 @@
-import { randomUUID } from 'node:crypto'
 import { expect, test, type Page } from '@playwright/test'
-import { rulesFor } from '../shared/posBilling'
-import { billingOwner } from './billingFixture'
 import { practice, fits } from './billing-ui'
 import { button } from './batch-fixture'
 import { askOwner } from './company-fixture'
 import { configure } from './pickupFixture'
 import { switchToBarista } from './employee-fixture'
 import { openWorkspace } from './workspace'
+import { enable, fill, reserveAndIssue, type Shop } from './pickup-counter-fixture'
 
-type Shop = Parameters<Parameters<typeof practice>[1]>[0]
-
-async function enable({ store, company, cafe }: Shop) {
-  const pos = store.posBilling
-  const view = await pos.read(billingOwner)
-  const config = {
-    siteId: cafe.id, supplierAddress: 'Example Lane', fssai: '12345678901234',
-    items: [{ productId: 'bread', ruleId: rulesFor(view, cafe.id, 'bread')[0].id }],
-  }
-  const draft = { id: randomUUID(), companyId: company.id, revision: view.revision, config }
-  await pos.save({ ...draft, proof: (await pos.preview(draft, billingOwner)).proof }, billingOwner)
-  await configure(store, policy => {
-    policy.address = policy.pin = false
-    policy.grants.cashier = ['book', 'cancel', 'pickup', 'fulfil']
+function handover(title: string, width: number, run: (page: Page, team: Shop) => Promise<void>) {
+  test('OB-02E-E4 · ' + title, async ({ page }) => {
+    await page.setViewportSize({ width, height: 790 })
+    await practice(page, async team => {
+      await reserveAndIssue(page, team)
+      await run(page, team)
+    })
   })
 }
 
-async function fill(page: Page) {
-  await page.getByLabel('Buyer name').fill('Fictional Patron')
-  await page.getByLabel('Billing state').selectOption('27')
-  await page.getByLabel('Pickup date and time (IST)').fill('2026-12-22T16:00')
-  await page.getByLabel(/adult buyer/).check()
+const record = 'Record handover for pre-order B2'
+
+async function denied(page: Page, prompt: string) {
+  await button(page, 'Ask AI').click()
+  await page.getByLabel('AI request').fill(prompt)
+  await button(page, 'Ask').click()
+  await expect(page.getByText(/No permission for this pre-order action/)).toBeVisible()
 }
 
-test('OB-02D-01/03/06/08 · type a local request, reserve, complete privately and check handover', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 790 })
-  await practice(page, async team => {
-    await enable(team)
-    await switchToBarista(page, team.barista)
-    await askOwner(page, 'Start a pickup booking for two loaves.')
-    await expect(page.getByLabel('Quantity 1')).toHaveValue('2')
-    await fill(page)
-    await askOwner(page, 'Review this pickup booking.')
-    await expect(page.getByLabel('Pickup review')).toContainText('Estimate')
-    await fits(page)
-    await button(page, 'Confirm booking').press('Enter')
-    await expect(page.getByText('Pre-order B2 · open')).toBeVisible()
-    await askOwner(page, 'Can I hand over pre-order 2?')
-    await expect(page.getByText(/Do not hand over/)).toBeVisible()
-    await askOwner(page, 'Fulfil pre-order 2.')
-    await page.getByLabel('Billing address').fill('Test Road')
-    await page.getByLabel('Postal PIN').fill('411001')
-    await page.getByLabel(/adult buyer/).check()
-    await button(page, 'Review final billing').click()
-    await expect(page.getByLabel('Pickup review')).toContainText('Cash due')
-    await button(page, 'Confirm final billing').click()
-    await expect(page.getByText('Pre-order B2 · fulfilled')).toBeVisible()
-    await page.getByLabel('Booking reference').fill('B2')
-    await button(page, 'Check pickup').click()
-    await expect(page.getByText(/Paid. Verify the collector/)).toBeVisible()
-    await fits(page)
-  })
+function loseReply(page: Page, path: string) {
+  return page.route('**/api/' + path, async route => {
+    if (route.request().method() !== 'PUT') return route.continue()
+    await route.fetch()
+    await route.abort()
+  }, { times: 1 })
+}
+
+async function checkReview(page: Page) {
+  const panel = page.getByLabel('Handover review')
+  await expect(page.getByText(/Paid. Verify the collector/)).toBeVisible()
+  await expect(panel).toContainText('Receipt #0001')
+  await expect(panel).toContainText('2 × Sourdough Loaf')
+  await expect(panel).not.toContainText('Fictional Patron')
+  await expect(button(page, 'Confirm handover')).toBeEnabled()
+  await fits(page)
+}
+
+handover('OB-02D-01/03/06/08 · reserve and issue, then confirm with a keyboard on mobile', 375, async (page) => {
+  await page.getByLabel('Booking reference').fill('B2')
+  await button(page, 'Check pickup').press('Enter')
+  await checkReview(page)
+  await button(page, 'Dismiss').press('Enter')
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await askOwner(page, record)
+  await checkReview(page)
+  await button(page, 'Confirm handover').press('Enter')
+  await expect(page.getByText(/Handed over on .* IST/)).toBeVisible()
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await fits(page)
+})
+
+handover('changed reference clears review, recover a lost handover response on tablet', 768, async (page) => {
+  await askOwner(page, 'Can I hand over pre-order 2?')
+  await checkReview(page)
+  await page.getByLabel('Booking reference').fill('B9')
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await askOwner(page, record)
+  await expect(page.getByLabel('Booking reference')).toHaveValue('B2')
+  await checkReview(page)
+  await loseReply(page, 'pickups/handover')
+  await button(page, 'Confirm handover').press('Enter')
+  await expect(page.getByText(/Handover uncertain. Check pickup for B2/)).toBeVisible()
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await page.reload()
+  await askOwner(page, 'Can I hand over pre-order 2?')
+  await expect(page.getByText(/Handed over on .* IST/)).toBeVisible()
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await fits(page)
+})
+
+handover('desktop review cannot survive revocation', 1366, async (page, team) => {
+  await askOwner(page, record)
+  await checkReview(page)
+  await configure(team.store, p => { p.grants.cashier = ['fulfil'] })
+  const response = page.waitForResponse(r => r.url().endsWith('/api/pickups/handover'))
+  await button(page, 'Confirm handover').press('Enter')
+  expect((await response).status()).toBe(403)
+  await expect(button(page, 'Check pickup')).toHaveCount(0)
+  await expect(button(page, 'Confirm handover')).toHaveCount(0)
+  await denied(page, record)
 })
 
 test('OB-02D-02/05/07 · lost response, recovery, cancellation and revoked prompt', async ({ page }) => {
@@ -72,11 +98,7 @@ test('OB-02D-02/05/07 · lost response, recovery, cancellation and revoked promp
     await page.getByLabel('Item 1').selectOption('bread')
     await fill(page)
     await button(page, 'Review booking').click()
-    await page.route('**/api/pickups', async route => {
-      if (route.request().method() !== 'PUT') return route.continue()
-      await route.fetch()
-      await route.abort()
-    }, { times: 1 })
+    await loseReply(page, 'pickups')
     await button(page, 'Confirm booking').click()
     await expect(page.getByText(/Connection interrupted/)).toBeVisible()
     await page.reload()
@@ -89,9 +111,6 @@ test('OB-02D-02/05/07 · lost response, recovery, cancellation and revoked promp
     await button(page, 'Confirm cancellation').click()
     await expect(page.getByText('Pre-order B2 · cancelled')).toBeVisible()
     await configure(team.store, p => { p.grants.cashier = [] })
-    await button(page, 'Ask AI').click()
-    await page.getByLabel('AI request').fill('Start a pickup booking')
-    await button(page, 'Ask').click()
-    await expect(page.getByText(/No permission for this pre-order action/)).toBeVisible()
+    await denied(page, 'Start a pickup booking')
   })
 })
