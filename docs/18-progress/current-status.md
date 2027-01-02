@@ -1,5 +1,9 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-03D-T · Guided setup brief
+
+Verified clean Aurvenik main at [f3de6eb](https://github.com/parmarkm/aurvenik/commit/f3de6ebb66b584c559d0f892cf020772efa5cd97) with [passing CI](https://github.com/parmarkm/aurvenik/actions/runs/53332056527). The [active brief](../15-roadmap/ordering-and-billing.md#ob-03d-t--guided-pos-settings) follows the reported settings usability issues. POS exists but redirects to a long General form, pre-orders still point at General for assignment, and confirmed sites have no correction path. The second request covers private suggestions after setup. This document review preserves v0.1.118. Verify links and staged scope. New behaviour and real-device comparison remain unverified. Hold OB-03E.
+
 ## P10 · OB-03D-S · v0.1.118
 
 **Local practice only.** [Published brief](https://github.com/parmarkm/aurvenik/commit/8a4428eb53c14af44305459fb6e4cda7c5e67dff) followed a check of the six changed documents, seven local links and staged whitespace. [Counter outlet setup](../00-index/employees.md#check-the-counter-outlet) describes the Owner workflow. The connected practice folder, demo and ordinary counter each have their own data. No private device configuration or shop data was used.

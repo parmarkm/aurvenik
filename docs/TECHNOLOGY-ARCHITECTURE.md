@@ -1,5 +1,9 @@
 # Technology and integration decisions
 
+### Guided outlet settings
+
+[OB-03D-T](15-roadmap/ordering-and-billing.md#ob-03d-t--guided-pos-settings) composes the existing Settings and Workforce operations through callbacks. A guided editor has no separate approval or writer. Organization owns append-only changes to unused sites. Project the current set through the existing site reader and keep original create replay stable. Protect referenced sites through owning services in the same transaction, keep an operation-bound revision and actor, and exclude retired sites from new choices. No new external API or provider.
+
 ### Counter outlet setup
 
 [OB-03D-S](15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup) keeps all setup reads inside Aurvenik. Counter exposes only the missing prerequisite and reader mode to authenticated counter operators at `GET /api/checkout/member-setup`. The existing private comparison still rechecks the actor, basket, company and outlet. Navigation passes no identifier. Settings consumes a public Workforce panel with an Owner-only site projection at `GET /api/settings/pos`. Keep personnel, history and credentials out of this response. Workforce remains the only writer through the existing reviewed site command. Model access, consent, payment and Nu’Ark exchanges are unchanged.

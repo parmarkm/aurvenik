@@ -31,6 +31,8 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**Owner request · 2 January 2027.** Simplify [POS settings](../15-roadmap/ordering-and-billing.md#ob-03d-t--guided-pos-settings) first, then implement [private suggestions](../15-roadmap/ordering-and-billing.md#ob-03d-u--private-counter-suggestions). Permit reviewed correction and retirement of unused site records, preserving fixed assignments and prior releases. Customer email must stay hidden from the cashier and customer mobile must be masked. This supersedes the full cashier contact disclosure in the earlier practice edit workflow. No change to Nu’Ark or OB-03E.
+
 **Step 2 blocker · 2 January 2027.** Resolve the reported local company and outlet setup confusion first under [OB-03D-S](../15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup). Keep the original Owner-only fixed site assignment and require explicit review. No authority to write shop records on the Owner’s behalf, access a private card, change Nu’Ark or release OB-03E.
 
 **2 January 2027 · Step 1 · Integration first.** The Owner prioritized the Nu’Ark and Aurvenik integration before further unrelated work. Update and publish the existing documents in both repositories only. The [joint checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) replaces the earlier requirement to complete every local OB-03 task before preparing ARK. Keep P10, OB and ARK identifiers, prior evidence and the Owner stops after ARK-06 and ARK-07. No implementation, credential, deployment, commercial or live authority changes.

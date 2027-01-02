@@ -1,5 +1,23 @@
 # P10 delivery plan · Ordering and billing
 
+## OB-03D-T · Guided POS settings
+
+**2 January 2027 · first · v0.1.119 target.** The Owner can prepare a counter in Settings → POS without hunting through General, correct setup mistakes and see when a dependency blocks a change. The v0.1.118 shortcut still opens a long page, and existing setup records look final even before use. Keep POS first for sales and retain existing routes. [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) keeps the commercial hold.
+
+- **T1 · Navigation.** Group settings by purpose. Make POS a dedicated destination for setup and direct access to counter behaviour, payments, pre-orders, branding and receipts. Preserve keyboard, narrow layouts, dirty guards, the Owner gate and “Open POS settings”. Give blocked settings actionable links to their prerequisite, including a missing company, site or assigned outlet.
+- **T2 · Setup.** Show saved values and the next missing step in POS. Open the existing company, trading brand and operating site editors in context, with a way back. Keep review and consent. Reuse the current site editor and “Map outlet CAF”. Keep the bakery optional. Return to the current order after setup. Do not silently assign anything.
+- **T3 · Corrections.** Make editable preferences and optional field removal obvious. Show what protects fixed records. Let the Owner edit a mistaken location, state or activity on an unused site, or retire it from choices, preserving the original code, identity and audit trail. “Edit site CAF” and “Retire site CAF” open the same review. Require the expected site version and one operation ID. Reject stale, unauthorized, changed replay and referenced-site changes. No rewriting historical company, employee, stock, licence, GST, accounting or billing records. No destructive reset or reassignment.
+- **T4 · Evidence and stop.** Check active and retired selections, retry after a lost response, concurrent edits, cancellation, stale and protected records, redacted history, restart, existing setups, cashier denial, screen and prompt with no model and the original checkout. Run [release checks](../13-testing/release-checklist.md). Limit edits to Settings, POS navigation, relevant dependency messages, the organization site contract and storage, tests, guards, catalogue and evidence. Stop at a verified practice setup before the next brief.
+
+## OB-03D-U · Private counter suggestions
+
+**Queued second · v0.1.120 target.** A cashier can select a consented masked match as soon as the complete mobile number, email address or membership ID is entered. The private form remains the only place to enter identifiers. The website's [read-only contract](../11-integrations/ark-counter.md#entry-gate) supports a complete card or verified mobile. Email resolves local customers only. No partial directory search, new website authority or credential changes.
+
+- **U1 · Customer.** After notice and permission, suggest an exact mobile or unique email match in the customer form, with explicit selection and separate order linking. Use only active records. Require fresh consent when changing a lookup. No plaintext contact in cashier inputs, option labels, confirmations or saved selections.
+- **U2 · Member.** After adult permission show a masked suggestion for a complete ID or mobile through the existing private reader. Preserve keyboard scanning, manual fallback, comparison, verification and End check. Never select or pay automatically. “Find a member for this order” and customer prompts open the same controls without sending identifiers to a model.
+- **U3 · Confidentiality.** Close the cashier edit disclosure in both API and screen. Keep consented Owner review and preserve staff name corrections without disclosing stored contacts. Exclude customer email and full mobile from cashier-visible text, bills, receipts and reprints. Preserve the shop's own receipt contacts. Do not expose raw search text in URLs, audit, prompts or browser storage.
+- **U4 · Evidence and stop.** Test stale replies, cancellation, changed consent, unavailable source, ambiguous, unmatched and erased records, repeat requests and authorization. Verify checkout, print and reprint with fictional data. No production Nu’Ark requests, website edits, syncing, payment, rewards, or OB-03E. Activate only after T1–T4. Keep real-device comparison separate.
+
 ## OB-03D-S · Counter outlet setup
 
 **Step 2 prerequisite · v0.1.118.** See [practice evidence and recovery](../18-progress/current-status.md#p10--ob-03d-s--v01118) and the [illustrated outlet check](../00-index/employees.md#check-the-counter-outlet).

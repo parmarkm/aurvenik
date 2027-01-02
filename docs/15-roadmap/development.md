@@ -1,5 +1,7 @@
 # Development sequence for Nu’Ark
 
+**P10 priority.** Complete [guided POS settings](ordering-and-billing.md#ob-03d-t--guided-pos-settings), then [private counter suggestions](ordering-and-billing.md#ob-03d-u--private-counter-suggestions). Preserve phase numbering and the OB-03E hold.
+
 **Step 2 prerequisite.** [OB-03D-S](ordering-and-billing.md#ob-03d-s--counter-outlet-setup) adds [local outlet setup in v0.1.118](../18-progress/current-status.md#p10--ob-03d-s--v01118). Check the connected counter before resuming the card comparison. Keep all joint gates and the OB-03E hold.
 
 [Current task and release](../18-progress/current-status.md) · [Evidence at v0.1.59](../18-progress/v0.1.59-baseline.md) · [Business decisions F01–F07](../17-decisions/010-native-accounting.md) · [Release checklist](../13-testing/release-checklist.md)
