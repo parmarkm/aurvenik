@@ -1,5 +1,9 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-03D-S · Local setup blocker
+
+**Brief first.** [OB-03D-S](../15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup) precedes the Step 2 card comparison. Verified GitHub main at [84672ec](https://github.com/parmarkm/aurvenik/commit/84672ec4f55cd2b9cb5b389c3f7791db86d3d507), v0.1.117. In isolated Chromium the same 409 occurred before and after registering a café site. Assigning the Outlet site in Staff → Employees → Set up sites allowed a simulated read-only profile check. No website calls or sales. This documentation pass scopes the local fix only. Check changed links and staged diff. Implementation and real card comparison are unverified. Keep OB-03E on hold.
+
 ## P10 · Nu’Ark integration · Step 1
 
 **Documentation only.** [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) puts integration first. Use the mirrored [ownership rules](../11-integrations/ark-continuity.md#ownership), [API contract](../11-integrations/ark-sync-v1.md#exchange-contract) and [joint acceptance checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) with the [counter brief](../11-integrations/ark-counter.md#entry-gate) and [Nu’Ark handoff](https://github.com/parmarkm/nuark/blob/main/horizons/Aurvenik.md). Earlier next steps below are release history.

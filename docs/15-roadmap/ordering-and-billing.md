@@ -1,5 +1,16 @@
 # P10 delivery plan · Ordering and billing
 
+## OB-03D-S · Counter outlet setup
+
+**Step 2 prerequisite · target v0.1.118.** A counter operator can see what is missing before giving the app a private card number, and the Owner can resolve the outlet assignment from Settings. On v0.1.117 a saved café, completed profile or historical record mapping does not assign the counter. The same 409 appears with no company and with an unassigned outlet. Only Staff → Employees exposes the assignment. Settings has no POS section.
+
+- **S1 · Diagnose locally.** Point of sale → Current order → Member and its existing prompt check the signed-in counter's local company and outlet before displaying any identifier input. A private, uncached GET returns only the missing step and configured reader mode (practice, Nu’Ark or unavailable). Show failures, retry, Owner help and sample-only guidance. No remote request or personal data. The existing POST must still enforce all checks.
+- **S2 · Resolve as Owner.** Workspaces → Settings → POS, the Owner shortcut from the blocked check and “Open POS settings” lead to one view. Show the registered company, compatible sites and assigned outlet or next step. Guide missing company, brand or outlet site to General. Distinguish site registration from assignment. Expose no Settings access to ordinary counter staff.
+- **S3 · Confirm an assignment.** Reuse Workforce's site editor, including “Map outlet CAF” through its existing prompt. The Owner selects the correct existing outlet, reviews the fixed assignment and confirms once. Bakery assignment is optional. Preserve the Staff path, site eligibility, revision checks, audit and operation ID on retry. Cancel, stale approval and unauthorized requests cannot assign. No automatic selection, remapping, new employee or new writer.
+- **S4 · Return to the order.** Reopening Member reads fresh state. Clearly distinguish the configured reader from a verified connection. Exercise an isolated simulated Nu’Ark profile through find, verify and end without payment. Test a narrow viewport, offline model, unchanged non-member checkout and missing prerequisites.
+
+**Scope and evidence.** Limit edits to local settings navigation and prompt, workforce setup projection and editor integration, counter setup check and dialog, corresponding public contracts, checks and release evidence. Use [the local boundaries](../TECHNOLOGY-ARCHITECTURE.md#counter-outlet-setup) and [release checklist](../13-testing/release-checklist.md) including drift and browser tests. No website, device configuration, database migration, shared exchange, billing or rewards change. Stop after local proof. The consenting adult's comparison on the registered Mac remains a separate read-only check. OB-03E stays on hold.
+
 **2 January 2027 · Integration first.** Step 1 updates the [ownership rules](../11-integrations/ark-continuity.md#ownership), [exchange contract](../11-integrations/ark-sync-v1.md#exchange-contract) and [joint acceptance checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) in both repositories. This is a documentation decision only. The [delivery order](#delivery-order) supersedes earlier scheduling notes. Keep the dated briefs and their evidence. **OB-03E remains on hold.**
 
 ## OB-03G · Completed-sale refunds and returns

@@ -1,5 +1,7 @@
 # Development sequence for Nu’Ark
 
+**Step 2 prerequisite.** Resolve [OB-03D-S](ordering-and-billing.md#ob-03d-s--counter-outlet-setup) locally before resuming the card check. Keep all joint gates and the OB-03E hold.
+
 [Current task and release](../18-progress/current-status.md) · [Evidence at v0.1.59](../18-progress/v0.1.59-baseline.md) · [Business decisions F01–F07](../17-decisions/010-native-accounting.md) · [Release checklist](../13-testing/release-checklist.md)
 
 **2 January 2027 · Current delivery priority.** Complete the [P10 Nu’Ark integration](ordering-and-billing.md#delivery-order) before unrelated work. Step 1 aligns [ownership](../11-integrations/ark-continuity.md#ownership), the [exchange contract](../11-integrations/ark-sync-v1.md#exchange-contract) and the [joint acceptance checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) in both repositories. Documentation only. Next, compare a consenting adult’s card on the Mac in read-only mode. Stop before payment.

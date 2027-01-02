@@ -1,5 +1,9 @@
 # Technology and integration decisions
 
+### Counter outlet setup
+
+[OB-03D-S](15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup) keeps all setup reads inside Aurvenik. Counter exposes only the missing prerequisite and reader mode to authenticated counter operators at `GET /api/checkout/member-setup`. The existing private comparison still rechecks the actor, basket, company and outlet. Navigation passes no identifier. Settings consumes a public Workforce panel with an Owner-only site projection at `GET /api/settings/pos`. Keep personnel, history and credentials out of this response. Workforce remains the only writer through the existing reviewed site command. Model access, consent, payment and Nu’Ark exchanges are unchanged.
+
 **Architecture baseline for one business and up to three users.** Keep one local application and one source of business records. Give each feature a narrow interface so it can be built and tested independently inside that application.
 
 [Decision 013](17-decisions/013-module-boundaries.md) defines replacement compatibility, ownership of writes and AI access for each module. Continue to apply [P02-A](16-tasks/foundation/P02-A.md) with the [module change procedure](13-testing/module-checks.md). Run `pnpm check:drift` before a code release.
