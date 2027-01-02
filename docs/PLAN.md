@@ -4,7 +4,8 @@
 
 | To answer | Use |
 | --- | --- |
-| What are we delivering next? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
+| What are we delivering next? | [Record pre-order collection once](15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) · OB-03E remains on hold |
+| What follows the membership check and Owner approval? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
 | How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/ark-continuity.md) · [Owner recovery](11-integrations/ark-counter.md#owner-recovery-controls) |
 | How will membership SMS differ from counter OTP? | [SMS-01 Owner diagnostics](16-tasks/foundation/SMS-01.md) · [Shared delivery controls](11-integrations/sms-01-contract.md) · [P07 counter OTP](16-tasks/foundation/P07-OTP.md) |
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |

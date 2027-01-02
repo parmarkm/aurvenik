@@ -61,6 +61,15 @@ Use **Ask AI** and type one request at a time. The local parser requires no mode
 
 **Handoff test.** Run this for Owner configuration and for each staff action. Start with the prompt, complete the private fields manually and use the review button. Repeat from a screen draft and ask for the review. Verify the same selections, figures, proof and recovery handle within one operation. Try keyboard-only use on a narrow screen, with the model unavailable and the internet disconnected. The local counter remains usable. No remote fallback.
 
+## Record a handover
+
+[OB-02E practice workflow](../../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once). Only staff assigned **Authorize pickup** at the outlet can confirm collection. The billing operator can be a different person.
+
+1. In Sales or Pre-orders, enter B12 and choose **Check pickup**, or ask “Record handover for pre-order B12”. Replace B12 with the actual booking reference. A prompt opens the review only.
+2. Check the outlet, receipt, items and quantities. Verify the collector privately and check for prior delivery, especially on orders billed before recorded pickups. If a handover time already appears, stop. Refer adjustments or conflicting evidence to the Owner.
+3. At the exchange, choose **Confirm handover** once. Only one staff member should release the goods. A read or a dismissed review records nothing.
+4. If interrupted, repeat **Check pickup** or ask “Can I hand over pre-order 12?” Look for the saved time in IST. Reconcile any uncertain exchange with the Owner. Never release the goods twice or bill again.
+
 ## What the Owner checks at close
 
 Use a separate practice example with an unchanged ₹500 bill. On day one a ₹200 cash advance creates a liability and a collection. On day two the authorized billing operator applies it once, receives the ₹300 balance and issues the ₹500 sale. Match the original booking to the advance, invoice and two close records. A booking alone contributes no sales or cash.

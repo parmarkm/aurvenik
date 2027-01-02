@@ -31,6 +31,8 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**2 January 2027 · Parallel work after OB-03D.** The Owner explicitly kept OB-03E on hold and authorized the next independent Aurvenik ordering and billing task alongside Nu’Ark. This supersedes the instruction to defer all remaining OB-02 work until after OB-03. [OB-02E](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) records a confirmed pickup under the existing outlet pickup grant. No new membership, website, marketplace or deployment scope. Await the Owner’s actual card comparison and release of the hold before earning rewards.
+
 **2 January 2027 · Owner direction.** [OB-03D](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill) may settle local practice sales. The Owner also permits a protected read-only lookup from the development laptop to Nu’Ark, with the necessary Hostinger gateway and backend release after testing. This replaces only the earlier settlement and lookup holds for that scope. Production matches may show a profile rate for information. They confer no live payment, points, allowance debit or sales authority. Keep public terms, registration, admin and all other holds intact.
 
 ### Previous authorization for ARK-ID

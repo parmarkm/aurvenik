@@ -1,5 +1,11 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-02E · Pickup handover
+
+**Brief first.** The Owner authorized independent ordering work alongside Nu’Ark. [OB-02E](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) is the next Aurvenik task. OB-03E remains on hold for the actual card test and Owner confirmation. The previous next action below applies to membership only.
+
+**Baseline.** Local and GitHub main matched at `7d2192b` with [passing CI](https://github.com/parmarkm/aurvenik/actions/runs/53264873044). Inspected the pickup service, policy, counter, prompts and practice tests. The documented gap is physical collection after billing. Reviewed the documentation diff and links. No runtime changes or new test results at this checkpoint. Keep v0.1.114 runnable. Verify this brief on GitHub before implementing E1–E4.
+
 ## P10 · OB-03D · v0.1.114
 
 **Scope.** [Scan before item entry and settle the reviewed bill](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill). [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) separates local practice settlement from connected profile lookup. This entry supersedes the earlier laptop interruption below. Use the consolidated `main` release. The [tested source](https://github.com/parmarkm/aurvenik/commit/b61cd6b066b11dc9de628d967bca6d4766cba264) follows the [recovery brief](https://github.com/parmarkm/aurvenik/commit/22013348b708dc13ee4ae0214718332961e4d3b2).
