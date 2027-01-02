@@ -31,6 +31,14 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**2 January 2027 · Step 1 · Integration first.** The Owner prioritized the Nu’Ark and Aurvenik integration before further unrelated work. Update and publish the existing documents in both repositories only. The [joint checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) replaces the earlier requirement to complete every local OB-03 task before preparing ARK. Keep P10, OB and ARK identifiers, prior evidence and the Owner stops after ARK-06 and ARK-07. No implementation, credential, deployment, commercial or live authority changes.
+
+**[Ownership](../11-integrations/ark-continuity.md#ownership) and [exchange](../11-integrations/ark-sync-v1.md#exchange-contract).** Nu’Ark remains the issuer and authority for people, verification, consent, status, digital cards and family relationships. Aurvenik owns commercial eligibility, allowance, billing, settlement, corrections and exact rewards. This supersedes earlier POS issuance and opening-period examples. Keep independent storage and deployments. Each business action uses one authorized operation for its screen and prompt. The model cannot perform the private comparison or confirm a financial action.
+
+**Next and stop.** The existing read-only permission covers one adult’s voluntary card comparison on the registered Mac. Stop before checkout. Plan ARK-01 through ARK-04 under separate briefs. **Keep OB-03E on hold until the actual comparison is reviewed and the Owner explicitly releases OB-03E.** A match or a successful sync check alone grants no authority to award points or settle a member bill.
+
+### Earlier approvals on 2 January
+
 **2 January 2027 · Independent sale returns.** The Owner authorized [OB-03G for completed sales](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) ahead of the membership steps. This supersedes the earlier ordering restriction only for non-member refunds and food disposition. Keep OB-03E on hold for the actual card check and Owner approval. Leave member returns, reward reversal and carry pending. No Nu’Ark, integration or deployment changes.
 
 **2 January 2027 · Parallel kitchen work.** The Owner authorized [OB-02F](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) for ordinary kitchen tickets. OB-03E remains on hold pending actual card review and explicit Owner approval. No change to Nu’Ark, exchange contracts, deployment or live authority.

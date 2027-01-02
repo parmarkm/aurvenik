@@ -4,10 +4,11 @@
 
 | To answer | Use |
 | --- | --- |
-| What correction is in scope? | [Completed retail sale refunds and returns](15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) |
+| What comes first in P10? | [Nu’Ark and Aurvenik integration](15-roadmap/ordering-and-billing.md#delivery-order) · [Ownership](11-integrations/ark-continuity.md#ownership) · [Exchange contract](11-integrations/ark-sync-v1.md#exchange-contract) · [Joint acceptance checklist](11-integrations/ark-launch.md#joint-acceptance-checklist) |
+| Which returns can staff practise? | [Completed non-member retail sale refunds and returns](15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) |
 | What is the latest ordering workflow? | [Kitchen preparation and handoff](15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) |
 | What can staff practise now? | [Record pre-order collection once](15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) · OB-03E remains on hold |
-| What follows the membership check and Owner approval? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
+| Which billing outcomes still need approval? | [Member earnings, receipts, corrections and reconciliation](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
 | How will the counter serve members during an outage? | [Digital cards, discounts, rewards and Night Close](11-integrations/ark-continuity.md) · [Owner recovery](11-integrations/ark-counter.md#owner-recovery-controls) |
 | How will membership SMS differ from counter OTP? | [SMS-01 Owner diagnostics](16-tasks/foundation/SMS-01.md) · [Shared delivery controls](11-integrations/sms-01-contract.md) · [P07 counter OTP](16-tasks/foundation/P07-OTP.md) |
 | What was working before accounting development? | [v0.1.59 implementation review and gaps](18-progress/v0.1.59-baseline.md) |
@@ -39,7 +40,9 @@ See the [Nu’Ark operational decisions](00-index/nuark-operational-decisions.md
 
 Keep the [original checkout](10-modules/18-pos/v0.1-counter-sale.md) running throughout. POS remains the primary workspace for counter staff. Place administrative work under the existing workspaces and settings. Reuse the shared design on desktop and mobile.
 
-Finish [Aurvenik billing with local Nu’Ark membership](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) first. Keep the [connected ARK demonstration](11-integrations/ark-counter.md) before Zomato and Swiggy. Keep the [existing phase dependencies](15-roadmap/development.md). The company and site records, balanced books, dated tax rules and staff permissions support the sales and settlement workflows. Broader finance and costing follow this priority.
+**2 January 2027 · P10.** Complete the Nu’Ark integration before unrelated development. Step 1 updates the existing documents in both repositories only. Next, compare a consenting adult’s actual card on the Mac in read-only mode and stop before payment. **OB-03E remains on hold** until the Owner records the result and explicitly releases it. Follow the [delivery order](15-roadmap/ordering-and-billing.md#delivery-order) for the separately approved integration checks.
+
+Keep the [existing phase dependencies](15-roadmap/development.md). The company and site records, balanced books, dated tax rules and staff permissions support sales and settlement. Zomato, Swiggy, broader finance and costing stay queued.
 
 ## Recipe task breakdown
 

@@ -1,5 +1,15 @@
 # Development handoff · 2 January 2027
 
+## P10 · Nu’Ark integration · Step 1
+
+**Documentation only.** [Decision 017](../17-decisions/017-ark-counter.md#current-authorization) puts integration first. Use the mirrored [ownership rules](../11-integrations/ark-continuity.md#ownership), [API contract](../11-integrations/ark-sync-v1.md#exchange-contract) and [joint acceptance checklist](../11-integrations/ark-launch.md#joint-acceptance-checklist) with the [counter brief](../11-integrations/ark-counter.md#entry-gate) and [Nu’Ark handoff](https://github.com/parmarkm/nuark/blob/main/horizons/Aurvenik.md). Earlier next steps below are release history.
+
+**Review.** Aurvenik [162246e](https://github.com/parmarkm/aurvenik/commit/162246e3993f7e535b79343f4e0162c576c9cda6) remains v0.1.117 in practice with [passing baseline checks](https://github.com/parmarkm/aurvenik/actions/runs/53301814645). Compared Nu’Ark [93d3cc5](https://github.com/parmarkm/nuark/commit/93d3cc5f650c030342c777c8e05dc3a1b69d67a1), the [signed read](../../server/arkLookup.ts), [lookup tests](../../tests/ark-connected.test.ts), isolated empty pull and R02 examples. Reconciled issuer, family, allowance, reward precision and reversal ownership. The documentation checks cover paths, anchors, JSON examples, V1-01–10, staged scope and equality of all four shared documents. Application versions and deployments are unchanged. No new runtime, real member, provider, physical device or connected sync evidence is claimed here.
+
+**Step 1 evidence.** Nu’Ark [1b6397a](https://github.com/parmarkm/nuark/commit/1b6397acd14063b69e5671e2c376d10a30873391) is on GitHub with [both isolated MySQL jobs passing](https://github.com/parmarkm/nuark/actions/runs/53318975082). The four documents matched byte for byte. Checked ten JSON examples, the V1-03 calculation and inbound anchors. Local `pnpm check:drift` passed with the workspace pnpm store, 23 tooling checks, eight service and ownership tests, 1,200 action and workflow tests and compatibility against both prior baselines and `162246e`. These checks cover the existing application. The planned exchange has no connected acceptance result.
+
+**One next action.** Use the [read-only Mac procedure](../15-roadmap/ordering-and-billing.md#v01114-practice-and-deployment-evidence) with one consenting adult. End the check before billing. Record only the outcome and technical context. The signed fictional miss and replay denial do not establish a match. **OB-03E stays on hold** until the Owner reviews the actual result and explicitly releases it. ARK-01–04 are planned under separate approvals. No new code, business exchange, reward posting or live release is authorized.
+
 ## P10 · OB-03G · v0.1.117
 
 **Full retail returns in practice.** The [published brief](https://github.com/parmarkm/aurvenik/commit/1a39ed79c9df5d8ac9e58deb62a2a41792ab96a7) preceded the code. G1–G4 cover the [non-member correction](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns). OB-03E remains on hold for the Owner’s card comparison and explicit approval. No Nu’Ark, membership, wallet, provider or deployment changes.
