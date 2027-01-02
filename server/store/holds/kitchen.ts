@@ -6,7 +6,7 @@ import { write } from '../activity/context'
 import { savedStep, saveStep } from '../holdRows/progress'
 import { denied } from './access'
 import { checkKitchenSession, kitchenAccess } from './kitchenAccess'
-import { queue, ticket } from './kitchenReview'
+import { queue, ticket, type CorrectedOrders } from './kitchenReview'
 
 type Clock = () => Date
 type Grant = Awaited<ReturnType<typeof kitchenAccess>>
@@ -17,7 +17,7 @@ function conflict(): never {
 }
 
 async function record(
-  tx: Writer, grant: Grant, command: KitchenApproval, clock: Clock,
+  tx: Writer, grant: Grant, command: KitchenApproval, clock: Clock, corrected?: CorrectedOrders,
 ): Promise<KitchenResult> {
   const { operationId, action, proof, number } = command
   const saved = await savedStep(tx, operationId)
@@ -26,7 +26,7 @@ async function record(
     if (saved.number !== number || saved.action !== action || saved.proof !== proof) conflict()
     return { number, revision: saved.revision, action, at: saved.at }
   }
-  const { orderId, status } = await ticket(tx, grant, number)
+  const { orderId, status } = await ticket(tx, grant, number, corrected)
   if (status.next !== action || status.proof !== proof || operationId === orderId.toLowerCase()) conflict()
   return saveStep(tx, {
     operationId, orderId, action, actor: grant.actor, outlet: grant.outlet,
@@ -34,16 +34,21 @@ async function record(
   }, grant.code)
 }
 
-export function kitchenService(db: PgliteDatabase, clock: Clock, installed: boolean) {
-  function read(user: StaffIdentity, number?: number) {
+function readKitchen(db: PgliteDatabase, installed: boolean, corrected?: CorrectedOrders) {
+  return function read(user: StaffIdentity, number?: number) {
     return db.transaction(async tx => {
       const grant = await kitchenAccess(tx, user, installed, number === undefined ? 'queue' : 'ticket')
-      const rows = number === undefined ? await queue(tx, grant) : [(await ticket(tx, grant, number)).status]
+      const rows = number === undefined
+        ? await queue(tx, grant, corrected)
+        : [(await ticket(tx, grant, number, corrected)).status]
       checkKitchenSession()
       return rows
     })
   }
+}
 
+export function kitchenService(db: PgliteDatabase, clock: Clock, installed: boolean, corrected?: CorrectedOrders) {
+  const read = readKitchen(db, installed, corrected)
   async function lookup(number: number, user: StaffIdentity) {
     if (!kitchenNumber.safeParse(number).success) throw new HoldError('Check the kitchen ticket number.', 400)
     return (await read(user, number))[0]
@@ -54,7 +59,7 @@ export function kitchenService(db: PgliteDatabase, clock: Clock, installed: bool
     if (!parsed.success) throw new HoldError('Check the ticket and confirm the kitchen action.', 400)
     return write(db, async tx => {
       const grant = await kitchenAccess(tx, user, installed, parsed.data.action)
-      const result = await record(tx, grant, parsed.data, clock)
+      const result = await record(tx, grant, parsed.data, clock, corrected)
       checkKitchenSession()
       return result
     })

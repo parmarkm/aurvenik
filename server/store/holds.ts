@@ -5,6 +5,7 @@ import { HoldError, holdInputSchema, holdKey, type Held, type HoldInput } from '
 import type { MenuData } from '../../shared/products'
 import { paidInstructions } from './holdRows/instructions'
 import { kitchenService } from './holds/kitchen'
+import type { CorrectedOrders } from './holds/kitchenReview'
 import { cancellations } from './holds/cancel'
 import { claims } from './holdClaims'
 import { checkClaim, cleared } from './paymentClaim'
@@ -121,10 +122,12 @@ async function ticket(db: PgliteDatabase, operationId: string) {
   return db.transaction(async tx => readTicket(tx, operationId, await find(tx, operationId)))
 }
 
-export function heldStore(db: PgliteDatabase, clock: Clock, sold: SaleExists, day?: (date: Date) => string) {
+export function heldStore(
+  db: PgliteDatabase, clock: Clock, sold: SaleExists, day?: (date: Date) => string, corrected?: CorrectedOrders,
+) {
   return {
     list: () => list(db),
-    kitchen: kitchenService(db, clock, !!day),
+    kitchen: kitchenService(db, clock, !!day, corrected),
     amend: amendOrder(db, clock, day),
     ticket: (operationId: string) => ticket(db, operationId),
     hold: (input: HoldInput, actor = 'local-demo') => hold(db, input, actor, clock, sold, day),

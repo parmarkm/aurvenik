@@ -15,12 +15,15 @@ import { createPaymentSettings } from './paymentSettings/rows'
 import { checkPaymentMode } from './paymentSettings/counter'
 import { refundStore } from './refunds'
 import { createRefunds, refundCollections, refundedReceipts } from './refunds/rows'
+import { saleReturnStore } from './returns/index'
+import { createSaleReturns, returnCollections, clearedCredits } from './returns/rows'
 import { initializeOtpSettings, otpSettingsStore } from './otpSettings'
 import { otpKeyDirectory, otpSecrets } from './otpSettings/secrets'
 import { customerStore, initializeCustomers } from './customers'
 import { advanceStore } from './billing/advances'
 import { advanceCollections, createAdvances } from './billing/advanceRows'
 import { billingStore, createBilling } from './billing'
+import { creditedReceipts } from './billing/rows'
 import { automaticBilling, checkCounterBilling } from './billing/automatic'
 import { createPosBilling, posBillingStore } from './billing/pos'
 import { createPayables, payablesStore } from './payables'
@@ -33,7 +36,7 @@ import { createTax, taxStore } from './tax'
 import { booksStore } from './books'
 import type { Checkout } from '../../shared/contracts'
 import { checkout, readSales, saleExists, calendar } from './checkout'
-import { createSales, readClosingSales } from './saleRows'
+import { createSales, orderReceipts, readClosingSales } from './saleRows'
 import { cartStore, createCartActions } from './carts'
 import { activityStore, installActivity } from './activity'
 import { initializeMovements } from './movementLog'
@@ -75,6 +78,7 @@ async function initializeAdministration(db: PgliteDatabase) {
   await db.execute(createBilling)
   await db.execute(createAdvances)
   await db.execute(createRefunds)
+  await db.execute(createSaleReturns)
   await db.execute(createPaymentSettings)
   await db.execute(createDemandDrafts)
   await db.execute(createPosBilling)
@@ -115,10 +119,11 @@ function administration(db: PgliteDatabase, clock: Clock, prepare: Prepare) {
     books,
     tax: taxStore(db, clock),
     customers: customerStore(db, clock),
-    billing: billingStore(db, clock, draftAllocations),
+    billing: billingStore(db, clock, draftAllocations, clearedCredits),
     demandDrafts: demandDraftStore(db, clock),
     advances: advanceStore(db, clock, refundedReceipts),
     refunds: refundStore(db, clock),
+    saleReturns: saleReturnStore(db, clock),
     paymentSettings: paymentSettingsStore(db, clock),
     preorderSettings: preorderSettingsStore(db, clock, true, countOpenBookings),
     pickups: pickupStore(db, clock),
@@ -135,6 +140,12 @@ function administration(db: PgliteDatabase, clock: Clock, prepare: Prepare) {
   }
 }
 
+async function correctedKitchenOrders(tx: Pick<PgliteDatabase, 'select'>, orders: string[]) {
+  const rows = await orderReceipts(tx, orders)
+  const stopped = await creditedReceipts(tx, rows.map(row => row.number))
+  return new Set(rows.filter(row => stopped.has(row.number)).map(row => row.orderId))
+}
+
 function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean, prepare: Prepare) {
   const check: NonNullable<Parameters<typeof checkout>[5]> = async (tx, input, now) => {
     await checkPaymentMode(tx, input)
@@ -146,7 +157,7 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean, pre
     recipes: recipeStore(db, clock),
     studio: studioStore(db, clock),
     batches: batchStore(db, () => calendar.format(clock()), clock),
-    holds: heldStore(db, clock, saleExists, date => calendar.format(date)),
+    holds: heldStore(db, clock, saleExists, date => calendar.format(date), correctedKitchenOrders),
     waste: wasteStore(db, clock),
     replenishments: replenishmentStore(db, calendar, clock),
     purchases: purchaseStore(db, clock),
@@ -158,7 +169,9 @@ function counterServices(db: PgliteDatabase, clock: Clock, sandbox: boolean, pre
     ...(sandbox && { sandboxUpi: sandboxUpiStore(db, clock) }),
     shortages: shortageStore(db, clock),
     closing: closingStore(db, clock, async (tx, window) =>
-      readClosingSales(tx, window, await advanceCollections(tx, window), await refundCollections(tx, window))),
+      readClosingSales(tx, window, await advanceCollections(tx, window), [
+        ...await refundCollections(tx, window), ...await returnCollections(tx, window),
+      ])),
     today: () => db.transaction(async tx => readSales(tx, (await tradingSchedule(tx, clock())).current)),
   }
 }

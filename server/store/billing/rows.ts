@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import { and, desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, sql } from 'drizzle-orm'
 import { integer, jsonb, pgTable, text } from 'drizzle-orm/pg-core'
 import type { PgliteDatabase } from 'drizzle-orm/pglite'
 import type { BillApproval, BillEntry } from '../../../shared/billing'
@@ -31,6 +31,8 @@ export const createBilling = sql`
     );
     CREATE INDEX IF NOT EXISTS billing_setup ON company_billing (company_id, revision)
       WHERE entry#>>'{change,kind}' = 'setup';
+    CREATE INDEX IF NOT EXISTS billing_credit_source ON company_billing ((entry#>>'{change,original}'))
+      WHERE entry#>>'{change,kind}' = 'credit';
     CREATE UNIQUE INDEX IF NOT EXISTS billing_series ON company_billing
       ((entry#>>'{document,result,registration,gstin}'), (entry#>>'{document,number}'))
       WHERE entry ? 'document';
@@ -44,6 +46,16 @@ export async function history(tx: Pick<Reader, 'select'>, companyId: string) {
   const rows = await tx.select({ entry: events.entry }).from(events)
     .where(eq(events.companyId, companyId)).orderBy(events.revision)
   return rows.map(row => row.entry)
+}
+
+// Even one line credited in Books invalidates the original kitchen instructions.
+export async function creditedReceipts(tx: Pick<Reader, 'select'>, numbers: number[]) {
+  if (!numbers.length) return new Set<number>()
+  const originals = tx.select({ id: sql<string>`${events.entry}#>>'{change,original}'` }).from(events)
+    .where(sql`${events.entry}#>>'{change,kind}' = 'credit'`)
+  const rows = await tx.select({ receipt: events.receipt }).from(events)
+    .where(and(inArray(events.receipt, numbers), inArray(events.id, originals)))
+  return new Set(rows.flatMap(({ receipt }) => receipt === null ? [] : [receipt]))
 }
 
 // Read only the two serials and the policy required to validate and post

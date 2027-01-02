@@ -8,6 +8,7 @@ import type { kitchenAccess } from './kitchenAccess'
 type Grant = Awaited<ReturnType<typeof kitchenAccess>>
 type Source = Awaited<ReturnType<typeof kitchenSources>>[number]
 type Reader = Pick<PgliteDatabase, 'select' | 'selectDistinctOn'>
+export type CorrectedOrders = (tx: Pick<PgliteDatabase, 'select'>, orders: string[]) => Promise<Set<string>>
 
 function nextStep(stage: KitchenStatus['stage'], paid: boolean): KitchenAction | undefined {
   if (stage === 'received') return 'start'
@@ -32,13 +33,25 @@ function review(source: Source, grant: Grant) {
   return { orderId, status }
 }
 
-export async function queue(tx: Reader, grant: Grant) {
-  const rows = await kitchenSources(tx, grant.outlet)
+async function currentSources(tx: Reader, grant: Grant, corrected?: CorrectedOrders, number?: number) {
+  const rows = await kitchenSources(tx, grant.outlet, number)
+  // Preserve completed handoffs as historical evidence. Only unpaid or uncredited orders can progress.
+  const pending = rows.filter(row => row.paid && row.step?.action !== 'handoff')
+  if (!corrected || !pending.length) return rows
+  const stopped = await corrected(tx, pending.map(row => row.orderId))
+  if (number !== undefined && stopped.size) {
+    throw new HoldError('This bill has a credit note. Stop preparation and do not hand over the order.', 409)
+  }
+  return rows.filter(row => !stopped.has(row.orderId))
+}
+
+export async function queue(tx: Reader, grant: Grant, corrected?: CorrectedOrders) {
+  const rows = await currentSources(tx, grant, corrected)
   return rows.map(row => review(row, grant).status)
 }
 
-export async function ticket(tx: Reader, grant: Grant, number: number) {
-  const rows = await kitchenSources(tx, grant.outlet, number)
+export async function ticket(tx: Reader, grant: Grant, number: number, corrected?: CorrectedOrders) {
+  const rows = await currentSources(tx, grant, corrected, number)
   if (rows.length !== 1) {
     throw new HoldError('No current kitchen ticket matches that number here. Check the outlet and cancellations.', 409)
   }

@@ -53,7 +53,7 @@ P09 covers collections, advance receipts, settlement, gateways, splits and actua
 
 ## Completed-sale returns
 
-[OB-03G brief](../../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) · Planned practice workflow for fully paid, non-member retail bills. Use fictional payments.
+[OB-03G brief](../../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) · [v0.1.117 practice workflow](../../18-progress/current-status.md#p10--ob-03g--v01117) for fully paid, non-member retail bills. Use fictional payments.
 
 1. In **Workspaces → Sales → Sale returns**, check the exact receipt number or ask “Review the reversal for receipt 12”. Confirm the outlet, original bill, items, paid amount and payment methods. If it is still unbilled, use **Bill a receipt** first where eligible. Do not create a new sale. Refer older unbilled receipts and partial adjustments to the Owner.
 2. As Owner, choose a reason and record whether the full order was returned and put aside or no goods were returned. Check the quantities and batch references. Stop any outstanding preparation directly with kitchen staff. Use the separate waste procedure for disposal. Never place a food return back on sale.

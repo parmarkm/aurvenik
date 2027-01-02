@@ -57,7 +57,7 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
         path?.startsWith('/api/company/billing')) {
       return withSessionCheck(current, next)
     }
-    if (path?.startsWith('/api/pickups') || path === '/api/settings/preorders' || path === '/api/settings/preorders/review' ||
+    if (path?.startsWith('/api/sale-returns') || path?.startsWith('/api/pickups') || path === '/api/settings/preorders' || path === '/api/settings/preorders/review' ||
         path === '/api/checkout/member' || path === '/api/checkout/member-discount' ||
         customer || path?.startsWith('/api/holds/') || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
         path?.startsWith('/api/upi-sandbox') || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {

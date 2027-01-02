@@ -2,7 +2,7 @@
 
 [Current task and release](../18-progress/current-status.md) · [Evidence at v0.1.59](../18-progress/v0.1.59-baseline.md) · [Business decisions F01–F07](../17-decisions/010-native-accounting.md) · [Release checklist](../13-testing/release-checklist.md)
 
-**Current delivery priority.** [P10 · OB-03G](ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) brings forward completed retail sale refunds and returns. Keep OB-03E on hold and Nu’Ark work independent.
+**Current delivery priority.** [P10 · OB-03G](ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) covers [v0.1.117 completed retail sale refunds and returns](../18-progress/current-status.md#p10--ob-03g--v01117) in practice. Keep OB-03E on hold and Nu’Ark work independent.
 
 **Previous priority.** [P10 · OB-02F](ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) covers [ordinary kitchen tickets in v0.1.116](../18-progress/current-status.md#p10--ob-02f--v01116) following [paid pre-order handover in v0.1.115](../18-progress/current-status.md#p10--ob-02e--v01115) while OB-03E waits for the Owner’s real-card check. Independent Nu’Ark work continues separately.
 

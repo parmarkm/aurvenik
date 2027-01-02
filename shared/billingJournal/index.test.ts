@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { documentTotals, lineAmounts } from '../../modules/tax'
 import type { BookChange, Books } from '../books'
 import { trialBalance } from '../books/trial'
-import { journal, labels, missingAccounts, suggestedCodes as codes } from './index'
+import { hasBillingJournal, journal, labels, missingAccounts, retailRefundJournal, suggestedCodes as codes } from './index'
 
 const date = '2026-04-01'
 const period = { kind: 'period', start: date, end: '2026-04-30' } as const
@@ -90,4 +90,33 @@ test('SAL-04/09 reject unsupported cash debit, tax on exempt, unsafe, imbalanced
   expect(tryTotals({ base: 1 })).toThrow(/balance/)
   expect(() => journal(ledger, codes, { ...cash, date: '2026-05-02' })).toThrow(/open accounting period/)
   expect(() => journal(locked, codes, cash)).toThrow(/locked/)
+})
+
+test('OB-03G · the linked journal must belong to Billing with matching date, amounts and origin', () => {
+  const entry = journal(ledger, codes, cash)
+  const posted = { ...entry, source: 'billing' }
+  const evidence = book(period, ...chart, posted, { kind: 'lock', start: date, reason: 'Close' })
+  const { id, revision } = evidence.entries.at(-2)!
+  expect(hasBillingJournal(evidence, codes, cash, id, revision)).toBe(true)
+  expect(hasBillingJournal(evidence, codes, cash, id, revision + 1)).toBe(false)
+  expect(hasBillingJournal(evidence, codes, cash, 'another', revision)).toBe(false)
+  expect(hasBillingJournal(evidence, codes, { ...cash, date: '2026-04-02' }, id, revision)).toBe(false)
+  expect(hasBillingJournal(book(period, ...chart, entry), codes, cash, id, revision)).toBe(false)
+  posted.lines[0].paise -= 1
+  expect(hasBillingJournal(evidence, codes, cash, id, revision)).toBe(false)
+})
+
+test('OB-03G · refund debits only the outstanding liability and credits original tender methods', () => {
+  const mapping = { ...codes, upi: 'AR.UPI', card: 'AR.CARD' }
+  const books = book(period, ...missingAccounts(book(), mapping))
+  const payment = { total: 12000, tender: { cash: 2000, upi: 3000, card: 7000 } }
+  expect(retailRefundJournal(books, mapping, date, 42, payment).lines).toEqual([
+    { code: codes.refunds, side: 'debit', paise: 12000 },
+    { code: codes.cash, side: 'credit', paise: 2000 },
+    { code: mapping.upi, side: 'credit', paise: 3000 },
+    { code: mapping.card, side: 'credit', paise: 7000 },
+  ])
+  expect(() => retailRefundJournal(ledger, codes, date, 42, payment)).toThrow(/UPI clearing/)
+  expect(() => retailRefundJournal(books, mapping, date, 42, { ...payment, total: 12001 })).toThrow(/payment amounts/)
+  expect(() => retailRefundJournal(books, mapping, '2026-05-01', 42, payment)).toThrow(/open accounting period/)
 })

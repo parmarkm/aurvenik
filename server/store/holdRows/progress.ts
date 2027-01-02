@@ -40,6 +40,13 @@ export async function savedStep(tx: Pick<PgliteDatabase, 'select'>, id: string) 
   return row
 }
 
+export async function kitchenState(tx: Pick<PgliteDatabase, 'select'>, orderId: string) {
+  const { action, at, revision, number } = operations
+  const rows = await tx.select({ action, at, revision, number }).from(operations)
+    .where(eq(operations.orderId, orderId)).orderBy(desc(operations.position)).limit(1)
+  return rows.at(0)
+}
+
 const titles = { start: 'Kitchen preparation', ready: 'Kitchen ready', handoff: 'Kitchen handoff' }
 
 export async function saveStep(

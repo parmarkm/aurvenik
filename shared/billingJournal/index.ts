@@ -46,13 +46,20 @@ function settlementLines(codes: Mapping, doc: Document, payable: number): Line[]
   if (!doc.tender || doc.settlement === 'credit' || doc.kind === 'credit') {
     return [{ code: codes[counterAccount(doc)], side: doc.kind === 'credit' ? 'credit' : 'debit', paise: payable }]
   }
-  const paid = receiptTender({ total: payable, tender: doc.tender })
-  if (!paid || doc.kind === 'debit') throw new RangeError('Review the recorded payment amounts.')
+  if (doc.kind === 'debit') throw new RangeError('Review the recorded payment amounts.')
+  return tenderLines(codes, { total: payable, tender: doc.tender }, 'debit')
+}
+
+type Payment = { total: number; tender: TenderAllocation }
+
+function tenderLines(codes: Mapping, payment: Payment, side: Line['side']): Line[] {
+  const paid = receiptTender(payment)
+  if (!paid) throw new RangeError('Review the recorded payment amounts.')
   return (['cash', 'upi', 'card'] as const).flatMap(method => {
     if (!paid[method]) return []
     const code = codes[method]
     if (!code) throw new RangeError('Set up the ' + (method === 'upi' ? 'UPI' : 'card') + ' clearing account in Billing terms.')
-    return [{ code, side: 'debit', paise: paid[method] }]
+    return [{ code, side, paise: paid[method] }]
   })
 }
 
@@ -101,6 +108,26 @@ function checkedJournal(books: Books, date: string, narration: string, lines: Li
   const error = validateChange(books.entries, proposed.data)
   if (error) throw new RangeError(error)
   return { ...proposed.data, kind: 'journal' as const }
+}
+
+// Match the immutable source without requiring its historical period to stay open.
+export function hasBillingJournal(books: Books, mapping: Mapping, doc: Document, id: string, revision?: number) {
+  const posted = books.entries.find(row => row.revision === revision && row.id === id)?.change
+  if (posted?.kind !== 'journal' || !('source' in posted) || posted.source !== 'billing' || posted.date !== doc.date) return false
+  if (books.entries.some(row => row.change.kind === 'reverse' && row.change.original === revision)) return false
+  checkAmounts(doc)
+  const expected = linesFor(readMapping(mapping), doc)
+  return posted.narration === narrations[doc.kind] + ' ' + doc.number && posted.lines.length === expected.length &&
+    posted.lines.every(({ code, side, paise }, i) => code === expected[i].code && side === expected[i].side && paise === expected[i].paise)
+}
+
+// Credits already reversed revenue and tax. Pay only the resulting liability.
+export function retailRefundJournal(books: Books, mapping: Mapping, date: string, receipt: number, payment: Payment) {
+  const codes = readMapping(mapping)
+  if (missingAccounts(books, codes).length) throw new RangeError('Confirm billing accounts before posting.')
+  return checkedJournal(books, date, 'Sale refund · Receipt ' + receipt, [
+    { code: codes.refunds, side: 'debit', paise: payment.total }, ...tenderLines(codes, payment, 'credit'),
+  ])
 }
 
 export function advanceJournal(books: Books, mapping: Mapping, date: string, revision: number, { amount, method }: AdvanceDraft) {

@@ -8,6 +8,7 @@ import { workforce } from './workforce'
 import { tax } from './tax'
 import { paymentSettings } from './paymentSettings'
 import { demandDrafts } from './demandDrafts'
+import { saleReturns } from './returns'
 import { refunds } from './refunds'
 import { advances } from './advances'
 import { billing } from './billing'
@@ -39,7 +40,7 @@ export { workspaces, type PromptExample, type ActionPack } from './contract'
 // Only this composition point knows which owners are installed. Priority
 // handlers run before ordinary routes. Order resolves deliberate overlaps.
 export const actionPacks: readonly ActionPack[] = [
-  membership, pickups, preorderSettings, otp, upiSandbox, paymentSettings, demandDrafts, refunds, advances, billing, customers, tax, books, payables, profile, procurement, pricing, company, dashboard, kitchen, production, transfers, menu,
+  membership, pickups, preorderSettings, otp, upiSandbox, paymentSettings, demandDrafts, saleReturns, refunds, advances, billing, customers, tax, books, payables, profile, procurement, pricing, company, dashboard, kitchen, production, transfers, menu,
   settings, staff, workforce, planning, inventory, supply, recipes, trials, counter, closing,
 ]
 

@@ -4,6 +4,7 @@ import { validateReview } from './readiness'
 import { registerSandboxUpi } from './upiSandbox'
 import { registerDemandDrafts } from './demandDrafts'
 import { registerPaymentSettings } from './paymentSettings'
+import { registerSaleReturns } from './returns'
 import { registerRefunds } from './refunds'
 import { protectRequests, fail } from './http'
 import { registerInsights } from './assistant/insights'
@@ -55,7 +56,7 @@ function registerStock(app: FastifyInstance, { stock }: Store) {
   })
 }
 
-function registerCounter(app: FastifyInstance, store: Store) {
+function registerCounter(app: FastifyInstance, store: Store, managed: boolean) {
   app.get('/api/menu', async () => {
     const menu = await store.menu.read()
     const stock = await store.stock?.read()
@@ -75,6 +76,7 @@ function registerCounter(app: FastifyInstance, store: Store) {
   if (store.preorderSettings) registerPreorderSettings(app, store.preorderSettings)
   if (store.sandboxUpi) registerSandboxUpi(app, store.sandboxUpi)
   if (store.advances) registerAdvances(app, store.advances)
+  if (managed && store.saleReturns) registerSaleReturns(app, store.saleReturns)
   if (store.refunds) registerRefunds(app, store.refunds, store.preorderSettings)
 }
 
@@ -155,7 +157,7 @@ export function buildApp(
   app.get('/api/status', async () => ({ assistant: (await currentAI()).enabled }))
   if (store.carts) registerCarts(app, store.carts)
   registerStock(app, store)
-  registerCounter(app, store)
+  registerCounter(app, store, !!directory.managed && !!store.workforce)
   registerHolds(app, store.holds)
   registerProduction(app, store)
   if (store.closing) registerClosing(app, store.closing, directory, store.shortages)

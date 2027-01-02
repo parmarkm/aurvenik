@@ -67,11 +67,19 @@ function save(db: PgliteDatabase, clock: Clock, command: BillApproval, user: Sta
   })
 }
 
-export function billingStore(db: PgliteDatabase, clock: Clock, readDrafts?: ReadDraftAllocations): BillingService {
+type SettledCredits = (tx: Pick<Reader, 'select'>, company: string) => Promise<string[]>
+
+export function billingStore(
+  db: PgliteDatabase, clock: Clock, readDrafts?: ReadDraftAllocations, settledCredits?: SettledCredits,
+): BillingService {
   return {
     read: (user, receipt) => db.transaction(async tx => {
       await authorize(tx, user)
       const view = await register(tx, clock(), receipt, readDrafts)
+      if (settledCredits && view.rows.some(row => row.refund)) {
+        const paid = new Set(await settledCredits(tx, view.companyId))
+        view.rows = view.rows.map(row => row.refund && paid.has(row.id) ? { ...row, refund: 0 } : row)
+      }
       checkSession()
       return view
     }, readOnly),

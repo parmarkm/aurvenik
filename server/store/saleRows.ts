@@ -63,6 +63,19 @@ export async function readPaidSale(tx: Reader, number: number): Promise<Sale | u
   return row && readSale(row)
 }
 
+export async function orderReceipts(tx: Reader, orderIds: string[]) {
+  if (!orderIds.length) return []
+  return tx.select({ orderId: sales.operationId, number: sales.number }).from(sales)
+    .where(inArray(sales.operationId, orderIds))
+}
+
+// Completed-sale corrections also cover direct, paid retail bills.
+// The conversion reader above must still exclude every directly billed sale.
+export async function readRetailSale(tx: Reader, number: number): Promise<Sale | undefined> {
+  const [row] = await tx.select().from(sales).where(and(eq(sales.number, number), paid))
+  return row && readSale(row)
+}
+
 const summary = {
   number: sales.number,
   createdAt: sql<string>`${sales.receipt}->>'createdAt'`,

@@ -1,10 +1,12 @@
-# Aurvenik · v0.1.116 counter demo
+# Aurvenik · v0.1.117 counter demo
 
 Practice a cash sale, reopen the receipt and check today's takings. The counter uses an editable sample menu and stores sales on the machine running Aurvenik. No payment provider, printer or AI model is needed.
 
 [Current release and next task](docs/18-progress/current-status.md) · [What works and what is pending](docs/18-progress/v0.1.59-baseline.md) · [Development roadmap](docs/15-roadmap/development.md)
 
 **Sales and billing** — As Owner, open **Workspaces → Books → Billing** or ask “Prepare this wholesale invoice”. [Set up practice accounts and dated sale rules](docs/10-modules/30-finance/billing.md) before issuing. Open **POS billing** or ask “Configure POS billing” to [approve both receipt formats and item rules once](docs/10-modules/30-finance/billing.md#automatic-pos-billing). Once active, confirming payment issues the bill and posts the sale. While off or paused, use **Bill a receipt** for an unbilled paid sale. Use **New sale** for a fresh cash or credit order. Review pre-orders, receivables, linked notes and A4 or thermal copies here. Continue with fictional data only.
+
+**Sale returns** — At a mapped outlet, use **Workspaces → Sales → Sale returns** or ask “Review the reversal for receipt 12”. The Owner can [approve a full billed non-member retail return](docs/10-modules/30-finance/billing.md#completed-sale-returns). After the simulated exchange, the Owner, Café or Barista can record the original cash, UPI or card split. This records the refund without transferring money or putting returned food back on sale.
 
 **Check a bill before payment** — Add items and select **Review total** or ask “Explain this bill.” Owner, Café and Barista can check prices and included GST locally. With automatic billing off, the review shows menu prices and **GST unavailable**. [OB-03A](docs/15-roadmap/ordering-and-billing.md#ob-03a--review-the-payable-amount) exercises discounts with fictional test decisions only. **Back to basket** returns to ordinary checkout.
 

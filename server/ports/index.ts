@@ -2,6 +2,7 @@ import type { PickupService, PreorderSettings } from './preorders'
 import type { SandboxUpiService } from './upiSandbox'
 import type { DemandDraftService } from './demandDrafts'
 import type { PaymentSettingsService } from './paymentSettings'
+import type { SaleReturnService } from './returns'
 import type { RefundService } from './refunds'
 import type { DashboardData } from '../../modules/dashboard'
 import type { ActivityPage } from '../../shared/activity'
@@ -32,6 +33,7 @@ export interface Services extends CounterServices, ProductionServices, MaterialS
   payables?: PayablesService
   advances?: AdvanceService
   refunds?: RefundService
+  saleReturns?: SaleReturnService
   paymentSettings?: PaymentSettingsService
   preorderSettings?: PreorderSettings
   pickups?: PickupService

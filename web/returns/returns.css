@@ -1,0 +1,22 @@
+.sale-returns { --workspace-width: 940px; overflow-wrap: anywhere; }
+.sale-returns .workspace-stack, .sale-returns { grid-template-columns: minmax(0, 1fr); }
+.return-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.return-row, .return-amount {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px;
+}
+.return-row {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 16px; text-align: left; font-weight: 650;
+}
+.return-row:hover { border-color: var(--green); }
+.return-row small { display: block; font-weight: 500; color: var(--subtle); }
+.return-original, .return-review { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.return-original ul { border-block: 1px dashed var(--line); padding-block: 10px; }
+.return-amount strong, .return-row strong { color: var(--green); font-size: 18px; }
+.return-tenders {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px;
+  background: var(--mint); color: var(--green); border-radius: 10px;
+}
+@media (min-width: 820px) {
+  .return-columns:has(form, button) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}

@@ -11,6 +11,7 @@ const workspacePermissions = new Map<string, StaffPermission | 'read'>([
   ['/api/pickups/handover', 'read'],
   ['/api/pickups', 'read'], ['/api/pickups/lookup', 'read'], ['/api/pickups/review', 'read'],
   ['/api/preorder-advances', 'counter'], ['/api/preorder-advances/preview', 'counter'],
+  ['/api/sale-returns', 'counter'], ['/api/sale-returns/review', 'counter'], ['/api/sale-returns/:receipt', 'counter'],
   ['/api/preorder-refunds', 'read'], ['/api/preorder-refunds/approve', 'read'],
   ['/api/preorder-refunds/record', 'counter'], ['/api/payment-modes', 'counter'],
 ])

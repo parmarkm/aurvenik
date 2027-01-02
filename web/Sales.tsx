@@ -1,3 +1,4 @@
+import { useSaleReturns } from './returns'
 import { pickupIntent } from '../shared/preorders/requests'
 import type { Authority } from '../shared/preorders'
 import { Pickups } from './pickups/Panel'
@@ -26,7 +27,13 @@ function useSalesNavigation() {
   const [query, select] = useState<SalesQuery>()
   const [advance, openAdvance] = useState<AdvanceIntent>()
   const [refund, openRefund] = useState<RefundIntent>()
+  const returns = useSaleReturns()
   usePromptRoute({ task: 'sales', submit: text => {
+    if (returns.route(text)) {
+      show(undefined)
+      openRefund(undefined)
+      return openAdvance(undefined)
+    }
     const intent = pickupIntent(text)
     if (intent) { openRefund(undefined); openAdvance(undefined); return show(intent) }
     show(undefined)
@@ -37,7 +44,7 @@ function useSalesNavigation() {
     const browse = browsePrompt(text)
     if (browse?.task === 'sales') { openRefund(undefined); select(browse) }
   } })
-  return { query, advance, openAdvance, refund, openRefund, pickup }
+  return { returns, query, advance, openAdvance, refund, openRefund, pickup }
 }
 
 function useSales(query?: SalesQuery) {
@@ -116,7 +123,8 @@ function SalesControls({ nav, grant }: { nav: Navigation; grant: Authority | nul
   const refunds = !grant || grant.actions.some(key => key === 'approve' || key === 'record')
   return <>
     {grant && <PrivateView/>}
-    <div className="actions">
+    <div className="actions flex-wrap">
+      {nav.returns.button}
       {advance && <button className="secondary" onClick={() => nav.openAdvance({ action: 'list' })}>Pre-order advances</button>}
       {refunds && <button className="secondary" onClick={() => nav.openRefund(allRefunds)}>Pre-order refunds</button>}
     </div>
@@ -133,11 +141,13 @@ export function Sales() {
   const legacy = access === null && !report
   const grant = access && access !== 'failed' ? access : undefined
   const key = grant && [grant.outletId, grant.revision, grant.directoryRevision].join('/')
+  if (nav.returns.panel) return nav.returns.panel
   if (legacy || (nav.refund && (access === null || grant?.actions.some(a => a === 'approve' || a === 'record')))) {
     return <RefundWorkspace key={key} grant={grant} intent={nav.refund ?? allRefunds}
       all={() => nav.openRefund(allRefunds)} back={legacy ? undefined : () => nav.openRefund(undefined)}/>
   }
-  const controls = access === 'failed' ? <p role="alert">Pre-order access unavailable. Open Workspaces to retry.</p>
+  const controls = access === 'failed' ? <>{nav.returns.button}
+    <p role="alert">Pre-order access unavailable. Open Workspaces to retry.</p></>
     : <SalesControls key={key} nav={nav} grant={access}/>
   if (report) return <SalesReport nav={nav} controls={controls}/>
   return <main className="sales-scroll"><section className="sales-page"><h1>Pre-orders</h1>

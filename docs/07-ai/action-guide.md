@@ -105,6 +105,15 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Review demand draft clearance | local | review | Owner | `demandDrafts.clear` |
 | Review demand draft return | local | review | Owner | `demandDrafts.return` |
 
+## Counter · saleReturns
+
+| Example | Source | Result | Access | Operation |
+| --- | --- | --- | --- | --- |
+| Show sale returns | local | read | Owner, Café, Barista | `saleReturns.list` |
+| Show sale return for receipt 12 | local | read | Owner, Café, Barista | `saleReturns.lookup` |
+| Review the reversal for receipt 12 | local | review | Owner | `saleReturns.approve` |
+| Record refund for receipt 12 | local | review | Owner, Café, Barista | `saleReturns.record` |
+
 ## Counter · refunds
 
 | Example | Source | Result | Access | Operation |
@@ -743,6 +752,10 @@ The workflow check compares these entries with the methods and paths registered 
 | `PUT /api/pickups/handover` | pickups.handover | The assigned operator checks the collector and confirms the physical exchange. |
 | `POST /api/pickups/review` | pickups.review, pickups.fulfil, pickups.cancel | — |
 | `PUT /api/pickups` | pickups.review, pickups.fulfil, pickups.cancel | The authorized operator confirms the current private review. |
+| `GET /api/sale-returns` | saleReturns.list | — |
+| `GET /api/sale-returns/:receipt` | saleReturns.lookup, saleReturns.approve, saleReturns.record | — |
+| `POST /api/sale-returns/review` | saleReturns.approve, saleReturns.record | — |
+| `PUT /api/sale-returns` | saleReturns.approve, saleReturns.record | The Owner confirms the full return. Counter staff separately verify payout before recording it. |
 | `GET /api/preorder-refunds` | refunds.list | — |
 | `PUT /api/preorder-refunds/approve` | refunds.approve | The assigned approver confirms the reviewed advance refund. |
 | `PUT /api/preorder-refunds/record` | refunds.record | Authorized staff verify the actual refund and confirm the recorded payout. |

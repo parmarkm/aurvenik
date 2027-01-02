@@ -18,7 +18,7 @@ import { insertSale, previousSale, reserveReceiptNumber, type Receipt } from './
 import { readSettings } from './settings'
 import { cancelBillingStock, planBillingStock, reserveBillingStock, settleStock } from './stock'
 
-export { readCounterReceipts, readPaidSale, readSales, saleExists } from './saleRows'
+export { readCounterReceipts, readPaidSale, readRetailSale, readSales, saleExists } from './saleRows'
 
 type Clock = () => Date
 type Writer = Pick<PgliteDatabase, 'select' | 'selectDistinctOn' | 'execute' | 'insert' | 'update'>

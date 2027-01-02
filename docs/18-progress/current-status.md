@@ -1,8 +1,46 @@
 # Development handoff · 2 January 2027
 
-## P10 · OB-03G · Completed-sale refunds and returns
+## P10 · OB-03G · v0.1.117
 
-**Brief first · 2 January 2027.** The Owner brought forward [OB-03G](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) for non-member retail sale returns. See [the planned workflow](../10-modules/30-finance/billing.md#completed-sale-returns). OB-03E stays on hold. Nu’Ark remains independent. Reviewed the baseline, credit and payout gap, ownership, access, scope, anchors, links and staged changes. No runtime changes or tests in this documentation pass. Next, implement G1–G4 against the published brief.
+**Full retail returns in practice.** The [published brief](https://github.com/parmarkm/aurvenik/commit/1a39ed79c9df5d8ac9e58deb62a2a41792ab96a7) preceded the code. G1–G4 cover the [non-member correction](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns). OB-03E remains on hold for the Owner’s card comparison and explicit approval. No Nu’Ark, membership, wallet, provider or deployment changes.
+
+**Try it.** Run `pnpm dev:demo` with managed staff, a mapped outlet and [practice billing configured](../10-modules/30-finance/billing.md). Use a fictional, fully paid retail receipt with its issued bill. Open **Workspaces → Sales → Sale returns**. Ask “Review the reversal for receipt 12” using your number. The Owner checks the goods and authorizes credit. The operator checks the original payment split, simulates the exchange and uses “Record refund for receipt 12”. Follow the [walkthrough](../10-modules/30-finance/billing.md#completed-sale-returns). Only a person can confirm either step.
+
+| ID | Operations and evidence | Observed in practice |
+| --- | --- | --- |
+| G1 | [Billing adapter](../../server/store/billing/returns.ts), [eligible sources](../../server/store/billing/returns.test.ts), [ticket and stock tests](../../server/store/returns/kitchen.test.ts) | Review left the register, Books and stock unchanged. Owner approval credited the original ₹120 and ₹60 lines with their original tax and recorded the batch quantities and disposition. A complete prior credit was reused. A pending handoff stopped even for a Books credit. A recorded handoff remained visible. No returned items or consumed ingredients went back to stock. |
+| G2 | [Payout](../../server/store/returns/confirm.ts), [journal validation](../../shared/billingJournal/index.test.ts), [Night Close tests](../../server/store/returns/closing.test.ts) | The next day’s ₹180 payout debited refunds payable and credited ₹30 cash, ₹70 UPI and ₹80 card. Both notes cleared. The previous day retained its gross collections. The new day’s ₹120 cash count became ₹90 expected. A stale signature was refused until recount and fresh sign-off. Advance refunds stayed separate. |
+| G3 | [Access and scope](../../server/store/returns/access.ts), [authenticated routes](../../tests/sale-returns-api.test.ts), [exclusions](../../server/store/returns/exclusions.test.ts), [recovery](../../server/store/returns/recovery.test.ts) | Refused unsigned, cross-origin, revoked, wrong-role, wrong-actor, stale, altered and unconfirmed requests. Rejected unbilled, member, partner, wholesale, credit, partial and locked cases. Competing approvals produced one set of notes. Audit failure rolled back both kinds of writes. Recovery from a copy kept one payout journal and omitted the reference and reason from activity. |
+| G4 | [Local prompts](../../modules/operations/returns.test.ts), [review and confirmation](../../web/returns/ReturnSteps.tsx), [Chromium](../../tests/sale-returns.spec.ts) | Four local actions opened the same Sales workflow without a model. Checked receipt selection, manual and prompt entry in both directions, keyboard cancellation, account switch, required digital reference, cash and split tenders at 375, 768 and 1366 px. A lost payout response survived reload and retried with the identical command. |
+
+**Boundaries.** [Sale returns](../../server/ports/returns.ts) is optional. Its [private records](../../server/store/returns/rows.ts) link disposition and actual payout separately to the immutable issue. Billing supplies the verified source and notes. Books posts journals. The [composition root](../../server/store/index.ts) supplies settled credit IDs, corrected kitchen orders and payout-day totals to independent consumers. The counter requires no new approval for ordinary sales. The reviewed dependency and public-name lists add no packages.
+
+**Upgrade and recovery.** At v0.1.116 (`7091bef`), created two ₹120 sales and one full credit. Closed and copied the database, then upgraded the copy. The initial sales, stock, Books and register matched exactly. No payout was inferred. Approving receipt 1 reused CN/2026/000001. Recording it added only journal 14. Both steps replayed after restart without another write. Back up a closed store before upgrading. Preserve subsequent activity if recovering. After a lost reply, check the receipt with the same account and use **Retry saved confirmation**. Verify the physical exchange with the Owner before any further action. Never send money again to recover a response.
+
+**Limits.** Fully paid, billed, non-member retail sales only. Confirming records a simulated exchange. Physical return isolation, waste evidence, payment execution, statutory review, cost valuation and real outlet acceptance remain separate. Member and partial adjustments, bookings, third-party channels, rewards and carry are outside this release.
+
+**Local release checks.** Node 24.22.3, pnpm 11.25.0, PGlite and Chromium. Full-history drift passed against all three compatibility revisions. No runtime or owner cycles. Passed 23 tooling checks, eight service and ownership checks and 1,200 action and prompt checks. The focused runs passed 21 service, route and journal cases, with 15 additional prompt cases included in drift. Lint reported the existing 89 size warnings and no errors. Build passed with the existing bundle size warning. All 20 browser cases passed including ₹180 → retry → restart and reprint → ₹360, the signed practice shift, counter payments, pre-order refunds and kitchen progression. The [main workflow](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml?query=branch%3Amain) runs full Vitest and the existing broad browser suite on push. The two new return browser cases run locally using the command below.
+
+**Corrections during verification.** The first prompt check exposed the sale-return matcher intercepting supplier stock returns. Kept purchase bill requests with Inventory and added a regression. The mixed browser example now configures both digital clearing accounts. The server uses the explicit tax entry point for native ESM loading. No check or permission was relaxed.
+
+```sh
+pnpm docs:actions
+AURVENIK_BASE_SHA=1a39ed79c9df5d8ac9e58deb62a2a41792ab96a7 pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=1 server/store/returns server/store/billing/returns.test.ts \
+  shared/billingJournal/index.test.ts tests/sale-returns-api.test.ts modules/operations/returns.test.ts
+pnpm exec playwright test --workers=1 --timeout=90000 --reporter=list \
+  tests/sale-returns.spec.ts tests/company-counter.spec.ts tests/practice-day.spec.ts \
+  tests/checkout.spec.ts tests/checkout-tender.spec.ts tests/pos-billing.spec.ts tests/billing.spec.ts \
+  tests/preorder-refund.spec.ts tests/kitchen-queue.spec.ts tests/closing-tender.spec.ts
+```
+
+**Next action.** Rehearse one fictional split refund at a mapped outlet with separate Owner and Barista accounts. Compare the cleared notes, retained gross sales and cash due at Night Close. Keep OB-03E on hold. Earlier next actions are historical.
+
+## P10 · OB-03G · Published brief
+
+**Brief first · 2 January 2027.** The Owner brought forward [OB-03G](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) for non-member retail sale returns. See [the planned workflow](../10-modules/30-finance/billing.md#completed-sale-returns). OB-03E stays on hold. Nu’Ark remains independent. Reviewed the baseline, credit and payout gap, ownership, access, scope, anchors, links and staged changes. No runtime changes or tests in this documentation pass. The subsequent release records G1–G4 above.
 
 **Runnable baseline.** Local and GitHub main agreed at `7091bef` (v0.1.116). The remaining OB-02F checks finished after publication. [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/runs/53295366449) passed all 4,179 tests and 155 browser cases. Locally 4,175 passed in the first run and the four timeouts passed on rerun with their original limits.
 
