@@ -31,6 +31,8 @@ Record both application revisions and separate simulated, connected and real-del
 
 ## Current authorization
 
+**2 January 2027 · Independent sale returns.** The Owner authorized [OB-03G for completed sales](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) ahead of the membership steps. This supersedes the earlier ordering restriction only for non-member refunds and food disposition. Keep OB-03E on hold for the actual card check and Owner approval. Leave member returns, reward reversal and carry pending. No Nu’Ark, integration or deployment changes.
+
 **2 January 2027 · Parallel kitchen work.** The Owner authorized [OB-02F](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) for ordinary kitchen tickets. OB-03E remains on hold pending actual card review and explicit Owner approval. No change to Nu’Ark, exchange contracts, deployment or live authority.
 
 **2 January 2027 · Parallel work after OB-03D.** The Owner explicitly kept OB-03E on hold and authorized the next independent Aurvenik ordering and billing task alongside Nu’Ark. This supersedes the instruction to defer all remaining OB-02 work until after OB-03. [OB-02E](../15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) records a confirmed pickup under the existing outlet pickup grant. No new membership, website, marketplace or deployment scope. Await the Owner’s actual card comparison and release of the hold before earning rewards.

@@ -50,3 +50,13 @@ Choose the actual order channel, including phone, delivery, Swiggy or Zomato whe
 Only a separate, affirmative billing permission allows named buyer details. P07 history and marketing permissions do not transfer. A business record may require retention after an optional customer profile is erased. Verify statutory retention and permitted use. Never include personal details in prompts, adjustment reasons or support logs.
 
 P09 covers collections, advance receipts, settlement, gateways, splits and actual refunds. Cost of goods, valuation and return disposition remain with [P13](../../16-tasks/foundation/P13.md). Have the Owner and a qualified adviser validate registrations, activity, place of supply, pricing, account links, effective rates, scheme, document particulars, series, regulatory identifiers, e-invoicing, e-way bills, access and retention before any real use. No submission, certification, live provider transaction or hardware test is implied.
+
+## Completed-sale returns
+
+[OB-03G brief](../../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) · Planned practice workflow for fully paid, non-member retail bills. Use fictional payments.
+
+1. In **Workspaces → Sales → Sale returns**, check the exact receipt number or ask “Review the reversal for receipt 12”. Confirm the outlet, original bill, items, paid amount and payment methods. If it is still unbilled, use **Bill a receipt** first where eligible. Do not create a new sale. Refer older unbilled receipts and partial adjustments to the Owner.
+2. As Owner, choose a reason and record whether the full order was returned and put aside or no goods were returned. Check the quantities and batch references. Stop any outstanding preparation directly with kitchen staff. Use the separate waste procedure for disposal. Never place a food return back on sale.
+3. Review the full credit and confirm the decision. Check the linked notes in Billing. Existing full credits must not be entered again. The approved amount stays payable until the separate payout. No funds have moved in the application.
+4. As the designated counter operator, check the approved return in Sales or ask “Record refund for receipt 12”. Check payment evidence and coordinate with the Owner so only one person returns the money. Use the displayed original payment split. Record the digital reference when required. Only confirm after the exchange. Aurvenik does not send money.
+5. If the connection fails, check the same receipt with the same account and retry the saved confirmation. Never pay again to recover a lost reply. Check the recorded payout, the cleared balance in Billing and the payment day in Night Close. Recount and sign again if a previous count changed.

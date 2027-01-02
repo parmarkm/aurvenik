@@ -1,5 +1,11 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-03G · Completed-sale refunds and returns
+
+**Brief first · 2 January 2027.** The Owner brought forward [OB-03G](../15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) for non-member retail sale returns. See [the planned workflow](../10-modules/30-finance/billing.md#completed-sale-returns). OB-03E stays on hold. Nu’Ark remains independent. Reviewed the baseline, credit and payout gap, ownership, access, scope, anchors, links and staged changes. No runtime changes or tests in this documentation pass. Next, implement G1–G4 against the published brief.
+
+**Runnable baseline.** Local and GitHub main agreed at `7091bef` (v0.1.116). The remaining OB-02F checks finished after publication. [GitHub Actions](https://github.com/parmarkm/aurvenik/actions/runs/53295366449) passed all 4,179 tests and 155 browser cases. Locally 4,175 passed in the first run and the four timeouts passed on rerun with their original limits.
+
 ## P10 · OB-02F · v0.1.116
 
 **Practice counter.** The Owner selected [kitchen preparation and handoff](../15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) alongside independent Nu’Ark work. The [published brief](https://github.com/parmarkm/aurvenik/commit/087c0c0e42a2d11fe4802e06315efc4601b1d657) preceded implementation. OB-03E stays on hold pending the Owner’s actual card comparison and explicit approval. No website, marketplace, membership or live changes.

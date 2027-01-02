@@ -4,6 +4,7 @@
 
 | To answer | Use |
 | --- | --- |
+| What correction is in scope? | [Completed retail sale refunds and returns](15-roadmap/ordering-and-billing.md#ob-03g--completed-sale-refunds-and-returns) |
 | What is the latest ordering workflow? | [Kitchen preparation and handoff](15-roadmap/ordering-and-billing.md#ob-02f--kitchen-preparation-and-handoff) |
 | What can staff practise now? | [Record pre-order collection once](15-roadmap/ordering-and-billing.md#ob-02e--record-pickup-once) · OB-03E remains on hold |
 | What follows the membership check and Owner approval? | [Counter billing, member discounts, printed receipts and rewards](15-roadmap/ordering-and-billing.md#billing-and-membership-at-the-counter) |
