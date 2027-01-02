@@ -2,6 +2,18 @@
 
 **2 January · Active P10 · [OB-03D](../15-roadmap/ordering-and-billing.md#ob-03d--settle-the-reviewed-bill).** Baseline Aurvenik a41c8ed and Nu’Ark 928cdc4. Inspection found a full-price payment after a member preview, an empty-cart lookup restriction and a fictional directory. Complete the approved local settlement and protected laptop lookup. The prior evidence below concerns naming only. This brief changes no executable or deployment. Verify before connecting.
 
+## OB-03D · 2 January development checkpoint
+
+The [approved brief](https://github.com/parmarkm/aurvenik/commit/0296548a9327cec435fdeb59bf6cc256f95a230e) precedes the laptop edits. **In progress.** The following observations apply to that working copy. The GitHub branch at this documentation checkpoint does not yet contain the executable changes. Do not install it as the new till.
+
+| Check | Local evidence before the laptop disconnected |
+| --- | --- |
+| D1–D3 | The seeded coffee and loaf cost ₹180 on a walk-in order. A fictional family scan before item entry produced ₹99 for coffee, then ₹153 with the loaf. Split ₹100 plus ₹53 survived lost response, reload and retry. Both printed layouts displayed the discounted amount. |
+| D4 | The settlement suite passed 3/3 including shared allowance, hold claim and recovery. The six focused fiscal suites passed 46/46 including rejected clearing configuration, automatic posting, staff review and conversion. A practice split of ₹50 cash, ₹60 UPI and ₹43 card reconciled with ₹145.72 base, ₹3.65 CGST and ₹3.63 SGST. These are fixture outcomes. No live money or points. |
+| D5 | The laptop adapter exercised both [packaged Nu’Ark services](https://github.com/parmarkm/nuark/blob/1e5aaa3bfe37108476d1baeb59a4e173c3f27431/horizons/ARK-counter-lookup.md) with fictional inputs. [Isolated MySQL](https://github.com/parmarkm/nuark/actions/runs/53238705476) passed both jobs. Neither website deployment, live device configuration nor actual scanning at the outlet has been verified. |
+
+**Resume here.** Recover the existing laptop worktree on `p10/ob-03d-member-billing`. Preserve all uncommitted edits and compare the current branch with GitHub before integrating this documentation. Resolve the unused approval binding in the editable order without carrying a payment proof back into the draft. Recheck the phone layout for read-only profiles, then run drift, lint, build, all unit and browser checks in sequence. Commit and verify the runnable revision before the laptop trial. The protected reader uses a server-only device key. Never commit that value, share the registration service credential or copy customer data into a fixture. Follow the website rollout procedure, retain the previous archives and prove authenticated denial and a synthetic miss before any customer test.
+
 **P10 · [ARK-ID](../11-integrations/ark-counter.md#ark-id--membership-identity) · Verified in local practice.** The Owner approved **ARK by Nu’Ark · Artisan Rewards & Kinship**. [The published naming brief](https://github.com/parmarkm/aurvenik/commit/5cbcd9b02e668c70d0760ba5b3f25b1b07038618) preceded the [restart test](../../tests/counter-member.test.ts) directory rename. The runnable POS remains v0.1.113 at `fe404d4`. No application or database migration, permission, operation, pricing, payment or deployment changed. Previous programme references use the current name.
 
 | Acceptance | Evidence on the naming revision | Result |
