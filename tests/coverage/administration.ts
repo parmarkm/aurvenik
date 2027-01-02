@@ -92,6 +92,7 @@ export const administration: Routes = {
   'GET /api/settings/otp': actions('otp', 'read', 'otp.open'),
   'PUT /api/settings/otp': controlled('The Owner enters credentials privately and approves changes before saving.',
     actions('otp', 'manual', 'otp.configure'), actions('otp', 'review', 'otp.enable', 'otp.disable')),
+  'GET /api/settings/pos': sample('settings', 'read', 'settings.open', 'Open POS settings'),
   'GET /api/settings': actions('settings', 'read', 'settings.open'),
   'PUT /api/settings/:section': combine(
     actions('settings', 'review', 'settings.businessName', 'settings.address', 'settings.phone',

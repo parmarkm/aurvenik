@@ -88,7 +88,7 @@ function CartFooter({ order, enabled }: BasketProps) {
   </footer>
 }
 
-export function Cart({ order, enabled, back }: BasketProps & { back: () => void }) {
+export function Cart({ order, enabled, back, pos }: BasketProps & { back: () => void; pos?: () => void }) {
   return <aside className="cart" aria-label="Current order">
     <div className="cart-head">
       <button aria-label="Back to menu" className="back" onClick={back}><ArrowLeft size={22}/></button>
@@ -97,7 +97,7 @@ export function Cart({ order, enabled, back }: BasketProps & { back: () => void 
       <Clear order={order}/>
     </div>
     <Service order={order}/>
-    {order.member && <Member check={order.member}/>}
+    {order.member && <Member check={order.member} settings={pos}/>}
     <CustomerPicker operationId={order.operationId} count={order.count} member={order.member?.view.selected}
       disabled={order.stockBusy || order.payment !== 'editing' || !!order.receipt}/>
     {order.resumed && <ReturnHold order={order}/>}

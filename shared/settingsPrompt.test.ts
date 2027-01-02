@@ -45,3 +45,11 @@ test.each([
   expect(sensitiveSettingsPrompt(prompt)).toBe(true)
   expect(settingsPrompt(prompt)).toBeUndefined()
 })
+
+test('POS navigation stays local and cannot assign a site or confirm a draft', () => {
+  for (const text of ['Open POS settings', 'Please show the point of sale settings.']) {
+    expect(sensitiveSettingsPrompt(text)).toBe(true)
+    expect(settingsPrompt(text)).toEqual({ task: 'general', action: 'open', panel: 'pos' })
+  }
+  expect(settingsPrompt('Open POS settings and confirm CAF')).toBeUndefined()
+})

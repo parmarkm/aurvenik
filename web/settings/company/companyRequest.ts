@@ -5,6 +5,7 @@ import { registrationPrompt, type RegistrationDraft } from '../../../shared/regi
 import { sitePrompt, type SiteDraft } from '../../../shared/sitePrompt'
 
 export type CompanyRequest = {
+  outletSetup?: true
   mapping?: true
   registration?: RegistrationDraft
   site?: SiteDraft

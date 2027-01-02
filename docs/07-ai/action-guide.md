@@ -423,6 +423,7 @@ Try “Show details” after a summary. Ask “Next page”, “Previous page”
 | Upload secondary logo | local | manual | Owner | `settings.uploadLogo` |
 | Remove primary logo | local | review | Owner | `settings.removeLogo` |
 | Open general settings | local | read | Owner | `settings.open` |
+| Open POS settings | local | read | Owner | `settings.open` |
 | Open receipt settings | local | read | Owner | `settings.open` |
 | Open branding settings | local | read | Owner | `settings.open` |
 | Set business phone to 123456 | local | review | Owner | `settings.phone` |
@@ -725,6 +726,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/customers/otp` | customers.verify | Counter staff can check availability without seeing gateway details. |
 | `GET /api/settings/otp` | otp.open | — |
 | `PUT /api/settings/otp` | otp.configure, otp.enable, otp.disable | The Owner enters credentials privately and approves changes before saving. |
+| `GET /api/settings/pos` | settings.open | — |
 | `GET /api/settings` | settings.open | — |
 | `PUT /api/settings/:section` | settings.businessName, settings.address, settings.phone, settings.defaultService, settings.footer, settings.showContact, settings.removeLogo, branding, settings.open | — |
 | `POST /api/settings/ai/test` | settings.open | The operator approves a connection to the configured endpoint. |
@@ -767,6 +769,7 @@ The workflow check compares these entries with the methods and paths registered 
 | `GET /api/upi-sandbox/:id` | counter.payment | The cashier checks the server-verified status of their bill. |
 | `POST /api/upi-sandbox/:id/cancel` | counter.payment | The cashier explicitly cancels a pending sandbox attempt. |
 | `POST /api/upi-sandbox/:id/finish` | counter.payment | The cashier finishes the verified practice bill from the checkout review. |
+| `GET /api/checkout/member-setup` | counter.member | — |
 | `POST /api/checkout/member` | counter.member | Ask permission in the private form. Only the operator can compare, verify or end the check. |
 | `POST /api/checkout/member-discount` | counter.member.discount | Verify the member privately first. Review only. Regular checkout still charges the original price. |
 | `POST /api/checkout/total` | counter.total | — |

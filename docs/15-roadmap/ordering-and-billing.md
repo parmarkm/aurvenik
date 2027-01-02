@@ -2,7 +2,9 @@
 
 ## OB-03D-S · Counter outlet setup
 
-**Step 2 prerequisite · target v0.1.118.** A counter operator can see what is missing before giving the app a private card number, and the Owner can resolve the outlet assignment from Settings. On v0.1.117 a saved café, completed profile or historical record mapping does not assign the counter. The same 409 appears with no company and with an unassigned outlet. Only Staff → Employees exposes the assignment. Settings has no POS section.
+**Step 2 prerequisite · v0.1.118.** See [practice evidence and recovery](../18-progress/current-status.md#p10--ob-03d-s--v01118) and the [illustrated outlet check](../00-index/employees.md#check-the-counter-outlet).
+
+**Original requirement.** A counter operator can see what is missing before giving the app a private card number, and the Owner can resolve the outlet assignment from Settings. On v0.1.117 a saved café, completed profile or historical record mapping does not assign the counter. The same 409 appears with no company and with an unassigned outlet. Only Staff → Employees exposes the assignment. Settings has no POS section.
 
 - **S1 · Diagnose locally.** Point of sale → Current order → Member and its existing prompt check the signed-in counter's local company and outlet before displaying any identifier input. A private, uncached GET returns only the missing step and configured reader mode (practice, Nu’Ark or unavailable). Show failures, retry, Owner help and sample-only guidance. No remote request or personal data. The existing POST must still enforce all checks.
 - **S2 · Resolve as Owner.** Workspaces → Settings → POS, the Owner shortcut from the blocked check and “Open POS settings” lead to one view. Show the registered company, compatible sites and assigned outlet or next step. Guide missing company, brand or outlet site to General. Distinguish site registration from assignment. Expose no Settings access to ordinary counter staff.

@@ -22,6 +22,7 @@ export const settings = definePack({
     ['settings.uploadLogo', 'branding', 'admin', 'manual', 'Upload secondary logo'],
     ['settings.removeLogo', 'branding', 'admin', 'review', 'Remove primary logo'],
     ['settings.open', 'general', 'admin', 'read', 'Open general settings'],
+    ['settings.open', 'general', 'admin', 'read', 'Open POS settings'],
     ['settings.open', 'receipt', 'admin', 'read', 'Open receipt settings'],
     ['settings.open', 'branding', 'admin', 'read', 'Open branding settings'],
     ['settings.phone', 'general', 'admin', 'review', 'Set business phone to 123456'],

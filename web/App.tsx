@@ -75,15 +75,16 @@ type CounterProps = {
   order: Order
   filters: ReturnType<typeof useMenuFilters>
   settings: () => void
+  pos: () => void
   enabled: boolean
   navigation: Pick<Navigation, 'mobileCart' | 'setMobileCart'>
 }
 
-function Counter({ order, filters, settings, enabled, navigation }: CounterProps) {
+function Counter({ order, filters, settings, pos, enabled, navigation }: CounterProps) {
   const { mobileCart, setMobileCart } = navigation
   return <main className={mobileCart ? 'counter show-cart' : 'counter'}>
     <Menu order={order} enabled={enabled} settings={settings} showCart={() => setMobileCart(true)} filters={filters}/>
-    <Cart order={order} enabled={enabled} back={() => setMobileCart(false)}/>
+    <Cart pos={pos} order={order} enabled={enabled} back={() => setMobileCart(false)}/>
   </main>
 }
 
@@ -110,6 +111,7 @@ function Workspace({ navigation, menu, prefs, books, order, filters, settings }:
   if (page === 'Sales') return <Sales/>
   const enabled = prefs.current.ai.enabled
   if (page === 'Point of sale') return <Counter navigation={navigation} order={order}
+    pos={() => { if (go('general')) prefs.pos?.show(true) }}
     enabled={enabled} settings={settings} filters={filters}/>
   const Editor = workspaces[page]
   return <Editor openRecipes={() => go('Recipes')} openBatch={openBatch} startProductId={startProductId}

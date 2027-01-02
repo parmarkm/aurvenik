@@ -40,6 +40,8 @@ Try “Add site BAK at Basement in Maharashtra for bakery production” and “A
 
 [Task and checks](../../16-tasks/foundation/ORG-003.md) · [Results](../../18-progress/p01-evidence.md)
 
+For counter use in v0.1.118, the Owner separately [assigns the outlet](../../00-index/employees.md#check-the-counter-outlet) in **Settings → POS**. A registered site can exist without this assignment. **Record mapping** below is a historical preview.
+
 ## ORG-004 · Registrations in v0.1.63
 
 After adding sites, choose **Add registration**. Select a site, choose Registered or Unregistered, supply the GSTIN when registered and enter the inclusive dates covered by the review. Check against your records before confirmation. The dates define the period you reviewed. They do not set an expiry date on a government registration. You can add the next period starting the following day. Overlapping records are rejected. Confirmed periods cannot be edited in this release.

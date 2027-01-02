@@ -50,3 +50,8 @@ export type Workforce = {
   employees: Employee[]
   history: WorkforceEntry[]
 }
+
+// Settings only needs operating sites and the revisions required by a mapping approval.
+export type PosSites = Pick<Workforce, 'company' | 'sites' | 'revision' | 'mapping'> & {
+  directoryRevision: number
+}

@@ -299,7 +299,7 @@
   "shared/materials.ts": ["MaterialError","MaterialReceipt","MaterialReceiptInput","MaterialTotal","ingredientRequirements","materialAmount","materialKey","materialKind","materialReceiptPrompt","materialReceiptSchema"],
   "shared/memberDiscount.ts": ["MemberDiscountRequest","MemberDiscountResult","memberDiscountRequest","memberDiscountResult"],
   "shared/memberPrompt.ts": ["memberDiscountPrompt","memberPrompt","mentionsMember","privateMemberInput"],
-  "shared/membership.ts": ["MemberRequest","MemberResult","memberBasket","memberLookup","memberRequest","memberResult"],
+  "shared/membership.ts": ["MemberRequest","MemberResult","MemberSetup","memberBasket","memberLookup","memberRequest","memberResult","memberSetup"],
   "shared/menuStockPrompt.ts": ["menuStockPrompt","stockPromptTarget"],
   "shared/operations.ts": ["localOnly","localOperation","permits"],
   "shared/otpPrompt.ts": ["mentionsOtpConfiguration","otpPrompt"],
@@ -405,7 +405,7 @@
   "shared/trials/index.ts": ["ChefRatings","DecisionInput","GuestPair","Observation","ObservationInput","PortionSize","Section","SopInput","SopRelease","SopReview","Stage","TrialAction","TrialBook","TrialContext","TrialCosts","TrialError","TrialIssueSnapshot","TrialRun","activeTrial","applyTrial","canIssue","chefScore","chefWeights","comparePortions","criticalFailure","evaluatePanel","passBlockers","prepareSop","programmeTargets","sections","stages","tastingBlockers","trialActionSchema","trialCost"],
   "shared/upiSandbox.ts": ["SandboxUpiDecision","SandboxUpiStart","SandboxUpiView","mentionsSandboxUpi","sandboxOwnerPrompt","sandboxUpiDecision","sandboxUpiStart","upiAttemptId"],
   "shared/waste.ts": ["DispatchLink","WasteDecision","WasteInput","WasteLocation","WasteRecord","approvedWaste","blockedWaste","wasteDecisionSchema","wasteInputSchema","wasteLocation"],
-  "shared/workforce/index.ts": ["Duty","Employee","Mapping","Position","Workforce","WorkforceEntry","WorkforceInput","dutyLabels","dutySite","eligibleDuties","employeeScope","locationOf","supportsPosition","validateChange","workforceInputSchema"],
+  "shared/workforce/index.ts": ["Duty","Employee","Mapping","PosSites","Position","Workforce","WorkforceEntry","WorkforceInput","dutyLabels","dutySite","eligibleDuties","employeeScope","locationOf","supportsPosition","validateChange","workforceInputSchema"],
   "shared/workforce/operations.ts": ["assignedPrompt"],
   "shared/workforcePrompt.ts": ["WorkforceIntent","mentionsWorkforce","workforcePrompt"],
   "web/AISettingsButton.tsx": ["AISettingsButton"],
@@ -433,7 +433,7 @@
   "web/StaffGate.tsx": ["PrivateView","StaffGate","useDuty","usePermission","useStaff","useSwitchGuard"],
   "web/activity/Activity.tsx": ["*"],
   "web/advances/AdvancePanel.tsx": ["AdvanceIntent","AdvancePanel"],
-  "web/api.ts": ["ApiError","MaterialBook","amendHold","ask","cancelHeldOrder","cancelReplenishment","checkApi","checkBilling","checkout","claimPayment","decideShortage","decideWaste","discardHold","dispatchBatch","getActivity","getBatches","getCarts","getClosing","getDashboard","getDirectory","getHolds","getInventory","getMaterialBook","getMaterialCatalog","getMaterialTrace","getMaterials","getMenu","getRecipes","getShortages","getTicket","putClosingSettings","readCancellation","readSaleRecipeApproval","receiveBatch","receiveMaterial","receivePurchase","recoverCart","releaseCart","releasePayment","reportWaste","requestBatchLabel","requestReplenishment","reserveStock","reviewBatch","reviewCancellation","reviewCounterMember","reviewCounterTotal","reviewHold","reviewItem","reviewMemberDiscount","reviewOrder","reviewRecipe","reviewSaleReadiness","runCheck","saveAccount","saveBatch","saveBatchOutput","saveHold","saveInventory","saveItem","saveMaterial","saveMaterialBill","saveMaterialIssue","saveMaterialSettlement","saveProcurement","saveProductionSchedule","saveRecipe","saveSettings","setSaleRecipeApproval","settings","signClosing","staffSession","staffSignIn","staffSignOut","status","submitClosing","testModel","today","updateMaterial","uploadLogo"],
+  "web/api.ts": ["ApiError","MaterialBook","amendHold","ask","cancelHeldOrder","cancelReplenishment","checkApi","checkBilling","checkout","claimPayment","decideShortage","decideWaste","discardHold","dispatchBatch","getActivity","getBatches","getCarts","getClosing","getDashboard","getDirectory","getHolds","getInventory","getMaterialBook","getMaterialCatalog","getMaterialTrace","getMaterials","getMenu","getRecipes","getShortages","getTicket","putClosingSettings","readCancellation","readMemberSetup","readSaleRecipeApproval","receiveBatch","receiveMaterial","receivePurchase","recoverCart","releaseCart","releasePayment","reportWaste","requestBatchLabel","requestReplenishment","reserveStock","reviewBatch","reviewCancellation","reviewCounterMember","reviewCounterTotal","reviewHold","reviewItem","reviewMemberDiscount","reviewOrder","reviewRecipe","reviewSaleReadiness","runCheck","saveAccount","saveBatch","saveBatchOutput","saveHold","saveInventory","saveItem","saveMaterial","saveMaterialBill","saveMaterialIssue","saveMaterialSettlement","saveProcurement","saveProductionSchedule","saveRecipe","saveSettings","setSaleRecipeApproval","settings","signClosing","staffSession","staffSignIn","staffSignOut","status","submitClosing","testModel","today","updateMaterial","uploadLogo"],
   "web/api/advice.ts": ["getAdvice","reviewAdvice"],
   "web/auth/AccessForm.tsx": ["AccessForm","LocalSetup"],
   "web/auth/Credentials.tsx": ["Credentials"],
@@ -519,5 +519,5 @@
   "web/usePayment.ts": ["usePayment"],
   "web/useSaleReadiness.ts": ["useSaleReadiness"],
   "web/useStockReservation.ts": ["forgetStockCart","reservedCart","useStockReservation"],
-  "web/workforce/index.ts": ["EmployeeWorkspace","useWorkforce"]
+  "web/workforce/index.ts": ["EmployeeWorkspace","PosSetup","useWorkforce"]
 }

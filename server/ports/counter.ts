@@ -1,6 +1,6 @@
 import type { KitchenApproval, KitchenResult, KitchenStatus } from '../../shared/kitchen/progress'
 import type { StaffIdentity } from '../../shared/staff'
-import type { ReviewCounterMember, ReviewMemberDiscount } from './members'
+import type { ReadMemberSetup, ReviewCounterMember, ReviewMemberDiscount } from './members'
 import type { CounterTotal, TotalQuery } from '../../shared/counterTotal'
 import type { SaleReadiness, ReadinessQuery } from '../../shared/readiness'
 import type { RecoverableCart } from '../../shared/carts'
@@ -20,6 +20,7 @@ export interface CounterServices {
     read(): Promise<MenuData>
     save(edit: MenuEdit): Promise<MenuData>
   }
+  readMemberSetup?: ReadMemberSetup
   reviewCounterMember?: ReviewCounterMember
   reviewMemberDiscount?: ReviewMemberDiscount
   reviewCounterTotal?(input: TotalQuery, actor: string): Promise<CounterTotal>

@@ -6,6 +6,7 @@ const checkoutPosts = new Set([
 ])
 
 const workspacePermissions = new Map<string, StaffPermission | 'read'>([
+  ['/api/checkout/member-setup', 'counter'],
   ['/api/recipes/sale-approval', 'admin'], ['/api/recipes/sale-review', 'production'],
   ['/api/closing', 'counter'], ['/api/closing/submit', 'counter'], ['/api/closing/sign', 'counter'],
   ['/api/pickups/handover', 'read'],

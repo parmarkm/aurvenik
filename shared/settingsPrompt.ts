@@ -10,7 +10,7 @@ type Edit<K extends 'general' | 'receipt'> = {
 }
 
 export type SettingsProposal =
-  | { task: Section; action: 'open' }
+  | { task: Section; action: 'open'; panel?: 'pos' }
   | Edit<'general'> | Edit<'receipt'>
   | { task: 'branding'; action: 'removeLogo' | 'uploadLogo'; slot: LogoSlot }
   | { task: 'branding'; action: 'preview'; receipt: boolean }
@@ -22,10 +22,13 @@ function containsConnection(text: string) {
 
 // Keep configuration, contact data and incomplete requests out of inference.
 export function sensitiveSettingsPrompt(text: string) {
-  return containsConnection(text) || /\b(?:phone|address|footer|business name|contact details?|logos?|ai settings|(?:enable|disable|configure|test) ai)\b/iu.test(text)
+  return containsConnection(text) || /\b(?:phone|address|footer|business name|contact details?|logos?|(?:ai|pos|point of sale) settings|(?:enable|disable|configure|test) ai)\b/iu.test(text)
 }
 
 function navigation(text: string): SettingsProposal | undefined {
+  if (/^(?:open|show|view) (?:the )?(?:pos|point of sale) settings[.!?]?$/iu.test(text)) {
+    return { task: 'general', action: 'open', panel: 'pos' }
+  }
   const target = /^(?:open|show|view) (?:the )?(?:(general|receipts?|branding|ai) )?settings[.!?]?$/iu.exec(text)
   if (target) {
     const name = target[1]?.toLowerCase()

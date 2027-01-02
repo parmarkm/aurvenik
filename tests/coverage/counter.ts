@@ -63,6 +63,7 @@ export const counterRoutes: Routes = {
   'GET /api/upi-sandbox/:id': controlled('The cashier checks the server-verified status of their bill.', counter('counter.payment')),
   'POST /api/upi-sandbox/:id/cancel': controlled('The cashier explicitly cancels a pending sandbox attempt.', counter('counter.payment')),
   'POST /api/upi-sandbox/:id/finish': controlled('The cashier finishes the verified practice bill from the checkout review.', counter('counter.payment')),
+  'GET /api/checkout/member-setup': actions('membership', 'read', 'counter.member'),
   'POST /api/checkout/member': controlled('Ask permission in the private form. Only the operator can compare, verify or end the check.',
     actions('membership', 'read', 'counter.member')),
   'POST /api/checkout/member-discount': controlled('Verify the member privately first. Review only. Regular checkout still charges the original price.',

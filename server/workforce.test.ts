@@ -57,6 +57,25 @@ async function practice() {
   return { app, store, admin, enter, input, update }
 }
 
+test('OB-03D-S2 POS setup returns only site data and approval revisions to the Owner', async () => {
+  const { app, store, admin, enter, input } = await practice()
+  expect((await admin.put(path, input)).statusCode).toBe(200)
+  const url = '/api/settings/pos'
+  const response = await admin.get(url)
+  const { company, sites, revision, mapping, directory } = await store.workforce.read()
+  expect(response.statusCode).toBe(200)
+  expect(response.headers['cache-control']).toBe('no-store')
+  expect(response.json()).toEqual({ company, sites, revision, mapping, directoryRevision: directory.revision })
+  expect(response.body).not.toMatch(/Practice Name|Private job|actor|accounts|password|verifier|history/)
+  expect((await app.inject(url)).statusCode).toBe(401)
+  expect((await admin.get(url + '?user=1')).statusCode).toBe(400)
+  for (const member of [await enter(), await enter('barista')]) {
+    const denied = await member.get(url)
+    expect(denied.statusCode).toBe(403)
+    expect(denied.body).not.toContain(sites[0].location)
+  }
+})
+
 test('EMP-004 employee records and authority are private, with redacted approvals and refusal events', async () => {
   const { app, store, admin, enter, input } = await practice()
   const approval = await admin.put(path, input)

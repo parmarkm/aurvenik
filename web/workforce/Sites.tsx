@@ -41,7 +41,13 @@ function SitePicker({ position, book, mapping, update }: Picker & { position: Po
   </div>
 }
 
-export function SiteFields(props: Picker) {
+export function SiteFields({ outletRequired, ...props }: Picker & { outletRequired?: boolean }) {
+  if (outletRequired) return <>
+    <p>Choose an outlet for the counter. The bakery is optional.</p>
+    <SitePicker {...props} position="outlet"/>
+    {props.book.sites.some(site => supportsPosition(site, 'bakery')) && <SitePicker {...props} position="bakery"/>}
+    <p>Once confirmed, each site stays fixed to preserve stock history.</p>
+  </>
   return <>
     <p>Choose at least one site. Both positions can share a site if it supports both activities.</p>
     <SitePicker {...props} position="bakery"/>

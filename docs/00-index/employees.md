@@ -4,6 +4,20 @@ Use practice data with `pnpm dev:demo`. Sign in as Owner. **Workspaces → Staff
 
 [Employee register on desktop](../05-ux-design/counter/employees-desktop.png) · [Access on mobile](../05-ux-design/counter/employee-access-mobile.png) · [Bakery shortage on mobile](../05-ux-design/counter/employee-shortage-mobile.png)
 
+## Check the counter outlet
+
+[Before assignment](../05-ux-design/counter/pos-panel.png) · [Outlet assigned](../05-ux-design/counter/pos-assigned.png) · Fictional example
+
+Use the same counter that needs the check. `pnpm dev:demo` uses sample cards and `pnpm dev:ark` uses a separate connected practice folder. The latter needs the provisioned device file. Both use port 3001 by default. Stop the other process before changing modes. Keep the existing data folders intact.
+
+1. Sign in as **Owner**. **Point of sale** is the counter button in the top bar, shortened to **POS** on small screens. Select **Member** with an empty basket. If setup is incomplete, choose **Open POS settings**. You can also use **Workspaces → Settings → POS** or ask “Open POS settings”.
+2. If the panel shows **Outlet assigned**, check the displayed code and location. Leave the assignment alone. If that location is wrong, stop and check which practice folder you opened.
+3. If a prerequisite is missing, select **Open General**. Complete only the missing records in order. **Legal company** holds the registered name. **Trading brand** links the receipt name. **Operating sites** lists locations. The outlet needs **Café service**, **Retail** or **Wholesale**. An existing eligible site is sufficient. **Record mapping** previews historical records.
+4. Return to **Settings → POS → Set up sites**. Choose the correct **Outlet site**. Bakery is optional. Select **Review sites** and check the code and location. **Confirm sites** permanently assigns this outlet in the local counter. Cancel if unsure. A lost reply offers **Retry approval** for the same operation. The existing Staff path and “Map outlet CAF” (substitute the registered code) use the same approval. No new employee or role is needed.
+5. Select **Point of sale → Member** again. For the [private comparison](../11-integrations/ark-counter.md#entry-gate), check for **Nu’Ark · Read-only**. With the adult’s permission, use the private form and compare the masked match. Verify only if correct, check **Profile only** and choose **End check**. Stop before adding items or taking payment.
+
+The company and site setup steps write local practice records. The private comparison reads the member profile and records staff access locally. It does not change the member on Nu’Ark. Keep names, identifiers and credentials out of chat and test evidence.
+
 ## Try a shift
 
 1. In [Settings → General](../10-modules/01-master-data/company.md), record the company and its operating sites. For this example use `BAK` for bakery production and `CAF` for the café. The outlet can also use a retail or wholesale site.

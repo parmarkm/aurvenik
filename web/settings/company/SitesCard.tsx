@@ -60,11 +60,11 @@ export function SitesCard(props: Props) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const missingSite = props.proposal?.registration && data.record?.length === 0
-    if (missingSite || (data.draft && !props.proposal?.mapping)) ref.current?.scrollIntoView({ block: 'nearest' })
+    if (props.proposal?.outletSetup || missingSite || (data.draft && !props.proposal?.mapping)) ref.current?.scrollIntoView({ block: 'nearest' })
   }, [props.proposal, data.status, !!data.draft])
   return <><section ref={ref} aria-label="Operating sites" className="settings-card company">
     <header><MapPin size={22} aria-hidden/>
-      <div><h2>Operating sites</h2><p>Record where {props.company.legalName} prepares and sells products.</p></div>
+      <div><h2>Operating sites</h2><p>Record where {props.company.legalName} prepares and sells products. Assign the counter outlet in Settings → POS.</p></div>
     </header>
     <div className="settings-body">
       {props.proposal?.registration && data.record?.length === 0 && <p role="alert">Add an operating site first.</p>}

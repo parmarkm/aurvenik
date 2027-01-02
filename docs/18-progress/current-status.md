@@ -1,8 +1,42 @@
 # Development handoff · 2 January 2027
 
+## P10 · OB-03D-S · v0.1.118
+
+**Local practice only.** [Published brief](https://github.com/parmarkm/aurvenik/commit/8a4428eb53c14af44305459fb6e4cda7c5e67dff) followed a check of the six changed documents, seven local links and staged whitespace. [Counter outlet setup](../00-index/employees.md#check-the-counter-outlet) describes the Owner workflow. The connected practice folder, demo and ordinary counter each have their own data. No private device configuration or shop data was used.
+
+| Check | Practice evidence |
+| --- | --- |
+| S1 | [Setup API](../../tests/member-setup-api.test.ts) distinguishes missing company, bakery-only, unassigned and ready states. Repeated reads make no profile requests and create no member access events. Direct lookup rechecks location. Stale sessions, wrong role and unexpected inputs fail. |
+| S2 | [Workforce projection](../../server/workforce.test.ts) excludes staff accounts, employees and history. [Screen and prompt checks](../../tests/pos-setup.spec.ts) cover failed setup read and retry, Owner navigation from Member, “Open POS settings”, missing brand, bakery-only site, tablet layout and a Barista without Settings access on mobile. |
+| S3 | The same [site editor](../../web/workforce/Editor.tsx) serves both routes. Cancelling “Map outlet CAF” leaves no assignment. Choosing only the outlet and retrying after a lost confirmation response keeps the same operation ID and one fixed outlet. Existing [workforce checks](../../shared/workforce) still govern eligibility and changes. |
+| S4 | A simulated [read-only reader](../../tests/pos-outlet-fixture.ts) received two calls, one to find and one to verify. End check left zero sales. The [original checkout](../../tests/company-counter.spec.ts) preserved one ₹180 sale on retry and restart, then reached ₹360 after a second intentional order. |
+
+**Boundaries.** Reviewed the Settings dependency on the Workforce panel, the `PosSites` projection, the `MemberSetup` type and validator and `readMemberSetup`. No new writer, persistent record type, external dependency or website exchange. Reuse the existing prompt catalogue and workforce approval. No model sees the identifier.
+
+**Local checks passed.** Linux, Node 24.22.3, pnpm 11.25.0 and Chromium 156. Drift covered 1,200 files and 389 owners with zero cycles, 23 architecture checks, 8 ownership and port tests, 1,203 action checks and contract comparisons with `6504a925f6`, `7a492fdd9a` and `8a4428eb53`. All 4,229 Vitest tests in 380 files and 37 browser tests passed, including the signed practice close. Lint had zero errors and 88 length warnings. The production build passed with the large chunk warning. A test initially spread an unvalidated response. Parsing it first fixed the TypeScript failure. The browser fixture now allows local assistant routing while blocking external requests and private member IDs in assistant prompts. [Brief CI](https://github.com/parmarkm/aurvenik/actions/runs/53328524657) was still running during release preparation. Check the [revision-specific GitHub run](https://github.com/parmarkm/aurvenik/actions/workflows/architecture.yml) after publication.
+
+**Repeat from a full checkout.**
+
+```sh
+pnpm docs:actions
+AURVENIK_BASE_SHA=8a4428eb53c14af44305459fb6e4cda7c5e67dff pnpm check:drift
+pnpm lint
+pnpm build
+pnpm exec vitest run --maxWorkers=2 --testTimeout=90000 --hookTimeout=90000
+pnpm exec playwright test --workers=1 --timeout=120000 --reporter=list \
+  tests/pos-setup.spec.ts tests/company-counter.spec.ts tests/checkout.spec.ts \
+  tests/counter-member.spec.ts tests/counter-member-discount.spec.ts tests/counter-member-checkout.spec.ts \
+  tests/employees.spec.ts tests/settings-access.spec.ts tests/settings-prompts.spec.ts \
+  tests/otp-settings.spec.ts tests/payment-settings.spec.ts tests/practice-day.spec.ts
+```
+
+**Recovery.** Stop the process and rebuild the previous code at `8a4428e` (v0.1.117) against an isolated copy if needed. That version can inspect the assignment in Workspaces → Staff → Employees. No migration or folder reset is required. A code rollback preserves confirmed assignments. Stop if the outlet is wrong. Never overwrite the active data or device file.
+
+**Next.** On the registered Mac, use `pnpm dev:ark` and check the [configured reader and outlet](../00-index/employees.md#check-the-counter-outlet). Resume only the consenting adult’s [read-only comparison](../11-integrations/ark-counter.md#entry-gate). Record only the redacted result and versions. Mac, actual Nu’Ark lookup, live model, physical devices and shop use remain unverified. **OB-03E stays on hold.**
+
 ## P10 · OB-03D-S · Local setup blocker
 
-**Brief first.** [OB-03D-S](../15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup) precedes the Step 2 card comparison. Verified GitHub main at [84672ec](https://github.com/parmarkm/aurvenik/commit/84672ec4f55cd2b9cb5b389c3f7791db86d3d507), v0.1.117. In isolated Chromium the same 409 occurred before and after registering a café site. Assigning the Outlet site in Staff → Employees → Set up sites allowed a simulated read-only profile check. No website calls or sales. This documentation pass scopes the local fix only. Check changed links and staged diff. Implementation and real card comparison are unverified. Keep OB-03E on hold.
+**Brief first.** [OB-03D-S](../15-roadmap/ordering-and-billing.md#ob-03d-s--counter-outlet-setup) precedes the Step 2 card comparison. Verified GitHub main at [84672ec](https://github.com/parmarkm/aurvenik/commit/84672ec4f55cd2b9cb5b389c3f7791db86d3d507), v0.1.117. In isolated Chromium the same 409 occurred before and after registering a café site. Assigning the Outlet site in Staff → Employees → Set up sites allowed a simulated read-only profile check. No website calls or sales. This documentation pass scoped the local fix only. At brief publication, implementation and real card comparison were unverified. Keep OB-03E on hold.
 
 ## P10 · Nu’Ark integration · Step 1
 

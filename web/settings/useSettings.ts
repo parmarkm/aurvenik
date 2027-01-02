@@ -54,18 +54,20 @@ function changed(current: Settings, draft: Settings) {
 function usePrivateProfile(dirty: boolean) {
   const [profile, openProfile] = useState<ProfileIntent>()
   const [privateDirty, markProfile] = useState(false)
+  const [pos, showPos] = useState(false)
   const otp = useOtpSection()
   const payments = usePaymentSection()
   const preorders = usePolicySection()
   useLeaveWarning(dirty || privateDirty)
   function close() {
+    showPos(false)
     otp.open()
     payments.open()
     preorders.open()
     openProfile(undefined)
     markProfile(false)
   }
-  return { profile, openProfile, privateDirty, markProfile, close, otp, payments, preorders }
+  return { pos: { active: pos, show: showPos }, profile, openProfile, privateDirty, markProfile, close, otp, payments, preorders }
 }
 
 function useDraft(current: Settings) {
@@ -113,7 +115,9 @@ function logoHandler(draft: ReturnType<typeof useDraft>, setBusy: (busy: boolean
   }
 }
 
-export type Preferences = Omit<ReturnType<typeof useSettings>, 'otp' | 'payments' | 'preorders'> & { preorders?: ReturnType<typeof usePolicySection>; otp?: ReturnType<typeof useOtpSection>; payments?: ReturnType<typeof usePaymentSection> }
+type Panels = 'otp' | 'payments' | 'preorders' | 'pos'
+type Model = ReturnType<typeof useSettings>
+export type Preferences = Omit<Model, Panels> & Partial<Pick<Model, Panels>>
 
 export function useSettings() {
   const { current, setCurrent, ...loading } = useStoredSettings()

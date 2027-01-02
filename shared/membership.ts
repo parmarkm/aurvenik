@@ -3,6 +3,12 @@ import { cardId } from '../modules/membership'
 import { checkoutSchema } from './contracts'
 import { normalizePhone, privacyNotice } from './customers'
 
+export const memberSetup = z.strictObject({
+  missing: z.enum(['company', 'outlet']).nullable(),
+  reader: z.enum(['nuark', 'practice', 'unavailable']),
+})
+export type MemberSetup = z.infer<typeof memberSetup>
+
 export const memberBasket = checkoutSchema.omit({ claimId: true }).extend({
   menuRevision: checkoutSchema.shape.menuRevision.unwrap(),
   holdRevision: z.int().nonnegative().optional(),

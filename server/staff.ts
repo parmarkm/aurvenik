@@ -20,6 +20,9 @@ function protectApi(app: FastifyInstance, sessions: Sessions, service?: Workforc
     if (!path.startsWith('/api/') && path !== '/api') return
     const session = sessions.matched(request)
     if (!session) return reply.code(401).send({ message: 'Sign in to continue.' })
+    if (path === '/api/checkout/member-setup' && !service) {
+      return reply.code(403).send({ message: 'Membership setup requires a managed staff account.' })
+    }
     remember(request, session.user, () => sessions.matched(request) === session)
     const reviewer = await checkAssignment(request, session.user, service)
     if (sessions.matched(request) !== session) return reply.code(401).send({ message: 'Sign in to continue.' })
@@ -58,7 +61,7 @@ function protectApprovals(app: FastifyInstance, sessions: Sessions) {
       return withSessionCheck(current, next)
     }
     if (path?.startsWith('/api/sale-returns') || path?.startsWith('/api/pickups') || path === '/api/settings/preorders' || path === '/api/settings/preorders/review' ||
-        path === '/api/checkout/member' || path === '/api/checkout/member-discount' ||
+        path === '/api/checkout/member-setup' || path === '/api/checkout/member' || path === '/api/checkout/member-discount' ||
         customer || path?.startsWith('/api/holds/') || path?.startsWith('/api/preorder-advances') || path?.startsWith('/api/preorder-refunds') ||
         path?.startsWith('/api/upi-sandbox') || path === '/api/checkout' || path === '/api/company/payables' || path?.startsWith('/api/studio')) {
       return withSessionCheck(current, next)

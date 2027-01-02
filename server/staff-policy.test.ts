@@ -46,6 +46,7 @@ test.each<[string, string, StaffRole[]]>([
   ['GET', '/api/closing', counter], ['PUT', '/api/closing/sign', counter], ['PUT', '/api/closing/submit', counter],
   ['PUT', '/api/preorder-refunds/record', counter],
   ['POST', '/api/holds/amend', counter],
+  ['GET', '/api/checkout/member-setup', counter], ['HEAD', '/api/checkout/member-setup', counter],
   ['POST', '/api/checkout/member', counter],
   ['POST', '/api/checkout/member-discount', counter],
   ['POST', '/api/checkout/total', counter],

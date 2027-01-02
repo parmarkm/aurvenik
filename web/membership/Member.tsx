@@ -3,7 +3,7 @@ import { Modal } from '../Modal'
 import { PrivateView } from '../StaffGate'
 import { money } from '../format'
 import { Discount } from './Discount'
-import { LookupForm } from './LookupForm'
+import { Setup } from './Setup'
 import type { MemberCheck } from './useMemberCheck'
 import './member.css'
 
@@ -46,16 +46,18 @@ function Comparison({ check }: { check: MemberCheck }) {
   </>
 }
 
-function Panel({ check }: { check: MemberCheck }) {
+type Props = { check: MemberCheck; settings?: () => void }
+
+function Panel({ check, settings }: Props) {
   if (check.view.discount) return <Discount check={check} review={check.view.discount}/>
   const { card, error, busy } = check.view
   const verified = card?.status === 'verified'
   const title = verified ? 'Member verified' : card ? 'Check the match' : 'Find a member'
   return <Modal title={title} close={check.close}>
     <div className="member-panel">
-      <p className="member-practice">ARK by Nu’Ark · Private check</p>
+      {card && <p className="member-practice">ARK by Nu’Ark · Private check</p>}
       {error && <p role="alert">{error}</p>}
-      {card ? <Comparison check={check}/> : <LookupForm key={error} check={check}/>}
+      {card ? <Comparison check={check}/> : <Setup check={check} settings={settings}/>}
       <button className={verified && !check.eligible ? 'primary' : 'member-back'}
         onClick={verified || busy ? check.close : check.regular ?? check.close}>
         {verified || (busy && card) ? 'Back to basket' : busy ? 'Cancel check' : 'Continue without membership'}
@@ -99,11 +101,11 @@ export function MemberSwitch({ check }: { check: MemberCheck }) {
   </div>
 }
 
-export function Member({ check }: { check: MemberCheck }) {
+export function Member({ check, settings }: Props) {
   if (!check.allowed) return null
   return <>
     <MemberSwitch check={check}/>
     {(check.view.visible || check.view.selected) && <PrivateView/>}
-    {check.view.visible && <Panel check={check}/>}
+    {check.view.visible && <Panel check={check} settings={settings}/>}
   </>
 }

@@ -6,7 +6,7 @@ import { switchToBarista } from './employee-fixture'
 import { ask } from './practice-day/setup'
 
 import {
-  add, card, confirm, delayReply, endpoint, find, member, modal, noTrace, observe, openCart, permission, prompt, view,
+  add, card, confirm, delayReply, endpoint, find, member, modal, noTrace, observe, openCart, prompt, view,
 } from './member-ui'
 
 test('OB-03B-01/03/04 · keyboard scan → local prompt, explicit comparison, private result and ordinary receipt', async ({ page }) => {
@@ -70,6 +70,7 @@ test('OB-03B-02/04 · unconfirmed card and a cancelled late response never repla
   await practice(page, async ({ store }) => {
     await add(page)
     await member(page).click()
+    await expect(modal(page)).toContainText('Practice · Sample cards only')
     await find(page, 'Member ID', 'NUARK-T6J3BZ')
     await expect(modal(page).getByRole('alert')).toContainText('Could not confirm')
     await button(page, 'Continue without membership').click()
@@ -99,13 +100,11 @@ test('OB-03B-02/03 · no reader or consent, pasted private prompts stay local, w
     await editor.fill(prompt)
     await button(page, 'Ask').click()
     await button(page, 'Continue without membership').click()
-    expect(calls.join(' ')).not.toMatch(/NUARK-A7K92P|\/api\/checkout\/member/)
     await member(page).click()
-    await permission(page)
-    await page.screenshot({ path: test.info().outputPath('member.png') })
-    await modal(page).getByRole('textbox').fill(card)
-    await button(page, 'Find member').click()
     await expect(modal(page).getByRole('alert')).toContainText('unavailable')
+    await expect(modal(page).getByRole('checkbox')).toHaveCount(0)
+    await expect(modal(page).getByRole('textbox')).toHaveCount(0)
+    expect(calls.join(' ')).not.toMatch(/NUARK-A7K92P|\/api\/checkout\/member(?!-setup)/)
     await button(page, 'Continue without membership').click()
     await expect(button(page, 'Charge')).toBeEnabled()
   })

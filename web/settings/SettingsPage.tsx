@@ -1,5 +1,5 @@
 import { PolicyPanel } from './preorders/Panel'
-import { CalendarCheck } from 'lucide-react'
+import { CalendarCheck, Monitor } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { MappingCard } from './company/MappingCard'
 import { CompanyCard } from './company/CompanyCard'
@@ -17,11 +17,13 @@ import { PaymentsPanel } from './payments/PaymentsPanel'
 import { Receipts } from './Receipts'
 import './settings.css'
 
+const PosSetup = lazy(() => import('./PosSetup'))
 const Profile = lazy(() => import('./profile/Profile'))
 const OtpPanel = lazy(() => import('./otp/OtpPanel'))
 
 const sections = [
   ['general', Store, 'General'],
+  ['pos', Monitor, 'POS'],
   ['profile', Building2, 'Company profile'],
   ['ai', Sparkles, 'AI'],
   ['otp', ShieldCheck, 'OTP'],
@@ -87,18 +89,20 @@ function enterGeneral({ section, select, prefs }: Props) {
 
 function SettingsSections(props: Props) {
   const { section, select, prefs } = props
-  const active = prefs.preorders?.panel ? 'preorders' : prefs.payments?.panel ? 'payments' : prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
-  function navigate(key: Section | 'profile' | 'otp' | 'payments' | 'preorders') {
+  const active = prefs.pos?.active ? 'pos' : prefs.preorders?.panel ? 'preorders' :
+    prefs.payments?.panel ? 'payments' : prefs.otp?.panel ? 'otp' : prefs.profile ? 'profile' : section
+  function navigate(key: typeof sections[number][0]) {
     if (active === key || prefs.busy) return
-    if (key !== 'preorders' && key !== 'payments' && key !== 'otp' && key !== 'profile' && key !== 'general') return select(key)
+    if (key === 'branding' || key === 'ai' || key === 'receipt') return select(key)
     if (!enterGeneral(props)) return
+    if (key === 'pos') prefs.pos?.show(true)
     if (key === 'preorders') prefs.preorders?.open({ action: 'open' })
     if (key === 'payments') prefs.payments?.open({ action: 'open' })
     if (key === 'otp') prefs.otp?.open({ action: 'open' })
     if (key === 'profile') prefs.openProfile({ section: 'details', action: 'show' })
   }
   return <div className="settings-list" role="group" aria-label="Settings sections">
-    {sections.filter(([key]) => (key !== 'payments' || prefs.payments) && (key !== 'preorders' || prefs.preorders)).map(([key, Icon, name]) =>
+    {sections.filter(([key]) => (key !== 'pos' || prefs.pos) && (key !== 'payments' || prefs.payments) && (key !== 'preorders' || prefs.preorders)).map(([key, Icon, name]) =>
       <button key={key} aria-pressed={active === key} onClick={() => navigate(key)}>
         <Icon size={19}/>{name}<ChevronRight className="section-arrow" size={16}/>
       </button>)}
@@ -138,7 +142,9 @@ function SettingsEditor({section, prefs, select}: Props) {
       <div className="settings-layout">
         <SettingsSections section={section} select={select} prefs={prefs}/>
         <div className="settings-stack">
-          <SettingsContent section={section} prefs={prefs} preview={preview} proposal={proposal}/>
+          {prefs.pos?.active ? <Suspense fallback={<p role="status">Loading POS settings…</p>}>
+            <PosSetup general={() => { propose({ outletSetup: true }); prefs.pos?.show(false) }}/>
+          </Suspense> : <SettingsContent section={section} prefs={prefs} preview={preview} proposal={proposal}/>}
         </div>
       </div>
     </div>

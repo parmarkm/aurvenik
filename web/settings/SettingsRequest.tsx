@@ -66,14 +66,42 @@ function proposePreference(props: Props, value: string) {
   const company = section === 'general' && companyRequest(value)
   const request = settingsPrompt(value)
   const preset = section === 'branding' && requestedBranding(value)
+  if (section === 'general' && request?.action === 'open' && request.panel === 'pos') {
+    if (prefs.dirty || !prefs.pos) return false
+    prefs.discard()
+    prefs.pos.show(true)
+    return true
+  }
   if (!company && request?.task !== section && !preset) return false
   prefs.otp?.open()
   prefs.payments?.open()
   prefs.openProfile(undefined)
+  prefs.pos?.show(false)
   if (company) props.propose(company)
   else if (request?.task === section) apply(props, request)
   else if (preset) prefs.change('branding', { ...prefs.values.branding, ...preset })
   return true
+}
+
+function proposePolicy({ section, prefs }: Props, value: string) {
+  const intent = policyPrompt(value)
+  if (!intent || section !== 'general' || !prefs.preorders || prefs.dirty ||
+    (prefs.privateDirty && !prefs.preorders.panel)) return false
+  prefs.openProfile(undefined)
+  prefs.payments?.open()
+  prefs.otp?.open()
+  prefs.preorders.open(intent)
+  return true
+}
+
+function privateRequest(props: Props, value: string) {
+  if (policyMention(value)) return proposePolicy(props, value)
+  const { prefs } = props
+  if (prefs.preorders?.panel && !prefs.privateDirty) prefs.preorders.open()
+  if (sandboxOwnerPrompt(value) || paymentSettingsPrompt(value) || mentionsPaymentSettings(value)) {
+    return proposePayments(props, value)
+  }
+  if (mentionsOtpConfiguration(value)) return proposeOtp(props, value)
 }
 
 function useSubmission(props: Props) {
@@ -82,31 +110,18 @@ function useSubmission(props: Props) {
   function submit(value: string) {
     const { prefs, section } = props
     if (prefs.busy) return
-    if (policyMention(value)) {
+    const accepted = privateRequest(props, value)
+    if (accepted !== undefined) {
       edit('')
-      const intent = policyPrompt(value)
-      if (!intent || section !== 'general' || !prefs.preorders || prefs.dirty ||
-        (prefs.privateDirty && !prefs.preorders.panel)) return warn(true)
-      prefs.openProfile(undefined)
-      prefs.payments?.open()
-      prefs.otp?.open()
-      prefs.preorders.open(intent)
-      return warn(false)
-    }
-    if (prefs.preorders?.panel && !prefs.privateDirty) prefs.preorders.open()
-    if (sandboxOwnerPrompt(value) || paymentSettingsPrompt(value) || mentionsPaymentSettings(value)) {
-      edit('')
-      return warn(!proposePayments(props, value))
-    }
-    if (mentionsOtpConfiguration(value)) {
-      edit('')
-      return warn(!proposeOtp(props, value))
+      if (accepted) prefs.pos?.show(false)
+      return warn(!accepted)
     }
     const intent = section === 'general' && profilePrompt(value)
     if (intent && !prefs.dirty && (!prefs.privateDirty || mergeable(intent.section, prefs))) {
       warn(false)
       prefs.otp?.open()
       prefs.payments?.open()
+      prefs.pos?.show(false)
       return prefs.openProfile(intent)
     }
     warn(!!intent || prefs.privateDirty || !proposePreference(props, value))
@@ -119,7 +134,7 @@ export function SettingsRequest(props: Props) {
   const [visible, show] = useComposer(section)
   const { invalid, ...input } = useSubmission(props)
   if (section === 'ai' || prefs.load !== 'ready') return null
-  const example = prefs.preorders?.panel ? 'Show pre-order settings for my outlet' : prefs.payments?.panel ? 'Open payment settings' : prefs.otp?.panel ? 'Configure OTP gateway' : examples[section]
+  const example = prefs.pos?.active ? 'Open POS settings' : prefs.preorders?.panel ? 'Show pre-order settings for my outlet' : prefs.payments?.panel ? 'Open payment settings' : prefs.otp?.panel ? 'Configure OTP gateway' : examples[section]
   return <>
     <button className="order-toggle" aria-expanded={visible} onClick={() => show(!visible)}>
       <Sparkles size={17}/>Settings prompt
@@ -128,6 +143,7 @@ export function SettingsRequest(props: Props) {
       <Prompt task={section} label="Settings instructions" busy={prefs.busy} placeholder={example}
         {...input} action="Preview"/>
       {invalid ? <p role="alert">{prefs.privateDirty || prefs.dirty ? 'Finish or cancel this draft first.' : `Try “${example}” in this section.`}</p>
+        : prefs.pos?.active ? <p>Review the outlet below. Only the Owner can confirm an assignment.</p>
         : <p>Review the draft below. Company details require a separate confirmation.</p>}
     </div>}
   </>
